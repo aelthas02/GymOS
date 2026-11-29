@@ -43,6 +43,13 @@ export const tokens = {
   'agenda-waiting-fg': '#5E4000',
   'agenda-waiting-bar': '#E0A000',
   'whatsapp-bg': '#E7DED2',
+  // Cartões da grade de aulas (AulasGrade.html), T28.
+  'aula-laranja': '#FFE3CC',
+  'aula-azul': '#E6F1FB',
+  'aula-roxo': '#EEEDFE',
+  'aula-verde': '#D7F5E8',
+  'aula-amarelo': '#FFF3D6',
+  'aula-vermelho': '#FDECE8',
 
   // Tema padrão; o ThemeService troca os três pela cor da academia (ADR-014).
   accent: '#22C98A',

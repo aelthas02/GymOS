@@ -361,6 +361,12 @@ Quem grava cada ação do `Log.html` (o dono chama `registrarAtividade` no caso 
 | `corrigiu-nota-fiscal`            | Corrigiu nota fiscal            | Financeiro    | não      | corrigir a rejeitada e reenviar (T20)         |
 | `cancelou-nota-fiscal`            | Cancelou nota fiscal            | Financeiro    | sim      | cancelar nota no painel (T20)                 |
 | `alterou-dados-fiscais`           | Alterou dados fiscais           | Configurações | sim      | dados fiscais e certificado A1 (T20)          |
+| `cadastrou-aula`                  | Cadastrou aula                  | Aulas         | não      | nova aula na grade (T28)                      |
+| `editou-aula`                     | Editou aula                     | Aulas         | não      | editar aula ou professor do dia (T28)         |
+| `excluiu-aula`                    | Excluiu aula                    | Aulas         | sim      | tirar aula da grade (T28)                     |
+| `reservou-aula-para-aluno`        | Reservou aula para aluno        | Aulas         | não      | reserva pela recepção (T28)                   |
+| `marcou-presenca-em-aula`         | Marcou presença em aula         | Aulas         | não      | presença pela equipe (T28)                    |
+| `alterou-regras-das-aulas`        | Alterou regras das aulas        | Aulas         | não      | regras de Aulas (T28)                         |
 | `tentativa-negada`                | Tentativa negada                | da permissão  | sim      | gancho `aoNegarPermissao` (T13b)              |
 
 ### Alunos, planos e contratos
@@ -405,7 +411,7 @@ trancado → não entra em tolerância; trancar N dias estende a vigência em N 
   Administrativo, Gerente, Outro com descrição). Os contadores da tela Equipe são `todos` mais um por chip;
   Gerente e Outro só entram em `todos`.
 - **Excluir** só sem vínculos: cada domínio registra uma `FonteDeVinculos` no `RegistroDeVinculos` (hoje, o
-  professor responsável do aluno; o T28 acrescenta as aulas). Com vínculo, 409: inative.
+  professor responsável do aluno e as aulas do T28). Com vínculo, 409: inative.
 - **Consumidores**: `GET /api/funcionarios/custos` (folha dos ativos, `financeiro:ver`, T21) e
   `GET /api/funcionarios/profissionais` (professores e nutricionistas ativos ou um cargo, qualquer sessão da
   equipe, T28 e T30a a T30c); em processo, `Funcionarios.custoDaEquipe()` e `profissionais()`.
@@ -517,7 +523,49 @@ personal, nutrição, loja e aula avulsa → direto ao setor · folha = custo me
 - **Setores**: musculação, aulas coletivas, lutas, loja, personal e nutrição. O setor principal do plano vem das modalidades (Musculação vence; só Lutas → Lutas; só Aulas, Spinning ou Funcional → Aulas). Despesas por setor: lançamentos com setor e o custo dos nutricionistas (Nutrição); taxas e o resto da folha ficam não alocados.
 - **Endpoints**: `GET /api/financeiro/geral`, `/filtros`, `/visoes/:visao` (setores, funcionarios, alunos, aulas, planos, formas-de-pagamento), `GET` e `POST /lancamentos`. Ver = `financeiro:ver`; lançar = `financeiro:criar`. Exportar CSV e XLSX é no front, a partir da tabela da visão.
 - **Cache**: `CacheComTenant` com a chave `financeiro/<geração>/<consulta>`. `PagamentoConfirmado`, `PagamentoEstornado`, `AcessoRegistrado` e o cadastro de lançamento invalidam a geração do tenant (`financeiro-geracao`); as chaves antigas expiram em 5 min.
-- **Sem T28**: presenças em aula, ocupação e receita por professor ficam vazias (adapters `OcupacaoDasAulasVazia` e `emAulas` vazio); o T28 troca os adapters.
+- **Aulas (T28)**: as presenças em aula (setor `aulas` ou `lutas`, aula e professor do dia) e a ocupação vêm do módulo Aulas pelos mesmos adapters; sem presença nem aula, ficam vazias.
+
+### Aulas
+
+`modules/aulas` (T28), módulo extra atrás da flag `aulas`: com ela desligada, as rotas respondem 404 (`@RequireModule`), a
+rota do painel não existe, o menu some, o Início ignora os provedores e a rotina e a catraca pulam a academia. Regras puras
+em `domain/aula.ts`, `domain/reserva.ts` e `domain/configuracao.ts`.
+
+```
+reservar ─ trava a ocorrência (FOR UPDATE) ─ expira vagas vencidas ─ chama a fila ─▶ reservada | na_fila | recusa
+cancelar ─ fora do prazo (aluno) ─▶ falta ─ N faltas ─▶ penalidade (N dias) · vaga livre ─▶ 1º da fila "aguardando_confirmacao"
+sem confirmar em 15 min ─▶ cancelada ─▶ próximo · confirmar ─▶ reservada + lembrete (notificarEm)
+início + 20 min ─ fechar presença ─▶ reservada → falta · fila sai sem penalidade
+AcessoRegistrado (entrada liberada, de 60 min antes até o fechamento) ─▶ presente
+```
+
+- **Tabelas**: `aula` (excluída é marcada: o histórico fica), `ocorrencia_de_aula` (uma aula num dia; professor substituto ou
+  "sem professor" só nele), `reserva_de_aula`, `penalidade_de_aula` e `configuracao_de_aulas` (uma linha por academia).
+- **Concorrência**: tudo o que muda vagas começa por `RepositorioDeOcorrencias.travar` (`INSERT ... ON CONFLICT DO NOTHING` e
+  `SELECT ... FOR UPDATE`) e relê as reservas depois da trava. Ocupam vaga: reservada, aguardando confirmação, presente e
+  falta. A ordem da fila é a ordem em que cada um foi atendido com a trava.
+- **Reserva**: recusa com `motivo` (409): app desligado, aula já começada, fora da antecedência (dias de calendário em São
+  Paulo, o menor entre "Reservar com até" e "Reserva abre"), bloqueio, contrato fora de ativo ou tolerância, plano sem a
+  modalidade (`planoIncluiAula`: luta exige "Lutas"; coletiva exige "Aulas" ou a modalidade com o nome da aula), já reservada
+  ou lotada sem lista de espera. A recepção ignora só o "Reserva pelo app" e reserva até a presença fechar.
+- **Faltas**: não comparecer ou o aluno cancelar a menos de N horas (às exatas N não conta). Cancelamento pela recepção não
+  pune. Marcar presença numa falta a desfaz e remove o bloqueio que ela compôs.
+- **Jobs** (`RotinaDasAulas`, a cada minuto com `FILAS_PROCESSAR`, um `runAsTenant` por academia com o módulo ligado): expira
+  confirmações, materializa o dia, fecha presenças e manda o resumo ao professor (a partir das 05:00, uma vez por dia; só
+  professor com usuário no painel). A expiração também acontece em qualquer operação que trave a ocorrência. O lembrete é
+  agendado na reserva (`notificarEm`, chave `aula:<reserva>`) e cancelado ou refeito quando ela ou a aula mudam.
+- **Aula sem professor**: sem professor, com professor inativo ou marcada no dia.
+- **Endpoints** (tag `aulas`): `GET /aulas/grade?semana=`, `/aulas/hoje`, `GET|POST /aulas`, `PUT|DELETE /aulas/:id`,
+  `GET /aulas/:id/ocorrencias/:data`, `PUT .../professor`, `POST .../reservas`, `POST /aulas/reservas/:id/presenca`,
+  `DELETE /aulas/reservas/:id` e `GET|PUT /aulas/configuracoes`. App (T34): `GET /app/aulas?data=&modalidade=`,
+  `GET /app/aulas/reservas`, `POST /app/aulas/:id/ocorrencias/:data/reserva` (lotada entra na fila),
+  `POST /app/aulas/reservas/:id/confirmar` e `DELETE /app/aulas/reservas/:id` (devolve `geraFalta`).
+- **Para outros domínios**: `OcupacaoDasAulasNoPeriodo` e `PresencasEmAulas` (rateio e visão de Aulas do Financeiro; Relatórios
+  no T22), provedores do Início "Aula sem professor" (7 dias) e "Aulas do dia", e o vínculo que impede excluir o professor.
+- **Permissões**: `aulas:ver|criar|editar|excluir` (reservar para aluno é `criar`; presença, professor do dia e regras,
+  `editar`). A busca de aluno do painel usa `GET /alunos` (`alunos:ver`).
+- **LGPD**: o provedor `aulas` exporta reservas, presenças e bloqueios; a exclusão apaga tudo (sem guarda legal) e chama a fila.
+- **Seed** `aulas`: liga o módulo na Ritmo (o plano base não o traz) e cria a grade de `AulasCadastradas.html`.
 
 ### Avisos e notificações
 

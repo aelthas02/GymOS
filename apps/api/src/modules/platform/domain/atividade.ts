@@ -73,6 +73,24 @@ export const ACOES_DA_AUDITORIA = {
     modulo: 'configuracoes',
     sensivel: false,
   },
+  'cadastrou-aula': { texto: 'Cadastrou aula', modulo: 'aulas', sensivel: false },
+  'editou-aula': { texto: 'Editou aula', modulo: 'aulas', sensivel: false },
+  'excluiu-aula': { texto: 'Excluiu aula', modulo: 'aulas', sensivel: true },
+  'reservou-aula-para-aluno': {
+    texto: 'Reservou aula para aluno',
+    modulo: 'aulas',
+    sensivel: false,
+  },
+  'marcou-presenca-em-aula': {
+    texto: 'Marcou presença em aula',
+    modulo: 'aulas',
+    sensivel: false,
+  },
+  'alterou-regras-das-aulas': {
+    texto: 'Alterou regras das aulas',
+    modulo: 'aulas',
+    sensivel: false,
+  },
   'registrou-check-in': { texto: 'Registrou check-in', modulo: 'acesso', sensivel: false },
   'enviou-mensagem-ao-aluno': {
     texto: 'Enviou mensagem a aluno',

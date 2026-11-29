@@ -1,5 +1,6 @@
 import { Module, type OnModuleInit } from '@nestjs/common';
 import { AcessoModule } from '../acesso/acesso.module';
+import { AulasModule } from '../aulas/aulas.module';
 import { RegistroDeAtividade } from '../alunos/application/autoria';
 import { CobrancaModule } from '../cobranca/cobranca.module';
 import { FuncionariosModule } from '../funcionarios/funcionarios.module';
@@ -15,7 +16,7 @@ import {
 } from './application/portas';
 import {
   EquipeParaOFinanceiroAdapter,
-  OcupacaoDasAulasVazia,
+  OcupacaoDasAulasAdapter,
   PresencasParaORateioAdapter,
 } from './infra/adapters';
 import {
@@ -31,15 +32,14 @@ import { FinanceiroController } from './interface/http/financeiro.controller';
  * PagamentoConfirmado, PagamentoEstornado, AcessoRegistrado e pelo cadastro de lançamento.
  */
 @Module({
-  imports: [CobrancaModule, FuncionariosModule, AcessoModule],
+  imports: [CobrancaModule, FuncionariosModule, AcessoModule, AulasModule],
   controllers: [FinanceiroController],
   providers: [
     { provide: RepositorioDeLancamentos, useClass: RepositorioDeLancamentosPrisma },
     { provide: LeituraFinanceira, useClass: LeituraFinanceiraPrisma },
     { provide: EquipeParaOFinanceiro, useClass: EquipeParaOFinanceiroAdapter },
     { provide: PresencasParaORateio, useClass: PresencasParaORateioAdapter },
-    // O módulo Aulas (T28) troca este adapter pelo que lê a ocupação e as presenças das aulas.
-    { provide: OcupacaoDasAulas, useClass: OcupacaoDasAulasVazia },
+    { provide: OcupacaoDasAulas, useClass: OcupacaoDasAulasAdapter },
     RegistroDeAtividade,
     Financeiro,
     Lancamentos,

@@ -146,7 +146,7 @@ export abstract class EquipeParaOFinanceiro {
 export interface PresencasDoMesParaORateio {
   /** Dias com check-in no mês, por aluno (cada um conta como presença de musculação). */
   checkins: Map<string, number>;
-  /** Presenças em aula por aluno: setor, aula e professor. Vazio até o módulo Aulas (T28). */
+  /** Presenças em aula por aluno: setor, aula e professor (T28). */
   emAulas: Map<string, Presenca[]>;
 }
 
@@ -155,7 +155,7 @@ export abstract class PresencasParaORateio {
   abstract doMes(mes: string): Promise<PresencasDoMesParaORateio>;
 }
 
-/** Ocupação das aulas no período (T28). Sem o módulo Aulas, nenhuma aula. */
+/** Ocupação das aulas no período (T28). Sem aula cadastrada, nenhuma. */
 export interface OcupacaoDeAula {
   aulaId: string;
   nome: string;

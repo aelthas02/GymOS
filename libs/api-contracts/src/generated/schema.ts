@@ -704,6 +704,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/app/aulas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Aulas por dia e modalidade. */
+        get: operations["aulasDoDiaNoApp"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/app/aulas/reservas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** As próximas reservas. */
+        get: operations["minhasReservasDeAula"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/app/aulas/reservas/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancela a reserva ou sai da fila; fora do prazo conta falta. */
+        delete: operations["cancelarReservaNoApp"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/app/aulas/reservas/{id}/confirmar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirma a vaga liberada para o primeiro da fila. */
+        post: operations["confirmarVagaDeAula"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/app/aulas/{id}/ocorrencias/{data}/reserva": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reserva a vaga ou, com a aula lotada, entra na lista de espera. */
+        post: operations["reservarAulaNoApp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/app/avisos": {
         parameters: {
             query?: never;
@@ -1041,6 +1126,179 @@ export interface paths {
         get: operations["exportarAtividades"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/aulas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** KPIs e a tabela das aulas, com a ocupação dos últimos 30 dias (AulasCadastradas). */
+        get: operations["aulasCadastradas"];
+        put?: never;
+        /** Nova aula na grade. */
+        post: operations["cadastrarAula"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/aulas/configuracoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Regras das aulas. */
+        get: operations["configuracaoDasAulas"];
+        /** Salva as regras de reserva, faltas, fila, avisos e presença (AulasConfig). */
+        put: operations["salvarConfiguracaoDasAulas"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/aulas/grade": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A grade de uma semana, com ocupação e professor de cada aula (AulasGrade). */
+        get: operations["gradeDeAulas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/aulas/hoje": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** As aulas de hoje e a ocupação. */
+        get: operations["aulasDeHoje"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/aulas/reservas/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancela a reserva sem penalidade e chama o próximo da fila. */
+        delete: operations["cancelarReservaPelaRecepcao"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/aulas/reservas/{id}/presenca": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** "Marcar presença". */
+        post: operations["marcarPresencaNaAula"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/aulas/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Edita a aula; ajusta as próximas reservas e avisa quem reservou. */
+        put: operations["editarAula"];
+        post?: never;
+        /** Tira a aula da grade, cancela as próximas reservas e avisa os alunos. */
+        delete: operations["excluirAula"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/aulas/{id}/ocorrencias/{data}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quem reservou, quem veio e a lista de espera (AulasReservas). */
+        get: operations["detalheDaAulaNoDia"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/aulas/{id}/ocorrencias/{data}/professor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Professor substituto, ou aula sem professor, só naquele dia. */
+        put: operations["definirProfessorDoDia"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/aulas/{id}/ocorrencias/{data}/reservas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** "Reservar para aluno": reserva ou, com a aula lotada, entra na fila. */
+        post: operations["reservarAulaParaAluno"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3011,6 +3269,148 @@ export interface components {
             quemId: string | null;
             sensivel: boolean;
         };
+        AulaDaListaDto: {
+            /** @enum {string} */
+            cor: "laranja" | "azul" | "roxo" | "verde" | "amarelo" | "vermelho";
+            /**
+             * @description 1 é segunda; 7, domingo.
+             * @example [
+             *       1,
+             *       3,
+             *       5
+             *     ]
+             */
+            dias: number[];
+            /** @example 50 */
+            duracaoMinutos: number;
+            exigirReserva: boolean;
+            /** @example 19:30 */
+            horario: string;
+            /** Format: uuid */
+            id: string;
+            listaDeEspera: boolean;
+            /** @enum {string} */
+            modalidade: "coletiva" | "luta";
+            /** @example Funcional */
+            nome: string;
+            notificar: boolean;
+            /** @example 15 */
+            notificarMinutosAntes: number;
+            /** @description Percentual médio das vagas ocupadas nos últimos 30 dias. */
+            ocupacao: number | null;
+            /** Format: uuid */
+            professorId: string | null;
+            professorNome: string | null;
+            /** @example 22 */
+            vagas: number;
+        };
+        AulaDoAppDto: {
+            /** Format: uuid */
+            aulaId: string;
+            /** @enum {string} */
+            cor: "laranja" | "azul" | "roxo" | "verde" | "amarelo" | "vermelho";
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            data: string;
+            duracaoMinutos: number;
+            exigeReserva: boolean;
+            /** @example 18:30 */
+            horario: string;
+            /** @description O plano do aluno inclui a aula. */
+            incluidaNoPlano: boolean;
+            listaDeEspera: boolean;
+            minhaReserva: components["schemas"]["MinhaReservaDto"] | null;
+            /** @enum {string} */
+            modalidade: "coletiva" | "luta";
+            naFila: number;
+            /** @example Spinning */
+            nome: string;
+            ocupadas: number;
+            /** @description Nulo é "aula sem professor". */
+            professorNome: string | null;
+            /** @description A reserva pelo app está aberta para este dia. */
+            reservaAberta: boolean;
+            vagas: number;
+            vagasLivres: number;
+        };
+        AulaDoDiaDto: {
+            /** Format: uuid */
+            aulaId: string;
+            /** @enum {string} */
+            cor: "laranja" | "azul" | "roxo" | "verde" | "amarelo" | "vermelho";
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            data: string;
+            /** @example 18:30 */
+            horario: string;
+            /** @example Spinning */
+            nome: string;
+            ocupadas: number;
+            /** @description Nulo é "aula sem professor". */
+            professorNome: string | null;
+            vagas: number;
+        };
+        AulaDto: {
+            /** @enum {string} */
+            cor: "laranja" | "azul" | "roxo" | "verde" | "amarelo" | "vermelho";
+            /**
+             * @description 1 é segunda; 7, domingo.
+             * @example [
+             *       1,
+             *       3,
+             *       5
+             *     ]
+             */
+            dias: number[];
+            /** @example 50 */
+            duracaoMinutos: number;
+            exigirReserva: boolean;
+            /** @example 19:30 */
+            horario: string;
+            /** Format: uuid */
+            id: string;
+            listaDeEspera: boolean;
+            /** @enum {string} */
+            modalidade: "coletiva" | "luta";
+            /** @example Funcional */
+            nome: string;
+            notificar: boolean;
+            /** @example 15 */
+            notificarMinutosAntes: number;
+            /** Format: uuid */
+            professorId: string | null;
+            /** @example 22 */
+            vagas: number;
+        };
+        AulasCadastradasDto: {
+            itens: components["schemas"]["AulaDaListaDto"][];
+            kpis: components["schemas"]["KpisDasAulasDto"];
+        };
+        AulasDeHojeDto: {
+            aulas: components["schemas"]["AulaDoDiaDto"][];
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            data: string;
+        };
+        AulasDoAppDto: {
+            aulas: components["schemas"]["AulaDoAppDto"][];
+            /**
+             * Format: date-time
+             * @description Fim do bloqueio por faltas, se houver.
+             */
+            bloqueadoAte: string | null;
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            data: string;
+        };
         AvaliacaoDoContratoDto: {
             /**
              * @description Dias corridos desde o vencimento mais antigo em aberto.
@@ -3132,6 +3532,10 @@ export interface components {
         CancelamentoDaNotaDto: {
             /** @example Emitida em duplicidade */
             motivo: string;
+        };
+        CancelamentoDeReservaDto: {
+            /** @description O cancelamento fora do prazo contou como falta. */
+            geraFalta: boolean;
         };
         CancelarInscricaoDto: {
             endpoint: string;
@@ -3370,6 +3774,26 @@ export interface components {
             /** @example 1 */
             limitePorDia: number | null;
         };
+        ConfiguracaoDeAulasDto: {
+            aberturaDias: number;
+            antecedenciaMaximaDias: number;
+            avisarACadaFalta: boolean;
+            avisarAulaAlterada: boolean;
+            avisarVagaLiberada: boolean;
+            /** @description Zero desliga o bloqueio. */
+            bloquearAposFaltas: number;
+            cancelarSemPenalidadeHoras: number;
+            diasDeBloqueio: number;
+            fecharPresencaMinutos: number;
+            lembreteMinutos: number;
+            listaDeEsperaAtiva: boolean;
+            minutosParaConfirmar: number;
+            promoverPrimeiroDaFila: boolean;
+            /** @enum {string} */
+            quemMarcaPresenca: "professor" | "catraca" | "professor_e_catraca";
+            reservaPeloApp: boolean;
+            resumoDiarioAoProfessor: boolean;
+        };
         ConfiguracaoDeContratoDto: {
             /**
              * @description Reativar sem nova adesão até.
@@ -3551,6 +3975,34 @@ export interface components {
             funcionarioId: string;
             nome: string;
         };
+        DadosDaAulaDto: {
+            /**
+             * @description 1 é segunda; 7, domingo.
+             * @example [
+             *       1,
+             *       3,
+             *       5
+             *     ]
+             */
+            dias: number[];
+            /** @example 50 */
+            duracaoMinutos: number;
+            exigirReserva: boolean;
+            /** @example 19:30 */
+            horario: string;
+            listaDeEspera: boolean;
+            /** @enum {string} */
+            modalidade: "coletiva" | "luta";
+            /** @example Funcional */
+            nome: string;
+            notificar: boolean;
+            /** @example 15 */
+            notificarMinutosAntes: number;
+            /** Format: uuid */
+            professorId: string | null;
+            /** @example 22 */
+            vagas: number;
+        };
         DadosDoAlunoDto: {
             /**
              * @description Com ou sem pontuação.
@@ -3718,6 +4170,40 @@ export interface components {
             resumo: components["schemas"]["ResumoDaConversaDto"];
             /** @enum {string} */
             situacao: "em_atraso" | "a_vencer" | "sem_treinar" | "em_dia";
+        };
+        DetalheDaOcorrenciaDto: {
+            /** Format: uuid */
+            aulaId: string;
+            /** @enum {string} */
+            cor: "laranja" | "azul" | "roxo" | "verde" | "amarelo" | "vermelho";
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            data: string;
+            /** @description A aula é hoje. */
+            hoje: boolean;
+            /** @example 18:30 */
+            horario: string;
+            /** @example Spinning */
+            nome: string;
+            ocupadas: number;
+            presencaFechada: boolean;
+            /** @description Nulo é "aula sem professor". */
+            professorNome: string | null;
+            reservas: components["schemas"]["ReservaDaListaDto"][];
+            /** @enum {string} */
+            substituicao: "padrao" | "substituto" | "sem_professor";
+            vagas: number;
+        };
+        DiaDaGradeDto: {
+            aulas: components["schemas"]["AulaDoDiaDto"][];
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            data: string;
+            diaDaSemana: number;
         };
         DispositivoDoAgenteDto: {
             /** Format: uuid */
@@ -4111,6 +4597,29 @@ export interface components {
             /** Format: date */
             validaAte?: string | null;
         };
+        GradeDaSemanaDto: {
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            anterior: string;
+            dias: components["schemas"]["DiaDaGradeDto"][];
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            fim: string;
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            inicio: string;
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            proxima: string;
+        };
         GraficoDaVisaoDto: {
             barras: components["schemas"]["BarraDoGraficoDto"][];
             subtitulo: string;
@@ -4247,6 +4756,18 @@ export interface components {
             destaque: string;
             /** @example CrossFit */
             texto: string;
+        };
+        KpisDasAulasDto: {
+            ativas: number;
+            coletivas: number;
+            lutas: number;
+            naFila: number;
+            /** @example CrossFit e Spinning */
+            naFilaDetalhe: string;
+            ocupacaoMedia: number | null;
+            semProfessor: number;
+            /** @example Spinning de segunda, 18h30 */
+            semProfessorDetalhe: string;
         };
         KpisDeFichasDto: {
             /** @example 2 */
@@ -4461,6 +4982,15 @@ export interface components {
             tipo: "dispositivo";
             /** Format: date-time */
             voltouEm: string | null;
+        };
+        MinhaReservaDto: {
+            /** Format: date-time */
+            confirmarAte: string | null;
+            /** Format: uuid */
+            id: string;
+            posicaoNaFila: number | null;
+            /** @enum {string} */
+            situacao: "reservada" | "aguardando_confirmacao" | "na_fila" | "cancelada" | "presente" | "falta";
         };
         ModeloDto: {
             /** @example 5 */
@@ -5134,6 +5664,15 @@ export interface components {
             identificador: string;
             senha: string;
         };
+        ProfessorDoDiaDto: {
+            /**
+             * Format: uuid
+             * @description Obrigatório com `substituto`.
+             */
+            professorId?: string;
+            /** @enum {string} */
+            tipo: "padrao" | "substituto" | "sem_professor";
+        };
         ProfissionalDto: {
             /** @enum {string} */
             cargo: "professor" | "recepcao" | "nutricionista" | "limpeza" | "manutencao" | "administrativo" | "gerente" | "outro";
@@ -5232,6 +5771,43 @@ export interface components {
             linhas: components["schemas"]["LinhaDoRelatorioDto"][];
             /** @example 3 */
             semContrato: number;
+        };
+        ReservaDaListaDto: {
+            /** Format: uuid */
+            alunoId: string;
+            /** @example Pedro Almeida */
+            alunoNome: string;
+            /** Format: date-time */
+            confirmarAte: string | null;
+            /** Format: uuid */
+            id: string;
+            posicaoNaFila: number | null;
+            /** @enum {string} */
+            situacao: "reservada" | "aguardando_confirmacao" | "na_fila" | "cancelada" | "presente" | "falta";
+        };
+        ReservaDoAppDto: {
+            /** Format: uuid */
+            aulaId: string;
+            /** Format: date-time */
+            confirmarAte: string | null;
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            data: string;
+            /** @example 06:30 */
+            horario: string;
+            /** Format: uuid */
+            id: string;
+            /** @example CrossFit */
+            nome: string;
+            posicaoNaFila: number | null;
+            /** @enum {string} */
+            situacao: "reservada" | "aguardando_confirmacao" | "na_fila" | "cancelada" | "presente" | "falta";
+        };
+        ReservarParaAlunoDto: {
+            /** Format: uuid */
+            alunoId: string;
         };
         RespostaDeComandoDto: {
             erro?: string | null;
@@ -7246,6 +7822,167 @@ export interface operations {
             };
         };
     };
+    aulasDoDiaNoApp: {
+        parameters: {
+            query?: {
+                /** @description Padrão: hoje. */
+                data?: string;
+                modalidade?: "coletiva" | "luta";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AulasDoAppDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    minhasReservasDeAula: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservaDoAppDto"][];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cancelarReservaNoApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancelamentoDeReservaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    confirmarVagaDeAula: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MinhaReservaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description O prazo acabou ou não há vaga chamada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    reservarAulaNoApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                data: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MinhaReservaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Reserva recusada; `motivo` diz por quê. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listarMeusAvisos: {
         parameters: {
             query?: {
@@ -7983,6 +8720,506 @@ export interface operations {
             };
             /** @description Exige a permissão permissoes:ver. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    aulasCadastradas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AulasCadastradasDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão aulas:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cadastrarAula: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DadosDaAulaDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AulaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão aulas:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    configuracaoDasAulas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfiguracaoDeAulasDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão aulas:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    salvarConfiguracaoDasAulas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfiguracaoDeAulasDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfiguracaoDeAulasDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão aulas:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    gradeDeAulas: {
+        parameters: {
+            query?: {
+                /** @description Qualquer dia da semana pedida. */
+                semana?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeDaSemanaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão aulas:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    aulasDeHoje: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AulasDeHojeDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão aulas:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cancelarReservaPelaRecepcao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão aulas:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    marcarPresencaNaAula: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão aulas:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Reserva cancelada, outro dia ou fila com a aula lotada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    editarAula: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DadosDaAulaDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AulaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão aulas:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Menos vagas do que as reservas já feitas. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    excluirAula: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão aulas:excluir. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    detalheDaAulaNoDia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                data: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetalheDaOcorrenciaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão aulas:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    definirProfessorDoDia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                data: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfessorDoDiaDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão aulas:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    reservarAulaParaAluno: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                data: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReservarParaAlunoDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MinhaReservaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão aulas:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Reserva recusada; `motivo` diz por quê. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
