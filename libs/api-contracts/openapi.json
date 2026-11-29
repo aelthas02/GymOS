@@ -1417,6 +1417,128 @@
         ],
         "type": "object"
       },
+      "CarrinhoDto": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemDoCarrinhoDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "itens"
+        ],
+        "type": "object"
+      },
+      "CategoriaComContagemDto": {
+        "properties": {
+          "ativa": {
+            "type": "boolean"
+          },
+          "cor": {
+            "enum": [
+              "verde",
+              "azul",
+              "laranja",
+              "roxo",
+              "amarelo"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "posicao": {
+            "type": "number"
+          },
+          "produtos": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "cor",
+          "posicao",
+          "ativa",
+          "produtos"
+        ],
+        "type": "object"
+      },
+      "CategoriaDaVitrineDto": {
+        "properties": {
+          "cor": {
+            "enum": [
+              "verde",
+              "azul",
+              "laranja",
+              "roxo",
+              "amarelo"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "produtos": {
+            "items": {
+              "$ref": "#/components/schemas/ProdutoDaVitrineDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "cor",
+          "produtos"
+        ],
+        "type": "object"
+      },
+      "CategoriaDto": {
+        "properties": {
+          "ativa": {
+            "type": "boolean"
+          },
+          "cor": {
+            "enum": [
+              "verde",
+              "azul",
+              "laranja",
+              "roxo",
+              "amarelo"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "posicao": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "cor",
+          "posicao",
+          "ativa"
+        ],
+        "type": "object"
+      },
       "CertificadoA1Dto": {
         "properties": {
           "arquivoBase64": {
@@ -1878,6 +2000,36 @@
         ],
         "type": "object"
       },
+      "CompraDto": {
+        "properties": {
+          "entrega": {
+            "enum": [
+              "retirada",
+              "entrega"
+            ],
+            "type": "string"
+          },
+          "forma": {
+            "enum": [
+              "pix",
+              "balcao"
+            ],
+            "type": "string"
+          },
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemDoCarrinhoDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "itens",
+          "entrega",
+          "forma"
+        ],
+        "type": "object"
+      },
       "ComunicadoDto": {
         "properties": {
           "alunoIds": {
@@ -1957,6 +2109,93 @@
           "contaNome",
           "expiraEm",
           "conectadoEm"
+        ],
+        "type": "object"
+      },
+      "ConfiguracaoDaLojaDto": {
+        "properties": {
+          "avisarEstoqueBaixo": {
+            "type": "boolean"
+          },
+          "bloquearVendaSemEstoque": {
+            "type": "boolean"
+          },
+          "cartao": {
+            "type": "boolean"
+          },
+          "cartaoParcelasMax": {
+            "maximum": 12,
+            "minimum": 1,
+            "type": "number"
+          },
+          "cupomPrimeiraCompra": {
+            "type": "boolean"
+          },
+          "cupomPrimeiraCompraPontosBase": {
+            "maximum": 9000,
+            "minimum": 0,
+            "type": "number"
+          },
+          "descontoPlanoAnualPontosBase": {
+            "description": "1000 são 10%.",
+            "maximum": 9000,
+            "minimum": 0,
+            "type": "number"
+          },
+          "emitirNfce": {
+            "type": "boolean"
+          },
+          "entregaNaAcademia": {
+            "type": "boolean"
+          },
+          "estoqueMinimoPadrao": {
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "number"
+          },
+          "mostrarSemEstoque": {
+            "type": "boolean"
+          },
+          "ordenacaoDaVitrine": {
+            "enum": [
+              "mais_vendidos",
+              "nome",
+              "menor_preco"
+            ],
+            "type": "string"
+          },
+          "pagarNoBalcao": {
+            "type": "boolean"
+          },
+          "pix": {
+            "type": "boolean"
+          },
+          "prazoDeRetiradaDias": {
+            "maximum": 60,
+            "minimum": 1,
+            "type": "number"
+          },
+          "retiradaNoBalcao": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "pix",
+          "cartao",
+          "cartaoParcelasMax",
+          "pagarNoBalcao",
+          "descontoPlanoAnualPontosBase",
+          "cupomPrimeiraCompra",
+          "cupomPrimeiraCompraPontosBase",
+          "estoqueMinimoPadrao",
+          "avisarEstoqueBaixo",
+          "bloquearVendaSemEstoque",
+          "retiradaNoBalcao",
+          "entregaNaAcademia",
+          "prazoDeRetiradaDias",
+          "ordenacaoDaVitrine",
+          "mostrarSemEstoque",
+          "emitirNfce"
         ],
         "type": "object"
       },
@@ -2541,6 +2780,50 @@
         },
         "type": "object"
       },
+      "CotacaoDto": {
+        "properties": {
+          "desconto": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DescontoDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "descontoCentavos": {
+            "type": "number"
+          },
+          "formas": {
+            "$ref": "#/components/schemas/FormasAceitasDto"
+          },
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemCotadoDto"
+            },
+            "type": "array"
+          },
+          "podeFinalizar": {
+            "type": "boolean"
+          },
+          "subtotalCentavos": {
+            "type": "number"
+          },
+          "totalCentavos": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "itens",
+          "subtotalCentavos",
+          "descontoCentavos",
+          "totalCentavos",
+          "desconto",
+          "formas",
+          "podeFinalizar"
+        ],
+        "type": "object"
+      },
       "CredencialDoAgenteDto": {
         "properties": {
           "agenteId": {
@@ -2702,6 +2985,41 @@
           "listaDeEspera",
           "notificar",
           "notificarMinutosAntes"
+        ],
+        "type": "object"
+      },
+      "DadosDaCategoriaDto": {
+        "properties": {
+          "ativa": {
+            "type": "boolean"
+          },
+          "cor": {
+            "enum": [
+              "verde",
+              "azul",
+              "laranja",
+              "roxo",
+              "amarelo"
+            ],
+            "type": "string"
+          },
+          "nome": {
+            "example": "Suplementos",
+            "maxLength": 60,
+            "type": "string"
+          },
+          "posicao": {
+            "description": "Posição na vitrine.",
+            "example": 1,
+            "minimum": 1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "nome",
+          "cor",
+          "posicao",
+          "ativa"
         ],
         "type": "object"
       },
@@ -3067,6 +3385,25 @@
         ],
         "type": "object"
       },
+      "DescontoDto": {
+        "properties": {
+          "pontosBase": {
+            "type": "number"
+          },
+          "tipo": {
+            "enum": [
+              "plano_anual",
+              "primeira_compra"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "tipo",
+          "pontosBase"
+        ],
+        "type": "object"
+      },
       "DespesaPorCategoriaDto": {
         "properties": {
           "categoria": {
@@ -3428,6 +3765,78 @@
         ],
         "type": "object"
       },
+      "EdicaoDoProdutoDto": {
+        "properties": {
+          "apareceNoApp": {
+            "type": "boolean"
+          },
+          "ativo": {
+            "type": "boolean"
+          },
+          "avisarEstoqueBaixo": {
+            "type": "boolean"
+          },
+          "categoriaId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "custoCentavos": {
+            "example": 8200,
+            "type": "number"
+          },
+          "descricao": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "estoque": {
+            "example": 24,
+            "minimum": 0,
+            "type": "number"
+          },
+          "estoqueAnterior": {
+            "description": "O estoque que a tela mostrava. Se `estoque` for diferente, o ajuste só vale se ele não mudou (senão 409).",
+            "type": "number"
+          },
+          "estoqueMinimo": {
+            "type": "number"
+          },
+          "fotoChave": {
+            "description": "Chave do upload na pasta `loja`.",
+            "nullable": true,
+            "type": "string"
+          },
+          "nome": {
+            "example": "Whey protein 900 g",
+            "maxLength": 120,
+            "type": "string"
+          },
+          "precoCentavos": {
+            "example": 12900,
+            "type": "number"
+          },
+          "sku": {
+            "example": "WH-900",
+            "maxLength": 40,
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "categoriaId",
+          "sku",
+          "precoCentavos",
+          "custoCentavos",
+          "estoque",
+          "descricao",
+          "fotoChave",
+          "apareceNoApp",
+          "avisarEstoqueBaixo",
+          "ativo",
+          "estoqueMinimo",
+          "estoqueAnterior"
+        ],
+        "type": "object"
+      },
       "EmissorDto": {
         "properties": {
           "conectado": {
@@ -3563,6 +3972,21 @@
           "email",
           "senha"
         ],
+        "type": "object"
+      },
+      "EntregaDoPedidoDto": {
+        "properties": {
+          "formaDoPagamento": {
+            "description": "Obrigatória no pedido pago no balcão.",
+            "enum": [
+              "dinheiro",
+              "pix",
+              "cartao_credito",
+              "cartao_debito"
+            ],
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "EnviarCobrancaDto": {
@@ -3714,6 +4138,49 @@
           "dispositivoId",
           "importacao",
           "concluido"
+        ],
+        "type": "object"
+      },
+      "EstoqueBaixoDto": {
+        "properties": {
+          "produtos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "quantidade": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "quantidade",
+          "produtos"
+        ],
+        "type": "object"
+      },
+      "EstoqueDoProdutoDto": {
+        "properties": {
+          "estoque": {
+            "type": "number"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "percentual": {
+            "description": "Largura da barra, de 0 a 100.",
+            "type": "number"
+          },
+          "produtoId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "produtoId",
+          "nome",
+          "estoque",
+          "percentual"
         ],
         "type": "object"
       },
@@ -4282,6 +4749,41 @@
         },
         "required": [
           "forma"
+        ],
+        "type": "object"
+      },
+      "FormasAceitasDto": {
+        "properties": {
+          "cartao": {
+            "type": "boolean"
+          },
+          "cartaoParcelasMax": {
+            "type": "number"
+          },
+          "entregaNaAcademia": {
+            "type": "boolean"
+          },
+          "pagarNoBalcao": {
+            "type": "boolean"
+          },
+          "pix": {
+            "type": "boolean"
+          },
+          "prazoDeRetiradaDias": {
+            "type": "number"
+          },
+          "retiradaNoBalcao": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "pix",
+          "cartao",
+          "cartaoParcelasMax",
+          "pagarNoBalcao",
+          "retiradaNoBalcao",
+          "entregaNaAcademia",
+          "prazoDeRetiradaDias"
         ],
         "type": "object"
       },
@@ -4902,6 +5404,42 @@
         ],
         "type": "object"
       },
+      "ItemCotadoDto": {
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "precoComDescontoCentavos": {
+            "type": "number"
+          },
+          "precoUnitarioCentavos": {
+            "type": "number"
+          },
+          "produtoId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "quantidade": {
+            "type": "number"
+          },
+          "temEstoque": {
+            "type": "boolean"
+          },
+          "totalCentavos": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "produtoId",
+          "nome",
+          "quantidade",
+          "precoUnitarioCentavos",
+          "precoComDescontoCentavos",
+          "totalCentavos",
+          "temEstoque"
+        ],
+        "type": "object"
+      },
       "ItemDaListaDeAlunosDto": {
         "properties": {
           "diasDeAtraso": {
@@ -4986,6 +5524,83 @@
           "texto",
           "complemento",
           "alerta"
+        ],
+        "type": "object"
+      },
+      "ItemDoCarrinhoDto": {
+        "properties": {
+          "produtoId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "quantidade": {
+            "maximum": 99,
+            "minimum": 1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "produtoId",
+          "quantidade"
+        ],
+        "type": "object"
+      },
+      "ItemDoPedidoDto": {
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "precoComDescontoCentavos": {
+            "type": "number"
+          },
+          "precoUnitarioCentavos": {
+            "type": "number"
+          },
+          "produtoId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "quantidade": {
+            "type": "number"
+          },
+          "totalCentavos": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "produtoId",
+          "nome",
+          "quantidade",
+          "precoUnitarioCentavos",
+          "precoComDescontoCentavos",
+          "totalCentavos"
+        ],
+        "type": "object"
+      },
+      "KpisDaLojaDto": {
+        "properties": {
+          "aguardandoRetirada": {
+            "type": "number"
+          },
+          "estoqueBaixo": {
+            "$ref": "#/components/schemas/EstoqueBaixoDto"
+          },
+          "pedidosNoMes": {
+            "type": "number"
+          },
+          "ticketMedioCentavos": {
+            "type": "number"
+          },
+          "vendasNoMesCentavos": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "vendasNoMesCentavos",
+          "pedidosNoMes",
+          "aguardandoRetirada",
+          "ticketMedioCentavos",
+          "estoqueBaixo"
         ],
         "type": "object"
       },
@@ -6319,6 +6934,73 @@
         ],
         "type": "object"
       },
+      "NovoProdutoDto": {
+        "properties": {
+          "apareceNoApp": {
+            "type": "boolean"
+          },
+          "ativo": {
+            "type": "boolean"
+          },
+          "avisarEstoqueBaixo": {
+            "type": "boolean"
+          },
+          "categoriaId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "custoCentavos": {
+            "example": 8200,
+            "type": "number"
+          },
+          "descricao": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "estoque": {
+            "example": 24,
+            "minimum": 0,
+            "type": "number"
+          },
+          "estoqueMinimo": {
+            "description": "Sem valor, o padrão da loja.",
+            "type": "number"
+          },
+          "fotoChave": {
+            "description": "Chave do upload na pasta `loja`.",
+            "nullable": true,
+            "type": "string"
+          },
+          "nome": {
+            "example": "Whey protein 900 g",
+            "maxLength": 120,
+            "type": "string"
+          },
+          "precoCentavos": {
+            "example": 12900,
+            "type": "number"
+          },
+          "sku": {
+            "example": "WH-900",
+            "maxLength": 40,
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "categoriaId",
+          "sku",
+          "precoCentavos",
+          "custoCentavos",
+          "estoque",
+          "descricao",
+          "fotoChave",
+          "apareceNoApp",
+          "avisarEstoqueBaixo",
+          "ativo"
+        ],
+        "type": "object"
+      },
       "NovoTipoDeAcessoDto": {
         "properties": {
           "nome": {
@@ -6781,6 +7463,49 @@
         ],
         "type": "object"
       },
+      "PaginaDePedidosDto": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/PedidoDoPainelDto"
+            },
+            "type": "array"
+          },
+          "proximoCursor": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "itens",
+          "proximoCursor"
+        ],
+        "type": "object"
+      },
+      "PaginaDeProdutosDto": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ProdutoDto"
+            },
+            "type": "array"
+          },
+          "proximoCursor": {
+            "nullable": true,
+            "type": "string"
+          },
+          "total": {
+            "description": "Produtos cadastrados na loja, sem o filtro.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "itens",
+          "proximoCursor",
+          "total"
+        ],
+        "type": "object"
+      },
       "PaginaDoCacheDto": {
         "properties": {
           "alunos": {
@@ -6991,6 +7716,270 @@
         "required": [
           "passo",
           "situacao"
+        ],
+        "type": "object"
+      },
+      "PedidoDoPainelDto": {
+        "properties": {
+          "alunoNome": {
+            "type": "string"
+          },
+          "canceladoEm": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "criadoEm": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "desconto": {
+            "enum": [
+              "plano_anual",
+              "primeira_compra"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "descontoCentavos": {
+            "type": "number"
+          },
+          "entrega": {
+            "enum": [
+              "retirada",
+              "entrega"
+            ],
+            "type": "string"
+          },
+          "entregueEm": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "forma": {
+            "enum": [
+              "pix",
+              "balcao"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemDoPedidoDto"
+            },
+            "type": "array"
+          },
+          "motivoDoCancelamento": {
+            "enum": [
+              "reserva_expirada",
+              "sem_estoque",
+              "retirada_vencida",
+              "pela_equipe",
+              "estornado",
+              "exclusao_do_titular"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "nota": {
+            "enum": [
+              "aguardando_pagamento",
+              "pendente",
+              "processando",
+              "emitida",
+              "rejeitada",
+              "cancelada",
+              "sem_nota"
+            ],
+            "type": "string"
+          },
+          "numero": {
+            "example": 1042,
+            "type": "number"
+          },
+          "pago": {
+            "description": "Já foi pago (pelo PIX ou no balcão).",
+            "type": "boolean"
+          },
+          "pagoEm": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "resumo": {
+            "description": "\"Creatina 300 g + Coqueteleira\".",
+            "type": "string"
+          },
+          "retirarAte": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "situacao": {
+            "enum": [
+              "pagamento_pendente",
+              "aguardando_retirada",
+              "entregue",
+              "cancelado"
+            ],
+            "type": "string"
+          },
+          "subtotalCentavos": {
+            "type": "number"
+          },
+          "totalCentavos": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "numero",
+          "itens",
+          "subtotalCentavos",
+          "descontoCentavos",
+          "totalCentavos",
+          "desconto",
+          "entrega",
+          "forma",
+          "situacao",
+          "motivoDoCancelamento",
+          "criadoEm",
+          "pagoEm",
+          "retirarAte",
+          "entregueEm",
+          "canceladoEm",
+          "alunoNome",
+          "resumo",
+          "pago",
+          "nota"
+        ],
+        "type": "object"
+      },
+      "PedidoNoAppDto": {
+        "properties": {
+          "canceladoEm": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "criadoEm": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "desconto": {
+            "enum": [
+              "plano_anual",
+              "primeira_compra"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "descontoCentavos": {
+            "type": "number"
+          },
+          "entrega": {
+            "enum": [
+              "retirada",
+              "entrega"
+            ],
+            "type": "string"
+          },
+          "entregueEm": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "forma": {
+            "enum": [
+              "pix",
+              "balcao"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemDoPedidoDto"
+            },
+            "type": "array"
+          },
+          "motivoDoCancelamento": {
+            "enum": [
+              "reserva_expirada",
+              "sem_estoque",
+              "retirada_vencida",
+              "pela_equipe",
+              "estornado",
+              "exclusao_do_titular"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "numero": {
+            "example": 1042,
+            "type": "number"
+          },
+          "pagoEm": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "pix": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PixDoPedidoDto"
+              }
+            ],
+            "description": "Só enquanto dá para pagar.",
+            "nullable": true,
+            "type": "object"
+          },
+          "retirarAte": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "situacao": {
+            "enum": [
+              "pagamento_pendente",
+              "aguardando_retirada",
+              "entregue",
+              "cancelado"
+            ],
+            "type": "string"
+          },
+          "subtotalCentavos": {
+            "type": "number"
+          },
+          "totalCentavos": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "numero",
+          "itens",
+          "subtotalCentavos",
+          "descontoCentavos",
+          "totalCentavos",
+          "desconto",
+          "entrega",
+          "forma",
+          "situacao",
+          "motivoDoCancelamento",
+          "criadoEm",
+          "pagoEm",
+          "retirarAte",
+          "entregueEm",
+          "canceladoEm",
+          "pix"
         ],
         "type": "object"
       },
@@ -7269,6 +8258,26 @@
         },
         "required": [
           "permissoes"
+        ],
+        "type": "object"
+      },
+      "PixDoPedidoDto": {
+        "properties": {
+          "copiaECola": {
+            "type": "string"
+          },
+          "expiraEm": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "qrCode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "copiaECola",
+          "qrCode",
+          "expiraEm"
         ],
         "type": "object"
       },
@@ -7657,6 +8666,145 @@
           "identificador",
           "codigo",
           "senha"
+        ],
+        "type": "object"
+      },
+      "ProdutoDaVitrineDto": {
+        "properties": {
+          "categoriaId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "descricao": {
+            "type": "string"
+          },
+          "disponivel": {
+            "type": "boolean"
+          },
+          "fotoUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "precoCentavos": {
+            "type": "number"
+          },
+          "precoComDescontoCentavos": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "categoriaId",
+          "nome",
+          "descricao",
+          "precoCentavos",
+          "precoComDescontoCentavos",
+          "disponivel",
+          "fotoUrl"
+        ],
+        "type": "object"
+      },
+      "ProdutoDto": {
+        "properties": {
+          "apareceNoApp": {
+            "type": "boolean"
+          },
+          "ativo": {
+            "type": "boolean"
+          },
+          "avisarEstoqueBaixo": {
+            "type": "boolean"
+          },
+          "categoriaId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "categoriaNome": {
+            "type": "string"
+          },
+          "cor": {
+            "description": "Cor da categoria.",
+            "enum": [
+              "verde",
+              "azul",
+              "laranja",
+              "roxo",
+              "amarelo"
+            ],
+            "type": "string"
+          },
+          "custoCentavos": {
+            "type": "number"
+          },
+          "descricao": {
+            "type": "string"
+          },
+          "estoque": {
+            "type": "number"
+          },
+          "estoqueMinimo": {
+            "type": "number"
+          },
+          "fotoChave": {
+            "nullable": true,
+            "type": "string"
+          },
+          "fotoUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "precoCentavos": {
+            "type": "number"
+          },
+          "reservado": {
+            "type": "number"
+          },
+          "situacao": {
+            "enum": [
+              "ativo",
+              "estoque_baixo",
+              "sem_estoque",
+              "inativo"
+            ],
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "categoriaId",
+          "categoriaNome",
+          "cor",
+          "sku",
+          "precoCentavos",
+          "custoCentavos",
+          "estoque",
+          "reservado",
+          "estoqueMinimo",
+          "descricao",
+          "fotoChave",
+          "fotoUrl",
+          "apareceNoApp",
+          "avisarEstoqueBaixo",
+          "ativo",
+          "situacao"
         ],
         "type": "object"
       },
@@ -8336,6 +9484,24 @@
           "situacao",
           "validaAte",
           "exercicios"
+        ],
+        "type": "object"
+      },
+      "ResumoDaLojaDto": {
+        "properties": {
+          "estoque": {
+            "items": {
+              "$ref": "#/components/schemas/EstoqueDoProdutoDto"
+            },
+            "type": "array"
+          },
+          "kpis": {
+            "$ref": "#/components/schemas/KpisDaLojaDto"
+          }
+        },
+        "required": [
+          "kpis",
+          "estoque"
         ],
         "type": "object"
       },
@@ -9033,6 +10199,34 @@
           "indicadores",
           "grafico",
           "tabela"
+        ],
+        "type": "object"
+      },
+      "VitrineDto": {
+        "properties": {
+          "categorias": {
+            "items": {
+              "$ref": "#/components/schemas/CategoriaDaVitrineDto"
+            },
+            "type": "array"
+          },
+          "desconto": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DescontoDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "formas": {
+            "$ref": "#/components/schemas/FormasAceitasDto"
+          }
+        },
+        "required": [
+          "categorias",
+          "desconto",
+          "formas"
         ],
         "type": "object"
       }
@@ -11619,6 +12813,162 @@
         "summary": "\"Renovar com 1 toque\" do app.",
         "tags": [
           "app"
+        ]
+      }
+    },
+    "/api/app/loja/pedidos": {
+      "get": {
+        "operationId": "meusPedidosDaLoja",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PedidoNoAppDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Os pedidos do aluno.",
+        "tags": [
+          "loja"
+        ]
+      },
+      "post": {
+        "operationId": "finalizarCompraNaLoja",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompraDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoNoAppDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "409": {
+            "description": "Compra recusada; `motivo` diz por quê (ex.: `sem_estoque`)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reserva o estoque e gera o PIX (a reserva vale 15 min).",
+        "tags": [
+          "loja"
+        ]
+      }
+    },
+    "/api/app/loja/pedidos/{id}": {
+      "get": {
+        "operationId": "meuPedidoDaLoja",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoNoAppDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Um pedido do aluno.",
+        "tags": [
+          "loja"
+        ]
+      }
+    },
+    "/api/app/loja/vitrine": {
+      "get": {
+        "operationId": "vitrineDaLoja",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "categoriaId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VitrineDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Produtos por categoria, com o preço do aluno e as formas aceitas.",
+        "tags": [
+          "loja"
         ]
       }
     },
@@ -15811,6 +17161,790 @@
         "summary": "Recebe o código do fluxo oficial e guarda o token (cifrado) da conta.",
         "tags": [
           "integracoes"
+        ]
+      }
+    },
+    "/api/loja/carrinho/cotacao": {
+      "post": {
+        "operationId": "cotarCarrinhoDaLoja",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CarrinhoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CotacaoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "409": {
+            "description": "Produto indisponível."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Itens, descontos e total do carrinho; o app só exibe.",
+        "tags": [
+          "loja"
+        ]
+      }
+    },
+    "/api/loja/categorias": {
+      "get": {
+        "operationId": "categoriasDaLoja",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CategoriaComContagemDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão loja:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Categorias na ordem da vitrine, com a contagem de produtos (LojaCategorias).",
+        "tags": [
+          "loja"
+        ]
+      },
+      "post": {
+        "operationId": "criarCategoriaDaLoja",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosDaCategoriaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão loja:editar."
+          },
+          "409": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Nova categoria.",
+        "tags": [
+          "loja"
+        ]
+      }
+    },
+    "/api/loja/categorias/{id}": {
+      "delete": {
+        "operationId": "excluirCategoriaDaLoja",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Obrigatória quando a categoria tem produtos: para onde eles vão.",
+            "in": "query",
+            "name": "destinoId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão loja:excluir."
+          },
+          "409": {
+            "description": "Tem produtos e não veio `destinoId`; `produtos` diz quantos."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Exclui a categoria; com produtos, exige o destino deles.",
+        "tags": [
+          "loja"
+        ]
+      },
+      "put": {
+        "operationId": "editarCategoriaDaLoja",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosDaCategoriaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão loja:editar."
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Edita a categoria.",
+        "tags": [
+          "loja"
+        ]
+      }
+    },
+    "/api/loja/configuracoes": {
+      "get": {
+        "operationId": "configuracaoDaLoja",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfiguracaoDaLojaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão loja:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Regras da loja (LojaConfig).",
+        "tags": [
+          "loja"
+        ]
+      },
+      "put": {
+        "operationId": "salvarConfiguracaoDaLoja",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfiguracaoDaLojaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfiguracaoDaLojaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão loja:editar."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Salva as regras da loja.",
+        "tags": [
+          "loja"
+        ]
+      }
+    },
+    "/api/loja/pedidos": {
+      "get": {
+        "operationId": "pedidosDaLoja",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaDePedidosDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão loja:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Pedidos, os mais recentes primeiro.",
+        "tags": [
+          "loja"
+        ]
+      }
+    },
+    "/api/loja/pedidos/exportacao": {
+      "get": {
+        "operationId": "exportarVendasDaLoja",
+        "parameters": [
+          {
+            "description": "Sem valor, o mês atual.",
+            "in": "query",
+            "name": "mes",
+            "required": false,
+            "schema": {
+              "example": "2026-11",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Arquivo CSV (UTF-8 com BOM, separador `;`)."
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão loja:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "CSV das vendas do mês.",
+        "tags": [
+          "loja"
+        ]
+      }
+    },
+    "/api/loja/pedidos/resumo": {
+      "get": {
+        "operationId": "resumoDaLoja",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumoDaLojaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão loja:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "KPIs do mês e o estoque dos produtos que estão acabando (LojaPedidos).",
+        "tags": [
+          "loja"
+        ]
+      }
+    },
+    "/api/loja/pedidos/{id}": {
+      "get": {
+        "operationId": "pedidoDaLoja",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoDoPainelDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão loja:ver."
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "O pedido aberto no painel.",
+        "tags": [
+          "loja"
+        ]
+      }
+    },
+    "/api/loja/pedidos/{id}/cancelamento": {
+      "post": {
+        "operationId": "cancelarPedidoDaLoja",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoDoPainelDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão loja:excluir."
+          },
+          "409": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancela o pedido, devolve o estoque e estorna o que foi pago.",
+        "tags": [
+          "loja"
+        ]
+      }
+    },
+    "/api/loja/pedidos/{id}/entrega": {
+      "post": {
+        "operationId": "entregarPedidoDaLoja",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntregaDoPedidoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoDoPainelDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão loja:criar."
+          },
+          "409": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Marca como entregue; o pedido do balcão registra o pagamento aqui.",
+        "tags": [
+          "loja"
+        ]
+      }
+    },
+    "/api/loja/produtos": {
+      "get": {
+        "operationId": "produtosDaLoja",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Parte do nome ou do código.",
+            "in": "query",
+            "name": "busca",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "categoriaId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaDeProdutosDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão loja:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Produtos por cursor, com busca e filtro por categoria (LojaProdutos).",
+        "tags": [
+          "loja"
+        ]
+      },
+      "post": {
+        "operationId": "criarProdutoDaLoja",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoProdutoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProdutoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão loja:editar."
+          },
+          "409": {
+            "description": "Código (SKU) repetido."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Novo produto.",
+        "tags": [
+          "loja"
+        ]
+      }
+    },
+    "/api/loja/produtos/{id}": {
+      "get": {
+        "operationId": "produtoDaLoja",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProdutoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão loja:ver."
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Um produto.",
+        "tags": [
+          "loja"
+        ]
+      },
+      "put": {
+        "operationId": "editarProdutoDaLoja",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EdicaoDoProdutoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProdutoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão loja:editar."
+          },
+          "409": {
+            "description": "SKU repetido ou o estoque mudou durante a edição."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Edita o produto; mudar o estoque registra um ajuste.",
+        "tags": [
+          "loja"
         ]
       }
     },

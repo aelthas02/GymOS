@@ -57,6 +57,15 @@ export interface NovaFormaDePagamento {
   finalDoCartao?: string | null;
 }
 
+/** Cobrança sem parcela (ex.: pedido da Loja). */
+export interface CobrancaAvulsa {
+  alunoId: string;
+  origem: Exclude<Origem, 'mensalidade'>;
+  forma: FormaDeCobranca;
+  valorCentavos: number;
+  descricao: string;
+}
+
 export type ResultadoDoProvedor = 'processado' | 'recurso-nao-encontrado';
 
 /** A cobrança e, quando ela foi mandada ao aluno, o que a Mensageria respondeu. */
@@ -173,6 +182,60 @@ export class Pagamentos {
     return { enviadas, semPendencia };
   }
 
+  /** Cria no provedor uma cobrança que não é de parcela; o webhook confirma com a origem dela. */
+  async criarCobrancaAvulsa(pedido: CobrancaAvulsa): Promise<Cobranca> {
+    const hoje = this.relogio.hojeEm(FUSO_PADRAO);
+    const id = randomUUID();
+    const noProvedor = await this.gateway.criarCobranca({
+      referencia: id,
+      forma: pedido.forma,
+      valorCentavos: pedido.valorCentavos,
+      vencimento: hoje,
+      descricao: pedido.descricao,
+      tokenDoCartao: null,
+    });
+    const cobranca = await this.cobrancas.criar({
+      id,
+      parcelaId: null,
+      alunoId: pedido.alunoId,
+      forma: pedido.forma,
+      valorCentavos: pedido.valorCentavos,
+      vencimento: hoje,
+      provedor: this.gateway.provedor,
+      idExterno: noProvedor.idExterno,
+      situacao: 'pendente',
+      dados: noProvedor.dados,
+      origem: pedido.origem,
+    });
+    await this.referencias.registrar(this.gateway.provedor, noProvedor.idExterno, cobranca.id);
+    await this.publicador.publicar({
+      tipo: 'CobrancaCriada',
+      payload: {
+        cobrancaId: cobranca.id,
+        alunoId: pedido.alunoId,
+        contratoId: null,
+        parcelaId: null,
+        forma: pedido.forma,
+        valorEmCentavos: cobranca.valorCentavos,
+        vencimento: hoje,
+      },
+    });
+    return cobranca;
+  }
+
+  cobranca(id: string): Promise<Cobranca | null> {
+    return this.cobrancas.porId(id);
+  }
+
+  /** Cancela a cobrança que ainda está pendente (o que ela cobrava deixou de existir). */
+  async cancelarCobranca(id: string): Promise<void> {
+    const cobranca = await this.cobrancas.porId(id);
+    if (cobranca?.situacao === 'pendente') {
+      await this.gateway.cancelar(cobranca.idExterno);
+      await this.cobrancas.atualizarSituacao(cobranca.id, 'cancelada');
+    }
+  }
+
   /** Variável `{link}` das mensagens de cobrança (T13d): link da parcela a receber mais antiga. */
   async linkDoAluno(alunoId: string): Promise<string | null> {
     const parcela = (await this.parcelas.doAluno(alunoId)).find((candidata) =>
@@ -233,6 +296,7 @@ export class Pagamentos {
       idExterno: noProvedor.idExterno,
       situacao: 'pendente',
       dados: noProvedor.dados,
+      origem: 'mensalidade',
     });
     await this.referencias.registrar(this.gateway.provedor, noProvedor.idExterno, cobranca.id);
     await this.publicador.publicar({
@@ -352,7 +416,7 @@ export class Pagamentos {
         taxaCentavos: evento.taxaCentavos,
         forma: evento.forma,
         canal: 'provedor',
-        origem: 'mensalidade',
+        origem: cobranca.origem,
         provedor,
         idEventoExterno: evento.idEvento,
         confirmadoEm: evento.ocorridoEm,
@@ -436,9 +500,12 @@ export class Pagamentos {
 
   // ---------- Estornos ----------
 
-  /** Estorno total (sem valor) ou parcial; o do provedor passa por ele, o do balcão é devolução. */
+  /**
+   * Estorno total (sem valor) ou parcial; o do provedor passa por ele, o do balcão é devolução. Sem
+   * `executor` é o estorno automático do sistema, que não entra no log de atividades da equipe.
+   */
   async estornar(
-    executor: Executor,
+    executor: Executor | null,
     pagamentoId: string,
     motivo: string,
     valorCentavos?: number,
@@ -463,6 +530,10 @@ export class Pagamentos {
       idEventoExterno: idEvento,
       estornadoEm: this.relogio.agora(),
     });
+    if (!executor) {
+      this.logger.log({ pagamentoId, motivo }, 'Estorno automático');
+      return estornado;
+    }
     const nome = pagamento.alunoId
       ? ((await this.alunos.nomes([pagamento.alunoId])).get(pagamento.alunoId) ?? 'aluno')
       : 'aluno';

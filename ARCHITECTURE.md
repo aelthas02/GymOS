@@ -367,6 +367,14 @@ Quem grava cada ação do `Log.html` (o dono chama `registrarAtividade` no caso 
 | `reservou-aula-para-aluno`        | Reservou aula para aluno        | Aulas         | não      | reserva pela recepção (T28)                   |
 | `marcou-presenca-em-aula`         | Marcou presença em aula         | Aulas         | não      | presença pela equipe (T28)                    |
 | `alterou-regras-das-aulas`        | Alterou regras das aulas        | Aulas         | não      | regras de Aulas (T28)                         |
+| `cadastrou-produto`               | Cadastrou produto               | Loja          | não      | novo produto (T29)                            |
+| `editou-produto`                  | Editou produto                  | Loja          | não      | editar produto e ajustar estoque (T29)        |
+| `cadastrou-categoria-da-loja`     | Cadastrou categoria             | Loja          | não      | nova categoria (T29)                          |
+| `editou-categoria-da-loja`        | Editou categoria                | Loja          | não      | editar categoria (T29)                        |
+| `excluiu-categoria-da-loja`       | Excluiu categoria               | Loja          | sim      | excluir categoria (T29)                       |
+| `entregou-pedido`                 | Entregou pedido                 | Loja          | não      | entrega no balcão (T29)                       |
+| `cancelou-pedido`                 | Cancelou pedido                 | Loja          | sim      | cancelar pedido pela equipe (T29)             |
+| `alterou-regras-da-loja`          | Alterou regras da loja          | Loja          | não      | regras da Loja (T29)                          |
 | `tentativa-negada`                | Tentativa negada                | da permissão  | sim      | gancho `aoNegarPermissao` (T13b)              |
 
 ### Alunos, planos e contratos
@@ -566,6 +574,43 @@ AcessoRegistrado (entrada liberada, de 60 min antes até o fechamento) ─▶ pr
   `editar`). A busca de aluno do painel usa `GET /alunos` (`alunos:ver`).
 - **LGPD**: o provedor `aulas` exporta reservas, presenças e bloqueios; a exclusão apaga tudo (sem guarda legal) e chama a fila.
 - **Seed** `aulas`: liga o módulo na Ritmo (o plano base não o traz) e cria a grade de `AulasCadastradas.html`.
+
+### Loja
+
+`modules/loja` (T29), módulo extra atrás da flag `loja` (`@RequireModule`, rota do painel e menu somem). Regras puras em
+`domain/` (`catalogo`, `cotacao`, `pedido`, `configuracao`); casos de uso em `CatalogoDaLoja`, `VendasDaLoja` (app) e `PedidosDaLoja`.
+
+```
+checkout ─ cota de novo ─ reserva (UPDATE condicional por produto, em ordem) ─ cobrança PIX origem loja ─▶ pagamento_pendente (15 min)
+PagamentoConfirmado (loja) ─▶ reserva vira baixa ─▶ aguardando_retirada ─▶ aviso "pronto para retirada" ─ equipe ─▶ entregue
+reserva vencida ─▶ cancelado, estoque volta · PIX pago depois ─▶ atende se houver estoque, senão estorno automático
+prazo de retirada vencido ou cancelamento ─▶ estoque volta, estorno (T19) ─▶ PagamentoEstornado ─▶ T20 cancela a NFC-e
+```
+
+- **Estoque**: `estoque` (prateleira) e `reservado` só mudam por instruções atômicas com a condição no `WHERE`
+  (`estoque - reservado >= q`): com uma unidade e dois checkouts juntos, o segundo espera a linha e é recusado
+  (`motivo: sem_estoque`). Toda transição trava o pedido (`FOR UPDATE`) e depois os produtos, em ordem de id. Cada mudança
+  na prateleira vira `movimento_de_estoque`. O ajuste manual só grava se o estoque ainda for o que a tela mostrava (409).
+- **Preço**: só o servidor cota. Desconto em pontos-base **por item** (`aplicarAliquota` sobre o unitário, vezes a
+  quantidade). Plano anual (contrato ativo ou em tolerância de 12 meses ou mais) e cupom de primeira compra não se somam:
+  vale o maior. O percentual do cupom (padrão 500) está nas regras, sem campo na tela.
+- **Cobrança**: `Pagamentos.criarCobrancaAvulsa` grava a `origem` na cobrança, e o webhook confirma o pagamento com ela.
+  `Pagamentos.estornar(null, …)` é o estorno automático (não entra no log de atividades). O checkout do app aceita PIX e
+  pagar no balcão (este registra o pagamento na entrega); cartão no app ainda não existe.
+- **NFC-e**: o T20 emite pelo evento. "Emitir nota fiscal" da Loja é uma regra registrada em `RegistroDeRegrasDeEmissao`
+  (fiscal): desligada, a nota fica pendente. Vale junto com "NFC-e na venda" dos dados fiscais.
+- **Rotina** (`RotinaDaLoja`, a cada minuto com `FILAS_PROCESSAR`, um pedido por transação): reservas e prazos vencidos.
+  Os consumidores de pagamento rodam mesmo com o módulo desligado depois da compra.
+- **Avisos** (`Notificador`): pedido pronto e cancelado ao aluno; estoque baixo (quando a saída cruza o mínimo) à gerência
+  e à recepção.
+- **Endpoints** (tag `loja`): painel `/loja/categorias`, `/loja/produtos`, `/loja/pedidos` (+ `resumo`, `exportacao`,
+  `:id/entrega`, `:id/cancelamento`) e `/loja/configuracoes`. App (T34): `GET /app/loja/vitrine`,
+  `POST /loja/carrinho/cotacao`, `POST|GET /app/loja/pedidos` e `GET /app/loja/pedidos/:id`. Compra recusada é 409 com
+  `motivo`. A foto do produto sobe por `POST /arquivos` na pasta `loja`.
+- **Permissões**: `loja:ver` (ver e exportar), `loja:criar` (entregar, o que a Recepção faz), `loja:editar` (catálogo e
+  regras), `loja:excluir` (excluir categoria e cancelar pedido, com estorno).
+- **LGPD**: guarda fiscal de 5 anos: a exclusão cancela o que não foi pago e anonimiza os pedidos.
+- **Seed** `loja`: liga o módulo na Ritmo e cria o catálogo e os pedidos das telas (pagamentos sem evento).
 
 ### Avisos e notificações
 

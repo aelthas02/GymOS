@@ -40,6 +40,7 @@ import {
   type PaginaDeNotas,
   type PedidoDeEmissao,
   RepositorioDaConfiguracaoFiscal,
+  RegistroDeRegrasDeEmissao,
   RepositorioDeNotas,
   type ResultadoNoEmissor,
   type ResumoDasNotas,
@@ -122,6 +123,7 @@ export class NotasFiscais {
     private readonly mensageria: Mensageria,
     private readonly auditoria: RegistroDeAtividade,
     private readonly relogio: Relogio,
+    private readonly regrasDeEmissao: RegistroDeRegrasDeEmissao,
   ) {}
 
   hoje(): DataCivil {
@@ -184,7 +186,11 @@ export class NotasFiscais {
     if (!nota) {
       return null;
     }
-    if (config && momentoDaEmissao(config, tipo) === 'agora') {
+    if (
+      config &&
+      momentoDaEmissao(config, tipo) === 'agora' &&
+      (await this.regrasDeEmissao.permite(origem))
+    ) {
       return this.processar(nota.id);
     }
     return nota;

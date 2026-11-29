@@ -36,6 +36,7 @@ import {
 import { Pareamento } from './application/pareamento';
 import { DispositivosModule } from './dispositivos.module';
 import { AulasModule } from '../aulas/aulas.module';
+import { LojaModule } from '../loja/loja.module';
 
 // Fluxo do T23b com o seed: pareamento (30 min, uso único, revogação), queda e volta de dispositivo,
 // cache de autorização com versão, tempo real entre duas réplicas e cadastro biométrico com consentimento.
@@ -51,6 +52,7 @@ describe('Dispositivos, pareamento e tempo real', () => {
     AcessoModule,
     DispositivosModule,
     AulasModule,
+    LojaModule,
     FiscalModule,
     FinanceiroModule,
   ];

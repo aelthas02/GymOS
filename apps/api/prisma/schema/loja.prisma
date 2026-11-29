@@ -1,0 +1,112 @@
+// Modelos do domínio loja (T29): categorias, produtos, pedidos do app, movimentos de estoque e as
+// regras. Tabelas criadas por `nx g @gymos/api:tabela`; campos na migração `campos_da_loja`. Sem FK
+// para o aluno: a exclusão do titular anonimiza o pedido (retenção fiscal).
+
+/// Categoria da vitrine. `posicao` começa em 1.
+model CategoriaDaLoja {
+  id       String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId String   @map("tenant_id") @db.Uuid
+  criadoEm DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  nome     String
+  cor      String
+  posicao  Int
+  ativa    Boolean
+
+  @@unique([tenantId, nome])
+  @@index([tenantId])
+  @@map("categoria_da_loja")
+}
+
+/// `estoque` é o que está na prateleira; `reservado`, o que pedidos ainda sem baixa seguram. Os dois só
+/// mudam por instruções atômicas.
+model ProdutoDaLoja {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId           String   @map("tenant_id") @db.Uuid
+  criadoEm           DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  nome               String
+  categoriaId        String   @map("categoria_id") @db.Uuid
+  sku                String
+  precoCentavos      Int      @map("preco_centavos")
+  custoCentavos      Int      @map("custo_centavos")
+  estoque            Int
+  reservado          Int      @default(0)
+  estoqueMinimo      Int      @map("estoque_minimo")
+  descricao          String
+  fotoChave          String?  @map("foto_chave")
+  apareceNoApp       Boolean  @map("aparece_no_app")
+  avisarEstoqueBaixo Boolean  @map("avisar_estoque_baixo")
+  ativo              Boolean
+
+  @@unique([tenantId, sku])
+  @@index([tenantId])
+  @@index([tenantId, categoriaId])
+  @@map("produto_da_loja")
+}
+
+/// Cada mudança na prateleira. `quantidade` com sinal; `tipo`: entrada_inicial, ajuste, venda ou
+/// devolucao.
+model MovimentoDeEstoque {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId      String   @map("tenant_id") @db.Uuid
+  criadoEm      DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  produtoId     String   @map("produto_id") @db.Uuid
+  tipo          String
+  quantidade    Int
+  estoqueDepois Int      @map("estoque_depois")
+  pedidoId      String?  @map("pedido_id") @db.Uuid
+  usuarioId     String?  @map("usuario_id") @db.Uuid
+  ocorridoEm    DateTime @map("ocorrido_em") @db.Timestamptz(3)
+
+  @@index([tenantId])
+  @@index([tenantId, produtoId, ocorridoEm])
+  @@map("movimento_de_estoque")
+}
+
+/// Pedido do app. `itens`: JSON com o produto, a quantidade e os preços do momento da compra.
+model PedidoDaLoja {
+  id                   String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId             String    @map("tenant_id") @db.Uuid
+  criadoEm             DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  numero               Int
+  alunoId              String?   @map("aluno_id") @db.Uuid
+  itens                Json
+  subtotalCentavos     Int       @map("subtotal_centavos")
+  descontoCentavos     Int       @map("desconto_centavos")
+  totalCentavos        Int       @map("total_centavos")
+  desconto             String?
+  entrega              String
+  forma                String
+  situacao             String
+  motivoDoCancelamento String?   @map("motivo_do_cancelamento")
+  reservaAtiva         Boolean   @map("reserva_ativa")
+  reservaExpiraEm      DateTime? @map("reserva_expira_em") @db.Timestamptz(3)
+  cobrancaId           String?   @map("cobranca_id") @db.Uuid
+  pagamentoId          String?   @map("pagamento_id") @db.Uuid
+  pagoEm               DateTime? @map("pago_em") @db.Timestamptz(3)
+  retirarAte           DateTime? @map("retirar_ate") @db.Timestamptz(3)
+  entregueEm           DateTime? @map("entregue_em") @db.Timestamptz(3)
+  canceladoEm          DateTime? @map("cancelado_em") @db.Timestamptz(3)
+
+  @@unique([tenantId, numero])
+  @@unique([tenantId, cobrancaId])
+  @@unique([tenantId, pagamentoId])
+  @@index([tenantId])
+  @@index([tenantId, alunoId])
+  @@index([tenantId, situacao])
+  @@index([tenantId, criadoEm])
+  @@index([tenantId, pagoEm])
+  @@map("pedido_da_loja")
+}
+
+/// Uma linha por academia: as regras (JSON, o que faltar vem do padrão) e o último número de pedido.
+model ConfiguracaoDaLoja {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  criadoEm     DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  regras       Json?
+  ultimoNumero Int      @default(0) @map("ultimo_numero")
+
+  @@unique([tenantId])
+  @@index([tenantId])
+  @@map("configuracao_da_loja")
+}
