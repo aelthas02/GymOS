@@ -16,6 +16,8 @@ export abstract class RepositorioDeTenants {
   abstract criarComUnidade(dados: NovaAcademia): Promise<{ tenant: Tenant; unidadeId: string }>;
   /** Atualiza a identidade do tenant do contexto atual. */
   abstract atualizarIdentidade(identidade: IdentidadeDoTenant): Promise<Tenant>;
+  /** Marca a academia do contexto atual como configurada (fim dos primeiros passos). */
+  abstract marcarConfigurada(): Promise<void>;
   /** Tenant dono de um id externo, para webhooks que não carregam o tenant. */
   abstract tenantDaReferenciaExterna(provedor: string, idExterno: string): Promise<string | null>;
 }

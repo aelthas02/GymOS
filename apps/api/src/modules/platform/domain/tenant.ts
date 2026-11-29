@@ -18,6 +18,18 @@ export interface IdentidadeDoTenant {
 
 export const FORMATO_DO_SLUG = /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/;
 export const FORMATO_DA_COR = /^#[0-9A-Fa-f]{6}$/;
+/**
+ * Caminho permanente do logotipo enviado pelo painel (relativo: vale no subdomínio de cada academia).
+ */
+export const CAMINHO_DO_LOGOTIPO = '/api/public/tenant/logotipo';
+export const ARQUIVO_DO_LOGOTIPO =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(png|svg)$/;
+
+export function ehCaminhoDoLogotipo(valor: string): boolean {
+  const prefixo = `${CAMINHO_DO_LOGOTIPO}/`;
+  return valor.startsWith(prefixo) && ARQUIVO_DO_LOGOTIPO.test(valor.slice(prefixo.length));
+}
+
 export const COR_DE_DESTAQUE_PADRAO = '#22C98A';
 
 /** Subdomínios que não podem virar academia. */

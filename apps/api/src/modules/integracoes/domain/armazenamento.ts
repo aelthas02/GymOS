@@ -2,7 +2,7 @@
 
 export const MB = 1024 * 1024;
 
-interface RegraDeTipo {
+export interface RegraDeTipo {
   extensoes: readonly string[];
   limiteEmBytes: number;
   /** Confere os primeiros bytes: o tipo declarado pelo cliente não basta. */
@@ -47,6 +47,28 @@ export const TIPOS_PERMITIDOS: Readonly<Record<string, RegraDeTipo>> = {
   },
 };
 
+/** Conteúdo que faria um SVG executar código ou buscar recurso de fora. */
+const SVG_ATIVO = /<script|<foreignobject|<!entity|javascript:|\son[a-z]+\s*=/i;
+const COMECO_DE_SVG =
+  /^\uFEFF?\s*(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*(<!doctype svg[^>]*>\s*)?<svg[\s>]/i;
+
+/**
+ * SVG fica fora da lista geral: servido pela mesma origem, um SVG com script seria XSS. Só quem
+ * pede (o logotipo da academia) aceita, e só SVG sem conteúdo ativo.
+ */
+export const SVG_DE_LOGOTIPO: Readonly<Record<string, RegraDeTipo>> = {
+  'image/svg+xml': {
+    extensoes: ['svg'],
+    limiteEmBytes: 1 * MB,
+    assinatura: () => true,
+  },
+};
+
+export const ehSvgSemConteudoAtivo = (conteudo: Buffer): boolean => {
+  const texto = conteudo.toString('utf8');
+  return COMECO_DE_SVG.test(texto) && !SVG_ATIVO.test(texto);
+};
+
 export const LIMITE_MAXIMO_DO_UPLOAD = Math.max(
   ...Object.values(TIPOS_PERMITIDOS).map((regra) => regra.limiteEmBytes),
 );
@@ -82,8 +104,11 @@ export interface ArquivoParaValidar {
 }
 
 /** Valida o tipo (lista fechada), a extensão, os primeiros bytes e o tamanho; devolve a extensão. */
-export function validarArquivo(arquivo: ArquivoParaValidar): string {
-  const regra = TIPOS_PERMITIDOS[arquivo.tipo.toLowerCase()];
+export function validarArquivo(
+  arquivo: ArquivoParaValidar,
+  tiposPermitidos: Readonly<Record<string, RegraDeTipo>> = TIPOS_PERMITIDOS,
+): string {
+  const regra = tiposPermitidos[arquivo.tipo.toLowerCase()];
   if (!regra) {
     throw new ArquivoRecusadoError('tipo_nao_permitido', 'Tipo de arquivo não permitido.');
   }

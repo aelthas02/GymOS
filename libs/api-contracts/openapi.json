@@ -2618,6 +2618,63 @@
         ],
         "type": "object"
       },
+      "EstadoDosPrimeirosPassosDto": {
+        "properties": {
+          "concluido": {
+            "description": "A academia está configurada.",
+            "type": "boolean"
+          },
+          "dispositivoId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "funcionarioIds": {
+            "description": "Funcionários cadastrados no passo 3.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "importacao": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ImportacaoDoAssistenteDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "passoAtual": {
+            "description": "6 é \"Tudo pronto\".",
+            "maximum": 6,
+            "minimum": 1,
+            "type": "number"
+          },
+          "planos": {
+            "items": {
+              "$ref": "#/components/schemas/PlanoDoAssistenteDto"
+            },
+            "type": "array"
+          },
+          "situacoes": {
+            "items": {
+              "$ref": "#/components/schemas/PassoRegistradoDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "passoAtual",
+          "situacoes",
+          "planos",
+          "funcionarioIds",
+          "dispositivoId",
+          "importacao",
+          "concluido"
+        ],
+        "type": "object"
+      },
       "EstornoDto": {
         "properties": {
           "motivo": {
@@ -3383,7 +3440,7 @@
           },
           "logotipoUrl": {
             "example": null,
-            "format": "uri",
+            "format": "uri-reference",
             "maxLength": 2048,
             "nullable": true,
             "type": "string"
@@ -3398,6 +3455,32 @@
           "nome",
           "corDestaque",
           "logotipoUrl"
+        ],
+        "type": "object"
+      },
+      "ImportacaoDoAssistenteDto": {
+        "properties": {
+          "criados": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "linhas": {
+            "items": {
+              "$ref": "#/components/schemas/LinhaParaCorrigirDto"
+            },
+            "maxItems": 500,
+            "type": "array"
+          },
+          "linhasComProblema": {
+            "description": "Total, mesmo que a lista de linhas venha cortada.",
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "criados",
+          "linhasComProblema",
+          "linhas"
         ],
         "type": "object"
       },
@@ -3881,6 +3964,32 @@
         ],
         "type": "object"
       },
+      "LinhaParaCorrigirDto": {
+        "properties": {
+          "linha": {
+            "minimum": 1,
+            "type": "number"
+          },
+          "motivo": {
+            "description": "Sem nome nem CPF do aluno.",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "situacao": {
+            "enum": [
+              "pulada",
+              "para_corrigir"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "linha",
+          "situacao",
+          "motivo"
+        ],
+        "type": "object"
+      },
       "ListaDeAgentesDto": {
         "properties": {
           "itens": {
@@ -3948,6 +4057,18 @@
         },
         "required": [
           "itens"
+        ],
+        "type": "object"
+      },
+      "LogotipoEnviadoDto": {
+        "properties": {
+          "logotipoUrl": {
+            "example": "/api/public/tenant/logotipo/0b8a9f52-3c1d-4e7a-9b42-1f6d2c8e5a10.png",
+            "type": "string"
+          }
+        },
+        "required": [
+          "logotipoUrl"
         ],
         "type": "object"
       },
@@ -5021,6 +5142,27 @@
         ],
         "type": "object"
       },
+      "PassoRegistradoDto": {
+        "properties": {
+          "passo": {
+            "maximum": 5,
+            "minimum": 1,
+            "type": "number"
+          },
+          "situacao": {
+            "enum": [
+              "concluido",
+              "pulado"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "passo",
+          "situacao"
+        ],
+        "type": "object"
+      },
       "PendenciaDeFichaDto": {
         "properties": {
           "alunoId": {
@@ -5246,6 +5388,24 @@
         },
         "required": [
           "permissoes"
+        ],
+        "type": "object"
+      },
+      "PlanoDoAssistenteDto": {
+        "properties": {
+          "chave": {
+            "example": "mensal",
+            "maxLength": 40,
+            "type": "string"
+          },
+          "planoId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chave",
+          "planoId"
         ],
         "type": "object"
       },
@@ -5651,6 +5811,58 @@
           "nome",
           "cargo",
           "cargoDescricao"
+        ],
+        "type": "object"
+      },
+      "ProgressoDosPrimeirosPassosDto": {
+        "properties": {
+          "dispositivoId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "funcionarioIds": {
+            "description": "Funcionários cadastrados no passo 3.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "importacao": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ImportacaoDoAssistenteDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "passoAtual": {
+            "description": "6 é \"Tudo pronto\".",
+            "maximum": 6,
+            "minimum": 1,
+            "type": "number"
+          },
+          "planos": {
+            "items": {
+              "$ref": "#/components/schemas/PlanoDoAssistenteDto"
+            },
+            "type": "array"
+          },
+          "situacoes": {
+            "items": {
+              "$ref": "#/components/schemas/PassoRegistradoDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "passoAtual",
+          "situacoes",
+          "planos",
+          "funcionarioIds",
+          "dispositivoId",
+          "importacao"
         ],
         "type": "object"
       },
@@ -13399,6 +13611,116 @@
         ]
       }
     },
+    "/api/primeiros-passos": {
+      "get": {
+        "operationId": "obterPrimeirosPassos",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstadoDosPrimeirosPassosDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão configuracoes.identidade:editar."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Onde o assistente parou e se a academia já está configurada.",
+        "tags": [
+          "primeiros-passos"
+        ]
+      },
+      "put": {
+        "operationId": "salvarPrimeirosPassos",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgressoDosPrimeirosPassosDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstadoDosPrimeirosPassosDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "Campos inválidos."
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão configuracoes.identidade:editar."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Salva o progresso (substitui o anterior, então repetir não duplica nada).",
+        "tags": [
+          "primeiros-passos"
+        ]
+      }
+    },
+    "/api/primeiros-passos/concluir": {
+      "post": {
+        "operationId": "concluirPrimeirosPassos",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstadoDosPrimeirosPassosDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão configuracoes.identidade:editar."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Marca a academia como configurada: o próximo login vai para o Início.",
+        "tags": [
+          "primeiros-passos"
+        ]
+      }
+    },
     "/api/public/tenant": {
       "get": {
         "operationId": "obterTenantPublico",
@@ -13419,6 +13741,33 @@
           }
         },
         "summary": "Identidade da academia do subdomínio, antes do login (Entrar, manifesto do PWA).",
+        "tags": [
+          "tenant"
+        ]
+      }
+    },
+    "/api/public/tenant/logotipo/{arquivo}": {
+      "get": {
+        "operationId": "baixarLogotipo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "arquivo",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Imagem PNG ou SVG."
+          },
+          "404": {
+            "description": "Logotipo não encontrado."
+          }
+        },
+        "summary": "Logotipo da academia do subdomínio (público, como a identidade).",
         "tags": [
           "tenant"
         ]
@@ -13468,6 +13817,58 @@
           }
         ],
         "summary": "Nome, cor de destaque e logotipo (Primeiros passos e Configurações).",
+        "tags": [
+          "tenant"
+        ]
+      }
+    },
+    "/api/tenant/logotipo": {
+      "post": {
+        "operationId": "enviarLogotipo",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "arquivo": {
+                    "format": "binary",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "arquivo"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogotipoEnviadoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão configuracoes.identidade:editar."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Envia o logotipo (PNG ou SVG). Devolve o endereço para salvar em `PUT /tenant/identidade`.",
         "tags": [
           "tenant"
         ]

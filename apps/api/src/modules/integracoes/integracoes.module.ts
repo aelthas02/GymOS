@@ -8,6 +8,7 @@ import { Relogio } from '../platform/domain/relogio';
 import { Armazenamento } from './application/armazenamento';
 import { ConexoesMeta } from './application/conexoes-meta';
 import { GeradorIA } from './application/gerador-ia';
+import { Logotipo } from './application/logotipo';
 import { DiretorioDeAlunos, Mensageria } from './application/mensageria';
 import {
   AssinadorDoFluxo,
@@ -46,6 +47,7 @@ import {
   ConexoesMetaController,
   IntegracoesDeDevController,
 } from './interface/http/integracoes.controller';
+import { LogotipoController } from './interface/http/logotipo.controller';
 
 /**
  * Integrações de plataforma (T13d): conexões da Meta, Mensageria (WhatsApp e e-mail), GeradorIA e
@@ -55,7 +57,12 @@ import {
  */
 @Global()
 @Module({
-  controllers: [ConexoesMetaController, ArquivosController, IntegracoesDeDevController],
+  controllers: [
+    ConexoesMetaController,
+    ArquivosController,
+    LogotipoController,
+    IntegracoesDeDevController,
+  ],
   providers: [
     {
       provide: CONFIGURACAO_DAS_INTEGRACOES,
@@ -94,6 +101,7 @@ import {
     Mensageria,
     GeradorIA,
     Armazenamento,
+    Logotipo,
     WebhookDoWhatsapp,
     DadosDoTitularDasIntegracoes,
     RenovacaoDosTokensDaMeta,

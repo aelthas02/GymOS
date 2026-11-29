@@ -35,6 +35,11 @@ export const ACOES_DA_AUDITORIA = {
     sensivel: true,
   },
   'editou-ficha-de-treino': { texto: 'Editou ficha de treino', modulo: 'treinos', sensivel: false },
+  'concluiu-primeiros-passos': {
+    texto: 'Concluiu os primeiros passos',
+    modulo: 'configuracoes',
+    sensivel: false,
+  },
   'excluiu-aluno': { texto: 'Excluiu aluno', modulo: 'alunos', sensivel: true },
   'trocou-cor-do-app': { texto: 'Trocou a cor do app', modulo: 'configuracoes', sensivel: false },
   'cadastrou-funcionario': { texto: 'Cadastrou funcionário', modulo: 'equipe', sensivel: false },
