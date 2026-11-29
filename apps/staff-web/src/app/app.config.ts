@@ -9,6 +9,7 @@ import { provideRouter } from '@angular/router';
 import { correlationIdInterceptor, provideSentry } from '@gymos/shared-ambiente';
 import { environment } from '../environments/environment';
 import { appRoutes } from './app.routes';
+import { providePrimeirosPassos } from './core/primeiros-passos';
 import { provideAcesso } from './core/sessao/acesso';
 import { authInterceptor } from './core/sessao/auth.interceptor';
 import { TenantStore } from './core/tenant/tenant.store';
@@ -20,6 +21,7 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withInterceptors([correlationIdInterceptor, authInterceptor])),
     ...provideSentry(environment),
     ...provideAcesso(),
+    providePrimeirosPassos(),
     // Identidade e tema da academia antes da primeira tela (Entrar já aparece com a cor dela).
     provideAppInitializer(() => inject(TenantStore).carregar()),
   ],
