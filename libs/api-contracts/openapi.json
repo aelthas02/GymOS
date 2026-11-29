@@ -1497,9 +1497,15 @@
             },
             "description": "kid → chave pública Ed25519 (SPKI DER em base64), para o agente conferir o QR offline.",
             "type": "object"
+          },
+          "tenantId": {
+            "description": "A academia que o QR offline precisa trazer.",
+            "format": "uuid",
+            "type": "string"
           }
         },
         "required": [
+          "tenantId",
           "chaves"
         ],
         "type": "object"
@@ -9989,7 +9995,7 @@
             "description": "Credencial ausente, inválida ou revogada."
           }
         },
-        "summary": "Chaves públicas do QR para o agente conferir a assinatura offline.",
+        "summary": "Chaves públicas do QR e a academia, para o agente conferir a assinatura offline.",
         "tags": [
           "agente"
         ]

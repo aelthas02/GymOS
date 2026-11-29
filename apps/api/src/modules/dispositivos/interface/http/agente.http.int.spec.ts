@@ -159,6 +159,14 @@ describe('API do agente e SSE (HTTP)', () => {
       .send({ registros: [], unidadeId: '00000000-0000-4000-8000-000000000001' })
       .expect(200);
 
+    // O agente confere o QR offline com as chaves e a academia que o token precisa trazer.
+    const chaves = await http()
+      .get('/api/agente/chaves-publicas')
+      .set('Host', host())
+      .auth(credencial, { type: 'bearer' })
+      .expect(200);
+    expect(chaves.body).toMatchObject({ tenantId: academia.id, chaves: expect.any(Object) });
+
     await http()
       .post(`/api/agentes-da-catraca/${agenteId}/revogar`)
       .set('Host', host())

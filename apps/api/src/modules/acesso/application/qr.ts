@@ -58,6 +58,14 @@ export class QrDeCheckin {
     return Object.fromEntries(validas.map((chave) => [chave.id, chave.chavePublica]));
   }
 
+  /**
+   * O que o agente precisa para conferir o QR offline: as chaves públicas e a academia que deve
+   * constar no token (`verificarQr` recusa o QR de outra).
+   */
+  async chavesParaOAgente(): Promise<{ tenantId: string; chaves: Record<string, string> }> {
+    return { tenantId: this.academia.id(), chaves: await this.chavesPublicas() };
+  }
+
   /** Confere o token e consome o nonce. Só devolve `ok` na primeira apresentação de um QR válido. */
   async conferir(token: string): Promise<ConferenciaDoQrNoServidor> {
     const agora = this.relogio.agora();

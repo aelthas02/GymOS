@@ -143,11 +143,11 @@ export class AgenteController {
   @Get('chaves-publicas')
   @ApiOperation({
     operationId: 'listarChavesPublicasDoQr',
-    summary: 'Chaves públicas do QR para o agente conferir a assinatura offline.',
+    summary: 'Chaves públicas do QR e a academia, para o agente conferir a assinatura offline.',
   })
   @ApiOkResponse({ type: ChavesPublicasDoQrDto })
-  async chavesPublicas(): Promise<ChavesPublicasDoQrDto> {
-    return { chaves: await this.qr.chavesPublicas() };
+  chavesPublicas(): Promise<ChavesPublicasDoQrDto> {
+    return this.qr.chavesParaOAgente();
   }
 
   @Post('acessos')
