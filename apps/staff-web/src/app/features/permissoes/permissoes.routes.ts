@@ -1,12 +1,17 @@
 import type { Routes } from '@angular/router';
+import { permissionGuard } from '../../core/sessao/guards';
 
-/** Rotas da feature; o dono troca a página provisória pelas telas reais. */
 export default [
   {
     path: '',
     title: 'Permissões',
-    data: { titulo: 'Permissões' },
-    loadComponent: () =>
-      import('../../core/paginas/em-construcao.page').then((m) => m.EmConstrucaoPage),
+    loadComponent: () => import('./pages/tipos-de-acesso.page').then((m) => m.TiposDeAcessoPage),
+  },
+  {
+    // Só o Administrador: a consulta do log usa `permissoes:ver` (T13b); quem não tem vê "sem permissão".
+    path: 'log',
+    title: 'Log de atividades',
+    canActivate: [permissionGuard('permissoes:ver')],
+    loadComponent: () => import('./pages/log.page').then((m) => m.LogPage),
   },
 ] satisfies Routes;
