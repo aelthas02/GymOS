@@ -144,6 +144,7 @@ import {
     RepositorioDeRefresh,
     RepositorioDeTiposDeAcesso,
     RepositorioDeUsuarios,
+    TiposDeAcesso,
   ],
 })
 export class AutenticacaoModule {}

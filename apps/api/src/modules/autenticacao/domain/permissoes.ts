@@ -13,6 +13,8 @@ export interface ModuloDoCatalogo {
   /** Seção de Configurações: aparece agrupada sob `configuracoes` na tela. */
   secaoDe?: 'configuracoes';
   extra?: true;
+  /** Sem valor, todas as de `ACOES`. */
+  acoes?: readonly Acao[];
 }
 
 export const CATALOGO_DE_MODULOS: readonly ModuloDoCatalogo[] = [
@@ -43,18 +45,14 @@ export const CATALOGO_DE_MODULOS: readonly ModuloDoCatalogo[] = [
   { chave: 'marketing', nome: 'Marketing', extra: true },
   { chave: 'loja', nome: 'Loja', extra: true },
   { chave: 'saude', nome: 'Saúde', extra: true },
+  // Quem pode ver dado de saúde das avaliações (T30a), por tipo de acesso.
+  { chave: 'saude:avaliacoes', nome: 'Saúde: avaliações físicas', acoes: ['ver'] },
 ];
 
 export type Permissao = `${string}:${Acao}`;
 
-const CHAVES = new Set(CATALOGO_DE_MODULOS.map((modulo) => modulo.chave));
-
 export function ehPermissao(valor: string): valor is Permissao {
-  const separador = valor.lastIndexOf(':');
-  return (
-    CHAVES.has(valor.slice(0, separador)) &&
-    (ACOES as readonly string[]).includes(valor.slice(separador + 1))
-  );
+  return (TODAS_AS_PERMISSOES as readonly string[]).includes(valor);
 }
 
 export function ehModuloExtra(valor: string): valor is ModuloExtra {
@@ -66,8 +64,8 @@ export function todasAsAcoes(...modulos: string[]): Permissao[] {
   return modulos.flatMap((modulo) => ACOES.map((acao): Permissao => `${modulo}:${acao}`));
 }
 
-export const TODAS_AS_PERMISSOES: readonly Permissao[] = todasAsAcoes(
-  ...CATALOGO_DE_MODULOS.map((modulo) => modulo.chave),
+export const TODAS_AS_PERMISSOES: readonly Permissao[] = CATALOGO_DE_MODULOS.flatMap((modulo) =>
+  (modulo.acoes ?? ACOES).map((acao): Permissao => `${modulo.chave}:${acao}`),
 );
 
 /** Módulo de uma permissão (`alunos:excluir` → `alunos`). */

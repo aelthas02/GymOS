@@ -1,0 +1,474 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { KeyboardSafe, PERMISSION_CHECKER } from '@gymos/shared-forms';
+import {
+  Button,
+  Checkbox,
+  ErrorState,
+  Modal,
+  NoPermissionState,
+  PageHeader,
+  Select,
+  type SelectOption,
+  Skeleton,
+  ToastService,
+  Toggle,
+  TutorialOverlay,
+} from '@gymos/ui';
+import { mensagemDaApi } from '../../../core/mensagem-da-api';
+import { AbasDaSaude } from '../components/abas-da-saude';
+import { ConfiguracaoDaSaudeStore } from '../data-access/saude.store';
+import type { CampoDeMedida, ConfiguracaoDeAvaliacoes } from '../models/saude';
+import { textoDeQuemVe, textoDosCampos } from '../utils/apresentacao';
+import { ESTILOS_DA_CHAVE, ESTILOS_DA_SAUDE, ESTILOS_DOS_CONTROLES } from '../utils/estilos';
+import { TUTORIAL_CONFIGURACOES } from '../utils/tutorial';
+
+type CampoDeDias = 'periodicidadeDias' | 'avisoAntesDias';
+
+const DIAS: readonly { campo: CampoDeDias; titulo: string; descricao: string }[] = [
+  {
+    campo: 'periodicidadeDias',
+    titulo: 'Refazer avaliação a cada',
+    descricao: 'Depois disso o aluno aparece como "Refazer"',
+  },
+  { campo: 'avisoAntesDias', titulo: 'Avisar o aluno antes', descricao: 'No app e por mensagem' },
+];
+
+const OPCOES_DE_CAMPOS: readonly (readonly CampoDeMedida[])[] = [
+  ['peso', 'altura'],
+  ['peso', 'altura', 'gordura'],
+  ['peso', 'altura', 'gordura', 'massaMagra'],
+  ['peso', 'altura', 'gordura', 'massaMagra', 'cintura', 'quadril', 'braco'],
+];
+
+const TODOS_OS_CAMPOS = 7;
+
+const nomeDaOpcao = (campos: readonly CampoDeMedida[]): string =>
+  campos.length === TODOS_OS_CAMPOS ? 'Todas as medidas' : textoDosCampos(campos);
+
+const mesmoConjunto = (a: ReadonlySet<string>, b: ReadonlySet<string>): boolean =>
+  a.size === b.size && [...a].every((item) => b.has(item));
+
+/**
+ * Configurações da Saúde (`/saude/configuracoes`): os blocos "Avaliações físicas" e "Privacidade" de
+ * `SaudeConfig.html`. Nutrição (T30b) e Personal trainer (T30c) entram na segunda coluna.
+ */
+@Component({
+  selector: 'app-configuracoes-da-saude-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [ConfiguracaoDaSaudeStore],
+  imports: [
+    KeyboardSafe,
+    PageHeader,
+    Button,
+    Checkbox,
+    Modal,
+    Select,
+    Toggle,
+    Skeleton,
+    ErrorState,
+    NoPermissionState,
+    TutorialOverlay,
+    AbasDaSaude,
+  ],
+  styles: [
+    ESTILOS_DA_SAUDE,
+    ESTILOS_DOS_CONTROLES,
+    ESTILOS_DA_CHAVE,
+    `
+      :host {
+        /* Com o teclado aberto, o último campo ainda consegue rolar até o centro. */
+        padding-bottom: var(--teclado-altura, 0px);
+      }
+      .colunas {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        align-items: flex-start;
+      }
+      .coluna {
+        display: flex;
+        flex: 0 1 473px;
+        flex-direction: column;
+        gap: 20px;
+        min-width: 0;
+      }
+      .cartao .subtitulo {
+        margin-bottom: 6px;
+      }
+      .linha {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 13px 0;
+        border-top: 1px solid var(--divider);
+      }
+      .linha__texto {
+        min-width: 0;
+      }
+      .linha__titulo {
+        font-size: 14px;
+        font-weight: var(--font-weight-semibold);
+      }
+      .linha__descricao {
+        margin-top: 2px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.4;
+      }
+      .numero {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 6px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .numero input {
+        width: 72px;
+        height: 40px;
+        padding: 0 6px;
+        font-weight: var(--font-weight-semibold);
+        text-align: center;
+      }
+      :host ::ng-deep .linha ui-select {
+        flex: none;
+        width: 220px;
+      }
+      :host ::ng-deep .linha ui-select select {
+        height: 38px;
+      }
+      .escolher {
+        flex: none;
+        max-width: 220px;
+        min-height: 38px;
+        padding: 0 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-control);
+        background: var(--surface);
+        color: var(--ink);
+        font: var(--font-weight-regular) 14px var(--font);
+        cursor: pointer;
+      }
+      .escolher:focus-visible {
+        outline: 2px solid var(--accent-text);
+        outline-offset: 2px;
+      }
+      .tipos {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+    `,
+  ],
+  template: `
+    <ui-page-header
+      heading="Saúde"
+      subtitle="Regras de avaliações, nutrição, personal e privacidade."
+      (helpClick)="tutorialAberto.set(true)"
+    >
+      @if (podeSalvar()) {
+        <ui-button actions variant="outline" size="lg" (click)="descartar()">Descartar</ui-button>
+      }
+      @if (podeSalvar()) {
+        <ui-button
+          actions
+          variant="accent"
+          size="lg"
+          [loading]="store.salvando()"
+          (click)="salvar()"
+        >
+          Salvar alterações
+        </ui-button>
+      }
+    </ui-page-header>
+
+    <app-abas-da-saude />
+
+    @switch (store.estado()) {
+      @case ('carregando') {
+        <div aria-busy="true">
+          <ui-skeleton height="480px" />
+        </div>
+      }
+      @case ('erro') {
+        <ui-error-state
+          heading="Não foi possível carregar as configurações"
+          description="Confira a conexão e tente de novo."
+          (retry)="carregar()"
+        />
+      }
+      @case ('sem-permissao') {
+        <ui-no-permission-state />
+      }
+      @default {
+        @if (erro()) {
+          <p class="erro" role="alert">{{ erro() }}</p>
+        }
+        <div class="colunas" appKeyboardSafe>
+          <div class="coluna">
+            <section class="cartao" data-tutorial="avaliacoes">
+              <h2 class="titulo">Avaliações físicas</h2>
+              <p class="subtitulo">Periodicidade e avisos</p>
+              @for (linha of dias; track linha.campo) {
+                <div class="linha">
+                  <div class="linha__texto">
+                    <div class="linha__titulo">{{ linha.titulo }}</div>
+                    <div class="linha__descricao">{{ linha.descricao }}</div>
+                  </div>
+                  <span class="numero">
+                    <input
+                      class="campo"
+                      inputmode="numeric"
+                      autocomplete="off"
+                      enterkeyhint="next"
+                      maxlength="3"
+                      [attr.aria-label]="linha.titulo + ' (dias)'"
+                      [disabled]="!podeEditar"
+                      [value]="textos()[linha.campo]"
+                      (input)="digitar(linha.campo, $event)"
+                    />
+                    <span>dias</span>
+                  </span>
+                </div>
+              }
+              <div class="linha">
+                <div class="linha__texto">
+                  <div class="linha__titulo">Campos obrigatórios</div>
+                  <div class="linha__descricao">Itens exigidos na avaliação</div>
+                </div>
+                <ui-select
+                  ariaLabel="Campos obrigatórios"
+                  [disabled]="!podeEditar"
+                  [options]="opcoesDeCampos()"
+                  [value]="camposEscolhidos()"
+                  (valueChange)="definirCampos($event)"
+                />
+              </div>
+            </section>
+
+            <section class="cartao" data-tutorial="privacidade">
+              <h2 class="titulo">Privacidade</h2>
+              <p class="subtitulo">Dados de saúde são sensíveis</p>
+              <div class="linha">
+                <div class="linha__texto">
+                  <div class="linha__titulo">Exigir autorização do aluno</div>
+                  <div class="linha__descricao">Antes de registrar dados</div>
+                </div>
+                <!-- Obrigatória pela LGPD: a chave mostra a regra e não desliga. -->
+                <ui-toggle
+                  label="Exigir autorização do aluno (obrigatório pela LGPD)"
+                  title="Obrigatório pela LGPD"
+                  [hideLabel]="true"
+                  [checked]="sempre()"
+                  (checkedChange)="manterLigada()"
+                />
+              </div>
+              <div class="linha">
+                <div class="linha__texto">
+                  <div class="linha__titulo">Quem pode ver</div>
+                  <div class="linha__descricao">Em Permissões, por tipo de acesso</div>
+                </div>
+                <button type="button" class="escolher" (click)="escolhendo.set(true)">
+                  {{ quemVe() }} <span aria-hidden="true">▾</span>
+                </button>
+              </div>
+              <div class="linha">
+                <div class="linha__texto">
+                  <div class="linha__titulo">Registrar todo acesso no log</div>
+                  <div class="linha__descricao">Quem viu e quando</div>
+                </div>
+                <ui-toggle
+                  label="Registrar todo acesso no log (obrigatório pela LGPD)"
+                  title="Obrigatório pela LGPD"
+                  [hideLabel]="true"
+                  [checked]="sempre()"
+                  (checkedChange)="manterLigada()"
+                />
+              </div>
+              <div class="linha">
+                <div class="linha__texto">
+                  <div class="linha__titulo">Mostrar resultado no app</div>
+                  <div class="linha__descricao">Padrão para novas avaliações</div>
+                </div>
+                <ui-toggle
+                  label="Mostrar resultado no app"
+                  [hideLabel]="true"
+                  [disabled]="!podeEditar"
+                  [checked]="rascunho()?.mostrarNoAppPorPadrao ?? true"
+                  (checkedChange)="definir({ mostrarNoAppPorPadrao: $event })"
+                />
+              </div>
+            </section>
+          </div>
+        </div>
+      }
+    }
+
+    <ui-modal heading="Quem pode ver as avaliações" [(open)]="escolhendo">
+      <p class="subtitulo">
+        {{
+          podeEscolherQuemVe
+            ? 'O Administrador sempre vê. Salve as alterações para valer.'
+            : 'Só quem altera Permissões muda quem vê. O Administrador sempre vê.'
+        }}
+      </p>
+      <div class="tipos">
+        @for (tipo of tipos(); track tipo.id) {
+          <ui-checkbox
+            [disabled]="!podeEscolherQuemVe"
+            [checked]="tipo.marcado"
+            (checkedChange)="marcar(tipo.id, $event)"
+          >
+            {{ tipo.nome }}
+          </ui-checkbox>
+        }
+      </div>
+      <ui-button footer variant="accent" (click)="escolhendo.set(false)">Pronto</ui-button>
+    </ui-modal>
+
+    <ui-tutorial-overlay [config]="tutorial" [(open)]="tutorialAberto" />
+  `,
+})
+export class ConfiguracoesDaSaudePage {
+  protected readonly store = inject(ConfiguracaoDaSaudeStore);
+  private readonly toast = inject(ToastService);
+  private readonly permissoes = inject(PERMISSION_CHECKER);
+
+  protected readonly dias = DIAS;
+  protected readonly tutorial = TUTORIAL_CONFIGURACOES;
+  protected readonly tutorialAberto = signal(false);
+  protected readonly escolhendo = signal(false);
+  protected readonly podeEditar = this.permissoes.pode('saude:editar');
+  protected readonly podeEscolherQuemVe = this.permissoes.pode('permissoes:editar');
+  protected readonly erro = signal<string | null>(null);
+  /** As duas chaves obrigatórias; recriado quando alguém tenta desligar, para a tela voltar. */
+  protected readonly sempre = signal(true);
+
+  /** O que foi mexido sobre o que a API devolveu; "Descartar" volta a ele. */
+  private readonly mudancas = signal<Partial<ConfiguracaoDeAvaliacoes>>({});
+  private readonly digitados = signal<Partial<Record<CampoDeDias, string>>>({});
+  private readonly marcados = signal<ReadonlySet<string> | null>(null);
+
+  protected readonly podeSalvar = computed(
+    () => (this.podeEditar || this.podeEscolherQuemVe) && this.store.estado() === 'pronto',
+  );
+  protected readonly rascunho = computed<ConfiguracaoDeAvaliacoes | null>(() => {
+    const salva = this.store.configuracao();
+    return salva ? { ...salva, ...this.mudancas() } : null;
+  });
+  protected readonly textos = computed<Record<CampoDeDias, string>>(() => {
+    const salva = this.store.configuracao();
+    return {
+      periodicidadeDias: String(salva?.periodicidadeDias ?? ''),
+      avisoAntesDias: String(salva?.avisoAntesDias ?? ''),
+      ...this.digitados(),
+    };
+  });
+  protected readonly camposEscolhidos = computed(() =>
+    (this.rascunho()?.camposObrigatorios ?? []).join(','),
+  );
+  /** As combinações comuns, mais a gravada se for outra. */
+  protected readonly opcoesDeCampos = computed<SelectOption[]>(() => {
+    const salvos = this.store.configuracao()?.camposObrigatorios;
+    const opcoes = OPCOES_DE_CAMPOS.map((campos) => ({
+      value: campos.join(','),
+      label: nomeDaOpcao(campos),
+    }));
+    return salvos && !opcoes.some((opcao) => opcao.value === salvos.join(','))
+      ? [...opcoes, { value: salvos.join(','), label: nomeDaOpcao(salvos) }]
+      : opcoes;
+  });
+  private readonly salvosQueVeem = computed(
+    () =>
+      new Set(
+        this.store
+          .quemVe()
+          .filter((tipo) => tipo.pode)
+          .map((tipo) => tipo.tipoDeAcessoId),
+      ),
+  );
+  private readonly escolhidos = computed(() => this.marcados() ?? this.salvosQueVeem());
+  protected readonly quemVe = computed(() => textoDeQuemVe(this.store.quemVe(), this.escolhidos()));
+  protected readonly tipos = computed(() =>
+    this.store.quemVe().map((tipo) => ({
+      id: tipo.tipoDeAcessoId,
+      nome: tipo.nome,
+      marcado: this.escolhidos().has(tipo.tipoDeAcessoId),
+    })),
+  );
+
+  constructor() {
+    this.carregar();
+  }
+
+  protected carregar(): void {
+    this.descartar();
+    this.store.carregar();
+  }
+
+  protected descartar(): void {
+    this.mudancas.set({});
+    this.digitados.set({});
+    this.marcados.set(null);
+    this.erro.set(null);
+  }
+
+  protected definir(mudanca: Partial<ConfiguracaoDeAvaliacoes>): void {
+    this.mudancas.update((mudancas) => ({ ...mudancas, ...mudanca }));
+  }
+
+  protected definirCampos(valor: string): void {
+    this.definir({ camposObrigatorios: valor.split(',') as CampoDeMedida[] });
+  }
+
+  protected digitar(campo: CampoDeDias, evento: Event): void {
+    const entrada = evento.target as HTMLInputElement;
+    const valor = entrada.value.replace(/\D/g, '');
+    entrada.value = valor;
+    this.digitados.update((digitados) => ({ ...digitados, [campo]: valor }));
+  }
+
+  protected marcar(id: string, marcado: boolean): void {
+    const novos = new Set(this.escolhidos());
+    if (marcado) {
+      novos.add(id);
+    } else {
+      novos.delete(id);
+    }
+    this.marcados.set(novos);
+  }
+
+  protected manterLigada(): void {
+    this.sempre.set(false);
+    queueMicrotask(() => this.sempre.set(true));
+  }
+
+  protected salvar(): void {
+    const rascunho = this.rascunho();
+    if (!rascunho) {
+      return;
+    }
+    const periodicidadeDias = Number(this.textos().periodicidadeDias);
+    const avisoAntesDias = Number(this.textos().avisoAntesDias);
+    if (this.textos().periodicidadeDias === '' || this.textos().avisoAntesDias === '') {
+      this.erro.set('Informe os dois prazos em dias.');
+      return;
+    }
+    const quemVeMudou = !mesmoConjunto(this.escolhidos(), this.salvosQueVeem());
+    this.erro.set(null);
+    this.store
+      .salvar(
+        this.podeEditar ? { ...rascunho, periodicidadeDias, avisoAntesDias } : null,
+        quemVeMudou ? [...this.escolhidos()] : null,
+      )
+      .subscribe({
+        next: () => {
+          this.descartar();
+          this.toast.show({ message: 'Configurações salvas.', tone: 'success' });
+        },
+        error: (falha: unknown) =>
+          this.erro.set(mensagemDaApi(falha, 'Não foi possível salvar as configurações.')),
+      });
+  }
+}

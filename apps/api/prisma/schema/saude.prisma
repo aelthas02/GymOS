@@ -1,0 +1,43 @@
+// Modelos do domínio saude (T30a): avaliações físicas e a configuração do módulo. Tabelas criadas por
+// `nx g @gymos/api:tabela`; campos na migração `campos_da_saude`. T30b e T30c acrescentam colunas à
+// configuração (um bloco JSON por assunto).
+
+/// Avaliação física de um aluno. Medidas e restrições são dado de saúde (T13c): cifradas (o número
+/// vai como texto antes da cifra), e cada leitura de uma avaliação grava o log de acesso. O IMC é
+/// derivado do peso e da altura e não é guardado.
+model AvaliacaoFisica {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String   @map("tenant_id") @db.Uuid
+  criadoEm        DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  alunoId         String   @map("aluno_id") @db.Uuid
+  avaliadorId     String   @map("avaliador_id") @db.Uuid
+  data            DateTime @db.Date
+  peso            String
+  altura          String
+  gordura         String?
+  massaMagra      String?  @map("massa_magra")
+  cintura         String?
+  quadril         String?
+  braco           String?
+  restricoes      String?
+  mostrarNoApp    Boolean  @map("mostrar_no_app")
+  registradaPorId String?  @map("registrada_por_id") @db.Uuid
+
+  @@index([tenantId])
+  @@index([tenantId, alunoId, data])
+  @@index([tenantId, data])
+  @@index([tenantId, avaliadorId])
+  @@map("avaliacao_fisica")
+}
+
+/// Configuração do módulo Saúde, uma linha por academia.
+model ConfiguracaoDaSaude {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid
+  criadoEm   DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  avaliacoes Json?
+
+  @@unique([tenantId])
+  @@index([tenantId])
+  @@map("configuracao_da_saude")
+}

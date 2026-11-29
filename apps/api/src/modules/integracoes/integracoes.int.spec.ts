@@ -35,6 +35,7 @@ import { TransporteDeWhatsappFake } from './infra/whatsapp.fake';
 import { IntegracoesModule } from './integracoes.module';
 import { AulasModule } from '../aulas/aulas.module';
 import { LojaModule } from '../loja/loja.module';
+import { SaudeModule } from '../saude/saude.module';
 
 // Os oito casos do T13d, com os adapters fake e o seed de 19/11/2026.
 describe('Integrações de plataforma (Meta, Mensageria, IA e arquivos)', () => {
@@ -85,6 +86,7 @@ describe('Integrações de plataforma (Meta, Mensageria, IA e arquivos)', () => 
       AcessoModule,
       AulasModule,
       LojaModule,
+      SaudeModule,
       FiscalModule,
       FinanceiroModule,
     ]);

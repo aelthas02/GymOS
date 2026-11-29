@@ -68,6 +68,7 @@ export const TIPOS_PADRAO: readonly TipoPadrao[] = [
         'loja',
         'saude',
       ),
+      'saude:avaliacoes:ver',
       ...ver('configuracoes.identidade', 'configuracoes.catraca', 'configuracoes.contratos'),
       'configuracoes.identidade:editar',
       'configuracoes.catraca:editar',
@@ -91,7 +92,7 @@ export const TIPOS_PADRAO: readonly TipoPadrao[] = [
     nome: 'Professor',
     permissoes: [
       ...BASE_DA_EQUIPE,
-      ...ver('alunos', 'acesso', 'saude'),
+      ...ver('alunos', 'acesso', 'saude', 'saude:avaliacoes'),
       ...todasAsAcoes('treinos'),
       ...verEAlterar('aulas'),
     ],
@@ -99,7 +100,7 @@ export const TIPOS_PADRAO: readonly TipoPadrao[] = [
   {
     chave: 'nutricionista',
     nome: 'Nutricionista',
-    permissoes: [...BASE_DA_EQUIPE, ...ver('alunos'), ...todasAsAcoes('saude')],
+    permissoes: [...BASE_DA_EQUIPE, ...ver('alunos', 'saude:avaliacoes'), ...todasAsAcoes('saude')],
   },
   { chave: 'sem-acesso', nome: 'Sem acesso', permissoes: [] },
 ];

@@ -144,6 +144,12 @@ export const ACOES_DA_AUDITORIA = {
     modulo: 'configuracoes',
     sensivel: true,
   },
+  'registrou-avaliacao-fisica': {
+    texto: 'Registrou avaliação física',
+    modulo: 'saude',
+    sensivel: false,
+  },
+  'alterou-regras-de-saude': { texto: 'Alterou regras da Saúde', modulo: 'saude', sensivel: false },
   /** O 403 do guard (gancho aoNegarPermissao do T12); o módulo é o da permissão negada. */
   'tentativa-negada': { texto: 'Tentativa negada', modulo: 'permissoes', sensivel: true },
 } as const satisfies Record<string, AcaoDaAuditoria>;
@@ -157,10 +163,10 @@ const MODULOS = new Map(CATALOGO_DE_MODULOS.map((modulo) => [modulo.chave, modul
 const acaoDoCatalogo = (chave: string): AcaoDaAuditoria | undefined =>
   (ACOES_DA_AUDITORIA as Record<string, AcaoDaAuditoria | undefined>)[chave];
 
-/** Módulo do menu de uma permissão: as seções de Configurações contam como Configurações. */
+/** Módulo do menu de uma permissão: `configuracoes.*` e `saude:avaliacoes` contam no módulo. */
 export function moduloDaAuditoria(permissao: string): string {
   const modulo = permissao.slice(0, permissao.lastIndexOf(':'));
-  return modulo.split('.')[0] ?? modulo;
+  return modulo.split(/[.:]/)[0] ?? modulo;
 }
 
 /** Chave desconhecida (ação ou módulo removido do código) volta como está, sem quebrar a lista. */

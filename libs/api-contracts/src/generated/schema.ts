@@ -1081,6 +1081,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/app/saude/avaliacao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A última avaliação marcada "mostrar no app", com as variações; senão, nulo. */
+        get: operations["ultimaAvaliacaoNoApp"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/app/treino": {
         parameters: {
             query?: never;
@@ -3079,6 +3096,145 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saude/avaliacoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A última avaliação de cada aluno; cada aluno exibido vai para o log de acesso. */
+        get: operations["listarAvaliacoes"];
+        put?: never;
+        /** Registra a avaliação; exige a autorização do aluno. */
+        post: operations["registrarAvaliacao"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/avaliacoes/alunos/{alunoId}/autorizacao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Se o aluno já autorizou o tratamento de dados de saúde. */
+        get: operations["autorizacaoDeSaudeDoAluno"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/avaliacoes/imc": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** IMC do formulário; nada é gravado. */
+        post: operations["calcularImc"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/avaliacoes/opcoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Campos obrigatórios, padrões e o avaliador do usuário, para o formulário. */
+        get: operations["opcoesDaNovaAvaliacao"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/avaliacoes/resumo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Os indicadores da tela. */
+        get: operations["resumoDasAvaliacoes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/avaliacoes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** "Ver": a avaliação inteira; a leitura vai para o log de acesso. */
+        get: operations["abrirAvaliacao"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/configuracoes/avaliacoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Periodicidade, aviso, campos obrigatórios e "mostrar no app". */
+        get: operations["configuracaoDasAvaliacoes"];
+        /** Salva as regras das avaliações e reagenda os lembretes. */
+        put: operations["salvarConfiguracaoDasAvaliacoes"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/configuracoes/quem-pode-ver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tipos de acesso e se veem as avaliações (o Administrador sempre vê). */
+        get: operations["quemPodeVerAvaliacoes"];
+        /** Define os tipos de acesso que veem as avaliações (como na tela Permissões). */
+        put: operations["definirQuemPodeVerAvaliacoes"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tenant/identidade": {
         parameters: {
             query?: never;
@@ -3743,6 +3899,40 @@ export interface components {
              */
             data: string;
         };
+        AutorizacaoDoAlunoDto: {
+            /** @description O aluno já autorizou o tratamento de dados de saúde. */
+            autorizado: boolean;
+        };
+        AvaliacaoAbertaDto: {
+            alturaCm: number;
+            /** Format: uuid */
+            alunoId: string;
+            alunoNome: string;
+            avaliadorNome: string;
+            bracoDecimos: number | null;
+            cinturaDecimos: number | null;
+            /**
+             * Format: date
+             * @example 2026-11-12
+             */
+            data: string;
+            gorduraDecimos: number | null;
+            /** Format: uuid */
+            id: string;
+            imcDecimos: number;
+            massaMagraDecimos: number | null;
+            mostrarNoApp: boolean;
+            pesoDecimos: number;
+            quadrilDecimos: number | null;
+            restricoes: string | null;
+            /** @enum {string} */
+            situacao: "em_dia" | "vence_em" | "refazer";
+            venceEmDias: number | null;
+        };
+        AvaliacaoCriadaDto: {
+            /** Format: uuid */
+            id: string;
+        };
         AvaliacaoDoContratoDto: {
             /**
              * @description Dias corridos desde o vencimento mais antigo em aberto.
@@ -3763,6 +3953,42 @@ export interface components {
             estado: "ativo" | "tolerancia" | "encerrado" | "trancado";
             /** @enum {string|null} */
             motivoDoEncerramento: "atraso" | "vigencia" | null;
+        };
+        AvaliacaoNaListaDto: {
+            /** Format: uuid */
+            alunoId: string;
+            alunoNome: string;
+            /**
+             * Format: date
+             * @example 2026-11-12
+             */
+            data: string;
+            gorduraDecimos: number | null;
+            /** Format: uuid */
+            id: string;
+            pesoDecimos: number | null;
+            /** @enum {string} */
+            situacao: "em_dia" | "vence_em" | "refazer";
+            venceEmDias: number | null;
+        };
+        AvaliacaoNoAppDto: {
+            alturaCm: number;
+            avaliadorNome: string;
+            bracoDecimos: number | null;
+            cinturaDecimos: number | null;
+            /**
+             * Format: date
+             * @example 2026-11-12
+             */
+            data: string;
+            gorduraDecimos: number | null;
+            imcDecimos: number;
+            massaMagraDecimos: number | null;
+            pesoDecimos: number;
+            quadrilDecimos: number | null;
+            restricoes: string | null;
+            /** @description Mudança em relação à avaliação anterior visível no app. */
+            variacoes: components["schemas"]["VariacoesDto"];
         };
         AvisoDeEncerramentoDto: {
             /** @example 1 */
@@ -3861,6 +4087,8 @@ export interface components {
             /** @enum {string} */
             tipo: "facial" | "biometria";
         };
+        /** @enum {string} */
+        CampoDeMedida: "peso" | "altura" | "gordura" | "massaMagra" | "cintura" | "quadril" | "braco";
         CancelamentoDaNotaDto: {
             /** @example Emitida em duplicidade */
             motivo: string;
@@ -4187,6 +4415,16 @@ export interface components {
             quemMarcaPresenca: "professor" | "catraca" | "professor_e_catraca";
             reservaPeloApp: boolean;
             resumoDiarioAoProfessor: boolean;
+        };
+        ConfiguracaoDeAvaliacoesDto: {
+            /** @example 10 */
+            avisoAntesDias: number;
+            camposObrigatorios: components["schemas"]["CampoDeMedida"][];
+            /** @example 40 */
+            metaMensal: number;
+            mostrarNoAppPorPadrao: boolean;
+            /** @example 90 */
+            periodicidadeDias: number;
         };
         ConfiguracaoDeContratoDto: {
             /**
@@ -5131,6 +5369,13 @@ export interface components {
             /** @example Academia Ritmo */
             nome: string;
         };
+        ImcDto: {
+            /**
+             * @description IMC em décimos (260 = 26,0).
+             * @example 260
+             */
+            imcDecimos: number;
+        };
         ImportacaoDoAssistenteDto: {
             criados: number;
             linhas: components["schemas"]["LinhaParaCorrigirDto"][];
@@ -5668,6 +5913,40 @@ export interface components {
             /** @example 11900 */
             valorCentavos: number;
         };
+        NovaAvaliacaoDto: {
+            /** @description Altura em cm. */
+            alturaCm?: number | null;
+            /** @description Autorização do aluno (consentimento `dados_de_saude`). */
+            alunoAutorizou: boolean;
+            /** Format: uuid */
+            alunoId: string;
+            /**
+             * Format: uuid
+             * @description Professor ou nutricionista (T26a). Sem valor, o funcionário do usuário.
+             */
+            avaliadorId?: string;
+            /** @description Braço em décimos de cm. */
+            bracoDecimos?: number | null;
+            /** @description Cintura em décimos de cm. */
+            cinturaDecimos?: number | null;
+            /**
+             * Format: date
+             * @description Sem valor, hoje.
+             */
+            data?: string;
+            /** @description Gordura em décimos de % (182 = 18,2%). */
+            gorduraDecimos?: number | null;
+            /** @description Massa magra em décimos de kg. */
+            massaMagraDecimos?: number | null;
+            /** @description Sem valor, o padrão da configuração. */
+            mostrarNoApp?: boolean;
+            /** @description Peso em décimos de kg (824 = 82,4 kg). */
+            pesoDecimos?: number | null;
+            /** @description Quadril em décimos de cm. */
+            quadrilDecimos?: number | null;
+            /** @description Lesões ou restrições. */
+            restricoes?: string | null;
+        };
         NovaDataDto: {
             motivo?: string;
             /**
@@ -5736,6 +6015,21 @@ export interface components {
         OpcaoDeFiltroDto: {
             chave: string;
             rotulo: string;
+        };
+        OpcoesDaAvaliacaoDto: {
+            /**
+             * Format: uuid
+             * @description O funcionário do usuário, se ele avalia; senão, a tela pede o avaliador.
+             */
+            avaliadorPadraoId: string | null;
+            /** @example 10 */
+            avisoAntesDias: number;
+            camposObrigatorios: components["schemas"]["CampoDeMedida"][];
+            /** @example 40 */
+            metaMensal: number;
+            mostrarNoAppPorPadrao: boolean;
+            /** @example 90 */
+            periodicidadeDias: number;
         };
         OpcoesDosFiltrosDto: {
             categorias: components["schemas"]["OpcaoDeFiltroDto"][];
@@ -5821,6 +6115,10 @@ export interface components {
             proximoCursor: string | null;
             total: number;
             urgentes: number;
+        };
+        PaginaDeAvaliacoesDto: {
+            itens: components["schemas"]["AvaliacaoNaListaDto"][];
+            proximoCursor: string | null;
         };
         PaginaDeAvisosDto: {
             itens: components["schemas"]["AvisoDto"][];
@@ -5946,6 +6244,12 @@ export interface components {
             passo: number;
             /** @enum {string} */
             situacao: "concluido" | "pulado";
+        };
+        PedidoDeImcDto: {
+            /** @example 178 */
+            alturaCm: number;
+            /** @example 824 */
+            pesoDecimos: number;
         };
         PedidoDoPainelDto: {
             alunoNome: string;
@@ -6360,6 +6664,9 @@ export interface components {
             /** @example 60 */
             validadeSegundos: number;
         };
+        QuemPodeVerDto: {
+            tipoDeAcessoIds: string[];
+        };
         ReceitaLiquidaDto: {
             /** @description Líquida do período anterior. */
             anteriorCentavos: number | null;
@@ -6536,6 +6843,15 @@ export interface components {
         ResumoDaLojaDto: {
             estoque: components["schemas"]["EstoqueDoProdutoDto"][];
             kpis: components["schemas"]["KpisDaLojaDto"];
+        };
+        ResumoDasAvaliacoesDto: {
+            /** @description Alunos com a última avaliação vencida. */
+            aRefazer: number;
+            avaliacoesNoMes: number;
+            comRestricao: number;
+            metaMensal: number;
+            periodicidadeDias: number;
+            semAvaliacao: number;
         };
         ResumoDasNotasDto: {
             /** @example 2026-11 */
@@ -6737,6 +7053,13 @@ export interface components {
             /** @example Gerente */
             nome: string;
         };
+        TipoQueVeAvaliacoesDto: {
+            chave: string | null;
+            nome: string;
+            pode: boolean;
+            /** Format: uuid */
+            tipoDeAcessoId: string;
+        };
         TrancarDto: {
             /**
              * @description Até o máximo configurado (padrão 90).
@@ -6762,6 +7085,9 @@ export interface components {
             /** @example 1.0.0 */
             versao?: string;
         };
+        UltimaAvaliacaoDto: {
+            avaliacao: components["schemas"]["AvaliacaoNoAppDto"] | null;
+        };
         UnidadeOuPlanoDto: {
             /** Format: uuid */
             id: string;
@@ -6782,6 +7108,11 @@ export interface components {
             id: string;
             /** @example Carla Menezes */
             nome: string;
+        };
+        VariacoesDto: {
+            gorduraDecimos: number | null;
+            massaMagraDecimos: number | null;
+            pesoDecimos: number | null;
         };
         VisaoFinanceiraDto: {
             grafico: components["schemas"]["GraficoDaVisaoDto"];
@@ -9247,6 +9578,32 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ultimaAvaliacaoNoApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UltimaAvaliacaoDto"];
+                };
             };
             /** @description Sem sessão válida. */
             401: {
@@ -14750,6 +15107,418 @@ export interface operations {
                 content?: never;
             };
             /** @description Exige a permissão recepcao:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listarAvaliacoes: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limite?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaDeAvaliacoesDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:avaliacoes:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    registrarAvaliacao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NovaAvaliacaoDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvaliacaoCriadaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem a autorização do aluno. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    autorizacaoDeSaudeDoAluno: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alunoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutorizacaoDoAlunoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    calcularImc: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeImcDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImcDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    opcoesDaNovaAvaliacao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpcoesDaAvaliacaoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    resumoDasAvaliacoes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumoDasAvaliacoesDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:avaliacoes:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    abrirAvaliacao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvaliacaoAbertaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:avaliacoes:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description O aluno retirou a autorização. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    configuracaoDasAvaliacoes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfiguracaoDeAvaliacoesDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    salvarConfiguracaoDasAvaliacoes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfiguracaoDeAvaliacoesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfiguracaoDeAvaliacoesDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    quemPodeVerAvaliacoes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipoQueVeAvaliacoesDto"][];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    definirQuemPodeVerAvaliacoes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuemPodeVerDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipoQueVeAvaliacoesDto"][];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão permissoes:editar. */
             403: {
                 headers: {
                     [name: string]: unknown;

@@ -63,6 +63,7 @@ export function provedorDeChaves(config: ConfiguracaoDaCifra): ProvedorDeChaves 
     ChavesDoTenant,
     RegistroDeProvedoresDoTitular,
     DireitosDoTitular,
+    RegistroDeAcessoSensivel,
   ],
 })
 export class ProtecaoDeDadosModule implements OnModuleInit {

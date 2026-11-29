@@ -79,6 +79,11 @@ export abstract class CifraDeCampos {
 /** Log de leitura de dado sensível, no tenant do contexto. */
 export abstract class RegistroDeAcessoSensivel {
   abstract registrar(acesso: LeituraDoTitular & { campos: string[] }): Promise<void>;
+  /** Leitura de vários titulares de uma vez (listagem): um insert só. */
+  abstract registrarEmLote(
+    quem: string,
+    leituras: ReadonlyArray<{ titularId: string; campos: readonly string[] }>,
+  ): Promise<void>;
 }
 
 export interface NovaDecisaoDeConsentimento {

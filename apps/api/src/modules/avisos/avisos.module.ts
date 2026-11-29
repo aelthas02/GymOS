@@ -8,6 +8,7 @@ import { ProcessadorDeFilas } from '../platform/infra/filas/processador-de-filas
 import { AutoriaDosAvisos } from './application/autoria';
 import { CaixaDeAvisos, InscricoesDePush, PreferenciasDeAviso } from './application/caixa';
 import { Comunicados } from './application/comunicados';
+import { CondicoesDeEnvioAgendado } from './application/condicoes-de-envio';
 import { EnvioDePush } from './application/envio-de-push';
 import { Notificador } from './application/notificador';
 import {
@@ -76,6 +77,7 @@ import {
       inject: [CONFIGURACAO_DO_PUSH],
     },
     AutoriaDosAvisos,
+    CondicoesDeEnvioAgendado,
     DadosDoTitularDosAvisos,
     Notificador,
     CaixaDeAvisos,
@@ -84,7 +86,7 @@ import {
     EnvioDePush,
     Comunicados,
   ],
-  exports: [Notificador],
+  exports: [Notificador, CondicoesDeEnvioAgendado],
 })
 export class AvisosModule implements OnModuleInit {
   constructor(
