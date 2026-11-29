@@ -54,6 +54,7 @@ function formatarTamanho(bytes: number): string {
 /**
  * Área de envio de um arquivo: arrastar para cima dela ou "Escolher arquivo". Confere tipo
  * (`accept`, extensões como `.xlsx` ou MIME) e tamanho antes de emitir; o erro aparece dentro dela.
+ * Um segundo botão ("Baixar modelo") entra com o atributo `dropzoneAction`.
  */
 @Component({
   selector: 'ui-file-dropzone',
@@ -93,6 +94,10 @@ function formatarTamanho(bytes: number): string {
       color: var(--muted);
       font-size: 13px;
     }
+    /* Sem caixa própria: só quem projeta outro botão o põe em linha. */
+    .ui-dropzone__acoes {
+      display: contents;
+    }
     .ui-dropzone__erro {
       color: var(--badge-late-fg);
       font-size: 13px;
@@ -130,13 +135,16 @@ function formatarTamanho(bytes: number): string {
       @if (hint()) {
         <span class="ui-dropzone__dica">{{ hint() }}</span>
       }
-      <button
-        type="button"
-        [disabled]="disabled()"
-        (click)="campoDeArquivo().nativeElement.click()"
-      >
-        {{ buttonLabel() }}
-      </button>
+      <div class="ui-dropzone__acoes">
+        <button
+          type="button"
+          [disabled]="disabled()"
+          (click)="campoDeArquivo().nativeElement.click()"
+        >
+          {{ buttonLabel() }}
+        </button>
+        <ng-content select="[dropzoneAction]" />
+      </div>
       <input
         #entrada
         type="file"

@@ -37,16 +37,14 @@ export class Armazenamento {
     private readonly relogio: Relogio,
   ) {}
 
-  async enviar(arquivo: {
-    pasta: string;
-    nome: string;
-    tipo: string;
-    conteudo: Buffer;
-  }): Promise<ArquivoEnviado> {
+  async enviar(
+    arquivo: { pasta: string; nome: string; tipo: string; conteudo: Buffer },
+    tiposPermitidos?: Parameters<typeof validarArquivo>[1],
+  ): Promise<ArquivoEnviado> {
     if (!ehPastaValida(arquivo.pasta)) {
       throw new ArquivoRecusadoError('tipo_nao_permitido', 'Pasta inválida.');
     }
-    const extensao = validarArquivo(arquivo);
+    const extensao = validarArquivo(arquivo, tiposPermitidos);
     const chave = chaveDoObjeto(this.tenant.id(), arquivo.pasta, randomUUID(), extensao);
     await this.objetos.gravar(chave, arquivo.conteudo, arquivo.tipo.toLowerCase());
     return { chave, tipo: arquivo.tipo.toLowerCase(), tamanhoEmBytes: arquivo.conteudo.length };

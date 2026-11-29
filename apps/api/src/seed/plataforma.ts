@@ -12,27 +12,32 @@ export const ACADEMIA_RITMO = {
   unidade: 'Unidade Centro',
 } as const;
 
-/** Tenant Ritmo e a Unidade Centro das telas. Idempotente: rodar de novo não duplica. */
+/**
+ * Tenant Ritmo e a Unidade Centro das telas, já configurada (o login vai para o Início, não para os
+ * Primeiros passos). Idempotente: rodar de novo não duplica.
+ */
 export const seedDaPlataforma: ModuloDeSeed = {
   nome: 'plataforma',
   dependeDe: [],
   async executar(app) {
     const tenants = app.get(RepositorioDeTenants);
     const existente = await tenants.porSlug(ACADEMIA_RITMO.slug);
-    if (!existente) {
-      await tenants.criarComUnidade({
-        slug: ACADEMIA_RITMO.slug,
-        nome: ACADEMIA_RITMO.nome,
-        corDestaque: ACADEMIA_RITMO.corDestaque,
-        nomeDaUnidade: ACADEMIA_RITMO.unidade,
-      });
-      return;
-    }
+    const { id } =
+      existente ??
+      (
+        await tenants.criarComUnidade({
+          slug: ACADEMIA_RITMO.slug,
+          nome: ACADEMIA_RITMO.nome,
+          corDestaque: ACADEMIA_RITMO.corDestaque,
+          nomeDaUnidade: ACADEMIA_RITMO.unidade,
+        })
+      ).tenant;
     const contexto = app.get(ContextoDoTenant);
-    await app.get(ExecutorDeTenant).runAsTenant(existente.id, async () => {
+    await app.get(ExecutorDeTenant).runAsTenant(id, async () => {
+      await tenants.marcarConfigurada();
       const unidades = contexto.cliente().unidade;
       if (!(await unidades.findFirst({ where: { nome: ACADEMIA_RITMO.unidade } }))) {
-        await unidades.create({ data: { tenantId: existente.id, nome: ACADEMIA_RITMO.unidade } });
+        await unidades.create({ data: { tenantId: id, nome: ACADEMIA_RITMO.unidade } });
       }
     });
   },

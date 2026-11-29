@@ -13,6 +13,7 @@ import { AutenticacaoModule } from '../modules/autenticacao/autenticacao.module'
 import { PlatformModule } from '../modules/platform/platform.module';
 import { TesteModule } from '../modules/platform/teste.module';
 import { EventosModule } from '../modules/platform/eventos.module';
+import { PrimeirosPassosModule } from '../modules/platform/primeiros-passos.module';
 import { ProtecaoDeDadosModule } from '../modules/platform/protecao-de-dados.module';
 import { EnvModule } from '../config/env.module';
 import { ObservabilidadeModule } from '../observabilidade/observabilidade.module';
@@ -26,6 +27,7 @@ import { ObservabilidadeModule } from '../observabilidade/observabilidade.module
     EventosModule,
     ProtecaoDeDadosModule,
     AuditoriaModule,
+    PrimeirosPassosModule,
     AlunosModule,
     FuncionariosModule,
     TreinosModule,

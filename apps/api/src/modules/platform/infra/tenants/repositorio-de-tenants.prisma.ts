@@ -107,6 +107,10 @@ export class RepositorioDeTenantsPrisma extends RepositorioDeTenants {
     return paraTenant(linha);
   }
 
+  async marcarConfigurada(): Promise<void> {
+    await this.contexto.cliente().$executeRaw`SELECT gymos_marcar_tenant_configurado()`;
+  }
+
   async tenantDaReferenciaExterna(provedor: string, idExterno: string): Promise<string | null> {
     const [linha] = await this.prisma.$queryRaw<Array<{ tenant_id: string | null }>>`
       SELECT gymos_tenant_da_referencia_externa(${provedor}, ${idExterno}) AS tenant_id`;

@@ -2253,6 +2253,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/primeiros-passos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Onde o assistente parou e se a academia já está configurada. */
+        get: operations["obterPrimeirosPassos"];
+        /** Salva o progresso (substitui o anterior, então repetir não duplica nada). */
+        put: operations["salvarPrimeirosPassos"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/primeiros-passos/concluir": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marca a academia como configurada: o próximo login vai para o Início. */
+        post: operations["concluirPrimeirosPassos"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/tenant": {
         parameters: {
             query?: never;
@@ -2262,6 +2297,23 @@ export interface paths {
         };
         /** Identidade da academia do subdomínio, antes do login (Entrar, manifesto do PWA). */
         get: operations["obterTenantPublico"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/tenant/logotipo/{arquivo}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Logotipo da academia do subdomínio (público, como a identidade). */
+        get: operations["baixarLogotipo"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2281,6 +2333,23 @@ export interface paths {
         /** Nome, cor de destaque e logotipo (Primeiros passos e Configurações). */
         put: operations["atualizarIdentidadeDoTenant"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenant/logotipo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Envia o logotipo (PNG ou SVG). Devolve o endereço para salvar em `PUT /tenant/identidade`. */
+        post: operations["enviarLogotipo"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3539,6 +3608,19 @@ export interface components {
             /** @example carla@ritmo.com.br */
             email: string;
         };
+        EstadoDosPrimeirosPassosDto: {
+            /** @description A academia está configurada. */
+            concluido: boolean;
+            /** Format: uuid */
+            dispositivoId: string | null;
+            /** @description Funcionários cadastrados no passo 3. */
+            funcionarioIds: string[];
+            importacao: components["schemas"]["ImportacaoDoAssistenteDto"] | null;
+            /** @description 6 é "Tudo pronto". */
+            passoAtual: number;
+            planos: components["schemas"]["PlanoDoAssistenteDto"][];
+            situacoes: components["schemas"]["PassoRegistradoDto"][];
+        };
         EstornoDto: {
             /** @example Pagamento em duplicidade */
             motivo: string;
@@ -3765,12 +3847,18 @@ export interface components {
             /** @example #22C98A */
             corDestaque: string;
             /**
-             * Format: uri
+             * Format: uri-reference
              * @example null
              */
             logotipoUrl: string | null;
             /** @example Academia Ritmo */
             nome: string;
+        };
+        ImportacaoDoAssistenteDto: {
+            criados: number;
+            linhas: components["schemas"]["LinhaParaCorrigirDto"][];
+            /** @description Total, mesmo que a lista de linhas venha cortada. */
+            linhasComProblema: number;
         };
         ImportarAlunosDto: {
             linhas: components["schemas"]["LinhaDaPlanilhaDto"][];
@@ -3929,6 +4017,13 @@ export interface components {
             /** @enum {string} */
             situacao: "pulada" | "para_corrigir";
         };
+        LinhaParaCorrigirDto: {
+            linha: number;
+            /** @description Sem nome nem CPF do aluno. */
+            motivo: string;
+            /** @enum {string} */
+            situacao: "pulada" | "para_corrigir";
+        };
         ListaDeAgentesDto: {
             itens: components["schemas"]["AgenteDto"][];
         };
@@ -3943,6 +4038,10 @@ export interface components {
         };
         ListaDeDispositivosDto: {
             itens: components["schemas"]["DispositivoDto"][];
+        };
+        LogotipoEnviadoDto: {
+            /** @example /api/public/tenant/logotipo/0b8a9f52-3c1d-4e7a-9b42-1f6d2c8e5a10.png */
+            logotipoUrl: string;
         };
         MensagemDeAcessoAoVivoDto: {
             /** Format: uuid */
@@ -4380,6 +4479,11 @@ export interface components {
              */
             vencimentoOriginal: string;
         };
+        PassoRegistradoDto: {
+            passo: number;
+            /** @enum {string} */
+            situacao: "concluido" | "pulado";
+        };
         PendenciaDeFichaDto: {
             /** Format: uuid */
             alunoId: string;
@@ -4466,6 +4570,12 @@ export interface components {
              *     ]
              */
             permissoes: string[];
+        };
+        PlanoDoAssistenteDto: {
+            /** @example mensal */
+            chave: string;
+            /** Format: uuid */
+            planoId: string;
         };
         PlanoDto: {
             /**
@@ -4624,6 +4734,17 @@ export interface components {
             /** Format: uuid */
             id: string;
             nome: string;
+        };
+        ProgressoDosPrimeirosPassosDto: {
+            /** Format: uuid */
+            dispositivoId: string | null;
+            /** @description Funcionários cadastrados no passo 3. */
+            funcionarioIds: string[];
+            importacao: components["schemas"]["ImportacaoDoAssistenteDto"] | null;
+            /** @description 6 é "Tudo pronto". */
+            passoAtual: number;
+            planos: components["schemas"]["PlanoDoAssistenteDto"][];
+            situacoes: components["schemas"]["PassoRegistradoDto"][];
         };
         QrDeCheckinDto: {
             /** Format: date-time */
@@ -10878,6 +10999,116 @@ export interface operations {
             };
         };
     };
+    obterPrimeirosPassos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstadoDosPrimeirosPassosDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão configuracoes.identidade:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    salvarPrimeirosPassos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProgressoDosPrimeirosPassosDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstadoDosPrimeirosPassosDto"];
+                };
+            };
+            /** @description Campos inválidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão configuracoes.identidade:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    concluirPrimeirosPassos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstadoDosPrimeirosPassosDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão configuracoes.identidade:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     obterTenantPublico: {
         parameters: {
             query?: never;
@@ -10896,6 +11127,33 @@ export interface operations {
                 };
             };
             /** @description Academia não encontrada. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    baixarLogotipo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                arquivo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Imagem PNG ou SVG. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Logotipo não encontrado. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -10948,6 +11206,46 @@ export interface operations {
             };
             /** @description Academia não encontrada. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    enviarLogotipo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    arquivo: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LogotipoEnviadoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão configuracoes.identidade:editar. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

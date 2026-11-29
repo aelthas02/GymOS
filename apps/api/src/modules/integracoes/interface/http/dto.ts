@@ -60,6 +60,13 @@ export class RetornoDaMetaDto {
   state!: string;
 }
 
+export class LogotipoEnviadoDto {
+  @ApiProperty({
+    example: '/api/public/tenant/logotipo/0b8a9f52-3c1d-4e7a-9b42-1f6d2c8e5a10.png',
+  })
+  logotipoUrl!: string;
+}
+
 export class ArquivoEnviadoDto {
   @ApiProperty({ example: 'tenant/6b1f…/treinos/0c9d….png' })
   chave!: string;

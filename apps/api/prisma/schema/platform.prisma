@@ -117,3 +117,18 @@ model Atividade {
   @@index([ocorridoEm])
   @@map("atividade")
 }
+
+/// Progresso dos primeiros passos da academia (T17), um por tenant. `dados` guarda só o que liga o
+/// assistente aos domínios donos (ids e o resumo da importação, sem dado pessoal).
+model PrimeirosPassos {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId    String    @map("tenant_id") @db.Uuid
+  criadoEm    DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  passoAtual  Int       @default(1) @map("passo_atual")
+  dados       Json      @default("{}")
+  concluidoEm DateTime? @map("concluido_em") @db.Timestamptz(3)
+
+  @@unique([tenantId])
+  @@index([tenantId])
+  @@map("primeiros_passos")
+}
