@@ -96,3 +96,53 @@ export class MensagemDeDevDto {
   @ApiProperty()
   texto!: string;
 }
+
+export class IconeDoManifestoDto {
+  @ApiProperty({ example: '/api/public/tenant/icone/192.png?v=3f2a1c9b7d10' })
+  src!: string;
+
+  @ApiProperty({ example: '192x192' })
+  sizes!: string;
+
+  @ApiProperty({ enum: ['image/png'] })
+  type!: 'image/png';
+
+  @ApiProperty({ enum: ['any', 'maskable'] })
+  purpose!: 'any' | 'maskable';
+}
+
+/** Manifesto do app instalável (T32); os nomes dos campos são os do padrão da web. */
+export class ManifestoDoAppDto {
+  @ApiProperty({ example: '/' })
+  id!: string;
+
+  @ApiProperty({ example: 'Academia Ritmo' })
+  name!: string;
+
+  @ApiProperty({ example: 'Ritmo' })
+  short_name!: string;
+
+  @ApiProperty()
+  description!: string;
+
+  @ApiProperty({ example: 'pt-BR' })
+  lang!: string;
+
+  @ApiProperty({ example: '/' })
+  start_url!: string;
+
+  @ApiProperty({ example: '/' })
+  scope!: string;
+
+  @ApiProperty({ enum: ['standalone'] })
+  display!: 'standalone';
+
+  @ApiProperty({ example: '#22C98A' })
+  theme_color!: string;
+
+  @ApiProperty({ example: '#F3F5F2' })
+  background_color!: string;
+
+  @ApiProperty({ type: [IconeDoManifestoDto] })
+  icons!: IconeDoManifestoDto[];
+}

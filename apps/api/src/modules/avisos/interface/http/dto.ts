@@ -79,7 +79,12 @@ export class InscreverPushDto {
   @IsOptional()
   expirationTime?: number | null;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 120, example: 'Chrome no Android' })
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    maxLength: 120,
+    example: 'Chrome no Android',
+  })
   @IsOptional()
   @IsString()
   @MaxLength(120)

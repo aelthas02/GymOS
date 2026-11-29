@@ -2356,6 +2356,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/tenant/icone/{arquivo}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ícone PNG do app (180, 192 ou 512), desenhado a partir do logotipo da academia. */
+        get: operations["baixarIconeDoApp"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/tenant/logotipo/{arquivo}": {
         parameters: {
             query?: never;
@@ -2365,6 +2382,23 @@ export interface paths {
         };
         /** Logotipo da academia do subdomínio (público, como a identidade). */
         get: operations["baixarLogotipo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/tenant/manifest.webmanifest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Manifesto do PWA da academia do subdomínio (nome, cor e ícones). */
+        get: operations["obterManifestoDoApp"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4096,6 +4130,16 @@ export interface components {
             /** @example Unidade Centro */
             unidadeNome: string | null;
         };
+        IconeDoManifestoDto: {
+            /** @enum {string} */
+            purpose: "any" | "maskable";
+            /** @example 192x192 */
+            sizes: string;
+            /** @example /api/public/tenant/icone/192.png?v=3f2a1c9b7d10 */
+            src: string;
+            /** @enum {string} */
+            type: "image/png";
+        };
         IdentidadeDoTenantDto: {
             /** @example #22C98A */
             corDestaque: string;
@@ -4164,7 +4208,7 @@ export interface components {
         };
         InscreverPushDto: {
             /** @example Chrome no Android */
-            dispositivo?: Record<string, never> | null;
+            dispositivo?: string | null;
             /** @description Endereço https do provedor de push do navegador. */
             endpoint: string;
             /** @description Ignorado. */
@@ -4323,6 +4367,28 @@ export interface components {
         LogotipoEnviadoDto: {
             /** @example /api/public/tenant/logotipo/0b8a9f52-3c1d-4e7a-9b42-1f6d2c8e5a10.png */
             logotipoUrl: string;
+        };
+        ManifestoDoAppDto: {
+            /** @example #F3F5F2 */
+            background_color: string;
+            description: string;
+            /** @enum {string} */
+            display: "standalone";
+            icons: components["schemas"]["IconeDoManifestoDto"][];
+            /** @example / */
+            id: string;
+            /** @example pt-BR */
+            lang: string;
+            /** @example Academia Ritmo */
+            name: string;
+            /** @example / */
+            scope: string;
+            /** @example Ritmo */
+            short_name: string;
+            /** @example / */
+            start_url: string;
+            /** @example #22C98A */
+            theme_color: string;
         };
         MensagemDaConversaDto: {
             /** @enum {string} */
@@ -11604,6 +11670,33 @@ export interface operations {
             };
         };
     };
+    baixarIconeDoApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                arquivo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Imagem PNG. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Tamanho que não existe. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     baixarLogotipo: {
         parameters: {
             query?: never;
@@ -11628,6 +11721,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    obterManifestoDoApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/manifest+json": components["schemas"]["ManifestoDoAppDto"];
+                };
             };
         };
     };

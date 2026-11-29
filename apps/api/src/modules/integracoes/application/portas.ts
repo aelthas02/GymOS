@@ -197,3 +197,8 @@ export abstract class AssinadorDoFluxo {
   abstract assinar(canal: CanalMeta, expiraEm: Date): string;
   abstract valido(estado: string, canal: CanalMeta, agora: Date): boolean;
 }
+
+/** Transforma um SVG em PNG (ícones do app do aluno, T32). */
+export abstract class RasterizadorDeSvg {
+  abstract paraPng(svg: string, largura: number): Buffer;
+}

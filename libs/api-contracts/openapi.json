@@ -3903,6 +3903,38 @@
         ],
         "type": "object"
       },
+      "IconeDoManifestoDto": {
+        "properties": {
+          "purpose": {
+            "enum": [
+              "any",
+              "maskable"
+            ],
+            "type": "string"
+          },
+          "sizes": {
+            "example": "192x192",
+            "type": "string"
+          },
+          "src": {
+            "example": "/api/public/tenant/icone/192.png?v=3f2a1c9b7d10",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "image/png"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "src",
+          "sizes",
+          "type",
+          "purpose"
+        ],
+        "type": "object"
+      },
       "IdentidadeDoTenantDto": {
         "properties": {
           "corDestaque": {
@@ -4094,7 +4126,7 @@
             "example": "Chrome no Android",
             "maxLength": 120,
             "nullable": true,
-            "type": "object"
+            "type": "string"
           },
           "endpoint": {
             "description": "Endereço https do provedor de push do navegador.",
@@ -4623,6 +4655,71 @@
         },
         "required": [
           "logotipoUrl"
+        ],
+        "type": "object"
+      },
+      "ManifestoDoAppDto": {
+        "properties": {
+          "background_color": {
+            "example": "#F3F5F2",
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "display": {
+            "enum": [
+              "standalone"
+            ],
+            "type": "string"
+          },
+          "icons": {
+            "items": {
+              "$ref": "#/components/schemas/IconeDoManifestoDto"
+            },
+            "type": "array"
+          },
+          "id": {
+            "example": "/",
+            "type": "string"
+          },
+          "lang": {
+            "example": "pt-BR",
+            "type": "string"
+          },
+          "name": {
+            "example": "Academia Ritmo",
+            "type": "string"
+          },
+          "scope": {
+            "example": "/",
+            "type": "string"
+          },
+          "short_name": {
+            "example": "Ritmo",
+            "type": "string"
+          },
+          "start_url": {
+            "example": "/",
+            "type": "string"
+          },
+          "theme_color": {
+            "example": "#22C98A",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "short_name",
+          "description",
+          "lang",
+          "start_url",
+          "scope",
+          "display",
+          "theme_color",
+          "background_color",
+          "icons"
         ],
         "type": "object"
       },
@@ -15182,6 +15279,33 @@
         ]
       }
     },
+    "/api/public/tenant/icone/{arquivo}": {
+      "get": {
+        "operationId": "baixarIconeDoApp",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "arquivo",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Imagem PNG."
+          },
+          "404": {
+            "description": "Tamanho que não existe."
+          }
+        },
+        "summary": "Ícone PNG do app (180, 192 ou 512), desenhado a partir do logotipo da academia.",
+        "tags": [
+          "tenant"
+        ]
+      }
+    },
     "/api/public/tenant/logotipo/{arquivo}": {
       "get": {
         "operationId": "baixarLogotipo",
@@ -15204,6 +15328,28 @@
           }
         },
         "summary": "Logotipo da academia do subdomínio (público, como a identidade).",
+        "tags": [
+          "tenant"
+        ]
+      }
+    },
+    "/api/public/tenant/manifest.webmanifest": {
+      "get": {
+        "operationId": "obterManifestoDoApp",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/manifest+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManifestoDoAppDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Manifesto do PWA da academia do subdomínio (nome, cor e ícones).",
         "tags": [
           "tenant"
         ]

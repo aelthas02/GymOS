@@ -5,6 +5,7 @@ import { RegistroDeAtividade } from '../alunos/application/autoria';
 import { RegistroDeProvedoresDoTitular } from '../platform/application/direitos-do-titular';
 import { PROVEDORES_DE_WEBHOOK, type ProvedorDeWebhook } from '../platform/application/portas';
 import { Relogio } from '../platform/domain/relogio';
+import { AppDoAluno } from './application/app-do-aluno';
 import { Armazenamento } from './application/armazenamento';
 import { ConexoesMeta } from './application/conexoes-meta';
 import { GeradorIA } from './application/gerador-ia';
@@ -15,6 +16,7 @@ import {
   ObjetosDeArmazenamento,
   ProvedorDeIA,
   ProvedorMeta,
+  RasterizadorDeSvg,
   RepositorioDeConexoes,
   RepositorioDeMensagens,
   RepositorioDeUsoDeIA,
@@ -41,7 +43,9 @@ import {
   RepositorioDeMensagensPrisma,
   RepositorioDeUsoDeIAPrisma,
 } from './infra/repositorios.prisma';
+import { RasterizadorResvg } from './infra/rasterizador.resvg';
 import { TransporteDeWhatsappFake } from './infra/whatsapp.fake';
+import { AppDoAlunoController } from './interface/http/app-do-aluno.controller';
 import {
   ArquivosController,
   ConexoesMetaController,
@@ -61,6 +65,7 @@ import { LogotipoController } from './interface/http/logotipo.controller';
     ConexoesMetaController,
     ArquivosController,
     LogotipoController,
+    AppDoAlunoController,
     IntegracoesDeDevController,
   ],
   providers: [
@@ -102,6 +107,8 @@ import { LogotipoController } from './interface/http/logotipo.controller';
     GeradorIA,
     Armazenamento,
     Logotipo,
+    AppDoAluno,
+    { provide: RasterizadorDeSvg, useClass: RasterizadorResvg },
     WebhookDoWhatsapp,
     DadosDoTitularDasIntegracoes,
     RenovacaoDosTokensDaMeta,
