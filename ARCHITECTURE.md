@@ -684,7 +684,8 @@ evento ─ consumidor ─ TempoRealPorTenant ─▶ canal tenant:<id>:acesso.ao-
 - **Código de pareamento**: alfabeto sem ambíguos, `UPDATE` condicional como ponto de decisão (vence quem chega primeiro),
   só o último código gerado vale. Aceita minúsculas e hífen (`4f7-92k`).
 - **Contrato do agente** (OpenAPI, tag `agente`): `GET /agente/alunos-autorizados?desde&limite` (cache com versão, regras e a
-  decisão de contrato e atraso por aluno), `GET /agente/chaves-publicas`, `GET /agente/dispositivos`, `POST /agente/acessos`
+  decisão de contrato e atraso por aluno), `GET /agente/chaves-publicas` (chaves do QR e o `tenantId` que o token precisa
+  trazer), `GET /agente/dispositivos`, `POST /agente/acessos`
   (lote com `idDeOrigem`, `Acessos.sincronizar`), `POST /agente/batimento` e `POST /agente/comandos/:id/resposta`. Os dois
   endpoints do agente que eram do painel no T23a (`/acesso/sincronizacao` e `/acesso/chaves-publicas`) saíram de lá.
 - **Cache de autorização**: `alteracao_do_cache_de_acesso` dá uma versão (sequência do banco) ao aluno afetado por cada evento
@@ -733,8 +734,13 @@ Sentry dos dois apps. Cada app tem `environment.dev.ts`, `environment.staging.ts
 
 ## Agente da catraca
 
-`apps/turnstile-agent` é um app Node próprio (ADR-016). No T01 existe só com build e teste; o núcleo
-chega no T24a.
+`apps/turnstile-agent` é um app Node próprio (ADR-016, T24a), com `domain/` (regras puras),
+`application/` (casos de uso e portas), `infra/` (SQLite do Node, cliente HTTP, cofre da credencial, log
+com rotação e catraca simulada) e `interface/` (linha de comando). Ele decide cada leitura pelo cache
+local, com as regras de `@gymos/shared-acesso`, grava numa só transação (nonce do QR, passagem e fila)
+e só então comanda a catraca; com ou sem internet o caminho é o mesmo. O hardware fica atrás da porta
+`Catraca` (ADR-010). Como rodar e os limites conhecidos estão no
+[README do agente](apps/turnstile-agent/README.md).
 
 ## Regras comuns de tela e de fatia vertical
 
