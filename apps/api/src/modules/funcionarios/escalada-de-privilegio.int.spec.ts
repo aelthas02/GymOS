@@ -27,7 +27,7 @@ describe('escalada de privilégio ao conceder acesso (HTTP)', () => {
       sujeitoId: usuarioId,
       tenantId: academia.id,
     });
-    const chamar = (metodo: 'post' | 'put', caminho: string, corpo: object = {}) =>
+    const chamar = (metodo: 'post' | 'put' | 'delete', caminho: string, corpo: object = {}) =>
       request(app.getHttpServer())
         [metodo](`/api/${caminho}`)
         .set('Host', `${academia.slug}.localhost:3000`)
@@ -36,6 +36,7 @@ describe('escalada de privilégio ao conceder acesso (HTTP)', () => {
     return {
       post: (caminho: string, corpo?: object) => chamar('post', caminho, corpo),
       put: (caminho: string, corpo: object) => chamar('put', caminho, corpo),
+      delete: (caminho: string) => chamar('delete', caminho),
     };
   };
   const pessoa = (email: string, chave: ChaveDoTipoPadrao) => ({
@@ -50,6 +51,29 @@ describe('escalada de privilégio ao conceder acesso (HTTP)', () => {
     consultar<{ detalhe: string; sensivel: boolean }>(
       "SELECT detalhe, sensivel FROM atividade WHERE acao = 'tentativa-negada'",
     );
+
+  /**
+   * Sobrepõe as requisições de verdade: segura a auditoria, que elas só gravam depois de contar os
+   * Administradores, até as duas estarem paradas num bloqueio do banco.
+   */
+  const aoMesmoTempo = async <T>(disparar: () => PromiseLike<T>[]): Promise<T[]> => {
+    const trava = await banco.conectarComoMigrador();
+    await trava.query('BEGIN');
+    await trava.query('LOCK TABLE atividade IN EXCLUSIVE MODE');
+    const respostas = Promise.all(disparar());
+    await vi.waitFor(
+      async () => {
+        const { rows } = await conexao.query<{ paradas: number }>(
+          'SELECT count(*)::int AS paradas FROM pg_stat_activity ' +
+            "WHERE datname = current_database() AND wait_event_type = 'Lock'",
+        );
+        expect(rows[0]?.paradas).toBe(2);
+      },
+      { timeout: 5_000, interval: 50 },
+    );
+    await trava.query('COMMIT');
+    return respostas;
+  };
 
   beforeAll(async () => {
     app = await criarAppDeTeste(banco, {}, { modulos: [EventosModule, FuncionariosModule] });
@@ -142,5 +166,79 @@ describe('escalada de privilégio ao conceder acesso (HTTP)', () => {
     expect((await tentativasNegadas()).map((n) => n.detalhe)).toContain(
       'Sem a permissão planos:excluir em PUT /api/tipos-de-acesso/:id',
     );
+  });
+
+  it('só um Administrador mexe no acesso de um Administrador', async () => {
+    const socia = await comoUsuario(admin)
+      .post('funcionarios', pessoa('socia@a.com', 'administrador'))
+      .expect(201);
+    const antes = (await tentativasNegadas()).length;
+    const como = comoUsuario(gerente);
+    const caminho = `funcionarios/${socia.body.id}`;
+
+    await como.put(caminho, pessoa('socia@a.com', 'professor')).expect(403);
+    await como.post(`${caminho}/inativar`).expect(403);
+    await como.delete(caminho).expect(403);
+
+    expect((await tentativasNegadas()).length).toBe(antes + 3);
+    // O que não é acesso continua liberado para quem edita a equipe.
+    await como
+      .put(caminho, { ...pessoa('socia@a.com', 'administrador'), telefone: '11987654321' })
+      .expect(200);
+
+    // Depois de voltar para "Sem acesso", o login de Administrador continua protegido.
+    await comoUsuario(admin)
+      .put(caminho, { ...pessoa('socia@a.com', 'administrador'), tipoDeAcessoId: null })
+      .expect(200);
+    await como.delete(caminho).expect(403);
+  });
+
+  it('a academia nunca fica sem um Administrador que consiga entrar', async () => {
+    const cadastrarComSenha = async (email: string) => {
+      const criado = await comoUsuario(admin)
+        .post('funcionarios', pessoa(email, 'administrador'))
+        .expect(201);
+      const [usuario] = await consultar<{ id: string }>(
+        'UPDATE usuario SET senha_hash = (SELECT senha_hash FROM usuario WHERE id = $1) ' +
+          'WHERE email = $2 RETURNING id',
+        [admin, email],
+      );
+      return { id: criado.body.id as string, email, usuarioId: usuario?.id ?? '' };
+    };
+    const ana = await cadastrarComSenha('ana@a.com');
+    const bia = await cadastrarComSenha('bia@a.com');
+    // Sobram só as duas: os outros Administradores do arquivo são convites pendentes, que não contam.
+    await consultar('UPDATE usuario SET ativo = false WHERE id = $1', [admin]);
+    const emAtividade = () =>
+      consultar<{ email: string }>(
+        'SELECT u.email FROM usuario u JOIN tipo_de_acesso t ON t.id = u.tipo_de_acesso_id ' +
+          "WHERE t.chave = 'administrador' AND u.ativo AND u.senha_hash IS NOT NULL",
+      );
+
+    // Uma inativa a outra ao mesmo tempo: só uma consegue.
+    const respostas = await aoMesmoTempo(() => [
+      comoUsuario(ana.usuarioId).post(`funcionarios/${bia.id}/inativar`),
+      comoUsuario(bia.usuarioId).post(`funcionarios/${ana.id}/inativar`),
+    ]);
+    expect(respostas.map((resposta) => resposta.status).sort()).toEqual([200, 409]);
+    const restantes = await emAtividade();
+    expect(restantes).toHaveLength(1);
+
+    const ultima = restantes[0]?.email === ana.email ? ana : bia;
+    const como = comoUsuario(ultima.usuarioId);
+    const caminho = `funcionarios/${ultima.id}`;
+    for (const tentativa of [
+      como.put(caminho, pessoa(ultima.email, 'professor')),
+      como.post(`${caminho}/inativar`),
+      como.delete(caminho),
+    ]) {
+      const resposta = await tentativa.expect(409);
+      expect(resposta.body.message).toContain('único Administrador ativo');
+    }
+    expect(await emAtividade()).toHaveLength(1);
+
+    // Com outro Administrador em atividade, a saída é aceita.
+    await consultar('UPDATE usuario SET ativo = true WHERE id = $1', [admin]);
+    await como.post(`${caminho}/inativar`).expect(200);
   });
 });

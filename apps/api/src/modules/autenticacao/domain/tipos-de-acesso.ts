@@ -118,6 +118,9 @@ export function temPermissao(
 
 type Acesso = Pick<TipoDeAcesso, 'chave' | 'permissoes'>;
 
+export const ehAdministrador = (tipo: Pick<TipoDeAcesso, 'chave'>): boolean =>
+  tipo.chave === 'administrador';
+
 /** Ninguém concede o que não tem: a primeira das `permissoes` que falta ao autor, ou nulo. */
 export function permissaoQueFalta(
   autor: Acesso,
@@ -131,7 +134,7 @@ export function permissaoQueFalta(
  * é atribuído por um Administrador. Devolve a permissão que impede, ou nulo quando pode.
  */
 export function permissaoQueImpedeAtribuir(autor: Acesso, tipo: Acesso): Permissao | null {
-  if (tipo.chave === 'administrador' && autor.chave !== 'administrador') {
+  if (ehAdministrador(tipo) && !ehAdministrador(autor)) {
     // Só o Administrador tem Permissões: é o que a tentativa negada registra.
     return 'permissoes:editar';
   }

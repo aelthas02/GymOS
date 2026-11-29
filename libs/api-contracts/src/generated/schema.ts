@@ -9608,7 +9608,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description E-mail já usado por outro funcionário ou acesso. */
+            /** @description E-mail já usado, ou a mudança deixaria a academia sem Administrador ativo. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -9656,7 +9656,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Tem vínculos; inative em vez de excluir. */
+            /** @description Tem vínculos (inative em vez de excluir) ou é o único Administrador ativo. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -9700,6 +9700,13 @@ export interface operations {
             };
             /** @description Funcionário não encontrado. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description É o único Administrador ativo da academia. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

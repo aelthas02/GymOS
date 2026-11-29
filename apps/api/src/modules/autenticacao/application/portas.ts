@@ -30,6 +30,11 @@ export abstract class RepositorioDeUsuarios {
   abstract definirTipoDeAcesso(id: string, tipoDeAcessoId: string): Promise<void>;
   /** Usuários do painel, ativos ou não, por nome (filtro "Usuário" do Log de atividades). */
   abstract listar(): Promise<UsuarioDoPainel[]>;
+  /**
+   * Quantos outros Administradores conseguem entrar (ativos e com senha; convite pendente não conta).
+   * Trava até o fim da transação, para duas saídas de Administradores não passarem juntas.
+   */
+  abstract contarOutrosAdministradoresEmAtividade(excetoId: string): Promise<number>;
 }
 
 export type UsuarioDoPainel = Pick<Usuario, 'id' | 'nome' | 'ativo'>;
