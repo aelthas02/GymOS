@@ -1,11 +1,14 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { validarSenhaForte } from '@gymos/shared-validation';
 import {
+  ArrayMaxSize,
+  IsArray,
   IsBoolean,
   IsEmail,
   IsNotEmpty,
   IsString,
   IsUUID,
+  Matches,
   MaxLength,
   registerDecorator,
   ValidateIf,
@@ -186,4 +189,57 @@ export class SobrescreverModuloDto {
   @ValidateIf((_dto, valor) => valor !== null)
   @IsBoolean()
   ativo!: boolean | null;
+}
+
+export class TipoDeAcessoDto {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty({ example: 'Gerente' })
+  nome!: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'gerente',
+    description: 'Só os tipos padrão têm chave.',
+  })
+  chave!: string | null;
+
+  @ApiProperty({ description: 'Funcionários cadastrados com este tipo.' })
+  funcionarios!: number;
+
+  @ApiProperty({
+    type: [String],
+    description: `Permissões \`modulo:acao\` (ações: ${ACOES.join(', ')}).`,
+    example: ['alunos:ver', 'alunos:criar'],
+  })
+  permissoes!: string[];
+}
+
+export class NovoTipoDeAcessoDto {
+  @ApiProperty({ example: 'Instrutor', maxLength: 60 })
+  @IsString()
+  @Matches(/\S/, { message: 'nome não pode ficar em branco' })
+  @MaxLength(60)
+  nome!: string;
+}
+
+export class PermissoesDoTipoDto {
+  @ApiProperty({ type: [String], example: ['alunos:ver', 'alunos:criar'] })
+  @IsArray()
+  @ArrayMaxSize(200)
+  @IsString({ each: true })
+  permissoes!: string[];
+}
+
+export class UsuarioDoPainelDto {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty({ example: 'Carla Menezes' })
+  nome!: string;
+
+  @ApiProperty()
+  ativo!: boolean;
 }
