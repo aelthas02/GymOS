@@ -52,17 +52,45 @@ function executar(descricao, comando, args, opcoes = {}) {
   }
 }
 
-async function apagarBanco() {
-  const cliente = new pg.Client({ connectionString: urlAdmin });
+async function consultar(url, sql, valores) {
+  const cliente = new pg.Client({ connectionString: url });
   await cliente.connect();
   try {
-    await cliente.query(
-      'SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = $1 AND pid <> pg_backend_pid()',
-      [banco],
-    );
-    await cliente.query(`DROP DATABASE IF EXISTS "${banco}"`);
+    await cliente.query(sql, valores);
   } finally {
     await cliente.end();
+  }
+}
+
+// Cada papel encerra só as próprias conexões: o administrador não pode encerrar as de gymos_app e
+// gymos_migrator. O FORCE ainda pode falhar com um backend saindo, então há novas tentativas. A última
+// falha sobe para quem chama, que só avisa.
+async function apagarBanco() {
+  const bancoDoAdmin = new URL(urlAdmin).pathname.slice(1);
+  const urls = [
+    urlAdmin,
+    comBanco(process.env.DATABASE_URL, bancoDoAdmin),
+    comBanco(process.env.DATABASE_MIGRATOR_URL, bancoDoAdmin),
+  ];
+  for (let tentativa = 1; ; tentativa++) {
+    try {
+      await Promise.allSettled(
+        urls.map((url) =>
+          consultar(
+            url,
+            'SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = $1 AND usename = current_user AND pid <> pg_backend_pid()',
+            [banco],
+          ),
+        ),
+      );
+      await consultar(urlAdmin, `DROP DATABASE IF EXISTS "${banco}" WITH (FORCE)`);
+      return;
+    } catch (erro) {
+      if (tentativa === 5) {
+        throw erro;
+      }
+      await new Promise((fim) => setTimeout(fim, 200 * tentativa));
+    }
   }
 }
 

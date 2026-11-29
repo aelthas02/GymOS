@@ -34,13 +34,19 @@ export default async function setup(project: TestProject): Promise<() => Promise
   const prefixo = `gymos_test_${randomBytes(4).toString('hex')}`;
   const modelo = `${prefixo}_modelo`;
 
+  const apagarTudo = (): Promise<void> =>
+    apagarBancosComPrefixo(urlAdmin, prefixo, [
+      ambiente.DATABASE_URL,
+      ambiente.DATABASE_MIGRATOR_URL,
+    ]);
+
   await garantirPapeis(urlAdmin, [migrador, app]);
   await criarBanco(urlAdmin, modelo);
   try {
     await concederAcesso(urlAdmin, modelo, { migrador, app });
     aplicarMigracoes(urlComBanco(ambiente.DATABASE_MIGRATOR_URL, modelo));
   } catch (error) {
-    await apagarBancosComPrefixo(urlAdmin, prefixo);
+    await apagarTudo();
     throw error;
   }
 
@@ -51,5 +57,7 @@ export default async function setup(project: TestProject): Promise<() => Promise
     modelo,
     prefixo,
   } satisfies ConfiguracaoDoBancoDeTeste);
-  return () => apagarBancosComPrefixo(urlAdmin, prefixo);
+  // Falha na limpeza final (a listagem, por exemplo) vira aviso: os testes já terminaram.
+  return () =>
+    apagarTudo().catch((error: unknown) => console.warn('Limpeza dos bancos de teste:', error));
 }

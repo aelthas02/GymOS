@@ -118,13 +118,57 @@ export async function concederAcesso(
   });
 }
 
-export async function apagarBanco(urlAdmin: string, banco: string): Promise<void> {
-  await comCliente(urlAdmin, async (client) => {
-    await client.query(`DROP DATABASE IF EXISTS ${client.escapeIdentifier(banco)} WITH (FORCE)`);
+const TENTATIVAS_DE_APAGAR = 5;
+
+// Encerra as conexões ao banco que pertencem ao papel da própria URL. Um papel sem superusuário nem
+// pg_signal_backend não encerra backend alheio, nem o administrador que criou o papel (no PG16 ele
+// recebe só ADMIN, sem herdar os privilégios).
+async function encerrarConexoesProprias(url: string, banco: string): Promise<void> {
+  await comCliente(url, async (client) => {
+    await client.query(
+      'SELECT pg_terminate_backend(pid) FROM pg_stat_activity ' +
+        'WHERE datname = $1 AND usename = current_user AND pid <> pg_backend_pid()',
+      [banco],
+    );
   });
 }
 
-export async function apagarBancosComPrefixo(urlAdmin: string, prefixo: string): Promise<void> {
+// Usado na limpeza dos bancos de teste: se o banco não puder ser apagado, avisa e segue. O FORCE falha
+// enquanto há no banco um backend que o administrador não pode encerrar (conexão de outro papel ainda
+// saindo, ou autovacuum); por isso há novas tentativas.
+export async function apagarBanco(
+  urlAdmin: string,
+  banco: string,
+  urlsDosPapeis: string[] = [],
+): Promise<void> {
+  const bancoDoAdmin = new URL(urlAdmin).pathname.slice(1);
+  const urls = [urlAdmin, ...urlsDosPapeis.map((url) => urlComBanco(url, bancoDoAdmin))];
+  for (let tentativa = 1; ; tentativa++) {
+    try {
+      // Falhar aqui não impede o DROP, que decide o resultado.
+      await Promise.allSettled(urls.map((url) => encerrarConexoesProprias(url, banco)));
+      await comCliente(urlAdmin, async (client) => {
+        await client.query(
+          `DROP DATABASE IF EXISTS ${client.escapeIdentifier(banco)} WITH (FORCE)`,
+        );
+      });
+      return;
+    } catch (error) {
+      if (tentativa === TENTATIVAS_DE_APAGAR) {
+        const motivo = error instanceof Error ? error.message : String(error);
+        console.warn(`Não apaguei o banco ${banco}: ${motivo}`);
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 200 * tentativa));
+    }
+  }
+}
+
+export async function apagarBancosComPrefixo(
+  urlAdmin: string,
+  prefixo: string,
+  urlsDosPapeis: string[] = [],
+): Promise<void> {
   const nomes = await comCliente(urlAdmin, async (client) => {
     const { rows } = await client.query<{ datname: string }>(
       "SELECT datname FROM pg_database WHERE datname LIKE $1 || '%'",
@@ -133,7 +177,7 @@ export async function apagarBancosComPrefixo(urlAdmin: string, prefixo: string):
     return rows.map((row) => row.datname);
   });
   for (const nome of nomes) {
-    await apagarBanco(urlAdmin, nome);
+    await apagarBanco(urlAdmin, nome, urlsDosPapeis);
   }
 }
 

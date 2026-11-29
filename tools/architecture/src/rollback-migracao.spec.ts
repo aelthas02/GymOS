@@ -32,6 +32,28 @@ async function sql<T extends object>(consulta: string, url = urlDoBanco): Promis
   }
 }
 
+// Falha no desmonte vira aviso. O FORCE falha enquanto há no banco um backend que este papel não pode
+// encerrar (autovacuum, por exemplo); por isso há novas tentativas.
+async function apagarBancoTemporario(): Promise<void> {
+  for (let tentativa = 1; ; tentativa++) {
+    try {
+      await sql(
+        `SELECT pg_terminate_backend(pid) FROM pg_stat_activity
+         WHERE datname = '${nomeDoBanco}' AND usename = current_user AND pid <> pg_backend_pid()`,
+        urlAdmin,
+      );
+      await sql(`DROP DATABASE IF EXISTS ${nomeDoBanco} WITH (FORCE)`, urlAdmin);
+      return;
+    } catch (error) {
+      if (tentativa === 5) {
+        console.warn(`Não apaguei o banco ${nomeDoBanco}:`, error);
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 200 * tentativa));
+    }
+  }
+}
+
 function aplicarMigracoes(): void {
   execFileSync(
     process.execPath,
@@ -71,7 +93,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   rmSync(dirTemporario, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-  await sql(`DROP DATABASE IF EXISTS ${nomeDoBanco} WITH (FORCE)`, urlAdmin);
+  await apagarBancoTemporario();
 });
 
 describe('rollback de migração (portão do T03)', () => {

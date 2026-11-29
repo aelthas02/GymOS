@@ -53,7 +53,7 @@ export function usarBancoDeTeste(): BancoDeTeste {
     for (const fechar of finais.reverse()) {
       await fechar();
     }
-    await apagarBanco(config.urlAdmin, nome);
+    await apagarBanco(config.urlAdmin, nome, [config.urlApp, config.urlMigrador]);
   }, 60_000);
 
   const conectar = async (url: string): Promise<Client> => {
