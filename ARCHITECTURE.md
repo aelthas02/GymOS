@@ -375,6 +375,8 @@ Quem grava cada ação do `Log.html` (o dono chama `registrarAtividade` no caso 
 | `entregou-pedido`                 | Entregou pedido                 | Loja          | não      | entrega no balcão (T29)                       |
 | `cancelou-pedido`                 | Cancelou pedido                 | Loja          | sim      | cancelar pedido pela equipe (T29)             |
 | `alterou-regras-da-loja`          | Alterou regras da loja          | Loja          | não      | regras da Loja (T29)                          |
+| `registrou-avaliacao-fisica`      | Registrou avaliação física      | Saúde         | não      | nova avaliação (T30a)                         |
+| `alterou-regras-de-saude`         | Alterou regras da Saúde         | Saúde         | não      | configurações das avaliações (T30a)           |
 | `tentativa-negada`                | Tentativa negada                | da permissão  | sim      | gancho `aoNegarPermissao` (T13b)              |
 
 ### Alunos, planos e contratos
@@ -611,6 +613,34 @@ prazo de retirada vencido ou cancelamento ─▶ estoque volta, estorno (T19) �
   regras), `loja:excluir` (excluir categoria e cancelar pedido, com estorno).
 - **LGPD**: guarda fiscal de 5 anos: a exclusão cancela o que não foi pago e anonimiza os pedidos.
 - **Seed** `loja`: liga o módulo na Ritmo e cria o catálogo e os pedidos das telas (pagamentos sem evento).
+
+### Saúde (avaliações físicas)
+
+`modules/saude` (T30a), módulo extra atrás da flag `saude`. É dado de saúde: três regras valem para tudo que o T30b e o T30c
+acrescentarem aqui. Regras puras em `domain/avaliacao.ts` e `domain/configuracao.ts`.
+
+```
+registrar ─ autorização marcada ─▶ consentimento dados_de_saude ─▶ medidas e restrições cifradas ─▶ lembrete (notificarEm)
+listar ─▶ decifra só peso e gordura ─▶ um registro de acesso por consulta · "Ver" e app ─▶ um registro por campo lido
+consentimento retirado ─▶ a lista esconde as medidas, "Ver" responde 422 e o app recebe nulo (a exportação do titular continua)
+```
+
+- **Cifra** (T13c): peso, altura, gordura, massa magra, cintura, quadril, braço e restrições. Inteiros em décimos (82,4 kg = 824) e altura em cm, gravados como texto cifrado. O IMC é derivado (`imcEmDecimos`, meio para cima) e não é guardado.
+  "Com restrição" só olha se a coluna existe.
+- **Log de acesso**: abrir grava um registro por campo, com o aluno como titular. A listagem grava um só
+  (`avaliacao_fisica.listagem`, titular = a academia), sem registro por linha.
+- **Quem pode ver**: `saude:avaliacoes:ver` (módulo `saude:avaliacoes` do catálogo, só com "ver"). Padrão: Gerente,
+  Professor e Nutricionista (a migração dá a permissão às academias existentes). Registrar é `saude:criar`; as regras,
+  `saude:editar`; mudar quem vê, `permissoes:editar`.
+- **Prazo**: `periodicidade − dias desde a avaliação`; negativo é "Refazer", até 30 é "Vence em N dias". O lembrete sai M
+  dias antes do fim, às 09:00 de São Paulo, sem dado de saúde no texto; há um pendente por aluno (o da avaliação mais
+  recente), refeito quando os prazos mudam.
+- **Endpoints** (tag `saude`): `/saude/avaliacoes` (lista por cursor, `resumo`, `opcoes`, `imc` por POST para o peso não ir
+  na URL, `alunos/:id/autorizacao`, `:id`), `/saude/configuracoes/{avaliacoes,quem-pode-ver}` e, no app (T34),
+  `GET /app/saude/avaliacao` (a mais recente marcada "mostrar no app", com as variações).
+- **Painel**: shell com as abas Nutrição (T30b), Avaliações físicas, Personal trainer (T30c) e Configurações.
+- **LGPD**: o provedor `avaliacoes-fisicas` exporta e apaga tudo (sem guarda legal) e cancela o lembrete. Quem avaliou não
+  pode ser excluído da equipe.
 
 ### Avisos e notificações
 
