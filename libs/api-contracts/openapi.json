@@ -1068,6 +1068,121 @@
         ],
         "type": "object"
       },
+      "AutorizacaoDoAlunoDto": {
+        "properties": {
+          "autorizado": {
+            "description": "O aluno já autorizou o tratamento de dados de saúde.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "autorizado"
+        ],
+        "type": "object"
+      },
+      "AvaliacaoAbertaDto": {
+        "properties": {
+          "alturaCm": {
+            "type": "integer"
+          },
+          "alunoId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "alunoNome": {
+            "type": "string"
+          },
+          "avaliadorNome": {
+            "type": "string"
+          },
+          "bracoDecimos": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "cinturaDecimos": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "data": {
+            "example": "2026-11-12",
+            "format": "date",
+            "type": "string"
+          },
+          "gorduraDecimos": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "imcDecimos": {
+            "type": "integer"
+          },
+          "massaMagraDecimos": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "mostrarNoApp": {
+            "type": "boolean"
+          },
+          "pesoDecimos": {
+            "type": "integer"
+          },
+          "quadrilDecimos": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "restricoes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "situacao": {
+            "enum": [
+              "em_dia",
+              "vence_em",
+              "refazer"
+            ],
+            "type": "string"
+          },
+          "venceEmDias": {
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pesoDecimos",
+          "alturaCm",
+          "imcDecimos",
+          "gorduraDecimos",
+          "massaMagraDecimos",
+          "cinturaDecimos",
+          "quadrilDecimos",
+          "bracoDecimos",
+          "id",
+          "alunoId",
+          "alunoNome",
+          "avaliadorNome",
+          "data",
+          "restricoes",
+          "mostrarNoApp",
+          "situacao",
+          "venceEmDias"
+        ],
+        "type": "object"
+      },
+      "AvaliacaoCriadaDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
       "AvaliacaoDoContratoDto": {
         "properties": {
           "diasDeAtraso": {
@@ -1111,6 +1226,125 @@
           "encerraEmDias",
           "encerradoEm",
           "motivoDoEncerramento"
+        ],
+        "type": "object"
+      },
+      "AvaliacaoNaListaDto": {
+        "properties": {
+          "alunoId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "alunoNome": {
+            "type": "string"
+          },
+          "data": {
+            "example": "2026-11-12",
+            "format": "date",
+            "type": "string"
+          },
+          "gorduraDecimos": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "pesoDecimos": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "situacao": {
+            "enum": [
+              "em_dia",
+              "vence_em",
+              "refazer"
+            ],
+            "type": "string"
+          },
+          "venceEmDias": {
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "alunoId",
+          "alunoNome",
+          "data",
+          "pesoDecimos",
+          "gorduraDecimos",
+          "situacao",
+          "venceEmDias"
+        ],
+        "type": "object"
+      },
+      "AvaliacaoNoAppDto": {
+        "properties": {
+          "alturaCm": {
+            "type": "integer"
+          },
+          "avaliadorNome": {
+            "type": "string"
+          },
+          "bracoDecimos": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "cinturaDecimos": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "data": {
+            "example": "2026-11-12",
+            "format": "date",
+            "type": "string"
+          },
+          "gorduraDecimos": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "imcDecimos": {
+            "type": "integer"
+          },
+          "massaMagraDecimos": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "pesoDecimos": {
+            "type": "integer"
+          },
+          "quadrilDecimos": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "restricoes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "variacoes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VariacoesDto"
+              }
+            ],
+            "description": "Mudança em relação à avaliação anterior visível no app."
+          }
+        },
+        "required": [
+          "pesoDecimos",
+          "alturaCm",
+          "imcDecimos",
+          "gorduraDecimos",
+          "massaMagraDecimos",
+          "cinturaDecimos",
+          "quadrilDecimos",
+          "bracoDecimos",
+          "data",
+          "avaliadorNome",
+          "restricoes",
+          "variacoes"
         ],
         "type": "object"
       },
@@ -1365,6 +1599,18 @@
           "dispositivoId"
         ],
         "type": "object"
+      },
+      "CampoDeMedida": {
+        "enum": [
+          "peso",
+          "altura",
+          "gordura",
+          "massaMagra",
+          "cintura",
+          "quadril",
+          "braco"
+        ],
+        "type": "string"
       },
       "CancelamentoDaNotaDto": {
         "properties": {
@@ -2327,6 +2573,39 @@
           "resumoDiarioAoProfessor",
           "quemMarcaPresenca",
           "fecharPresencaMinutos"
+        ],
+        "type": "object"
+      },
+      "ConfiguracaoDeAvaliacoesDto": {
+        "properties": {
+          "avisoAntesDias": {
+            "example": 10,
+            "type": "integer"
+          },
+          "camposObrigatorios": {
+            "items": {
+              "$ref": "#/components/schemas/CampoDeMedida"
+            },
+            "type": "array"
+          },
+          "metaMensal": {
+            "example": 40,
+            "type": "integer"
+          },
+          "mostrarNoAppPorPadrao": {
+            "type": "boolean"
+          },
+          "periodicidadeDias": {
+            "example": 90,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "periodicidadeDias",
+          "avisoAntesDias",
+          "camposObrigatorios",
+          "mostrarNoAppPorPadrao",
+          "metaMensal"
         ],
         "type": "object"
       },
@@ -5218,6 +5497,19 @@
         ],
         "type": "object"
       },
+      "ImcDto": {
+        "properties": {
+          "imcDecimos": {
+            "description": "IMC em décimos (260 = 26,0).",
+            "example": 260,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "imcDecimos"
+        ],
+        "type": "object"
+      },
       "ImportacaoDoAssistenteDto": {
         "properties": {
           "criados": {
@@ -6859,6 +7151,92 @@
         ],
         "type": "object"
       },
+      "NovaAvaliacaoDto": {
+        "properties": {
+          "alturaCm": {
+            "description": "Altura em cm.",
+            "maximum": 250,
+            "minimum": 80,
+            "nullable": true,
+            "type": "integer"
+          },
+          "alunoAutorizou": {
+            "description": "Autorização do aluno (consentimento `dados_de_saude`).",
+            "type": "boolean"
+          },
+          "alunoId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "avaliadorId": {
+            "description": "Professor ou nutricionista (T26a). Sem valor, o funcionário do usuário.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "bracoDecimos": {
+            "description": "Braço em décimos de cm.",
+            "maximum": 1000,
+            "minimum": 100,
+            "nullable": true,
+            "type": "integer"
+          },
+          "cinturaDecimos": {
+            "description": "Cintura em décimos de cm.",
+            "maximum": 3000,
+            "minimum": 200,
+            "nullable": true,
+            "type": "integer"
+          },
+          "data": {
+            "description": "Sem valor, hoje.",
+            "format": "date",
+            "type": "string"
+          },
+          "gorduraDecimos": {
+            "description": "Gordura em décimos de % (182 = 18,2%).",
+            "maximum": 750,
+            "minimum": 10,
+            "nullable": true,
+            "type": "integer"
+          },
+          "massaMagraDecimos": {
+            "description": "Massa magra em décimos de kg.",
+            "maximum": 3000,
+            "minimum": 100,
+            "nullable": true,
+            "type": "integer"
+          },
+          "mostrarNoApp": {
+            "description": "Sem valor, o padrão da configuração.",
+            "type": "boolean"
+          },
+          "pesoDecimos": {
+            "description": "Peso em décimos de kg (824 = 82,4 kg).",
+            "maximum": 4000,
+            "minimum": 200,
+            "nullable": true,
+            "type": "integer"
+          },
+          "quadrilDecimos": {
+            "description": "Quadril em décimos de cm.",
+            "maximum": 3000,
+            "minimum": 200,
+            "nullable": true,
+            "type": "integer"
+          },
+          "restricoes": {
+            "description": "Lesões ou restrições.",
+            "maxLength": 500,
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "alunoId",
+          "alunoAutorizou"
+        ],
+        "type": "object"
+      },
       "NovaDataDto": {
         "properties": {
           "motivo": {
@@ -7048,6 +7426,46 @@
         "required": [
           "chave",
           "rotulo"
+        ],
+        "type": "object"
+      },
+      "OpcoesDaAvaliacaoDto": {
+        "properties": {
+          "avaliadorPadraoId": {
+            "description": "O funcionário do usuário, se ele avalia; senão, a tela pede o avaliador.",
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "avisoAntesDias": {
+            "example": 10,
+            "type": "integer"
+          },
+          "camposObrigatorios": {
+            "items": {
+              "$ref": "#/components/schemas/CampoDeMedida"
+            },
+            "type": "array"
+          },
+          "metaMensal": {
+            "example": 40,
+            "type": "integer"
+          },
+          "mostrarNoAppPorPadrao": {
+            "type": "boolean"
+          },
+          "periodicidadeDias": {
+            "example": 90,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "periodicidadeDias",
+          "avisoAntesDias",
+          "camposObrigatorios",
+          "mostrarNoAppPorPadrao",
+          "metaMensal",
+          "avaliadorPadraoId"
         ],
         "type": "object"
       },
@@ -7324,6 +7742,25 @@
           "comuns",
           "proximoCursor",
           "destinatarios"
+        ],
+        "type": "object"
+      },
+      "PaginaDeAvaliacoesDto": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/AvaliacaoNaListaDto"
+            },
+            "type": "array"
+          },
+          "proximoCursor": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "itens",
+          "proximoCursor"
         ],
         "type": "object"
       },
@@ -7716,6 +8153,23 @@
         "required": [
           "passo",
           "situacao"
+        ],
+        "type": "object"
+      },
+      "PedidoDeImcDto": {
+        "properties": {
+          "alturaCm": {
+            "example": 178,
+            "type": "integer"
+          },
+          "pesoDecimos": {
+            "example": 824,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pesoDecimos",
+          "alturaCm"
         ],
         "type": "object"
       },
@@ -8938,6 +9392,21 @@
         ],
         "type": "object"
       },
+      "QuemPodeVerDto": {
+        "properties": {
+          "tipoDeAcessoIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "tipoDeAcessoIds"
+        ],
+        "type": "object"
+      },
       "ReceitaLiquidaDto": {
         "properties": {
           "anteriorCentavos": {
@@ -9505,6 +9974,38 @@
         ],
         "type": "object"
       },
+      "ResumoDasAvaliacoesDto": {
+        "properties": {
+          "aRefazer": {
+            "description": "Alunos com a última avaliação vencida.",
+            "type": "integer"
+          },
+          "avaliacoesNoMes": {
+            "type": "integer"
+          },
+          "comRestricao": {
+            "type": "integer"
+          },
+          "metaMensal": {
+            "type": "integer"
+          },
+          "periodicidadeDias": {
+            "type": "integer"
+          },
+          "semAvaliacao": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "avaliacoesNoMes",
+          "metaMensal",
+          "aRefazer",
+          "comRestricao",
+          "semAvaliacao",
+          "periodicidadeDias"
+        ],
+        "type": "object"
+      },
       "ResumoDasNotasDto": {
         "properties": {
           "competencia": {
@@ -10036,6 +10537,31 @@
         ],
         "type": "object"
       },
+      "TipoQueVeAvaliacoesDto": {
+        "properties": {
+          "chave": {
+            "nullable": true,
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "pode": {
+            "type": "boolean"
+          },
+          "tipoDeAcessoId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tipoDeAcessoId",
+          "nome",
+          "chave",
+          "pode"
+        ],
+        "type": "object"
+      },
       "TrancarDto": {
         "properties": {
           "dias": {
@@ -10096,6 +10622,23 @@
         },
         "required": [
           "codigo"
+        ],
+        "type": "object"
+      },
+      "UltimaAvaliacaoDto": {
+        "properties": {
+          "avaliacao": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AvaliacaoNoAppDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "avaliacao"
         ],
         "type": "object"
       },
@@ -10161,6 +10704,28 @@
           "id",
           "nome",
           "ativo"
+        ],
+        "type": "object"
+      },
+      "VariacoesDto": {
+        "properties": {
+          "gorduraDecimos": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "massaMagraDecimos": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "pesoDecimos": {
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pesoDecimos",
+          "gorduraDecimos",
+          "massaMagraDecimos"
         ],
         "type": "object"
       },
@@ -13066,6 +13631,36 @@
         "summary": "Inscreve o dispositivo no push; repetir o mesmo endpoint atualiza as chaves.",
         "tags": [
           "app"
+        ]
+      }
+    },
+    "/api/app/saude/avaliacao": {
+      "get": {
+        "operationId": "ultimaAvaliacaoNoApp",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UltimaAvaliacaoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A última avaliação marcada \"mostrar no app\", com as variações; senão, nulo.",
+        "tags": [
+          "saude"
         ]
       }
     },
@@ -19489,6 +20084,460 @@
         "summary": "SSE do tenant: um evento por resposta de aluno (só os ids). Autentica com o Bearer (fetch com stream). Um `ping` a cada 25 s mantém a conexão.",
         "tags": [
           "recepcao"
+        ]
+      }
+    },
+    "/api/saude/avaliacoes": {
+      "get": {
+        "operationId": "listarAvaliacoes",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaDeAvaliacoesDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:avaliacoes:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A última avaliação de cada aluno; a consulta vai uma vez para o log de acesso.",
+        "tags": [
+          "saude"
+        ]
+      },
+      "post": {
+        "operationId": "registrarAvaliacao",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaAvaliacaoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvaliacaoCriadaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:criar."
+          },
+          "422": {
+            "description": "Sem a autorização do aluno."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Registra a avaliação; exige a autorização do aluno.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/avaliacoes/alunos/{alunoId}/autorizacao": {
+      "get": {
+        "operationId": "autorizacaoDeSaudeDoAluno",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "alunoId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutorizacaoDoAlunoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:criar."
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Se o aluno já autorizou o tratamento de dados de saúde.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/avaliacoes/imc": {
+      "post": {
+        "operationId": "calcularImc",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeImcDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImcDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:criar."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "IMC do formulário; nada é gravado.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/avaliacoes/opcoes": {
+      "get": {
+        "operationId": "opcoesDaNovaAvaliacao",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpcoesDaAvaliacaoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:criar."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Campos obrigatórios, padrões e o avaliador do usuário, para o formulário.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/avaliacoes/resumo": {
+      "get": {
+        "operationId": "resumoDasAvaliacoes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumoDasAvaliacoesDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:avaliacoes:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Os indicadores da tela.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/avaliacoes/{id}": {
+      "get": {
+        "operationId": "abrirAvaliacao",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvaliacaoAbertaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:avaliacoes:ver."
+          },
+          "404": {
+            "description": ""
+          },
+          "422": {
+            "description": "O aluno retirou a autorização."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "\"Ver\": a avaliação inteira; a leitura vai para o log de acesso.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/configuracoes/avaliacoes": {
+      "get": {
+        "operationId": "configuracaoDasAvaliacoes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfiguracaoDeAvaliacoesDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Periodicidade, aviso, campos obrigatórios e \"mostrar no app\".",
+        "tags": [
+          "saude"
+        ]
+      },
+      "put": {
+        "operationId": "salvarConfiguracaoDasAvaliacoes",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfiguracaoDeAvaliacoesDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfiguracaoDeAvaliacoesDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:editar."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Salva as regras das avaliações e reagenda os lembretes.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/configuracoes/quem-pode-ver": {
+      "get": {
+        "operationId": "quemPodeVerAvaliacoes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TipoQueVeAvaliacoesDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tipos de acesso e se veem as avaliações (o Administrador sempre vê).",
+        "tags": [
+          "saude"
+        ]
+      },
+      "put": {
+        "operationId": "definirQuemPodeVerAvaliacoes",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuemPodeVerDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TipoQueVeAvaliacoesDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão permissoes:editar."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Define os tipos de acesso que veem as avaliações (como na tela Permissões).",
+        "tags": [
+          "saude"
         ]
       }
     },

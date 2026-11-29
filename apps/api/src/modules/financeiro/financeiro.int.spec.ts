@@ -21,6 +21,7 @@ import { Lancamentos } from './application/lancamentos';
 import { FinanceiroModule } from './financeiro.module';
 import { AulasModule } from '../aulas/aulas.module';
 import { LojaModule } from '../loja/loja.module';
+import { SaudeModule } from '../saude/saude.module';
 
 // Consultas do T21 com o seed de 19/11/2026: totais coerentes entre as visões, lançamento novo e cache.
 describe('Financeiro (visões, rateio e cache)', () => {
@@ -43,6 +44,7 @@ describe('Financeiro (visões, rateio e cache)', () => {
       AcessoModule,
       AulasModule,
       LojaModule,
+      SaudeModule,
       FiscalModule,
       TreinosModule,
       FinanceiroModule,

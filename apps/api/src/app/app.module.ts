@@ -11,6 +11,7 @@ import { RecepcaoModule } from '../modules/recepcao/recepcao.module';
 import { FuncionariosModule } from '../modules/funcionarios/funcionarios.module';
 import { AulasModule } from '../modules/aulas/aulas.module';
 import { LojaModule } from '../modules/loja/loja.module';
+import { SaudeModule } from '../modules/saude/saude.module';
 import { TreinosModule } from '../modules/treinos/treinos.module';
 import { AuditoriaModule } from '../modules/platform/auditoria.module';
 import { AutenticacaoModule } from '../modules/autenticacao/autenticacao.module';
@@ -42,6 +43,7 @@ import { ObservabilidadeModule } from '../observabilidade/observabilidade.module
     AulasModule,
     FiscalModule,
     LojaModule,
+    SaudeModule,
     FinanceiroModule,
     InicioModule,
     RecepcaoModule,

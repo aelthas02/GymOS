@@ -40,13 +40,16 @@ describe('catálogo de permissões', () => {
       ]),
     );
     expect(new Set(chaves).size).toBe(chaves.length);
-    expect(TODAS_AS_PERMISSOES).toHaveLength(chaves.length * 4);
+    // `saude:avaliacoes` (quem pode ver as avaliações, T30a) só tem a ação "ver".
+    expect(TODAS_AS_PERMISSOES).toHaveLength((chaves.length - 1) * 4 + 1);
   });
 
   it.each([
     ['alunos:excluir', true],
     ['configuracoes.catraca:editar', true],
     ['loja:ver', true],
+    ['saude:avaliacoes:ver', true],
+    ['saude:avaliacoes:editar', false],
     ['alunos:apagar', false],
     ['inexistente:ver', false],
     ['alunos', false],
