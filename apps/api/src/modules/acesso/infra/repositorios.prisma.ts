@@ -233,11 +233,13 @@ export class RepositorioDeConfiguracaoDeAcessoPrisma extends RepositorioDeConfig
 
   async obter(): Promise<ConfiguracaoDeAcesso> {
     const tenantId = this.contexto.tenant().id;
-    const linha = await this.contexto.cliente().configuracaoDeAcesso.upsert({
-      where: { tenantId },
-      create: { tenantId },
-      update: {},
-    });
+    const tabela = this.contexto.cliente().configuracaoDeAcesso;
+    let linha = await tabela.findFirst({ where: { tenantId } });
+    if (!linha) {
+      // ON CONFLICT DO NOTHING: duas primeiras leituras ao mesmo tempo não disputam a criação.
+      await tabela.createMany({ data: [{ tenantId }], skipDuplicates: true });
+      linha = await tabela.findFirstOrThrow({ where: { tenantId } });
+    }
     return {
       bloqueioPorAtrasoDias: linha.bloqueioPorAtrasoDias,
       abertura: linha.abertura,
@@ -281,11 +283,13 @@ export class RepositorioDeConfiguracaoDeAlertasPrisma extends RepositorioDeConfi
 
   async obter(): Promise<ConfiguracaoDeAlertas> {
     const tenantId = this.contexto.tenant().id;
-    const linha = await this.contexto.cliente().configuracaoDeAlertas.upsert({
-      where: { tenantId },
-      create: { tenantId },
-      update: {},
-    });
+    const tabela = this.contexto.cliente().configuracaoDeAlertas;
+    let linha = await tabela.findFirst({ where: { tenantId } });
+    if (!linha) {
+      // ON CONFLICT DO NOTHING: duas primeiras leituras ao mesmo tempo não disputam a criação.
+      await tabela.createMany({ data: [{ tenantId }], skipDuplicates: true });
+      linha = await tabela.findFirstOrThrow({ where: { tenantId } });
+    }
     return {
       diasSemTreinar: linha.diasSemTreinar,
       urgenteAposDias: linha.urgenteAposDias,
