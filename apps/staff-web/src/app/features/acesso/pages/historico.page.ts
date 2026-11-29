@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 import { Permission } from '@gymos/shared-forms';
 import { pontosBase } from '@gymos/shared-money';
 import { formatarPercentual } from '@gymos/shared-pipes/formatadores';
 import {
   Avatar,
   Badge,
+  BarChart,
   Button,
   EmptyState,
   ErrorState,
@@ -23,8 +25,17 @@ import { AbasDeAcesso } from '../components/abas-de-acesso';
 import { CabecalhoDeAcesso } from '../components/cabecalho-de-acesso';
 import { ESTILOS_DA_PAGINA, ESTILOS_DO_CARTAO } from '../components/estilos';
 import { type Indicador, Indicadores } from '../components/indicadores';
-import { HistoricoStore } from '../data-access/historico.store';
-import { comUmaCasa, rotuloDoMes, situacaoDoAluno, ultimosMeses } from '../utils/apresentacao';
+import { AcoesDeAcesso } from '../data-access/acoes-de-acesso';
+import { HistoricoStore, SEM_FILTROS } from '../data-access/historico.store';
+import type { FiltrosDoHistorico } from '../models/acesso';
+import {
+  barrasDaSemana,
+  comUmaCasa,
+  mensagemDaApi,
+  rotuloDoMes,
+  situacaoDoAluno,
+  ultimosMeses,
+} from '../utils/apresentacao';
 import { TUTORIAL_HISTORICO } from '../utils/tutorial';
 
 /** Colunas de `AcessoHistorico.html`. */
@@ -38,14 +49,10 @@ const COLUNAS: readonly TableColumn[] = [
 
 const MESES_NO_FILTRO = 12;
 
-/**
- * Filtros que `GET /acesso/frequencia/por-aluno` ainda não aceita: ficam só com "Todos" (filtrar no
- * navegador mentiria sobre uma lista paginada no servidor).
- */
-const FILTROS_SEM_ENDPOINT = [
-  { rotulo: 'Plano', todos: [{ value: '', label: 'Todos' }] },
-  { rotulo: 'Professor', todos: [{ value: '', label: 'Todos' }] },
-  { rotulo: 'Situação', todos: [{ value: '', label: 'Todas' }] },
+const SITUACOES = [
+  { value: 'regular', label: 'Regular' },
+  { value: 'comum', label: 'Em atenção' },
+  { value: 'urgente', label: 'Em risco urgente' },
 ];
 
 /** Aba "Histórico de frequência" (`/acesso/historico`, `AcessoHistorico.html`). */
@@ -59,6 +66,7 @@ const FILTROS_SEM_ENDPOINT = [
     Indicadores,
     Avatar,
     Badge,
+    BarChart,
     Button,
     Field,
     Select,
@@ -93,15 +101,8 @@ const FILTROS_SEM_ENDPOINT = [
         flex: 1 1 340px;
         align-self: flex-start;
       }
-      .semana__vazia {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        height: 132px;
+      .semana__grafico {
         margin-top: 12px;
-        color: var(--muted);
-        font-size: 13px;
-        text-align: center;
       }
       .alunos {
         flex: 1.7 1 520px;
@@ -120,6 +121,10 @@ const FILTROS_SEM_ENDPOINT = [
         min-height: 44px;
         padding: 0 15px;
       }
+      /* "Treinos no mês" quebra em duas linhas: os títulos ficam no topo, como na tela. */
+      :host ::ng-deep .ui-table__row--head {
+        align-items: start;
+      }
       :host ::ng-deep .whatsapp button {
         min-height: 34px;
         padding: 0 11px;
@@ -137,12 +142,31 @@ const FILTROS_SEM_ENDPOINT = [
       <ui-field label="Período">
         <ui-select ariaLabel="Período" [options]="meses" [(value)]="periodo" />
       </ui-field>
-      @for (filtro of filtrosSemEndpoint; track filtro.rotulo) {
-        <ui-field [label]="filtro.rotulo" title="Filtro ainda não disponível">
-          <ui-select [ariaLabel]="filtro.rotulo" [options]="filtro.todos" />
-        </ui-field>
-      }
-      <ui-button variant="accent" size="lg" (click)="store.carregar(periodo())">Aplicar</ui-button>
+      <ui-field label="Plano">
+        <ui-select
+          ariaLabel="Plano"
+          placeholder="Todos"
+          [options]="store.planos()"
+          [(value)]="plano"
+        />
+      </ui-field>
+      <ui-field label="Professor">
+        <ui-select
+          ariaLabel="Professor"
+          placeholder="Todos"
+          [options]="store.professores()"
+          [(value)]="professor"
+        />
+      </ui-field>
+      <ui-field label="Situação">
+        <ui-select
+          ariaLabel="Situação"
+          placeholder="Todas"
+          [options]="situacoes"
+          [(value)]="situacao"
+        />
+      </ui-field>
+      <ui-button variant="accent" size="lg" (click)="aplicar()">Aplicar</ui-button>
     </section>
 
     @switch (store.estado()) {
@@ -170,9 +194,17 @@ const FILTROS_SEM_ENDPOINT = [
           <section class="cartao semana">
             <h2>Check-ins por dia da semana</h2>
             <p class="cartao__subtitulo">Média de {{ nomeDoMes() }}</p>
-            <div class="semana__vazia">
-              Os check-ins por dia da semana ainda não estão disponíveis.
-            </div>
+            <ui-bar-chart
+              class="semana__grafico"
+              resumo="Média de check-ins por dia da semana"
+              colunaRotulo="Dia"
+              colunaValor="Check-ins"
+              mensagemVazia="Ainda não há dias encerrados neste mês"
+              [dados]="barras()"
+              [largura]="330"
+              [altura]="132"
+              [colunasCheias]="colunasCheias"
+            />
           </section>
 
           <section class="cartao cartao--tabela alunos" data-tutorial="lista">
@@ -180,7 +212,16 @@ const FILTROS_SEM_ENDPOINT = [
               <h2>Frequência por aluno</h2>
               <p class="cartao__subtitulo">Quem está em risco de cancelar aparece no fim</p>
             </div>
-            @if (linhas().length === 0) {
+            @if (linhas().length === 0 && comFiltro()) {
+              <ui-empty-state
+                heading="Nenhum aluno com esses filtros"
+                description="Mude os filtros ou volte a ver todos."
+              >
+                <ui-button actions variant="outline" (click)="limparFiltros()">
+                  Limpar filtros
+                </ui-button>
+              </ui-empty-state>
+            } @else if (linhas().length === 0) {
               <ui-empty-state
                 heading="Nenhum aluno cadastrado ainda"
                 description="A frequência aparece aqui depois do primeiro cadastro."
@@ -212,10 +253,12 @@ const FILTROS_SEM_ENDPOINT = [
                 </ng-template>
                 <ng-template uiTableCell="acoes" let-linha>
                   <ui-button
+                    *appPermission="'acesso:criar'"
                     class="whatsapp"
                     size="sm"
                     variant="accent"
-                    (click)="chamarNoWhatsApp()"
+                    [loading]="chamando().has(linha.id)"
+                    (click)="chamarNoWhatsApp(linha.id, linha.aluno)"
                   >
                     WhatsApp <span class="ui-sr-only">para {{ linha.aluno }}</span>
                   </ui-button>
@@ -244,11 +287,19 @@ const FILTROS_SEM_ENDPOINT = [
 export class HistoricoPage {
   protected readonly store = inject(HistoricoStore);
   private readonly toast = inject(ToastService);
+  private readonly acoes = inject(AcoesDeAcesso);
 
   protected readonly tutorial = TUTORIAL_HISTORICO;
   protected readonly tutorialAberto = signal(false);
   protected readonly colunas = COLUNAS;
-  protected readonly filtrosSemEndpoint = FILTROS_SEM_ENDPOINT;
+  protected readonly situacoes = SITUACOES;
+  protected readonly colunasCheias = { espaco: 14 };
+  protected readonly plano = signal('');
+  protected readonly professor = signal('');
+  protected readonly situacao = signal('');
+  protected readonly chamando = signal<ReadonlySet<string>>(new Set());
+  protected readonly barras = computed(() => barrasDaSemana(this.store.semana()));
+  protected readonly comFiltro = computed(() => Object.values(this.store.filtros()).some(Boolean));
   protected readonly linhasDeEspera = [1, 2, 3, 4, 5];
 
   private readonly mesesDisponiveis = ultimosMeses(new Date(), MESES_NO_FILTRO);
@@ -317,7 +368,23 @@ export class HistoricoPage {
   });
 
   constructor() {
+    this.store.carregarOpcoes();
     this.store.carregar(this.periodo());
+  }
+
+  protected aplicar(): void {
+    this.store.carregar(this.periodo(), {
+      planoId: this.plano(),
+      professorId: this.professor(),
+      situacao: this.situacao() as FiltrosDoHistorico['situacao'],
+    });
+  }
+
+  protected limparFiltros(): void {
+    this.plano.set('');
+    this.professor.set('');
+    this.situacao.set('');
+    this.store.carregar(this.periodo(), SEM_FILTROS);
   }
 
   protected carregarMais(): void {
@@ -327,13 +394,41 @@ export class HistoricoPage {
   }
 
   /**
-   * "Aluno sumido" é mensagem de marketing e só pode sair se o aluno aceitou. A API ainda não envia
-   * WhatsApp pelo painel nem informa o consentimento, então nada é enviado daqui.
+   * Chamar quem sumiu é marketing: a API só envia a quem aceitou. Na recusa, a tela explica o motivo
+   * e diz que nada foi enviado.
    */
-  protected chamarNoWhatsApp(): void {
-    this.toast.show({
-      message: 'O envio pelo WhatsApp pelo painel ainda não está disponível.',
-      tone: 'info',
+  protected chamarNoWhatsApp(alunoId: string, nome: string): void {
+    if (this.chamando().has(alunoId)) {
+      return;
+    }
+    this.marcarEnvio(alunoId, true);
+    this.acoes
+      .chamarNoWhatsapp(alunoId)
+      .pipe(finalize(() => this.marcarEnvio(alunoId, false)))
+      .subscribe({
+        next: (resultado) =>
+          this.toast.show(
+            resultado.enviada
+              ? { message: `Mensagem enviada a ${nome} pelo WhatsApp.`, tone: 'success' }
+              : { message: `Nada foi enviado a ${nome}. ${resultado.motivoTexto}`, tone: 'error' },
+          ),
+        error: (falha: unknown) =>
+          this.toast.show({
+            message: mensagemDaApi(falha, `Não foi possível enviar a mensagem a ${nome}.`),
+            tone: 'error',
+          }),
+      });
+  }
+
+  private marcarEnvio(alunoId: string, enviando: boolean): void {
+    this.chamando.update((atuais) => {
+      const novos = new Set(atuais);
+      if (enviando) {
+        novos.add(alunoId);
+      } else {
+        novos.delete(alunoId);
+      }
+      return novos;
     });
   }
 }

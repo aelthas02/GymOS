@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { PERMISSION_CHECKER } from '@gymos/shared-forms';
 import {
   Avatar,
   Badge,
   BarChart,
   EmptyState,
   ErrorState,
+  Modal,
   NoPermissionState,
   Skeleton,
   Table,
@@ -15,9 +17,16 @@ import {
 import { AbasDeAcesso } from '../components/abas-de-acesso';
 import { CabecalhoDeAcesso } from '../components/cabecalho-de-acesso';
 import { ESTILOS_DA_PAGINA, ESTILOS_DO_CARTAO } from '../components/estilos';
+import { FormularioDeCapacidade } from '../components/formulario-de-capacidade';
 import { type Indicador, Indicadores } from '../components/indicadores';
 import { AoVivoStore } from '../data-access/ao-vivo.store';
-import { emMinuscula, horaDe, nomeDoMetodo, resultadoDoAcesso } from '../utils/apresentacao';
+import {
+  horaDe,
+  nomeDoMetodo,
+  resultadoDoAcesso,
+  textoDoAtraso,
+  textoDosNegados,
+} from '../utils/apresentacao';
 import { TUTORIAL_AO_VIVO } from '../utils/tutorial';
 
 /** Colunas de `AcessoAoVivo.html`. */
@@ -55,6 +64,8 @@ interface Alerta {
     ErrorState,
     NoPermissionState,
     TutorialOverlay,
+    Modal,
+    FormularioDeCapacidade,
   ],
   styles: [
     ESTILOS_DA_PAGINA,
@@ -129,7 +140,11 @@ interface Alerta {
         <ui-no-permission-state />
       }
       @default {
-        <app-indicadores data-tutorial="indicadores" [itens]="indicadores()" />
+        <app-indicadores
+          data-tutorial="indicadores"
+          [itens]="indicadores()"
+          (acionar)="editandoCapacidade.set(true)"
+        />
 
         <div class="linha">
           <section class="cartao cartao--tabela acessos" data-tutorial="lista">
@@ -145,7 +160,7 @@ interface Alerta {
             </div>
             @if (linhas().length === 0) {
               <ui-empty-state
-                heading="Nenhum acesso desde que você abriu esta tela"
+                heading="Nenhum acesso hoje"
                 description="Os próximos aparecem aqui sozinhos."
               />
             } @else {
@@ -202,13 +217,27 @@ interface Alerta {
       }
     }
 
+    <ui-modal heading="Capacidade da academia" [(open)]="editandoCapacidade">
+      @if (editandoCapacidade()) {
+        <app-formulario-de-capacidade
+          [atual]="store.ocupacao()?.capacidade ?? null"
+          (concluido)="editandoCapacidade.set(false)"
+        />
+      }
+    </ui-modal>
+
     <ui-tutorial-overlay [config]="tutorial" [(open)]="tutorialAberto" />
   `,
 })
 export class AoVivoPage {
   protected readonly store = inject(AoVivoStore);
 
+  private readonly podeInformarCapacidade = inject(PERMISSION_CHECKER).pode(
+    'configuracoes.catraca:editar',
+  );
+
   protected readonly tutorial = TUTORIAL_AO_VIVO;
+  protected readonly editandoCapacidade = signal(false);
   protected readonly tutorialAberto = signal(false);
   protected readonly colunas = COLUNAS;
   protected readonly colunasCheias = { espaco: 14 };
@@ -231,6 +260,7 @@ export class AoVivoPage {
   protected readonly indicadores = computed<Indicador[]>(() => {
     const contagem = this.store.contagem();
     const frequencia = this.store.porHorario();
+    const ocupacao = this.store.ocupacao();
     const pico = frequencia?.horarioMaisCheio ?? null;
     const media = frequencia?.faixas.find((faixa) => faixa.hora === pico)?.mediaPorDia;
     return [
@@ -239,12 +269,14 @@ export class AoVivoPage {
         valor: String(contagem?.liberados ?? '—'),
         legenda: `Até ${horaDe(this.store.agora())}`,
       },
-      // A API ainda não informa quem está dentro nem a capacidade da academia.
       {
         rotulo: 'Na academia agora',
-        valor: '—',
-        legenda: 'Contagem ainda não disponível',
+        valor: String(ocupacao?.presentes ?? '—'),
+        legenda: ocupacao?.capacidade
+          ? `Capacidade ${ocupacao.capacidade}`
+          : 'Capacidade não informada',
         tom: 'ok',
+        acao: this.podeInformarCapacidade ? 'alterar a capacidade' : undefined,
       },
       {
         rotulo: 'Acessos negados',
@@ -276,38 +308,24 @@ export class AoVivoPage {
   });
 
   protected readonly alertas = computed<Alerta[]>(() => {
-    const atrasados = new Map<string, Alerta>();
-    for (const acesso of this.store.acessos()) {
-      if (
-        acesso.motivo === 'mensalidade_em_atraso' &&
-        acesso.resultado === 'negado' &&
-        acesso.nome &&
-        !atrasados.has(acesso.nome)
-      ) {
-        atrasados.set(acesso.nome, {
-          id: acesso.acessoId,
-          tom: 'late',
-          texto: `${acesso.nome} tentou entrar com ${emMinuscula(acesso.motivoTexto ?? '')}. Avise a recepção.`,
-        });
-      }
-    }
+    const doDia = this.store.alertasDoDia();
+    const atrasados: Alerta[] = (doDia?.atrasados ?? [])
+      .slice(0, ALERTAS_DE_ATRASO)
+      .map((tentativa) => ({
+        id: tentativa.alunoId,
+        tom: 'late',
+        texto: textoDoAtraso(tentativa),
+      }));
     const dispositivos: Alerta[] = this.store.alertasDeDispositivo().map((alerta) => ({
       id: alerta.id,
       tom: alerta.aberto ? 'late' : 'soon',
       texto: alerta.texto.endsWith('.') ? alerta.texto : `${alerta.texto}.`,
     }));
-    const negados = this.store.contagem()?.negados ?? 0;
-    const total: Alerta[] =
-      negados > 0
-        ? [
-            {
-              id: 'negados',
-              tom: 'off',
-              texto: `${negados} ${negados === 1 ? 'acesso negado' : 'acessos negados'} hoje.`,
-            },
-          ]
+    const negados: Alerta[] =
+      doDia && doDia.negados > 0
+        ? [{ id: 'negados', tom: 'off', texto: textoDosNegados(doDia) }]
         : [];
-    return [...[...atrasados.values()].slice(0, ALERTAS_DE_ATRASO), ...dispositivos, ...total];
+    return [...atrasados, ...dispositivos, ...negados];
   });
 
   constructor() {

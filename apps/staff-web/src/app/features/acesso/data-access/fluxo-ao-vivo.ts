@@ -5,7 +5,7 @@ import { AuthStore } from '../../../core/sessao/auth.store';
 import type { MensagemAoVivo } from '../models/acesso';
 
 export type EventoDoFluxo =
-  | { tipo: 'conectado'; reconexao: boolean }
+  | { tipo: 'conectado' }
   | { tipo: 'desconectado' }
   | { tipo: 'sem-permissao' }
   | { tipo: 'mensagem'; mensagem: MensagemAoVivo };
@@ -65,7 +65,6 @@ export class FluxoAoVivo {
       const encerrar = new AbortController();
       const ciclo = async (): Promise<void> => {
         let tentativa = 0;
-        let jaConectou = false;
         while (!encerrar.signal.aborted) {
           const conexao = new AbortController();
           const abortar = (): void => conexao.abort();
@@ -93,8 +92,7 @@ export class FluxoAoVivo {
               assinante.complete();
               return;
             } else if (resposta.ok && resposta.body) {
-              assinante.next({ tipo: 'conectado', reconexao: jaConectou });
-              jaConectou = true;
+              assinante.next({ tipo: 'conectado' });
               const leitor = resposta.body.getReader();
               const texto = new TextDecoder();
               let resto = '';

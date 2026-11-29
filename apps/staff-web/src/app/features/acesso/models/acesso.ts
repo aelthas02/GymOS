@@ -14,34 +14,19 @@ export type TipoDeBiometria = Schemas['CadastroBiometricoEntradaDto']['tipo'];
 
 export type EstadoDaTela = 'carregando' | 'pronto' | 'erro' | 'sem-permissao';
 
-/**
- * Mensagens do SSE `GET /acesso/ao-vivo/stream`. O contrato OpenAPI descreve o fluxo só como
- * `text/event-stream`, sem schema: estes tipos espelham `MensagemAoVivo` da API (T23b).
- */
-export interface AcessoAoVivo {
-  tipo: 'acesso';
-  acessoId: string;
-  alunoId: string | null;
-  nome: string | null;
-  unidadeId: string;
-  dispositivoId: string | null;
-  metodo: string;
-  direcao: string;
-  resultado: string;
-  motivo: string | null;
-  motivoTexto: string | null;
-  registradoEm: string;
-}
+export type OcupacaoAgora = Schemas['OcupacaoAgoraDto'];
+export type AlertasDoDia = Schemas['AlertasDoDiaDto'];
+export type FrequenciaPorDiaDaSemana = Schemas['FrequenciaPorDiaDaSemanaDto'];
+export type ContatoDeFrequencia = Schemas['ContatoDeFrequenciaDto'];
 
-export interface DispositivoAoVivo {
-  tipo: 'dispositivo';
-  dispositivoId: string;
-  nome: string;
-  online: boolean;
-  desde: string;
-  voltouEm: string | null;
-  duracaoEmSegundos: number | null;
-  texto: string;
-}
-
+/** Mensagens do SSE `GET /acesso/ao-vivo/stream`; a lista de recentes devolve os mesmos acessos. */
+export type AcessoAoVivo = Schemas['MensagemDeAcessoAoVivoDto'];
+export type DispositivoAoVivo = Schemas['MensagemDeDispositivoAoVivoDto'];
 export type MensagemAoVivo = AcessoAoVivo | DispositivoAoVivo;
+
+export interface FiltrosDoHistorico {
+  planoId: string;
+  professorId: string;
+  /** Vazio é "Todas". */
+  situacao: '' | 'regular' | 'comum' | 'urgente';
+}

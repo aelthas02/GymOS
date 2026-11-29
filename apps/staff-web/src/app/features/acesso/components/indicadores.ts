@@ -1,10 +1,12 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
 export interface Indicador {
   rotulo: string;
   valor: string;
   legenda: string;
   tom?: 'ok' | 'alerta';
+  /** Com ela a legenda é um botão; o texto diz o que ele faz (para leitor de tela). */
+  acao?: string;
 }
 
 /** A faixa de quatro indicadores das abas (valor de 28 px, como nas referências). */
@@ -47,6 +49,22 @@ export interface Indicador {
       color: var(--muted);
       font-size: 12px;
     }
+    button.legenda {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: none;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    button.legenda:hover {
+      text-decoration: underline;
+    }
+    button.legenda:focus-visible {
+      outline: 2px solid var(--accent-text);
+      outline-offset: 2px;
+    }
   `,
   template: `
     @for (item of itens(); track item.rotulo) {
@@ -59,11 +77,19 @@ export interface Indicador {
         >
           {{ item.valor }}
         </div>
-        <div class="legenda">{{ item.legenda }}</div>
+        @if (item.acao) {
+          <button type="button" class="legenda" [title]="item.acao" (click)="acionar.emit()">
+            {{ item.legenda }} <span class="ui-sr-only">({{ item.acao }})</span>
+          </button>
+        } @else {
+          <div class="legenda">{{ item.legenda }}</div>
+        }
       </section>
     }
   `,
 })
 export class Indicadores {
   readonly itens = input.required<readonly Indicador[]>();
+  /** A legenda com ação foi tocada (só um indicador por tela tem). */
+  readonly acionar = output<void>();
 }

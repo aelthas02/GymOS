@@ -39,6 +39,7 @@ export const ESTILOS_DA_PAGINA = `
     flex-direction: column;
     gap: 22px;
   }
+  ui-modal,
   ui-tutorial-overlay {
     display: contents;
   }
@@ -53,6 +54,10 @@ export const ESTILOS_DA_PAGINA = `
     --ui-table-gap: 10px;
     border: 0;
     border-radius: 0;
+  }
+  /* O texto só para leitor de tela dentro do botão não pode escapar da rolagem da tabela. */
+  ui-table ui-button {
+    position: relative;
   }
   .aluno {
     display: flex;

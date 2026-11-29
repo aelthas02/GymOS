@@ -106,6 +106,9 @@ function inteiroOpcional(texto: string, maximo: number): number | null | undefin
         } @else {
           <b>{{ textos().horario }}</b>
         }
+        @if (editando().has('horario') && viraODia()) {
+          <p class="dica">O horário vira o dia: o fim é no dia seguinte.</p>
+        }
         @if (erros().horario) {
           <p class="erro" id="erro-horario" role="alert">{{ erros().horario }}</p>
         }
@@ -211,6 +214,12 @@ export class RegrasDeAcesso {
     };
   });
 
+  /** Fim antes do início é horário que passa da meia-noite, como a regra da API. */
+  protected readonly viraODia = computed(() => {
+    const { abertura, fechamento } = this.rascunho();
+    return abertura !== '' && fechamento !== '' && fechamento < abertura;
+  });
+
   protected editar(campo: Campo): void {
     this.editando.update((atuais) => new Set([...atuais, campo]));
   }
@@ -234,8 +243,8 @@ export class RegrasDeAcesso {
     }
     if (!abertura || !fechamento) {
       erros.horario = 'Informe o início e o fim.';
-    } else if (fechamento <= abertura) {
-      erros.horario = 'O horário de fim precisa ser depois do início.';
+    } else if (fechamento === abertura) {
+      erros.horario = 'O início e o fim não podem ser iguais.';
     }
     if (limitePorDia === undefined) {
       erros.limite = 'Use de 1 a 24 entradas, ou deixe vazio para não limitar.';

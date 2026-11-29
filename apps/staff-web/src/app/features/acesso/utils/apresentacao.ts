@@ -1,7 +1,14 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { formatarDataBr, formatarTempoRelativo } from '@gymos/shared-pipes/formatadores';
 import type { BadgeVariant } from '@gymos/ui';
-import type { AcessoAoVivo, Dispositivo, EstadoDaTela, FrequenciaDoAluno } from '../models/acesso';
+import type {
+  AcessoAoVivo,
+  AlertasDoDia,
+  Dispositivo,
+  EstadoDaTela,
+  FrequenciaDoAluno,
+  FrequenciaPorDiaDaSemana,
+} from '../models/acesso';
 
 export const estadoDoErro = (falha: unknown): EstadoDaTela =>
   falha instanceof HttpErrorResponse && falha.status === 403 ? 'sem-permissao' : 'erro';
@@ -25,6 +32,57 @@ const NOMES_DOS_METODOS: Record<string, string> = {
 };
 
 export const nomeDoMetodo = (metodo: string): string => NOMES_DOS_METODOS[metodo] ?? metodo;
+
+/** Como cada motivo entra em "N acessos negados hoje por …". */
+const MOTIVOS_NO_ALERTA: Record<string, string> = {
+  mensalidade_em_atraso: 'mensalidade em atraso',
+  contrato_encerrado: 'plano vencido',
+  plano_trancado: 'plano trancado',
+  sem_contrato: 'falta de contrato',
+  fora_do_horario: 'horário de funcionamento',
+  modalidade_fora_do_plano: 'modalidade fora do plano',
+  limite_diario: 'limite diário',
+  anti_passback: 'anti-passback',
+  limite_semanal: 'limite semanal do plano',
+  qr_ja_usado: 'QR já usado',
+  qr_invalido: 'QR inválido',
+  qr_expirado: 'QR expirado',
+  aluno_nao_encontrado: 'aluno não encontrado',
+};
+
+export function textoDosNegados(alertas: AlertasDoDia): string {
+  const { negados, negadosPorMotivo } = alertas;
+  const total = `${negados} ${negados === 1 ? 'acesso negado' : 'acessos negados'} hoje`;
+  const motivo = (item: AlertasDoDia['negadosPorMotivo'][number]): string =>
+    MOTIVOS_NO_ALERTA[item.motivo] ?? emMinuscula(item.motivoTexto);
+  const [unico, ...outros] = negadosPorMotivo;
+  if (!unico) {
+    return `${total}.`;
+  }
+  return outros.length === 0
+    ? `${total} por ${motivo(unico)}.`
+    : `${total}: ${negadosPorMotivo.map((item) => `${item.quantidade} por ${motivo(item)}`).join(', ')}.`;
+}
+
+export function textoDoAtraso({ nome, diasDeAtraso }: AlertasDoDia['atrasados'][number]): string {
+  const dias = diasDeAtraso > 0 ? ` (${diasDeAtraso} ${diasDeAtraso === 1 ? 'dia' : 'dias'})` : '';
+  return `${nome} tentou entrar com mensalidade em atraso${dias}. Avise a recepção.`;
+}
+
+const DIAS_DA_SEMANA = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+
+/** Barras de "Check-ins por dia da semana"; sem dia encerrado no mês não há média. */
+export function barrasDaSemana(
+  semana: FrequenciaPorDiaDaSemana | null,
+): { rotulo: string; valor: number }[] {
+  if (!semana || semana.diasEncerrados === 0) {
+    return [];
+  }
+  return semana.dias.map(({ diaDaSemana, media }) => ({
+    rotulo: DIAS_DA_SEMANA[diaDaSemana - 1] ?? '',
+    valor: Math.round(media),
+  }));
+}
 
 /** Só a primeira letra vira minúscula; sigla no começo ("QR já usado") fica como está. */
 export const emMinuscula = (texto: string): string =>

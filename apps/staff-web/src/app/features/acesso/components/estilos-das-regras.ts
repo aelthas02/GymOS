@@ -54,6 +54,12 @@ export const ESTILOS_DAS_REGRAS = `
     outline: 2px solid var(--accent-text);
     outline-offset: 2px;
   }
+  .dica {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+  }
   .erro {
     flex-basis: 100%;
     margin: 0;
