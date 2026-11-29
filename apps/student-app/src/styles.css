@@ -1,1 +1,24 @@
-/* You can add global styles to this file, and also import other style files */
+/*
+ * App do aluno: a página tem a altura da tela e quem rola é a tela da rota, com a barra de abas fixa
+ * embaixo. 100dvh acompanha a barra do navegador do celular.
+ */
+app-root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
+app-root > router-outlet {
+  display: none;
+}
+
+app-root > router-outlet ~ * {
+  flex: 1;
+  min-height: 0;
+}
+
+/* A faixa "Sem conexão" já afasta o conteúdo do entalhe. */
+app-root:has(app-aviso-sem-conexao div) > router-outlet ~ * {
+  --safe-top: 0px;
+}

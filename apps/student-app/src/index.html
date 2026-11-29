@@ -2,12 +2,19 @@
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
-    <title>GymOS</title>
+    <title>App da academia</title>
     <base href="/" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1, interactive-widget=resizes-content"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
     />
+    <meta name="description" content="App do aluno: treino, aulas, avisos e o seu plano." />
+    <!-- Manifesto e ícones saem da API, com o nome, a cor e o logotipo de cada academia. -->
+    <link rel="manifest" href="/api/public/tenant/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/api/public/tenant/icone/180.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
     <link
       rel="preload"

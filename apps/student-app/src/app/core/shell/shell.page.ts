@@ -1,0 +1,68 @@
+import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { FEATURE_FLAGS } from '@gymos/shared-forms';
+import { BottomTabBar } from '@gymos/ui';
+import { Convites } from '../componentes/convites';
+import { FilaDeExecucoes } from '../offline/fila-de-execucoes';
+import { PushDoApp } from '../pwa/push';
+import { AuthStore } from '../sessao/auth.store';
+import { ABAS } from './abas';
+
+/** Moldura do app logado: a tela da rota em cima e a barra de abas embaixo. */
+@Component({
+  selector: 'app-shell-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterOutlet, BottomTabBar, Convites],
+  styles: `
+    :host {
+      display: flex;
+      flex-direction: column;
+    }
+    main {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-top: var(--safe-top);
+    }
+    .coluna {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    app-convites {
+      display: block;
+      padding: 16px 20px 0;
+    }
+  `,
+  template: `
+    <main>
+      <div class="coluna">
+        <app-convites />
+        <router-outlet />
+      </div>
+    </main>
+    <ui-bottom-tab-bar [tabs]="abas()" />
+  `,
+})
+export class ShellPage {
+  private readonly flags = inject(FEATURE_FLAGS);
+
+  protected readonly abas = computed(() =>
+    ABAS.filter((aba) => !aba.modulo || this.flags.ativa(aba.modulo)),
+  );
+
+  constructor() {
+    const auth = inject(AuthStore);
+    const push = inject(PushDoApp);
+    const fila = inject(FilaDeExecucoes);
+    // Com sessão no servidor (na entrada ou quando a rede volta): reenvia a inscrição do push e as
+    // execuções feitas sem rede.
+    effect(() => {
+      if (auth.autenticado()) {
+        void push.sincronizar();
+        void fila.sincronizar();
+      }
+    });
+  }
+}

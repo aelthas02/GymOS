@@ -1,0 +1,117 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import {
+  CampoDeSenha,
+  KeyboardSafe,
+  MascaraCpfOuEmail,
+  mensagemVisivel,
+} from '@gymos/shared-forms';
+import { Field, FieldControl } from '@gymos/ui';
+import { mensagemDoErro } from '../../../core/mensagem-da-api';
+import { AuthStore } from '../../../core/sessao/auth.store';
+import { ESTILOS_DA_ENTRADA } from '../components/estilos-da-entrada';
+import { LayoutDeEntrada } from '../components/layout-de-entrada';
+import { destinoDepoisDaEntrada } from '../utils/destino';
+import { cpfOuEmail } from '../utils/identificador';
+
+/** Entrar no app (`/entrar`, `AlunoLogin.html`). */
+@Component({
+  selector: 'app-entrar-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    LayoutDeEntrada,
+    Field,
+    FieldControl,
+    MascaraCpfOuEmail,
+    CampoDeSenha,
+    KeyboardSafe,
+  ],
+  styles: ESTILOS_DA_ENTRADA,
+  template: `
+    <app-layout-de-entrada texto="Entre para ver seu treino, reservar aulas e cuidar do seu plano.">
+      <form appKeyboardSafe novalidate [formGroup]="form" (ngSubmit)="entrar()">
+        <ui-field label="CPF ou e-mail" [error]="erroDoIdentificador() ?? undefined">
+          <input
+            uiFieldControl
+            appCpfOuEmail
+            class="entrada__campo"
+            formControlName="identificador"
+          />
+        </ui-field>
+        <ui-field label="Senha" [error]="erroDaSenha() ?? undefined">
+          <input uiFieldControl appSenha class="entrada__campo" formControlName="senha" />
+        </ui-field>
+        @if (erro()) {
+          <div class="entrada__aviso" role="alert">{{ erro() }}</div>
+        }
+        <button
+          type="submit"
+          class="entrada__botao"
+          [disabled]="entrando()"
+          [attr.aria-busy]="entrando()"
+        >
+          Entrar
+        </button>
+        <a class="entrada__link" routerLink="/esqueci-senha">Esqueci minha senha</a>
+      </form>
+      <ng-container ngProjectAs="[rodape]">
+        <div class="entrada__rodape">Primeiro acesso? Use o código que a recepção enviou.</div>
+        <a class="entrada__secundario" routerLink="/primeiro-acesso" queryParamsHandling="preserve">
+          Tenho um código
+        </a>
+      </ng-container>
+    </app-layout-de-entrada>
+  `,
+})
+export class EntrarPage {
+  private readonly auth = inject(AuthStore);
+  private readonly router = inject(Router);
+  private readonly rota = inject(ActivatedRoute);
+
+  protected readonly form = new FormGroup({
+    identificador: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, cpfOuEmail],
+    }),
+    senha: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+  });
+
+  protected readonly enviado = signal(false);
+  protected readonly entrando = signal(false);
+  protected readonly erro = signal<string | null>(null);
+
+  private readonly eventos = toSignal(this.form.events, { initialValue: null });
+  protected readonly erroDoIdentificador = computed(() => {
+    this.eventos();
+    return mensagemVisivel(this.form.controls.identificador, this.enviado());
+  });
+  protected readonly erroDaSenha = computed(() => {
+    this.eventos();
+    return mensagemVisivel(this.form.controls.senha, this.enviado());
+  });
+
+  protected entrar(): void {
+    this.enviado.set(true);
+    this.erro.set(null);
+    if (this.form.invalid || this.entrando()) {
+      return;
+    }
+    this.entrando.set(true);
+    const { identificador, senha } = this.form.getRawValue();
+    this.auth.entrar(identificador.trim(), senha).subscribe({
+      next: () =>
+        void this.router.navigateByUrl(
+          destinoDepoisDaEntrada(this.rota.snapshot.queryParamMap.get('voltar')),
+        ),
+      error: (falha: unknown) => {
+        this.entrando.set(false);
+        // Mensagem única para conta inexistente ou senha errada: não revela se a conta existe.
+        this.erro.set(mensagemDoErro(falha, { 401: 'CPF, e-mail ou senha incorretos.' }));
+      },
+    });
+  }
+}

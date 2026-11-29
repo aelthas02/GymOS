@@ -1,15 +1,34 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import {
+  ApplicationConfig,
+  inject,
+  provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
+import { PreloadAllModules, provideRouter, withPreloading } from '@angular/router';
 import { correlationIdInterceptor, provideSentry } from '@gymos/shared-ambiente';
 import { environment } from '../environments/environment';
 import { appRoutes } from './app.routes';
+import { InstalacaoDoApp } from './core/pwa/instalacao';
+import { ServiceWorkerDoApp } from './core/pwa/service-worker';
+import { provideAcesso } from './core/sessao/acesso';
+import { authInterceptor } from './core/sessao/auth.interceptor';
+import { TenantStore } from './core/tenant/tenant.store';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(appRoutes),
-    provideHttpClient(withInterceptors([correlationIdInterceptor])),
+    // Todas as abas são baixadas depois da primeira tela, para abrirem também sem rede.
+    provideRouter(appRoutes, withPreloading(PreloadAllModules)),
+    provideHttpClient(withInterceptors([correlationIdInterceptor, authInterceptor])),
     ...provideSentry(environment),
+    ...provideAcesso(),
+    provideAppInitializer(() => {
+      // O `beforeinstallprompt` pode chegar antes de qualquer tela pedir o serviço.
+      inject(InstalacaoDoApp);
+      inject(ServiceWorkerDoApp).iniciar();
+      // Identidade e tema da academia antes da primeira tela (Entrar já aparece com a cor dela).
+      return inject(TenantStore).carregar();
+    }),
   ],
 };

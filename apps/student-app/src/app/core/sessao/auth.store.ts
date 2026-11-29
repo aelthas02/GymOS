@@ -1,0 +1,196 @@
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { CLIENTE_DA_API, URL_BASE_DA_API, type Schemas } from '@gymos/api-contracts';
+import {
+  catchError,
+  finalize,
+  map,
+  type Observable,
+  of,
+  shareReplay,
+  switchMap,
+  tap,
+  throwError,
+} from 'rxjs';
+import { armazenamento } from '../armazenamento';
+import { limparDadosDoAluno } from '../offline/dados-locais';
+import { PushDoApp } from '../pwa/push';
+
+export type Perfil = Schemas['PerfilDto'];
+export type Sessao = Schemas['SessaoDto'];
+
+/** O mínimo para abrir o app sem rede: quem é e quais módulos a academia tem. Sem dado pessoal. */
+type Lembranca = Pick<Perfil, 'id' | 'modulos'>;
+
+const CHAVE_DA_LEMBRANCA = 'gymos.aluno.sessao';
+/** "Sair" sem rede: o cookie só morre no servidor, então a saída é concluída na próxima abertura. */
+const CHAVE_DA_SAIDA_PENDENTE = 'gymos.aluno.saida-pendente';
+
+/** Exigido pela API no refresh e no logout (CSRF); o cookie `gymos_rt_aluno` vai junto. */
+const CABECALHO_CSRF = { 'x-gymos-csrf': '1' } as const;
+
+/** Só a recusa do servidor encerra a sessão; falta de rede ou erro dele, não. */
+export function ehSessaoRecusada(erro: unknown): boolean {
+  return erro instanceof HttpErrorResponse && (erro.status === 401 || erro.status === 403);
+}
+
+/**
+ * Sessão do aluno (o padrão do T14): o token de acesso vive só em memória; o refresh fica no cookie
+ * httpOnly `gymos_rt_aluno` (T12). A diferença para o painel é abrir sem rede.
+ */
+@Injectable({ providedIn: 'root' })
+export class AuthStore {
+  private readonly http = inject(HttpClient);
+  private readonly api = inject(CLIENTE_DA_API);
+  private readonly base = inject(URL_BASE_DA_API);
+  private readonly router = inject(Router);
+  private readonly push = inject(PushDoApp);
+
+  private readonly token = signal<string | null>(null);
+  private readonly dadosDoPerfil = signal<Perfil | null>(null);
+  private readonly lembranca = signal(armazenamento.ler<Lembranca>(CHAVE_DA_LEMBRANCA));
+  private renovacao: Observable<string> | null = null;
+
+  readonly accessToken = this.token.asReadonly();
+  readonly perfil = this.dadosDoPerfil.asReadonly();
+  readonly autenticado = computed(() => this.token() !== null && this.dadosDoPerfil() !== null);
+  readonly alunoId = computed(() => this.dadosDoPerfil()?.id ?? this.lembranca()?.id ?? null);
+  readonly modulos = computed(
+    () => this.dadosDoPerfil()?.modulos ?? this.lembranca()?.modulos ?? [],
+  );
+
+  constructor() {
+    // A rede voltou num app aberto sem ela: recupera o token e o perfil.
+    const aoReconectar = () => {
+      if (this.lembranca() && !this.autenticado()) {
+        this.restaurar().subscribe((ativa) => {
+          if (!ativa) {
+            void this.router.navigateByUrl('/entrar');
+          }
+        });
+      }
+    };
+    window.addEventListener('online', aoReconectar);
+    inject(DestroyRef).onDestroy(() => window.removeEventListener('online', aoReconectar));
+  }
+
+  entrar(identificador: string, senha: string): Observable<Perfil> {
+    return this.api
+      .post('/api/auth/aluno/login', { identificador, senha })
+      .pipe(switchMap((sessao) => this.iniciar(sessao)));
+  }
+
+  /** Cria a senha com o código da recepção e já entra. */
+  primeiroAcesso(identificador: string, codigo: string, senha: string): Observable<Perfil> {
+    return this.api
+      .post('/api/auth/aluno/primeiro-acesso', { identificador, codigo, senha })
+      .pipe(switchMap((sessao) => this.iniciar(sessao)));
+  }
+
+  /**
+   * Garante a sessão ao abrir uma rota protegida: sem token (reabriu o app), tenta o refresh do
+   * cookie. Sem rede, quem já tinha entrado neste aparelho continua dentro.
+   */
+  restaurar(): Observable<boolean> {
+    if (this.autenticado()) {
+      return of(true);
+    }
+    if (armazenamento.ler<boolean>(CHAVE_DA_SAIDA_PENDENTE)) {
+      return this.encerrarNoServidor().pipe(map(() => false));
+    }
+    if (!navigator.onLine && this.lembranca()) {
+      return of(true);
+    }
+    return this.renovar().pipe(
+      switchMap(() => this.carregarPerfil()),
+      map(() => true),
+      catchError((erro: unknown) => {
+        if (ehSessaoRecusada(erro)) {
+          this.limpar();
+          return of(false);
+        }
+        return of(this.lembranca() !== null);
+      }),
+    );
+  }
+
+  /**
+   * Troca o refresh por um novo token. Chamadas simultâneas (vários 401 de uma vez) compartilham
+   * uma única renovação, porque o refresh é rotativo e o reuso revogaria a sessão.
+   */
+  renovar(): Observable<string> {
+    this.renovacao ??= this.http
+      .post<Sessao>(`${this.base}/api/auth/aluno/refresh`, null, {
+        headers: CABECALHO_CSRF,
+        withCredentials: true,
+      })
+      .pipe(
+        map((sessao) => sessao.accessToken),
+        tap((token) => this.token.set(token)),
+        finalize(() => (this.renovacao = null)),
+        shareReplay({ bufferSize: 1, refCount: false }),
+      );
+    return this.renovacao;
+  }
+
+  /** O servidor recusou o refresh: limpa a sessão e leva para a tela de entrada. */
+  sessaoExpirada(): Observable<never> {
+    this.limpar();
+    void this.push.desinscreverNoNavegador();
+    void this.router.navigateByUrl('/entrar');
+    return throwError(() => new Error('Sessão expirada.'));
+  }
+
+  sair(): void {
+    this.push
+      .cancelarInscricao()
+      .pipe(switchMap(() => this.encerrarNoServidor()))
+      .subscribe(() => {
+        this.limpar();
+        void this.router.navigateByUrl('/entrar');
+      });
+  }
+
+  private encerrarNoServidor(): Observable<unknown> {
+    return this.http
+      .post(`${this.base}/api/auth/aluno/logout`, null, {
+        headers: CABECALHO_CSRF,
+        withCredentials: true,
+      })
+      .pipe(
+        tap(() => armazenamento.apagar(CHAVE_DA_SAIDA_PENDENTE)),
+        catchError(() => {
+          armazenamento.gravar(CHAVE_DA_SAIDA_PENDENTE, true);
+          this.limpar();
+          return of(null);
+        }),
+      );
+  }
+
+  private iniciar(sessao: Sessao): Observable<Perfil> {
+    armazenamento.apagar(CHAVE_DA_SAIDA_PENDENTE);
+    void limparDadosDoAluno();
+    this.token.set(sessao.accessToken);
+    return this.carregarPerfil();
+  }
+
+  private carregarPerfil(): Observable<Perfil> {
+    return this.api.get('/api/me').pipe(
+      tap((perfil) => {
+        const lembranca: Lembranca = { id: perfil.id, modulos: perfil.modulos };
+        armazenamento.gravar(CHAVE_DA_LEMBRANCA, lembranca);
+        this.lembranca.set(lembranca);
+        this.dadosDoPerfil.set(perfil);
+      }),
+    );
+  }
+
+  private limpar(): void {
+    this.token.set(null);
+    this.dadosDoPerfil.set(null);
+    this.lembranca.set(null);
+    armazenamento.apagar(CHAVE_DA_LEMBRANCA);
+    void limparDadosDoAluno();
+  }
+}
