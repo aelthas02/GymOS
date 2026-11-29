@@ -28,10 +28,13 @@ FROM node:26-slim AS runtime
 ARG RELEASE=dev
 ENV NODE_ENV=production \
     API_PORT=3000 \
-    SENTRY_RELEASE=$RELEASE
+    SENTRY_RELEASE=$RELEASE \
+    AGENTE_PACOTES_DIR=/app/agente-pacotes
 WORKDIR /app
 COPY --from=deps /repo/node_modules ./node_modules
 COPY --from=build /repo/dist/apps/api ./
+# Instalador do agente da catraca (T24b): o CI põe os arquivos na pasta; sem eles, não há download.
+COPY --from=build /repo/docker/agente-pacotes ./agente-pacotes
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=3 \
