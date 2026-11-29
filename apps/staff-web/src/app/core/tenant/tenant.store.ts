@@ -17,12 +17,15 @@ export class TenantStore {
   /** Aplica a cor da academia no tema. Falha (academia não encontrada) mantém o tema padrão. */
   carregar(): Observable<void> {
     return this.api.get('/api/public/tenant').pipe(
-      tap((identidade) => {
-        this.dados.set(identidade);
-        this.tema.setAccent(identidade.corDestaque);
-      }),
+      tap((identidade) => this.aplicar(identidade)),
       map(() => undefined),
       catchError(() => of(undefined)),
     );
+  }
+
+  /** Troca a identidade e o tema na hora (ao carregar e ao salvar em Configurações). */
+  aplicar(identidade: IdentidadeDoTenant): void {
+    this.dados.set(identidade);
+    this.tema.setAccent(identidade.corDestaque);
   }
 }
