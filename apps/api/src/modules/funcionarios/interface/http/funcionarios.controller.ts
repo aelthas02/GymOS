@@ -170,7 +170,9 @@ export class FuncionariosController {
   @ApiOkResponse({ type: FuncionarioDto })
   @ApiBadRequestResponse({ description: 'Campos inválidos.' })
   @ApiNotFoundResponse({ description: 'Funcionário não encontrado.' })
-  @ApiConflictResponse({ description: 'E-mail já usado por outro funcionário ou acesso.' })
+  @ApiConflictResponse({
+    description: 'E-mail já usado, ou a mudança deixaria a academia sem Administrador ativo.',
+  })
   async editar(
     @SessaoAtual() sessao: ReivindicacoesDoAcesso,
     @Param('id', uuid) id: string,
@@ -190,6 +192,7 @@ export class FuncionariosController {
   })
   @ApiOkResponse({ type: FuncionarioDto })
   @ApiNotFoundResponse({ description: 'Funcionário não encontrado.' })
+  @ApiConflictResponse({ description: 'É o único Administrador ativo da academia.' })
   async inativar(
     @SessaoAtual() sessao: ReivindicacoesDoAcesso,
     @Param('id', uuid) id: string,
@@ -226,7 +229,9 @@ export class FuncionariosController {
   })
   @ApiNoContentResponse({ description: 'Excluído.' })
   @ApiNotFoundResponse({ description: 'Funcionário não encontrado.' })
-  @ApiConflictResponse({ description: 'Tem vínculos; inative em vez de excluir.' })
+  @ApiConflictResponse({
+    description: 'Tem vínculos (inative em vez de excluir) ou é o único Administrador ativo.',
+  })
   async excluir(
     @SessaoAtual() sessao: ReivindicacoesDoAcesso,
     @Param('id', uuid) id: string,

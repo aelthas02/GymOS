@@ -86,6 +86,21 @@ export class RepositorioDeUsuariosPrisma extends RepositorioDeUsuarios {
     await this.contexto.cliente().usuario.updateMany({ where: { id }, data: { tipoDeAcessoId } });
   }
 
+  async contarOutrosAdministradoresEmAtividade(excetoId: string): Promise<number> {
+    const cliente = this.contexto.cliente();
+    // A segunda transação espera aqui e já conta o que a primeira gravou. `NO KEY` não bloqueia
+    // quem só referencia o tipo (criar usuário ou convite).
+    await cliente.$queryRaw`SELECT id FROM tipo_de_acesso WHERE chave = 'administrador' FOR NO KEY UPDATE`;
+    return cliente.usuario.count({
+      where: {
+        id: { not: excetoId },
+        ativo: true,
+        senhaHash: { not: null },
+        tipoDeAcesso: { chave: 'administrador' },
+      },
+    });
+  }
+
   listar(): Promise<UsuarioDoPainel[]> {
     return this.contexto.cliente().usuario.findMany({
       select: { id: true, nome: true, ativo: true },

@@ -23,8 +23,10 @@ import { TUTORIAL_EQUIPE } from '../utils/tutorial';
 
 interface Exclusao {
   readonly funcionario: Funcionario;
-  /** `excluir` apaga; `inativar` é o caminho de quem tem vínculos (alunos, aulas). */
+  /** `excluir` apaga; `inativar` é o caminho depois que a API recusou a exclusão. */
   readonly modo: 'excluir' | 'inativar';
+  /** Por que a API recusou (vínculos ou único Administrador). */
+  readonly motivo?: string;
 }
 
 /** Equipe da academia (`/equipe`, `Equipe.html`). */
@@ -280,20 +282,16 @@ export class EquipePage {
     );
   });
   protected readonly tituloDaExclusao = computed(() =>
-    this.exclusao()?.modo === 'inativar' ? 'Este funcionário tem vínculos' : 'Excluir funcionário',
+    this.exclusao()?.modo === 'inativar' ? 'Não foi possível excluir' : 'Excluir funcionário',
   );
   protected readonly textoDaExclusao = computed(() => {
     const exclusao = this.exclusao();
     if (!exclusao) {
       return '';
     }
-    const { nome, ativo } = exclusao.funcionario;
-    if (exclusao.modo === 'excluir') {
-      return `Excluir ${nome}? Essa ação não pode ser desfeita.`;
-    }
-    return ativo
-      ? `${nome} tem alunos ou aulas vinculados e não pode ser excluído. Inative o cadastro para tirar a pessoa das escolhas; o histórico fica.`
-      : `${nome} tem alunos ou aulas vinculados e não pode ser excluído.`;
+    return (
+      exclusao.motivo ?? `Excluir ${exclusao.funcionario.nome}? Essa ação não pode ser desfeita.`
+    );
   });
 
   constructor() {
@@ -368,8 +366,9 @@ export class EquipePage {
       },
       error: (falha: unknown) => {
         if (falha instanceof HttpErrorResponse && falha.status === 409) {
-          // Tem alunos ou aulas vinculados: oferece inativar.
-          this.exclusao.set({ funcionario, modo: 'inativar' });
+          // Tem vínculos (ou é o único Administrador): mostra o motivo e oferece inativar.
+          const motivo = mensagemDaApi(falha, 'Este funcionário não pode ser excluído.');
+          this.exclusao.set({ funcionario, modo: 'inativar', motivo });
           return;
         }
         this.exclusao.set(null);

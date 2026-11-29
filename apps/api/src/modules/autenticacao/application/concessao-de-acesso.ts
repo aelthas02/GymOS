@@ -1,19 +1,24 @@
 import { Injectable } from '@nestjs/common';
 import type { Permissao } from '../domain/permissoes';
 import {
+  ehAdministrador,
   permissaoQueFalta,
   permissaoQueImpedeAtribuir,
   type TipoDeAcesso,
 } from '../domain/tipos-de-acesso';
 import { RepositorioDeUsuarios } from './portas';
 
-/** O autor tentou dar um acesso maior que o dele. No HTTP vira 403 e "Tentativa negada". */
+/**
+ * O autor tentou dar um acesso maior que o dele, ou mexer no de um Administrador sem ser um. No HTTP
+ * vira 403 e "Tentativa negada".
+ */
 export class ConcessaoNegadaError extends Error {
   constructor(
     readonly autorId: string,
     readonly permissao: Permissao,
+    mensagem = 'Você não pode conceder um acesso maior que o seu.',
   ) {
-    super('Você não pode conceder um acesso maior que o seu.');
+    super(mensagem);
     this.name = 'ConcessaoNegadaError';
   }
 }
@@ -39,6 +44,17 @@ export class ConcessaoDeAcesso {
   /** @throws ConcessaoNegadaError */
   async exigirPermissoes(autorId: string, permissoes: readonly Permissao[]): Promise<void> {
     this.recusar(autorId, permissaoQueFalta(await this.acessoDe(autorId), permissoes));
+  }
+
+  /** Para mexer no acesso de quem já é Administrador. @throws ConcessaoNegadaError */
+  async exigirAdministrador(autorId: string): Promise<void> {
+    if (!ehAdministrador(await this.acessoDe(autorId))) {
+      throw new ConcessaoNegadaError(
+        autorId,
+        'permissoes:editar',
+        'Só um Administrador pode alterar o acesso de um Administrador.',
+      );
+    }
   }
 
   private async acessoDe(usuarioId: string): Promise<Acesso> {
