@@ -83,6 +83,8 @@ export abstract class RepositorioDeAlunos {
   abstract resumos(
     ids: readonly string[],
   ): Promise<Map<string, { nome: string; professorId: string | null }>>;
+  /** Quem faz aniversário em um dos dias `MM-DD`, por nome (Início, T18). */
+  abstract aniversariantes(diasDoAno: readonly string[]): Promise<{ id: string; nome: string }[]>;
   /** Ids de todos os alunos da academia (comunicados do T13e). */
   abstract todosOsIds(): Promise<string[]>;
   abstract idPorCpf(cpf: string): Promise<string | null>;
@@ -124,6 +126,8 @@ export abstract class RepositorioDeContratos {
   abstract vigentesEmAndamento(): Promise<Contrato[]>;
   /** `alunoId → planoId` dos contratos vigentes (encerrados inclusive). */
   abstract planosDosVigentes(): Promise<Map<string, string>>;
+  /** `alunoId → nome do plano` do contrato vigente, só dos alunos pedidos. */
+  abstract nomesDosPlanosVigentes(alunoIds: readonly string[]): Promise<Map<string, string>>;
 }
 
 export abstract class RepositorioDeConfiguracao {

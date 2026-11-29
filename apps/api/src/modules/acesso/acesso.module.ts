@@ -26,6 +26,8 @@ import {
   DadosDoTitularDoAcesso,
   RotinaDosAlertas,
 } from './infra/adapters';
+import { FrequenciaNoInicio } from './infra/inicio';
+import { RegistroDoInicio } from '../platform/application/inicio';
 import {
   RegistroDeQrUsadoPrisma,
   RepositorioDeAcessosPrisma,
@@ -82,6 +84,7 @@ import { PainelDeAcessoController } from './interface/http/painel.controller';
     ConfiguracoesDosAlertas,
     DadosDoTitularDoAcesso,
     RotinaDosAlertas,
+    FrequenciaNoInicio,
   ],
   exports: [
     Acessos,
@@ -97,9 +100,12 @@ export class AcessoModule implements OnModuleInit {
   constructor(
     private readonly titular: RegistroDeProvedoresDoTitular,
     private readonly dadosDoTitular: DadosDoTitularDoAcesso,
+    private readonly inicio: RegistroDoInicio,
+    private readonly frequenciaNoInicio: FrequenciaNoInicio,
   ) {}
 
   onModuleInit(): void {
     this.titular.registrar(this.dadosDoTitular);
+    this.inicio.registrarResumo(this.frequenciaNoInicio);
   }
 }

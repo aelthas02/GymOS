@@ -16,7 +16,11 @@ export const PERMANENCIA_MAXIMA_HORAS = 3;
 export const CAPACIDADE_MAXIMA = 100_000;
 const ATRASADOS_NOS_ALERTAS = 10;
 
-export type AcessoRecente = Acesso & { nome: string | null; motivoTexto: string | null };
+export type AcessoRecente = Acesso & {
+  nome: string | null;
+  planoNome: string | null;
+  motivoTexto: string | null;
+};
 
 export interface PaginaDeAcessosRecentes {
   itens: AcessoRecente[];
@@ -87,14 +91,17 @@ export class PainelDeAcessos {
       antes: paginacao.cursor ? lerPosicao(paginacao.cursor) : undefined,
     });
     const pagina = linhas.slice(0, paginacao.limite);
-    const resumos = await this.alunos.resumos(
-      pagina.flatMap((acesso) => (acesso.alunoId ? [acesso.alunoId] : [])),
-    );
+    const alunoIds = [
+      ...new Set(pagina.flatMap((acesso) => (acesso.alunoId ? [acesso.alunoId] : []))),
+    ];
+    const resumos = await this.alunos.resumos(alunoIds);
+    const planos = await this.alunos.nomesDosPlanos(alunoIds);
     const ultimo = pagina.at(-1);
     return {
       itens: pagina.map((acesso) => ({
         ...acesso,
         nome: (acesso.alunoId ? resumos.get(acesso.alunoId)?.nome : null) ?? null,
+        planoNome: (acesso.alunoId ? planos.get(acesso.alunoId) : null) ?? null,
         motivoTexto: acesso.motivo ? rotuloDoMotivo(acesso.motivo) : null,
       })),
       proximoCursor: linhas.length > paginacao.limite && ultimo ? escreverPosicao(ultimo) : null,

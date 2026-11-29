@@ -14,6 +14,7 @@ export type MensagemAoVivo =
       acessoId: string;
       alunoId: string | null;
       nome: string | null;
+      planoNome: string | null;
       unidadeId: string;
       dispositivoId: string | null;
       metodo: string;
@@ -50,11 +51,15 @@ export class AoVivo {
     const nome = p.alunoId
       ? ((await this.alunos.resumos([p.alunoId])).get(p.alunoId)?.nome ?? null)
       : null;
+    const planoNome = p.alunoId
+      ? ((await this.alunos.nomesDosPlanos([p.alunoId])).get(p.alunoId) ?? null)
+      : null;
     await this.publicar({
       tipo: 'acesso',
       acessoId: p.acessoId,
       alunoId: p.alunoId,
       nome,
+      planoNome,
       unidadeId: p.unidadeId,
       dispositivoId: p.dispositivoId ?? null,
       metodo: p.metodo,

@@ -6,6 +6,8 @@ import { AvisosModule } from '../modules/avisos/avisos.module';
 import { AlunosModule } from '../modules/alunos/alunos.module';
 import { FiscalModule } from '../modules/fiscal/fiscal.module';
 import { FinanceiroModule } from '../modules/financeiro/financeiro.module';
+import { InicioModule } from '../modules/inicio/inicio.module';
+import { RecepcaoModule } from '../modules/recepcao/recepcao.module';
 import { FuncionariosModule } from '../modules/funcionarios/funcionarios.module';
 import { TreinosModule } from '../modules/treinos/treinos.module';
 import { AuditoriaModule } from '../modules/platform/auditoria.module';
@@ -35,6 +37,8 @@ import { ObservabilidadeModule } from '../observabilidade/observabilidade.module
     DispositivosModule,
     FiscalModule,
     FinanceiroModule,
+    InicioModule,
+    RecepcaoModule,
     // API de teste do E2E (T35): fora de produção só.
     ...(process.env['NODE_ENV'] === 'production' || process.env['APP_ENV'] === 'production'
       ? []

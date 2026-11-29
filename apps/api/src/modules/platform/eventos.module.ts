@@ -16,6 +16,7 @@ import {
   PublicadorDeEventos,
   TempoRealPorTenant,
 } from './application/eventos';
+import { RegistroDoInicio } from './application/inicio';
 import { CacheComTenantRedis } from './infra/cache/cache-com-tenant.redis';
 import { CONFIGURACAO_DA_PLATAFORMA, type ConfiguracaoDaPlataforma } from './infra/configuracao';
 import { DespachanteDoOutbox } from './infra/eventos/despachante-do-outbox';
@@ -61,6 +62,8 @@ import {
     { provide: PublicadorDeEventos, useClass: PublicadorDeEventosOutbox },
     { provide: CacheComTenant, useClass: CacheComTenantRedis },
     { provide: TempoRealPorTenant, useClass: TempoRealRedis },
+    // Provedores do Início (T18): mora aqui porque todo domínio já depende deste módulo global.
+    RegistroDoInicio,
   ],
   exports: [
     // A limpeza da auditoria (T13b) roda só nos processos com workers.
@@ -71,6 +74,7 @@ import {
     TempoRealPorTenant,
     RegistroDeConsumidores,
     ProcessadorDeFilas,
+    RegistroDoInicio,
   ],
 })
 export class EventosModule implements OnModuleInit, OnApplicationBootstrap {

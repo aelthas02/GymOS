@@ -501,6 +501,8 @@ export class MensagemDeAcessoAoVivoDto {
   @ApiProperty({ format: 'uuid' }) acessoId!: string;
   @ApiProperty({ format: 'uuid', nullable: true, type: String }) alunoId!: string | null;
   @ApiProperty({ nullable: true, type: String }) nome!: string | null;
+  @ApiPropertyOptional({ nullable: true, type: String, example: 'Mensal' })
+  planoNome?: string | null;
   @ApiProperty({ format: 'uuid' }) unidadeId!: string;
   @ApiProperty({ format: 'uuid', nullable: true, type: String }) dispositivoId!: string | null;
   @ApiProperty({ enum: METODOS }) metodo!: string;

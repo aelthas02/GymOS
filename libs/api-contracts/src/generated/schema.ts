@@ -1371,6 +1371,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/cobranca/parcelas/{id}/lembrete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Manda ao aluno um lembrete do vencimento com o link da parcela (transacional). */
+        post: operations["lembrarVencimento"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/cobranca/parcelas/{id}/link": {
         parameters: {
             query?: never;
@@ -1841,6 +1858,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/inicio/hoje": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** "Hoje na academia" e a frequência por horário. Cache de 60 s por academia. */
+        get: operations["obterHojeNaAcademia"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inicio/pendencias": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** "Precisa da sua atenção": urgentes primeiro, depois por data. Cache de 60 s por academia. */
+        get: operations["listarPendenciasDoInicio"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/integracoes/dev/mensagens": {
         parameters: {
             query?: never;
@@ -2270,6 +2321,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/recepcao/cobrancas-de-hoje": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Alunos em atraso (o mais antigo primeiro) e com vencimento em até 7 dias. */
+        get: operations["listarCobrancasDeHoje"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recepcao/conversas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Conversas de "Falar com aluno", com os filtros e os contadores. Com busca, olha o cadastro inteiro. */
+        get: operations["listarConversasDaRecepcao"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recepcao/conversas/{alunoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A conversa com o aluno, o resumo financeiro e a parcela das ações rápidas. */
+        get: operations["obterConversaDaRecepcao"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recepcao/conversas/{alunoId}/mensagens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mensagem escrita pela Recepção (transacional). Sem canal, nada sai e a resposta traz o motivo. */
+        post: operations["enviarMensagemDaRecepcao"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recepcao/mensagens/ao-vivo/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** SSE do tenant: um evento por resposta de aluno (só os ids). Autentica com o Bearer (fetch com stream). Um `ping` a cada 25 s mantém a conexão. */
+        get: operations["acompanharMensagensAoVivo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tenant/identidade": {
         parameters: {
             query?: never;
@@ -2567,6 +2703,18 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AcaoDaPendenciaDto: {
+            parametros?: {
+                [key: string]: string;
+            };
+            /**
+             * @description Caminho do painel.
+             * @example /recepcao/falar
+             */
+            rota: string;
+            /** @example Cobrar */
+            rotulo: string;
+        };
         AceitarConviteDto: {
             /** @example Diego Martins */
             nome: string;
@@ -2669,6 +2817,16 @@ export interface components {
                 resultado?: "liberado" | "tolerancia" | "negado";
             };
         };
+        AlunoDaConversaDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Rafael Souza */
+            nome: string;
+            /** @example Mensal */
+            planoNome: string | null;
+            /** @example 11999990000 */
+            telefone: string | null;
+        };
         AlunoDto: {
             /**
              * @description Só dígitos.
@@ -2770,6 +2928,12 @@ export interface components {
             estado: "ativo" | "tolerancia" | "encerrado" | "trancado";
             /** @enum {string|null} */
             motivoDoEncerramento: "atraso" | "vigencia" | null;
+        };
+        AvisoDeEncerramentoDto: {
+            /** @example 1 */
+            encerraEmDias: number;
+            /** @example 7 */
+            toleranciaDias: number;
         };
         AvisoDeVencimentoDto: {
             /** @example 14 */
@@ -2972,12 +3136,30 @@ export interface components {
             /** @example (11) 98888-1122 */
             telefone: string | null;
         };
+        CobrancaDeHojeDto: {
+            /** Format: uuid */
+            alunoId: string;
+            /**
+             * @description Dias de atraso ou dias até vencer.
+             * @example 6
+             */
+            dias: number;
+            /** @example Rafael Souza */
+            nome: string;
+            /** @enum {string} */
+            situacao: "em_atraso" | "a_vencer";
+        };
         CobrancaDto: {
             /** @enum {string} */
             forma: "pix" | "cartao" | "boleto" | "link";
             /** Format: uuid */
             id: string;
             linhaDigitavel?: string;
+            /**
+             * @description Presente quando a cobrança foi criada, mas a mensagem ao aluno não saiu: o motivo.
+             * @example O aluno não tem telefone nem e-mail cadastrados.
+             */
+            naoEnviada?: string;
             /** Format: uuid */
             parcelaId: string | null;
             /** @description PIX copia e cola. */
@@ -3141,6 +3323,14 @@ export interface components {
             /** @example 312 */
             todos: number;
         };
+        ContadoresDeConversaDto: {
+            /** @example 11 */
+            a_vencer: number;
+            /** @example 12 */
+            em_atraso: number;
+            /** @example 9 */
+            sem_treinar: number;
+        };
         ContatoDeFrequenciaDto: {
             enviada: boolean;
             /** @example sem_consentimento */
@@ -3193,6 +3383,16 @@ export interface components {
              * @description Fim da vigência às 23:59:59 de São Paulo.
              */
             vigenteAte: string;
+        };
+        ConversaDto: {
+            /** Format: uuid */
+            alunoId: string;
+            /** @example Rafael Souza */
+            nome: string;
+            /** @example Oi, vou pagar hoje à tarde. */
+            previa: string;
+            /** @enum {string} */
+            situacao: "em_atraso" | "a_vencer" | "sem_treinar" | "em_dia";
         };
         ConvidarDto: {
             /** @example diego@ritmo.com.br */
@@ -3403,6 +3603,19 @@ export interface components {
             /** @example Folha */
             rotulo: string;
         };
+        DetalheDaConversaDto: {
+            aluno: components["schemas"]["AlunoDaConversaDto"];
+            avisoDeEncerramento: components["schemas"]["AvisoDeEncerramentoDto"] | null;
+            /** @example 6 */
+            diasDeAtraso: number;
+            /** @description Da mais antiga à mais nova. */
+            mensagens: components["schemas"]["MensagemDaConversaDto"][];
+            /** @description A parcela a receber mais antiga: a das ações rápidas e do balcão. */
+            parcela: components["schemas"]["ParcelaEmFocoDto"] | null;
+            resumo: components["schemas"]["ResumoDaConversaDto"];
+            /** @enum {string} */
+            situacao: "em_atraso" | "a_vencer" | "sem_treinar" | "em_dia";
+        };
         DispositivoDoAgenteDto: {
             /** Format: uuid */
             id: string;
@@ -3526,6 +3739,11 @@ export interface components {
              */
             canais: ("email" | "whatsapp")[];
         };
+        EnvioDaRecepcaoDto: {
+            enviada: boolean;
+            /** @example O aluno não tem telefone nem e-mail cadastrados. */
+            motivo: string | null;
+        };
         EsforcoDoDiaDto: {
             /** Format: date */
             dia: string;
@@ -3547,6 +3765,15 @@ export interface components {
              * @example 5000
              */
             valorCentavos?: number;
+        };
+        EtiquetasDoDiaDto: {
+            /** @example aniversariantes */
+            chave: string;
+            itens: string[];
+            /** @example 1 */
+            ordem: number;
+            /** @example Aniversariantes */
+            titulo: string;
         };
         EvolucaoDeCargaDto: {
             /** @example Supino reto */
@@ -3607,6 +3834,11 @@ export interface components {
             entradas: number;
             hora: number;
             /** @description Média de entradas por dia, uma casa decimal. */
+            mediaPorDia: number;
+        };
+        FaixaDoInicioDto: {
+            hora: number;
+            /** @example 112 */
             mediaPorDia: number;
         };
         FichaDoAppDto: {
@@ -3703,6 +3935,13 @@ export interface components {
             treinos: number;
             ultimoTreino: string | null;
         };
+        FrequenciaDoInicioDto: {
+            /** @example 30 */
+            dias: number;
+            faixas: components["schemas"]["FaixaDoInicioDto"][];
+            /** @example 18 */
+            horarioMaisCheio: number | null;
+        };
         FrequenciaPorDiaDaSemanaDto: {
             dias: components["schemas"]["CheckInsDoDiaDaSemanaDto"][];
             /** @description Dias do mês já encerrados (hoje fica de fora). */
@@ -3761,6 +4000,20 @@ export interface components {
             subtitulo: string;
             titulo: string;
         };
+        HojeNaAcademiaDto: {
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            dia: string;
+            etiquetas: components["schemas"]["EtiquetasDoDiaDto"][];
+            /** @description Nulo sem provedor ativo: o gráfico não aparece. */
+            frequenciaPorHorario: components["schemas"]["FrequenciaDoInicioDto"] | null;
+            indicadores: components["schemas"]["IndicadorDoDiaDto"][];
+            listas: components["schemas"]["ListaDoDiaDto"][];
+            /** @example Unidade Centro */
+            unidadeNome: string | null;
+        };
         IdentidadeDoTenantDto: {
             /** @example #22C98A */
             corDestaque: string;
@@ -3785,6 +4038,16 @@ export interface components {
              * @example 385
              */
             pontosBase: number;
+        };
+        IndicadorDoDiaDto: {
+            /** @example checkins */
+            chave: string;
+            /** @example 1 */
+            ordem: number;
+            /** @example Check-ins até agora */
+            rotulo: string;
+            /** @example 187 */
+            valor: number;
         };
         IndicadorDto: {
             /** @enum {string} */
@@ -3843,6 +4106,15 @@ export interface components {
              * @example 3
              */
             venceEmDias: number | null;
+        };
+        ItemDaListaDoDiaDto: {
+            alerta: boolean;
+            /** @example Prof. Diego */
+            complemento: string;
+            /** @example 06h30 */
+            destaque: string;
+            /** @example CrossFit */
+            texto: string;
         };
         KpisDeFichasDto: {
             /** @example 2 */
@@ -3944,6 +4216,40 @@ export interface components {
         ListaDeDispositivosDto: {
             itens: components["schemas"]["DispositivoDto"][];
         };
+        ListaDoDiaDto: {
+            /** @example aulas */
+            chave: string;
+            itens: components["schemas"]["ItemDaListaDoDiaDto"][];
+            /** @example 1 */
+            ordem: number;
+            /** @example Aulas do dia */
+            titulo: string;
+        };
+        MensagemDaConversaDto: {
+            /** @enum {string} */
+            canal: "whatsapp" | "email";
+            /** Format: date-time */
+            criadaEm: string;
+            /** @enum {string} */
+            direcao: "enviada" | "recebida";
+            /** @enum {string} */
+            estado: "enviada" | "entregue" | "lida" | "falha" | "recebida" | "recusada";
+            /** Format: uuid */
+            id: string;
+            texto: string;
+        };
+        MensagemDaRecepcaoAoVivoDto: {
+            /** Format: uuid */
+            alunoId: string;
+            /** Format: uuid */
+            mensagemId: string;
+            /** @enum {string} */
+            tipo: "mensagem";
+        };
+        MensagemDaRecepcaoDto: {
+            /** @example Combinado! Qualquer dúvida estamos por aqui. */
+            texto: string;
+        };
         MensagemDeAcessoAoVivoDto: {
             /** Format: uuid */
             acessoId: string;
@@ -3960,6 +4266,8 @@ export interface components {
             /** @example Mensalidade em atraso */
             motivoTexto: string | null;
             nome: string | null;
+            /** @example Mensal */
+            planoNome?: string | null;
             /** Format: date-time */
             registradoEm: string;
             /** @enum {string} */
@@ -4290,6 +4598,11 @@ export interface components {
             /** @description Nulo na última página. */
             proximoCursor: string | null;
         };
+        PaginaDeConversasDto: {
+            contadores: components["schemas"]["ContadoresDeConversaDto"];
+            itens: components["schemas"]["ConversaDto"][];
+            proximoCursor: string | null;
+        };
         PaginaDeFrequenciaPorAlunoDto: {
             itens: components["schemas"]["FrequenciaDoAlunoDto"][];
             mes: string;
@@ -4380,6 +4693,14 @@ export interface components {
              */
             vencimentoOriginal: string;
         };
+        ParcelaEmFocoDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example 11900 */
+            saldoCentavos: number;
+            /** Format: date */
+            vencimento: string;
+        };
         PendenciaDeFichaDto: {
             /** Format: uuid */
             alunoId: string;
@@ -4388,6 +4709,26 @@ export interface components {
             fichaId: string;
             resumo: string;
             /** @example Ficha de treino para aprovar */
+            titulo: string;
+        };
+        PendenciaDoInicioDto: {
+            acao: components["schemas"]["AcaoDaPendenciaDto"];
+            /** @example Atrasado */
+            badge: string;
+            /**
+             * @description Dia ou instante ISO.
+             * @example 2026-11-13
+             */
+            data: string;
+            /** @example Rafael Souza, 6 dias de atraso */
+            detalhe: string;
+            /** @example mensalidade_em_atraso:5f0b5a52 */
+            id: string;
+            /** @enum {string} */
+            prioridade: "urgente" | "proxima";
+            /** @example mensalidade_em_atraso */
+            tipo: string;
+            /** @example Mensalidade em atraso */
             titulo: string;
         };
         PendenciaDto: {
@@ -4747,6 +5088,19 @@ export interface components {
             estado: "aguardando" | "ok" | "falhou" | "expirou";
             latenciaEmMs?: number;
             motivo?: string | null;
+        };
+        ResumoDaConversaDto: {
+            /**
+             * @description Saldo vencido; sem atraso, o saldo da próxima parcela.
+             * @example 11900
+             */
+            emAbertoCentavos: number;
+            /** Format: date */
+            ultimaPresenca: string | null;
+            /** @example 11900 */
+            valorCentavos: number | null;
+            /** Format: date */
+            vencimento: string | null;
         };
         ResumoDaFichaDto: {
             exercicios: number;
@@ -8133,6 +8487,55 @@ export interface operations {
             };
         };
     };
+    lembrarVencimento: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CobrancaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão financeiro:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Parcela não encontrada. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Parcela quitada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     enviarLinkDePagamento: {
         parameters: {
             query?: never;
@@ -9756,6 +10159,72 @@ export interface operations {
             };
         };
     };
+    obterHojeNaAcademia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HojeNaAcademiaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão inicio:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listarPendenciasDoInicio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendenciaDoInicioDto"][];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão inicio:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listarMensagensDoFake: {
         parameters: {
             query?: never;
@@ -10897,6 +11366,214 @@ export interface operations {
             };
             /** @description Academia não encontrada. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listarCobrancasDeHoje: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CobrancaDeHojeDto"][];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão recepcao:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listarConversasDaRecepcao: {
+        parameters: {
+            query?: {
+                filtro?: "todos" | "em_atraso" | "a_vencer" | "sem_treinar";
+                /** @description Nome (parte), CPF ou telefone completos; olha o cadastro inteiro. */
+                busca?: string;
+                limite?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaDeConversasDto"];
+                };
+            };
+            /** @description Filtro ou cursor inválido. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão recepcao:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    obterConversaDaRecepcao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alunoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetalheDaConversaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão recepcao:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Aluno não encontrado. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    enviarMensagemDaRecepcao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alunoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MensagemDaRecepcaoDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnvioDaRecepcaoDto"];
+                };
+            };
+            /** @description Mensagem vazia ou longa demais. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão recepcao:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Aluno não encontrado. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    acompanharMensagensAoVivo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Fluxo text/event-stream; o `data` de cada evento é este objeto. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": components["schemas"]["MensagemDaRecepcaoAoVivoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão recepcao:ver. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

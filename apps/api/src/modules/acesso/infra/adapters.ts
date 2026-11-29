@@ -85,6 +85,10 @@ export class AlunosParaAcessoDosAlunos extends AlunosParaAcesso {
     return this.alunos.resumos(ids);
   }
 
+  nomesDosPlanos(ids: readonly string[]): Promise<Map<string, string>> {
+    return this.contratos.nomesDosPlanosVigentes(ids);
+  }
+
   unidadePadrao(): Promise<string> {
     return this.alunos.unidadePadrao();
   }

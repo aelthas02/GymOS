@@ -143,6 +143,19 @@ export class RepositorioDeMensagensPrisma extends RepositorioDeMensagens {
     return linhas.map(mensagem);
   }
 
+  async ultimasPorAluno(direcao?: Mensagem['direcao']): Promise<Mensagem[]> {
+    const linhas = await this.contexto.cliente().mensagem.findMany({
+      where: {
+        alunoId: { not: null },
+        estado: { not: 'recusada' },
+        ...(direcao ? { direcao } : {}),
+      },
+      distinct: ['alunoId'],
+      orderBy: [{ alunoId: 'asc' }, { criadoEm: 'desc' }, { id: 'desc' }],
+    });
+    return linhas.map(mensagem);
+  }
+
   async excluirDoAluno(alunoId: string): Promise<number> {
     const { count } = await this.contexto.cliente().mensagem.deleteMany({ where: { alunoId } });
     return count;
