@@ -13,6 +13,8 @@ export interface OpcoesDaComparacao {
   limiar?: number;
   /** Relógio do HTML de referência; use o mesmo do fixture da tela. */
   relogio?: string;
+  /** Ajusta o HTML de referência antes da captura (um bloco que o produto ainda não mostra). */
+  prepararReferencia?: (pagina: Page) => Promise<void>;
 }
 
 const ESTILO_ESTATICO =
@@ -57,6 +59,7 @@ export async function expectScreenMatchesReference(
   try {
     await pagina.setViewportSize({ width: largura, height: atual.height });
     await abrirReferencia(pagina, tela, opcoes.relogio ?? RELOGIO_PADRAO);
+    await opcoes.prepararReferencia?.(pagina);
     const imagemDeReferencia = await capturar(pagina, regioes);
     const limiar = opcoes.limiar ?? LIMIAR_DE_PIXELS;
     const resultado = compararPng(imagemDeReferencia, imagemAtual);
