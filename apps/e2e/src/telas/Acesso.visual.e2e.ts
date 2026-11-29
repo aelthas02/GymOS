@@ -1,7 +1,5 @@
 import type { Page } from '@playwright/test';
-import aoVivo, {
-  acessosDoFluxo,
-} from '../../../staff-web/src/app/features/acesso/testing/AcessoAoVivo.fixture';
+import aoVivo from '../../../staff-web/src/app/features/acesso/testing/AcessoAoVivo.fixture';
 import catraca from '../../../staff-web/src/app/features/acesso/testing/AcessoCatraca.fixture';
 import historico from '../../../staff-web/src/app/features/acesso/testing/AcessoHistorico.fixture';
 import { servirFixture, type FixtureDeTela } from '../fixture-de-tela';
@@ -16,25 +14,21 @@ test.beforeEach(({}, info) => {
 const larguraDoProjeto = (nome: string): number => (nome.startsWith('tablet') ? 820 : 1280);
 
 /**
- * `route.fulfill` não deixa a resposta aberta, então o SSE é servido por um `fetch` do navegador:
- * manda os acessos e fica conectado, como o servidor real.
+ * `route.fulfill` não deixa a resposta aberta, então o SSE é um `fetch` do navegador que fica
+ * conectado sem mandar nada: a lista vem de `/acesso/recentes`, como ao abrir a tela de verdade.
  */
-async function servirFluxo(page: Page): Promise<void> {
-  const corpo = acessosDoFluxo.map((acesso) => `data: ${JSON.stringify(acesso)}\n\n`).join('');
-  await page.addInitScript((eventos) => {
+async function servirFluxoParado(page: Page): Promise<void> {
+  await page.addInitScript(() => {
     const original = window.fetch.bind(window);
     window.fetch = (entrada, opcoes) =>
       String(entrada).endsWith('/api/acesso/ao-vivo/stream')
         ? Promise.resolve(
-            new Response(
-              new ReadableStream({
-                start: (fluxo) => fluxo.enqueue(new TextEncoder().encode(eventos)),
-              }),
-              { headers: { 'content-type': 'text/event-stream' } },
-            ),
+            new Response(new ReadableStream(), {
+              headers: { 'content-type': 'text/event-stream' },
+            }),
           )
         : original(entrada, opcoes);
-  }, corpo);
+  });
 }
 
 /** Troca textos do protótipo que dependem de dado que a API ainda não tem (ou de outra regra). */
@@ -56,23 +50,6 @@ async function trocarTextos(
     return [...faltam];
   }, trocas);
   expect(naoAchados, 'textos do protótipo não encontrados').toEqual([]);
-}
-
-/**
- * "Check-ins por dia da semana" não tem endpoint: o desenho do cartão sai das duas imagens, sem
- * mudar o layout.
- */
-async function esconderGraficoDaSemana(pagina: Page): Promise<void> {
-  await pagina.evaluate(() => {
-    const titulo = [...document.querySelectorAll('h2')].find(
-      (h2) => h2.textContent?.trim() === 'Check-ins por dia da semana',
-    );
-    const desenho = titulo?.closest('section')?.lastElementChild as HTMLElement | null;
-    if (!desenho) {
-      throw new Error('Cartão "Check-ins por dia da semana" não encontrado.');
-    }
-    desenho.style.visibility = 'hidden';
-  });
 }
 
 /** O protótipo termina com "Tela ilustrativa, dados fictícios.": o teste a acrescenta à página. */
@@ -104,11 +81,11 @@ async function abrir(
 }
 
 async function abrirAoVivo(page: Page, largura: number): Promise<string[]> {
-  await servirFluxo(page);
+  await servirFluxoParado(page);
   const naoServidas = await abrir(page, aoVivo, '/acesso/ao-vivo', largura, 1050);
   await expect(page.getByRole('cell', { name: 'Paulo Reis' })).toBeVisible();
   await expect(page.getByText('Até 07:42')).toBeVisible();
-  await expect(page.getByText('3 acessos negados hoje.')).toBeVisible();
+  await expect(page.getByText('3 acessos negados hoje por plano vencido.')).toBeVisible();
   return naoServidas;
 }
 
@@ -118,9 +95,9 @@ test('Acessos ao vivo bate com a referência', async ({
 }, info) => {
   const largura = larguraDoProjeto(info.project.name);
   const naoServidas = await abrirAoVivo(page, largura);
-  // Os seis acessos chegaram pelo fluxo: o mais novo no topo e os totais somados.
-  await expect(page.getByRole('row').nth(1)).toContainText('Paulo Reis');
-  await expect(page.getByText('86', { exact: true })).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Acessos de agora' })).toContainText(
+    'Larissa Nunes',
+  );
   if (largura === 1280) {
     await acrescentarNotaDoPrototipo(page, 'app-ao-vivo-page');
   }
@@ -128,18 +105,10 @@ test('Acessos ao vivo bate com a referência', async ({
   await expectScreenMatchesReference('AcessoAoVivo', {
     largura,
     relogio: aoVivo.relogio,
-    // A API não informa quem está dentro, a capacidade, os dias de atraso do negado nem o motivo
-    // do total de negados; o gráfico é a média dos últimos 30 dias.
+    // O gráfico é a média por horário dos últimos 30 dias, não a contagem de hoje.
     prepararReferencia: (referencia) =>
       trocarTextos(referencia, [
-        ['41', '—'],
-        ['Capacidade 120', 'Contagem ainda não disponível'],
         ['Pessoas por horário, hoje', 'Média de entradas por horário nos últimos 30 dias'],
-        [
-          'Rafael Souza tentou entrar com mensalidade em atraso (6 dias). Avise a recepção.',
-          'Rafael Souza tentou entrar com mensalidade em atraso. Avise a recepção.',
-        ],
-        ['3 acessos negados hoje por plano vencido.', '3 acessos negados hoje.'],
       ]),
   });
   expect(naoServidas).toEqual([]);
@@ -177,19 +146,16 @@ test('Histórico de frequência bate com a referência', async ({
   await expect(page.getByText('Sem vir há 15 dias')).toBeVisible();
   if (largura === 1280) {
     await acrescentarNotaDoPrototipo(page, 'app-historico-page');
-    await esconderGraficoDaSemana(page);
   }
 
   await expectScreenMatchesReference('AcessoHistorico', {
     largura,
-    prepararReferencia: async (referencia) => {
-      // "Treina bem" e "Segunda a sexta" não têm dado nem regra na API.
-      await trocarTextos(referencia, [
+    // "Treina bem" não tem regra na API e o horário mais cheio é a média de 30 dias.
+    prepararReferencia: (referencia) =>
+      trocarTextos(referencia, [
         ['Treina bem', 'Regular'],
         ['Segunda a sexta', 'Média dos últimos 30 dias'],
-      ]);
-      await esconderGraficoDaSemana(referencia);
-    },
+      ]),
   });
   expect(naoServidas).toEqual([]);
 });

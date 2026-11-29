@@ -3,11 +3,33 @@ import type { FixtureDeTela } from '../../../../../../e2e/src/fixture-de-tela';
 import type { AcessoAoVivo } from '../models/acesso';
 import { respostasDaSessao } from './sessao.fixture';
 
+const contagem: Schemas['ChecksInDeHojeDto'] = { dia: '2026-11-19', liberados: 86, negados: 3 };
+
+const ocupacao: Schemas['OcupacaoAgoraDto'] = {
+  presentes: 41,
+  capacidade: 120,
+  permanenciaMaximaHoras: 3,
+};
+
 /**
- * Antes do fluxo: 81 check-ins e 2 negados. Os seis acessos que chegam pelo SSE (5 entradas
- * liberadas e 1 negado) levam aos 86 e 3 de `AcessoAoVivo.html`.
+ * Os alertas de `AcessoAoVivo.html`: a tela fala em 3 negados "por plano vencido", mesmo com o
+ * Rafael negado por atraso na lista (inconsistencias.md).
  */
-const contagem: Schemas['ChecksInDeHojeDto'] = { dia: '2026-11-19', liberados: 81, negados: 2 };
+const alertasDoDia: Schemas['AlertasDoDiaDto'] = {
+  dia: '2026-11-19',
+  atrasados: [
+    {
+      alunoId: '9c2e5a10-4d7b-4f31-8a52-000000000204',
+      nome: 'Rafael Souza',
+      diasDeAtraso: 6,
+      tentativaEm: '2026-11-19T10:38:00.000Z',
+    },
+  ],
+  negados: 3,
+  negadosPorMotivo: [
+    { motivo: 'contrato_encerrado', motivoTexto: 'Contrato encerrado', quantidade: 3 },
+  ],
+};
 
 /** Horários e alturas do gráfico da tela; 18h é o pico, com a média de 74 pessoas. */
 const MEDIAS: readonly (readonly [hora: number, media: number])[] = [
@@ -70,15 +92,18 @@ export function acessoDoFluxo(
   };
 }
 
-/** Na ordem em que acontecem: a tela põe o mais novo no topo. */
-export const acessosDoFluxo: readonly AcessoAoVivo[] = [
-  acessoDoFluxo(1, '07:29', 'Larissa Nunes', 'biometria'),
-  acessoDoFluxo(2, '07:31', 'Juliana Prado', 'facial', 'tolerancia'),
-  acessoDoFluxo(3, '07:35', 'Pedro Almeida', 'facial'),
-  acessoDoFluxo(4, '07:38', 'Rafael Souza', 'biometria', 'negado'),
-  acessoDoFluxo(5, '07:40', 'Marina Costa', 'qr_code'),
-  acessoDoFluxo(6, '07:42', 'Paulo Reis', 'facial'),
-];
+/** "Acessos de agora", do mais novo ao mais antigo, como a API devolve. */
+const recentes: Schemas['PaginaDeAcessosRecentesDto'] = {
+  proximoCursor: null,
+  itens: [
+    acessoDoFluxo(6, '07:42', 'Paulo Reis', 'facial'),
+    acessoDoFluxo(5, '07:40', 'Marina Costa', 'qr_code'),
+    acessoDoFluxo(4, '07:38', 'Rafael Souza', 'biometria', 'negado'),
+    acessoDoFluxo(3, '07:35', 'Pedro Almeida', 'facial'),
+    acessoDoFluxo(2, '07:31', 'Juliana Prado', 'facial', 'tolerancia'),
+    acessoDoFluxo(1, '07:29', 'Larissa Nunes', 'biometria'),
+  ],
+};
 
 const fixture: FixtureDeTela = {
   relogio: '2026-11-19T07:42:00-03:00',
@@ -86,6 +111,9 @@ const fixture: FixtureDeTela = {
     ...respostasDaSessao,
     { caminho: '/acesso/frequencia/checkins-de-hoje', corpo: contagem },
     { caminho: '/acesso/frequencia/por-horario', corpo: frequenciaPorHorario },
+    { caminho: '/acesso/ocupacao', corpo: ocupacao },
+    { caminho: '/acesso/alertas-do-dia', corpo: alertasDoDia },
+    { caminho: '/acesso/recentes?limite=50', corpo: recentes },
     { caminho: '/dispositivos/alertas', corpo: alertasDeDispositivo },
   ],
 };

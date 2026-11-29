@@ -26,6 +26,7 @@ const aluno = (
 const porAluno: Schemas['PaginaDeFrequenciaPorAlunoDto'] = {
   mes: '2026-11',
   total: 312,
+  totalDeAlunos: 312,
   proximoCursor: null,
   itens: [
     aluno(1, 'Larissa Nunes', 'Anual', 12, null, 1),
@@ -84,6 +85,17 @@ const alertas: Schemas['ConfiguracaoDosAlertasDto'] = {
   mensagemAoAluno: false,
 };
 
+/** As barras de "Check-ins por dia da semana", de segunda a domingo. */
+const semana: Schemas['FrequenciaPorDiaDaSemanaDto'] = {
+  mes: '2026-11',
+  diasEncerrados: 18,
+  dias: [310, 290, 304, 279, 240, 121, 59].map((media, i) => ({
+    diaDaSemana: i + 1,
+    checkins: media * 3,
+    media,
+  })),
+};
+
 const fixture: FixtureDeTela = {
   respostas: [
     ...respostasDaSessao,
@@ -92,6 +104,10 @@ const fixture: FixtureDeTela = {
     { caminho: '/acesso/frequencia/por-horario', corpo: frequenciaPorHorario },
     { caminho: /^\/acesso\/frequencia\/alunos-em-risco\?/, corpo: emRisco },
     { caminho: '/configuracoes/alertas', corpo: alertas },
+    { caminho: '/acesso/frequencia/por-dia-da-semana?mes=2026-11', corpo: semana },
+    // Os filtros começam em "Todos": as listas só importam quando a pessoa os abre.
+    { caminho: '/planos', corpo: [] },
+    { caminho: '/funcionarios/profissionais?cargo=professor', corpo: [] },
   ],
 };
 
