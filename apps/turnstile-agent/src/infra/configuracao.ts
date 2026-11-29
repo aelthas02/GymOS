@@ -13,6 +13,9 @@ export interface ConfiguracaoDoAgente {
 
 export interface Caminhos {
   banco: string;
+  trava: string;
+  saude: string;
+  espera: string;
   credencial: string;
   log: string;
 }
@@ -23,6 +26,13 @@ function pastaPadrao(ambiente: NodeJS.ProcessEnv, plataforma: NodeJS.Platform): 
     ? join(local, 'GymOS', 'agente')
     : join(homedir(), '.gymos', 'agente');
 }
+
+/** A do serviço instalado: é do computador todo, não de um usuário. */
+export const pastaDoServico = (ambiente: NodeJS.ProcessEnv): string =>
+  resolve(
+    ambiente['GYMOS_AGENTE_DADOS'] ||
+      join(ambiente['ProgramData'] || 'C:\\ProgramData', 'GymOS', 'agente'),
+  );
 
 export function lerConfiguracao(
   ambiente: NodeJS.ProcessEnv,
@@ -46,6 +56,9 @@ export function lerConfiguracao(
 
 export const caminhosDosDados = (pasta: string): Caminhos => ({
   banco: join(pasta, 'agente.db'),
+  trava: join(pasta, 'trava.db'),
+  saude: join(pasta, 'saude.json'),
+  espera: join(pasta, 'atualizacao'),
   credencial: join(pasta, 'credencial.json'),
   log: join(pasta, 'log', 'agente.log'),
 });
