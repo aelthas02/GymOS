@@ -1,9 +1,12 @@
 import { Module, type OnModuleInit } from '@nestjs/common';
 import { RegistroDeAtividade } from '../alunos/application/autoria';
 import { AlunosModule } from '../alunos/alunos.module';
+import { ModulosDoTenant } from '../autenticacao/application/perfil';
+import { CondicoesDeEnvioAgendado } from '../avisos/application/condicoes-de-envio';
 import { RegistroDeVinculos } from '../funcionarios/application/portas';
 import { FuncionariosModule } from '../funcionarios/funcionarios.module';
 import { RegistroDeProvedoresDoTitular } from '../platform/application/direitos-do-titular';
+import { ContextoDoTenant } from '../platform/infra/contexto/contexto-do-tenant';
 import { Avaliacoes } from './application/avaliacoes';
 import { ConfiguracaoDasAvaliacoes } from './application/configuracao';
 import { LembretesDeAvaliacao } from './application/lembretes';
@@ -47,10 +50,15 @@ export class SaudeModule implements OnModuleInit {
     private readonly dadosDoTitular: DadosDoTitularDasAvaliacoes,
     private readonly vinculos: RegistroDeVinculos,
     private readonly vinculo: VinculoComAvaliacoes,
+    private readonly condicoes: CondicoesDeEnvioAgendado,
+    private readonly modulos: ModulosDoTenant,
+    private readonly contexto: ContextoDoTenant,
   ) {}
 
   onModuleInit(): void {
     this.titular.registrar(this.dadosDoTitular);
     this.vinculos.registrar(this.vinculo);
+    // Lembrete já agendado não sai com o módulo desligado (vale para os avisos `saude` do módulo).
+    this.condicoes.registrar('saude', () => this.modulos.ativo(this.contexto.tenant(), 'saude'));
   }
 }

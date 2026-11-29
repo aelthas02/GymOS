@@ -16,17 +16,20 @@ export class RegistroDeAcessoSensivelPrisma extends RegistroDeAcessoSensivel {
     super();
   }
 
-  async registrar(acesso: LeituraDoTitular & { campos: string[] }): Promise<void> {
+  registrar(acesso: LeituraDoTitular & { campos: string[] }): Promise<void> {
+    return this.registrarEmLote(acesso.quem, [acesso]);
+  }
+
+  async registrarEmLote(
+    quem: string,
+    leituras: ReadonlyArray<{ titularId: string; campos: readonly string[] }>,
+  ): Promise<void> {
     const tenantId = this.contexto.tenant().id;
     const acessadoEm = this.relogio.agora();
     await this.contexto.cliente().acessoADadoSensivel.createMany({
-      data: acesso.campos.map((campo) => ({
-        tenantId,
-        quem: acesso.quem,
-        titularId: acesso.titularId,
-        campo,
-        acessadoEm,
-      })),
+      data: leituras.flatMap(({ titularId, campos }) =>
+        campos.map((campo) => ({ tenantId, quem, titularId, campo, acessadoEm })),
+      ),
     });
   }
 }

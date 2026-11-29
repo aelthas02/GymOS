@@ -32,9 +32,6 @@ export const CAMPOS_DA_AVALIACAO = definirCamposProtegidos('avaliacao_fisica', {
   restricoes: { sensivel: true },
 });
 
-/** O "campo" que o log mostra quando a leitura foi a lista, e não uma avaliação aberta. */
-export const CAMPO_DA_LISTAGEM = 'avaliacao_fisica.listagem';
-
 const SEM_DECIFRAR = {
   id: true,
   alunoId: true,
@@ -163,30 +160,29 @@ export class RepositorioDeAvaliacoesPrisma extends RepositorioDeAvaliacoes {
     };
   }
 
-  async pesoEGorduraDaLista(ids: readonly string[]): Promise<Map<string, PesoEGordura>> {
+  async pesoEGorduraDaLista(
+    ids: readonly string[],
+    quem: string,
+  ): Promise<Map<string, PesoEGordura>> {
     const linhas = await this.contexto.cliente().avaliacaoFisica.findMany({
       where: { id: { in: [...ids] } },
-      select: { id: true, peso: true, gordura: true },
+      select: { id: true, alunoId: true, peso: true, gordura: true },
     });
     const medidas = new Map<string, PesoEGordura>();
+    const leituras: Array<{ titularId: string; campos: string[] }> = [];
     for (const linha of linhas) {
-      medidas.set(linha.id, {
-        pesoDecimos: Number(await this.cifra.decifrar('avaliacao_fisica.peso', linha.peso)),
-        gorduraDecimos: linha.gordura
-          ? Number(await this.cifra.decifrar('avaliacao_fisica.gordura', linha.gordura))
-          : null,
-      });
+      const campos = ['avaliacao_fisica.peso'];
+      const peso = Number(await this.cifra.decifrar('avaliacao_fisica.peso', linha.peso));
+      let gordura: number | null = null;
+      if (linha.gordura !== null) {
+        campos.push('avaliacao_fisica.gordura');
+        gordura = Number(await this.cifra.decifrar('avaliacao_fisica.gordura', linha.gordura));
+      }
+      medidas.set(linha.id, { pesoDecimos: peso, gorduraDecimos: gordura });
+      leituras.push({ titularId: linha.alunoId, campos });
     }
+    await this.acessos.registrarEmLote(quem, leituras);
     return medidas;
-  }
-
-  /** A lista não tem um titular só: o registro vai em nome da academia. */
-  registrarListagem(quem: string): Promise<void> {
-    return this.acessos.registrar({
-      quem,
-      titularId: this.contexto.tenant().id,
-      campos: [CAMPO_DA_LISTAGEM],
-    });
   }
 
   contarDoAvaliador(avaliadorId: string): Promise<number> {

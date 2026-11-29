@@ -621,14 +621,14 @@ acrescentarem aqui. Regras puras em `domain/avaliacao.ts` e `domain/configuracao
 
 ```
 registrar ─ autorização marcada ─▶ consentimento dados_de_saude ─▶ medidas e restrições cifradas ─▶ lembrete (notificarEm)
-listar ─▶ decifra só peso e gordura ─▶ um registro de acesso por consulta · "Ver" e app ─▶ um registro por campo lido
+listar ─▶ decifra só peso e gordura ─▶ um registro por aluno e campo, num insert só · "Ver" e app ─▶ um registro por campo lido
 consentimento retirado ─▶ a lista esconde as medidas, "Ver" responde 422 e o app recebe nulo (a exportação do titular continua)
 ```
 
 - **Cifra** (T13c): peso, altura, gordura, massa magra, cintura, quadril, braço e restrições. Inteiros em décimos (82,4 kg = 824) e altura em cm, gravados como texto cifrado. O IMC é derivado (`imcEmDecimos`, meio para cima) e não é guardado.
   "Com restrição" só olha se a coluna existe.
-- **Log de acesso**: abrir grava um registro por campo, com o aluno como titular. A listagem grava um só
-  (`avaliacao_fisica.listagem`, titular = a academia), sem registro por linha.
+- **Log de acesso**: o titular é sempre o aluno. Abrir grava um registro por campo; a listagem, um por campo lido (peso e
+  gordura) de cada aluno exibido, com `registrarEmLote` (um insert só).
 - **Quem pode ver**: `saude:avaliacoes:ver` (módulo `saude:avaliacoes` do catálogo, só com "ver"). Padrão: Gerente,
   Professor e Nutricionista (a migração dá a permissão às academias existentes). Registrar é `saude:criar`; as regras,
   `saude:editar`; mudar quem vê, `permissoes:editar`.
@@ -682,6 +682,8 @@ notificarEm ─▶ aviso_agendado (pendente) + job atrasado na fila notificacoes
 - **Porta `WebPush`** com VAPID (`PUSH_TRANSPORTE=vapid`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`; um par por
   ambiente) e adapter fake (`PUSH_TRANSPORTE=fake`, recusado em produção) com `expirar(endpoint)` e `falhar(endpoint)`.
   O servidor faz POST no endpoint informado pelo cliente: só aceita https com nome de domínio (nunca IP nem localhost).
+- **Condição de envio**: `CondicoesDeEnvioAgendado.registrar(tipo, podeEnviar)` é conferida na hora do envio agendado;
+  recusado, o agendamento é cancelado. A Saúde usa para não avisar com o módulo desligado.
 - **Preferências**: por destinatário e tipo; sem linha, o push está ligado. Desligar cala só o push, o aviso continua na lista.
 - **Agendamento**: o cancelamento marca o `aviso_agendado`; o job que chegar depois não faz nada. O job espera ao menos
   1 s (nunca corre antes do commit). Com `FILAS_PROCESSAR=false` o job fica na fila até um worker subir.

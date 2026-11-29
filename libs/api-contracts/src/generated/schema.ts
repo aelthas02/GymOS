@@ -3103,7 +3103,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A última avaliação de cada aluno; a consulta vai uma vez para o log de acesso. */
+        /** A última avaliação de cada aluno; cada aluno exibido vai para o log de acesso. */
         get: operations["listarAvaliacoes"];
         put?: never;
         /** Registra a avaliação; exige a autorização do aluno. */

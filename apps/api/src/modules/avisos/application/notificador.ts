@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PublicadorDeEventos } from '../../platform/application/eventos';
 import { Relogio } from '../../platform/domain/relogio';
 import { type DadosDoAviso, type Destinatario, validarAviso } from '../domain/aviso';
+import { CondicoesDeEnvioAgendado } from './condicoes-de-envio';
 import {
   AgendadorDeAvisos,
   type Aviso,
@@ -33,6 +34,7 @@ export class Notificador {
     private readonly agendador: AgendadorDeAvisos,
     private readonly eventos: PublicadorDeEventos,
     private readonly relogio: Relogio,
+    private readonly condicoes: CondicoesDeEnvioAgendado,
   ) {}
 
   /** Grava o aviso na caixa e, com `push`, pede o envio do Web Push. */
@@ -83,11 +85,19 @@ export class Notificador {
 
   /**
    * Chamado pelo job na hora marcada: se o agendamento ainda está pendente, vira aviso comum. Um
-   * agendamento cancelado (ou excluído com o titular) não envia nada.
+   * agendamento cancelado (ou excluído com o titular) não envia nada; o que a condição do tipo
+   * recusa (módulo desligado) é cancelado.
    */
   async enviarAgendado(agendamentoId: string): Promise<Aviso | null> {
     const agendamento = await this.agendamentos.porId(agendamentoId);
-    if (!agendamento || !(await this.agendamentos.marcarComoEnviado(agendamentoId))) {
+    if (!agendamento) {
+      return null;
+    }
+    if (!(await this.condicoes.permite(agendamento.tipo))) {
+      await this.agendamentos.cancelar(agendamentoId);
+      return null;
+    }
+    if (!(await this.agendamentos.marcarComoEnviado(agendamentoId))) {
       return null;
     }
     return this.notificar({

@@ -107,7 +107,7 @@ export class AvaliacoesController {
   @RequirePermission('saude:avaliacoes:ver')
   @ApiOperation({
     operationId: 'listarAvaliacoes',
-    summary: 'A última avaliação de cada aluno; a consulta vai uma vez para o log de acesso.',
+    summary: 'A última avaliação de cada aluno; cada aluno exibido vai para o log de acesso.',
   })
   @ApiOkResponse({ type: PaginaDeAvaliacoesDto })
   listar(

@@ -189,8 +189,10 @@ export class Avaliacoes {
     const visiveis = pagina.filter((linha) => autorizados.has(linha.alunoId));
     let medidas = new Map<string, PesoEGordura>();
     if (visiveis.length > 0) {
-      medidas = await this.avaliacoes.pesoEGorduraDaLista(visiveis.map((linha) => linha.id));
-      await this.avaliacoes.registrarListagem(quem);
+      medidas = await this.avaliacoes.pesoEGorduraDaLista(
+        visiveis.map((linha) => linha.id),
+        quem,
+      );
     }
     return {
       itens: pagina.map((linha) => ({

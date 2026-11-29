@@ -44,12 +44,13 @@ export abstract class RepositorioDeAvaliacoes {
    */
   abstract abrir(id: string, quem: string): Promise<Avaliacao | null>;
   /**
-   * Só o peso e a gordura das linhas da lista. Não grava um registro por linha: a listagem inteira é
-   * um acesso só, registrado por `registrarListagem`.
+   * Só o peso e a gordura das linhas da lista, decifrados. Grava no log de acesso, em nome de
+   * `quem`, um registro por campo lido de cada aluno (num insert só).
    */
-  abstract pesoEGorduraDaLista(ids: readonly string[]): Promise<Map<string, PesoEGordura>>;
-  /** Um registro no log de acesso por listagem consultada. */
-  abstract registrarListagem(quem: string): Promise<void>;
+  abstract pesoEGorduraDaLista(
+    ids: readonly string[],
+    quem: string,
+  ): Promise<Map<string, PesoEGordura>>;
   abstract contarDoAvaliador(avaliadorId: string): Promise<number>;
   abstract excluirDoAluno(alunoId: string): Promise<number>;
 }
