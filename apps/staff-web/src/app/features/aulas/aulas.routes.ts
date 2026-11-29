@@ -1,12 +1,26 @@
 import type { Routes } from '@angular/router';
 
-/** Rotas da feature; o dono troca a página provisória pelas telas reais. */
+/** Módulo Aulas (T28): chunk próprio, atrás da flag `aulas` (guarda na rota raiz). */
 export default [
+  { path: '', pathMatch: 'full', redirectTo: 'grade' },
   {
-    path: '',
+    path: 'grade',
     title: 'Aulas',
-    data: { titulo: 'Aulas' },
-    loadComponent: () =>
-      import('../../core/paginas/em-construcao.page').then((m) => m.EmConstrucaoPage),
+    loadComponent: () => import('./pages/grade.page').then((m) => m.GradePage),
+  },
+  {
+    path: 'cadastradas',
+    title: 'Aulas cadastradas',
+    loadComponent: () => import('./pages/cadastradas.page').then((m) => m.CadastradasPage),
+  },
+  {
+    path: 'reservas',
+    title: 'Reservas e presença',
+    loadComponent: () => import('./pages/reservas.page').then((m) => m.ReservasPage),
+  },
+  {
+    path: 'configuracoes',
+    title: 'Configurações das aulas',
+    loadComponent: () => import('./pages/regras.page').then((m) => m.RegrasPage),
   },
 ] satisfies Routes;
