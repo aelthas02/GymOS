@@ -27,6 +27,9 @@ import {
   SESSAO_EXIGIDA,
 } from './decoradores';
 
+/** Permissões que liberam a rota: basta uma. */
+type Alternativas = readonly [Permissao, ...Permissao[]];
+
 type Decisao =
   | { tipo: 'liberado'; sessao?: ReivindicacoesDoAcesso }
   | { tipo: 'modulo-desligado' }
@@ -54,7 +57,7 @@ export class AcessoGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const alvos = [context.getHandler(), context.getClass()];
     const modulo = this.reflector.getAllAndOverride<ModuloExtra | undefined>(MODULO_EXIGIDO, alvos);
-    const permissao = this.reflector.getAllAndOverride<Permissao | undefined>(
+    const permissoes = this.reflector.getAllAndOverride<Alternativas | undefined>(
       PERMISSAO_EXIGIDA,
       alvos,
     );
@@ -68,7 +71,7 @@ export class AcessoGuard implements CanActivate {
       throw new NotFoundException();
     }
     const decisao = await this.executor.executarNaTransacao(tenant, () =>
-      this.decidir(tenant, req, { modulo, permissao, publico }),
+      this.decidir(tenant, req, { modulo, permissoes, publico }),
     );
     switch (decisao.tipo) {
       case 'modulo-desligado':
@@ -93,7 +96,7 @@ export class AcessoGuard implements CanActivate {
   private async decidir(
     tenant: Tenant,
     req: Request,
-    exige: { modulo?: ModuloExtra; permissao?: Permissao; publico?: string },
+    exige: { modulo?: ModuloExtra; permissoes?: Alternativas; publico?: string },
   ): Promise<Decisao> {
     if (exige.modulo && !(await this.modulos.ativo(tenant, exige.modulo))) {
       return { tipo: 'modulo-desligado' };
@@ -105,16 +108,16 @@ export class AcessoGuard implements CanActivate {
     if (!sessao || (exige.publico !== 'qualquer' && sessao.publico !== exige.publico)) {
       return { tipo: 'sem-sessao' };
     }
-    if (!exige.permissao) {
+    if (!exige.permissoes) {
       return { tipo: 'liberado', sessao };
     }
-    const autorizacao = await this.autorizar.executar(sessao, exige.permissao);
+    const autorizacao = await this.autorizar.executar(sessao, exige.permissoes);
     if (autorizacao === 'sem-sessao') {
       return { tipo: 'sem-sessao' };
     }
     return autorizacao === 'permitido'
       ? { tipo: 'liberado', sessao }
-      : { tipo: 'negado', sessao, permissao: exige.permissao };
+      : { tipo: 'negado', sessao, permissao: exige.permissoes[0] };
   }
 
   /** Bearer válido e do tenant do Host: token de outra academia não vale aqui. */

@@ -13,10 +13,11 @@ import {
   RepositorioDeUsuarios,
   type TokenDeRefresh,
   type Usuario,
+  type UsuarioDoPainel,
 } from '../application/portas';
 import type { Publico } from '../domain/credenciais';
 import type { Sobrescritas } from '../domain/modulos-do-plano';
-import { ehModuloExtra, ehPermissao, type ModuloExtra } from '../domain/permissoes';
+import { ehModuloExtra, ehPermissao, type ModuloExtra, type Permissao } from '../domain/permissoes';
 import type { TipoDeAcesso, TipoPadrao } from '../domain/tipos-de-acesso';
 
 // Repositórios do domínio de autenticação: todos usam o cliente da transação do tenant (RLS).
@@ -84,6 +85,13 @@ export class RepositorioDeUsuariosPrisma extends RepositorioDeUsuarios {
   async definirTipoDeAcesso(id: string, tipoDeAcessoId: string): Promise<void> {
     await this.contexto.cliente().usuario.updateMany({ where: { id }, data: { tipoDeAcessoId } });
   }
+
+  listar(): Promise<UsuarioDoPainel[]> {
+    return this.contexto.cliente().usuario.findMany({
+      select: { id: true, nome: true, ativo: true },
+      orderBy: [{ nome: 'asc' }, { id: 'asc' }],
+    });
+  }
 }
 
 const camposDaCredencial = {
@@ -148,6 +156,37 @@ export class RepositorioDeTiposDeAcessoPrisma extends RepositorioDeTiposDeAcesso
       .cliente()
       .tipoDeAcesso.findMany({ where: { id: { in: [...ids] } } });
     return linhas.map(tipoDaLinha);
+  }
+
+  async listar(): Promise<TipoDeAcesso[]> {
+    const linhas = await this.contexto
+      .cliente()
+      .tipoDeAcesso.findMany({ orderBy: [{ nome: 'asc' }, { id: 'asc' }] });
+    return linhas.map(tipoDaLinha);
+  }
+
+  async criar(dados: {
+    nome: string;
+    permissoes: readonly Permissao[];
+  }): Promise<TipoDeAcesso | null> {
+    // `createManyAndReturn` com `skipDuplicates`: o nome repetido não aborta a transação.
+    const [linha] = await this.contexto.cliente().tipoDeAcesso.createManyAndReturn({
+      data: [
+        {
+          tenantId: this.contexto.tenant().id,
+          nome: dados.nome,
+          permissoes: [...dados.permissoes],
+        },
+      ],
+      skipDuplicates: true,
+    });
+    return linha ? tipoDaLinha(linha) : null;
+  }
+
+  async definirPermissoes(id: string, permissoes: readonly Permissao[]): Promise<void> {
+    await this.contexto
+      .cliente()
+      .tipoDeAcesso.updateMany({ where: { id }, data: { permissoes: [...permissoes] } });
   }
 
   async garantirPadrao(padrao: readonly TipoPadrao[]): Promise<void> {

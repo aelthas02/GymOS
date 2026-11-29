@@ -37,6 +37,7 @@ export class DadosDoFuncionarioDto {
   cargo!: ChaveDoCargo;
 
   @ApiPropertyOptional({
+    type: String,
     nullable: true,
     maxLength: 80,
     description: 'Obrigatório no cargo "outro".',
@@ -46,13 +47,14 @@ export class DadosDoFuncionarioDto {
   @MaxLength(80)
   cargoDescricao?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, example: '11987654321', maxLength: 30 })
+  @ApiPropertyOptional({ type: String, nullable: true, example: '11987654321', maxLength: 30 })
   @IsOptional()
   @IsString()
   @MaxLength(30)
   telefone?: string | null;
 
   @ApiPropertyOptional({
+    type: String,
     nullable: true,
     maxLength: 160,
     description: 'E-mail de login: obrigatório com tipo de acesso, opcional sem acesso.',
@@ -63,6 +65,7 @@ export class DadosDoFuncionarioDto {
   email?: string | null;
 
   @ApiPropertyOptional({
+    type: String,
     format: 'uuid',
     nullable: true,
     description: 'Tipo de acesso ao painel. Nulo ou o tipo "Sem acesso": só cadastro.',
@@ -71,7 +74,11 @@ export class DadosDoFuncionarioDto {
   @IsUUID()
   tipoDeAcessoId?: string | null;
 
-  @ApiPropertyOptional({ example: 45000, minimum: 0, description: 'Custo mensal em centavos.' })
+  @ApiPropertyOptional({
+    example: 45000,
+    minimum: 0,
+    description: 'Custo mensal em centavos. Na edição, sem o campo o custo atual se mantém.',
+  })
   @IsOptional()
   @IsInt()
   @Min(0)
@@ -159,13 +166,13 @@ export class FuncionarioDto {
   })
   cargoNome!: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   cargoDescricao!: string | null;
 
-  @ApiProperty({ nullable: true, description: 'Só dígitos.' })
+  @ApiProperty({ type: String, nullable: true, description: 'Só dígitos.' })
   telefone!: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   email!: string | null;
 
   @ApiProperty({
@@ -237,7 +244,7 @@ export class CustoDeFuncionarioDto {
   @ApiProperty({ enum: CHAVES_DOS_CARGOS })
   cargo!: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   cargoDescricao!: string | null;
 
   @ApiProperty({ description: 'Centavos.' })
@@ -268,6 +275,6 @@ export class ProfissionalDto {
   @ApiProperty({ enum: CHAVES_DOS_CARGOS })
   cargo!: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   cargoDescricao!: string | null;
 }

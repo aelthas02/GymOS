@@ -87,7 +87,10 @@ export type Autorizacao = 'permitido' | 'negado' | 'sem-sessao';
 export class AutorizarPermissao {
   constructor(private readonly usuarios: RepositorioDeUsuarios) {}
 
-  async executar(sessao: ReivindicacoesDoAcesso, permissao: Permissao): Promise<Autorizacao> {
+  async executar(
+    sessao: ReivindicacoesDoAcesso,
+    alternativas: readonly Permissao[],
+  ): Promise<Autorizacao> {
     if (sessao.publico !== 'staff') {
       return 'negado';
     }
@@ -95,6 +98,8 @@ export class AutorizarPermissao {
     if (!usuarioComAcesso(usuario)) {
       return 'sem-sessao';
     }
-    return temPermissao(usuario.tipoDeAcesso, permissao) ? 'permitido' : 'negado';
+    return alternativas.some((permissao) => temPermissao(usuario.tipoDeAcesso, permissao))
+      ? 'permitido'
+      : 'negado';
   }
 }

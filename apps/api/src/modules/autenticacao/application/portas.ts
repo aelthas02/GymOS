@@ -28,6 +28,24 @@ export abstract class RepositorioDeUsuarios {
   abstract definirSenha(id: string, senhaHash: string): Promise<void>;
   abstract definirAtivo(id: string, ativo: boolean): Promise<void>;
   abstract definirTipoDeAcesso(id: string, tipoDeAcessoId: string): Promise<void>;
+  /** Usuários do painel, ativos ou não, por nome (filtro "Usuário" do Log de atividades). */
+  abstract listar(): Promise<UsuarioDoPainel[]>;
+}
+
+export type UsuarioDoPainel = Pick<Usuario, 'id' | 'nome' | 'ativo'>;
+
+export interface FuncionariosPorTipo {
+  porTipo: ReadonlyMap<string, number>;
+  /** Funcionários sem tipo de acesso ("Sem acesso"). */
+  semTipo: number;
+}
+
+/**
+ * Quantos funcionários cada tipo de acesso tem, para a tela Permissões. O adapter é do domínio de
+ * funcionários (`funcionarios/infra`).
+ */
+export abstract class ContagemDeFuncionariosPorTipo {
+  abstract contar(): Promise<FuncionariosPorTipo>;
 }
 
 export interface CredencialDoAluno {
@@ -61,6 +79,13 @@ export abstract class RepositorioDeTiposDeAcesso {
   abstract porId(id: string): Promise<TipoDeAcesso | null>;
   abstract porChave(chave: string): Promise<TipoDeAcesso | null>;
   abstract porIds(ids: readonly string[]): Promise<TipoDeAcesso[]>;
+  abstract listar(): Promise<TipoDeAcesso[]>;
+  /** `null` quando o nome já é de outro tipo da academia. */
+  abstract criar(dados: {
+    nome: string;
+    permissoes: readonly Permissao[];
+  }): Promise<TipoDeAcesso | null>;
+  abstract definirPermissoes(id: string, permissoes: readonly Permissao[]): Promise<void>;
   /** Cria os tipos padrão que faltarem no tenant do contexto. Idempotente. */
   abstract garantirPadrao(padrao: readonly TipoPadrao[]): Promise<void>;
 }

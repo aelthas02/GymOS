@@ -14,6 +14,7 @@ import {
 import { AutorizarPermissao, ModulosDoTenant, ObterPerfil } from './application/perfil';
 import {
   CifraDeSenha,
+  ContagemDeFuncionariosPorTipo,
   EmissorDeTokens,
   EnderecosDosApps,
   EnvioDeEmail,
@@ -44,6 +45,9 @@ import { EnvioDeEmailFake } from './infra/email/envio-de-email.fake';
 import { EnvioDeEmailSmtp } from './infra/email/envio-de-email.smtp';
 import { LimiteDeTentativasRedis } from './infra/limite-de-tentativas.redis';
 import { LocalizadorDeAlunoPeloIndiceCego } from '../alunos/infra/localizador-de-aluno';
+import { ContagemDeFuncionariosPorTipoPrisma } from '../funcionarios/infra/contagem-por-tipo.prisma';
+import { TiposDeAcesso } from './application/tipos-de-acesso';
+import { ConcessaoDeAcesso } from './application/concessao-de-acesso';
 import {
   RepositorioDeConvitesPrisma,
   RepositorioDeCredenciaisDeAlunoPrisma,
@@ -64,6 +68,10 @@ import {
   ModulosInternoController,
   PerfilController,
 } from './interface/http/perfil.controller';
+import {
+  TiposDeAcessoController,
+  UsuariosDoPainelController,
+} from './interface/http/tipos-de-acesso.controller';
 
 /**
  * Autenticação da equipe e do aluno, RBAC por permissão e módulos extras por plano (T12, ADR-006).
@@ -77,6 +85,8 @@ import {
     PerfilController,
     ConvitesController,
     ModulosInternoController,
+    TiposDeAcessoController,
+    UsuariosDoPainelController,
   ],
   providers: [
     {
@@ -92,6 +102,9 @@ import {
     { provide: RepositorioDeRedefinicoes, useClass: RepositorioDeRedefinicoesPrisma },
     { provide: RepositorioDeModulos, useClass: RepositorioDeModulosPrisma },
     { provide: LocalizadorDeAlunoPorCpf, useClass: LocalizadorDeAlunoPeloIndiceCego },
+    { provide: ContagemDeFuncionariosPorTipo, useClass: ContagemDeFuncionariosPorTipoPrisma },
+    ConcessaoDeAcesso,
+    TiposDeAcesso,
     { provide: CifraDeSenha, useClass: CifraDeSenhaArgon2 },
     { provide: GeradorDeSegredos, useClass: GeradorDeSegredosCripto },
     { provide: EmissorDeTokens, useClass: EmissorDeTokensJwt },
@@ -121,6 +134,7 @@ import {
     { provide: APP_GUARD, useClass: AcessoGuard },
   ],
   exports: [
+    ConcessaoDeAcesso,
     ConviteDoAdministrador,
     ConvidarParaEquipe,
     EnvioDeEmail,

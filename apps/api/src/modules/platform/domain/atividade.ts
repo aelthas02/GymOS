@@ -14,6 +14,7 @@ export interface AcaoDaAuditoria {
 export const ACOES_DA_AUDITORIA = {
   'alterou-valor': { texto: 'Alterou valor', modulo: 'planos', sensivel: true },
   'alterou-permissao': { texto: 'Alterou permissão', modulo: 'permissoes', sensivel: true },
+  'criou-tipo-de-acesso': { texto: 'Criou tipo de acesso', modulo: 'permissoes', sensivel: true },
   'cadastrou-aluno': { texto: 'Cadastrou aluno', modulo: 'alunos', sensivel: false },
   'enviou-cobranca-em-lote': {
     texto: 'Enviou cobrança em lote',

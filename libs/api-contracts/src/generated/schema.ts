@@ -2185,6 +2185,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tipos-de-acesso": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tipos de acesso com permissões e contagem (Permissões e o cadastro da Equipe). */
+        get: operations["listarTiposDeAcesso"];
+        put?: never;
+        /** Cria um tipo de acesso da academia, só com o básico de todo login. */
+        post: operations["criarTipoDeAcesso"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tipos-de-acesso/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Substitui as permissões do tipo; audita "Alterou permissão" como sensível. */
+        put: operations["salvarPermissoesDoTipo"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/treinos/alunos/{alunoId}/acompanhamento": {
         parameters: {
             query?: never;
@@ -2401,6 +2436,23 @@ export interface paths {
         };
         /** Fichas para aprovar: provedor de pendências do Início ("Ficha de treino para aprovar"). */
         get: operations["listarPendenciasDeTreinos"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/usuarios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Usuários do painel, ativos ou não (filtro "Usuário" do Log de atividades). */
+        get: operations["listarUsuariosDoPainel"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3063,7 +3115,7 @@ export interface components {
         CustoDeFuncionarioDto: {
             /** @enum {string} */
             cargo: "professor" | "recepcao" | "nutricionista" | "limpeza" | "manutencao" | "administrativo" | "gerente" | "outro";
-            cargoDescricao: Record<string, never> | null;
+            cargoDescricao: string | null;
             /** @description Centavos. */
             custoMensalCentavos: number;
             /** Format: uuid */
@@ -3116,23 +3168,23 @@ export interface components {
              */
             cargo: "professor" | "recepcao" | "nutricionista" | "limpeza" | "manutencao" | "administrativo" | "gerente" | "outro";
             /** @description Obrigatório no cargo "outro". */
-            cargoDescricao?: Record<string, never> | null;
+            cargoDescricao?: string | null;
             /**
-             * @description Custo mensal em centavos.
+             * @description Custo mensal em centavos. Na edição, sem o campo o custo atual se mantém.
              * @example 45000
              */
             custoMensalCentavos?: number;
             /** @description E-mail de login: obrigatório com tipo de acesso, opcional sem acesso. */
-            email?: Record<string, never> | null;
+            email?: string | null;
             /** @example Diego Martins */
             nome: string;
             /** @example 11987654321 */
-            telefone?: Record<string, never> | null;
+            telefone?: string | null;
             /**
              * Format: uuid
              * @description Tipo de acesso ao painel. Nulo ou o tipo "Sem acesso": só cadastro.
              */
-            tipoDeAcessoId?: Record<string, never> | null;
+            tipoDeAcessoId?: string | null;
         };
         DadosDoModeloDto: {
             /** @example 5 */
@@ -3542,7 +3594,7 @@ export interface components {
             ativo: boolean;
             /** @enum {string} */
             cargo: "professor" | "recepcao" | "nutricionista" | "limpeza" | "manutencao" | "administrativo" | "gerente" | "outro";
-            cargoDescricao: Record<string, never> | null;
+            cargoDescricao: string | null;
             /**
              * @description Texto do cargo (a descrição, no cargo "outro").
              * @example Professor
@@ -3550,12 +3602,12 @@ export interface components {
             cargoNome: string;
             /** @description Centavos. */
             custoMensalCentavos: number;
-            email: Record<string, never> | null;
+            email: string | null;
             /** Format: uuid */
             id: string;
             nome: string;
             /** @description Só dígitos. */
-            telefone: Record<string, never> | null;
+            telefone: string | null;
             /** @description Nulo é "Sem acesso". */
             tipoDeAcesso: components["schemas"]["TipoDeAcessoResumidoDto"] | null;
         };
@@ -3960,6 +4012,10 @@ export interface components {
              */
             valorCentavos: number;
         };
+        NovoTipoDeAcessoDto: {
+            /** @example Instrutor */
+            nome: string;
+        };
         OpcaoDeFiltroDto: {
             chave: string;
             rotulo: string;
@@ -4211,6 +4267,15 @@ export interface components {
             /** @example Novembro 2026 */
             rotulo: string;
         };
+        PermissoesDoTipoDto: {
+            /**
+             * @example [
+             *       "alunos:ver",
+             *       "alunos:criar"
+             *     ]
+             */
+            permissoes: string[];
+        };
         PlanoDto: {
             /**
              * @description null é ilimitado.
@@ -4364,7 +4429,7 @@ export interface components {
         ProfissionalDto: {
             /** @enum {string} */
             cargo: "professor" | "recepcao" | "nutricionista" | "limpeza" | "manutencao" | "administrativo" | "gerente" | "outro";
-            cargoDescricao: Record<string, never> | null;
+            cargoDescricao: string | null;
             /** Format: uuid */
             id: string;
             nome: string;
@@ -4658,6 +4723,27 @@ export interface components {
              */
             comandoId: string;
         };
+        TipoDeAcessoDto: {
+            /**
+             * @description Só os tipos padrão têm chave.
+             * @example gerente
+             */
+            chave: string | null;
+            /** @description Funcionários cadastrados com este tipo. */
+            funcionarios: number;
+            /** Format: uuid */
+            id: string;
+            /** @example Gerente */
+            nome: string;
+            /**
+             * @description Permissões `modulo:acao` (ações: ver, criar, editar, excluir).
+             * @example [
+             *       "alunos:ver",
+             *       "alunos:criar"
+             *     ]
+             */
+            permissoes: string[];
+        };
         TipoDeAcessoResumidoDto: {
             /** Format: uuid */
             id: string;
@@ -4708,6 +4794,13 @@ export interface components {
         UsarModeloDto: {
             /** Format: uuid */
             alunoId: string;
+        };
+        UsuarioDoPainelDto: {
+            ativo: boolean;
+            /** Format: uuid */
+            id: string;
+            /** @example Carla Menezes */
+            nome: string;
         };
         VisaoFinanceiraDto: {
             grafico: components["schemas"]["GraficoDaVisaoDto"];
@@ -10408,6 +10501,150 @@ export interface operations {
             };
         };
     };
+    listarTiposDeAcesso: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipoDeAcessoDto"][];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão permissoes:ver ou equipe:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    criarTipoDeAcesso: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NovoTipoDeAcessoDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipoDeAcessoDto"];
+                };
+            };
+            /** @description Nome inválido. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão permissoes:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Já existe um tipo de acesso com este nome. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    salvarPermissoesDoTipo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PermissoesDoTipoDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipoDeAcessoDto"];
+                };
+            };
+            /** @description Permissão inexistente, do módulo Permissões ou sem o "ver" do módulo. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão permissoes:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Tipo de acesso inexistente. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Administrador e "Sem acesso" são somente leitura. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     acompanhamentoDeTreinoDoAluno: {
         parameters: {
             query?: never;
@@ -11042,6 +11279,39 @@ export interface operations {
                 content?: never;
             };
             /** @description Exige a permissão treinos:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listarUsuariosDoPainel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsuarioDoPainelDto"][];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão permissoes:ver. */
             403: {
                 headers: {
                     [name: string]: unknown;

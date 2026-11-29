@@ -97,9 +97,15 @@ try {
   }
   // O preparar-banco lê o nome do banco de DATABASE_URL, então cria o banco descartável.
   executar('Banco descartável', 'node', ['dist/apps/api/gymos.js', 'preparar-banco']);
-  executar('Migrações', 'pnpm', ['exec', 'prisma', 'migrate', 'deploy'], {
-    cwd: resolve(raiz, 'apps/api'),
-  });
+  // Da raiz e sem `pnpm exec` em apps/api: lá o pnpm instala o package.json do app e cria uma segunda
+  // cópia do Nest em apps/api/node_modules.
+  executar('Migrações', 'node', [
+    'node_modules/prisma/build/index.js',
+    'migrate',
+    'deploy',
+    '--config',
+    'apps/api/prisma.config.ts',
+  ]);
   executar('Seed', 'node', ['dist/apps/api/gymos.js', 'seed']);
 
   console.log(`\n▶ API do E2E em ${env.E2E_API_URL} (banco ${banco})`);
