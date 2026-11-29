@@ -16,6 +16,7 @@ import {
   CobrancaDoFiscal,
   EmissorFiscal,
   FilaDasNotas,
+  RegistroDeRegrasDeEmissao,
   RepositorioDaConfiguracaoFiscal,
   RepositorioDeNotas,
 } from './application/portas';
@@ -63,6 +64,7 @@ import {
     { provide: CobrancaDoFiscal, useClass: CobrancaDoFiscalAdapter },
     { provide: FilaDasNotas, useClass: FilaDasNotasBullMQ },
     RegistroDeAtividade,
+    RegistroDeRegrasDeEmissao,
     NotasFiscais,
     ConfiguracaoFiscal,
     ExportacaoParaOContador,
@@ -70,7 +72,13 @@ import {
     DadosDoTitularDoFiscal,
     RotinaDoLoteFiscal,
   ],
-  exports: [NotasFiscais, ConfiguracaoFiscal, RotinaDoLoteFiscal, RepositorioDeNotas],
+  exports: [
+    NotasFiscais,
+    ConfiguracaoFiscal,
+    RotinaDoLoteFiscal,
+    RepositorioDeNotas,
+    RegistroDeRegrasDeEmissao,
+  ],
 })
 export class FiscalModule implements OnModuleInit {
   constructor(

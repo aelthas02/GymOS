@@ -1,3 +1,4 @@
+import { Injectable } from '@nestjs/common';
 import type { DataCivil } from '../../platform/domain/relogio';
 import type {
   Competencia,
@@ -170,6 +171,23 @@ export interface MensalidadeEmAberto {
 }
 
 /** O que o fiscal lê da cobrança (T19) para preencher a nota manual. */
+/**
+ * Regra de outro domínio que segura a emissão automática das notas de uma origem (a Loja desliga a
+ * NFC-e nas regras dela). Vetada, a nota fica pendente para "Emitir" à mão. Quem registra é o dono.
+ */
+@Injectable()
+export class RegistroDeRegrasDeEmissao {
+  private readonly regras = new Map<string, () => Promise<boolean>>();
+
+  registrar(origem: string, permite: () => Promise<boolean>): void {
+    this.regras.set(origem, permite);
+  }
+
+  async permite(origem: string): Promise<boolean> {
+    return (await this.regras.get(origem)?.()) ?? true;
+  }
+}
+
 export abstract class CobrancaDoFiscal {
   /** Parcela a receber mais antiga do aluno. */
   abstract mensalidadeEmAberto(alunoId: string): Promise<MensalidadeEmAberto | null>;

@@ -960,6 +960,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/app/loja/pedidos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Os pedidos do aluno. */
+        get: operations["meusPedidosDaLoja"];
+        put?: never;
+        /** Reserva o estoque e gera o PIX (a reserva vale 15 min). */
+        post: operations["finalizarCompraNaLoja"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/app/loja/pedidos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Um pedido do aluno. */
+        get: operations["meuPedidoDaLoja"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/app/loja/vitrine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Produtos por categoria, com o preço do aluno e as formas aceitas. */
+        get: operations["vitrineDaLoja"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/app/push/chave-publica": {
         parameters: {
             query?: never;
@@ -2246,6 +2298,215 @@ export interface paths {
         put?: never;
         /** Recebe o código do fluxo oficial e guarda o token (cifrado) da conta. */
         post: operations["concluirRetornoDaMeta"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/loja/carrinho/cotacao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Itens, descontos e total do carrinho; o app só exibe. */
+        post: operations["cotarCarrinhoDaLoja"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/loja/categorias": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Categorias na ordem da vitrine, com a contagem de produtos (LojaCategorias). */
+        get: operations["categoriasDaLoja"];
+        put?: never;
+        /** Nova categoria. */
+        post: operations["criarCategoriaDaLoja"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/loja/categorias/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Edita a categoria. */
+        put: operations["editarCategoriaDaLoja"];
+        post?: never;
+        /** Exclui a categoria; com produtos, exige o destino deles. */
+        delete: operations["excluirCategoriaDaLoja"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/loja/configuracoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Regras da loja (LojaConfig). */
+        get: operations["configuracaoDaLoja"];
+        /** Salva as regras da loja. */
+        put: operations["salvarConfiguracaoDaLoja"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/loja/pedidos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pedidos, os mais recentes primeiro. */
+        get: operations["pedidosDaLoja"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/loja/pedidos/exportacao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** CSV das vendas do mês. */
+        get: operations["exportarVendasDaLoja"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/loja/pedidos/resumo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** KPIs do mês e o estoque dos produtos que estão acabando (LojaPedidos). */
+        get: operations["resumoDaLoja"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/loja/pedidos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** O pedido aberto no painel. */
+        get: operations["pedidoDaLoja"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/loja/pedidos/{id}/cancelamento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancela o pedido, devolve o estoque e estorna o que foi pago. */
+        post: operations["cancelarPedidoDaLoja"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/loja/pedidos/{id}/entrega": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marca como entregue; o pedido do balcão registra o pagamento aqui. */
+        post: operations["entregarPedidoDaLoja"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/loja/produtos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Produtos por cursor, com busca e filtro por categoria (LojaProdutos). */
+        get: operations["produtosDaLoja"];
+        put?: never;
+        /** Novo produto. */
+        post: operations["criarProdutoDaLoja"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/loja/produtos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Um produto. */
+        get: operations["produtoDaLoja"];
+        /** Edita o produto; mudar o estoque registra um ajuste. */
+        put: operations["editarProdutoDaLoja"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3544,6 +3805,36 @@ export interface components {
             /** @example 120 */
             capacidade: number | null;
         };
+        CarrinhoDto: {
+            itens: components["schemas"]["ItemDoCarrinhoDto"][];
+        };
+        CategoriaComContagemDto: {
+            ativa: boolean;
+            /** @enum {string} */
+            cor: "verde" | "azul" | "laranja" | "roxo" | "amarelo";
+            /** Format: uuid */
+            id: string;
+            nome: string;
+            posicao: number;
+            produtos: number;
+        };
+        CategoriaDaVitrineDto: {
+            /** @enum {string} */
+            cor: "verde" | "azul" | "laranja" | "roxo" | "amarelo";
+            /** Format: uuid */
+            id: string;
+            nome: string;
+            produtos: components["schemas"]["ProdutoDaVitrineDto"][];
+        };
+        CategoriaDto: {
+            ativa: boolean;
+            /** @enum {string} */
+            cor: "verde" | "azul" | "laranja" | "roxo" | "amarelo";
+            /** Format: uuid */
+            id: string;
+            nome: string;
+            posicao: number;
+        };
         CertificadoA1Dto: {
             /** @description Arquivo .pfx em base64; vai ao emissor e não fica guardado aqui. */
             arquivoBase64: string;
@@ -3730,6 +4021,13 @@ export interface components {
             /** @enum {string} */
             tipo: "ping" | "cadastrar_biometria" | "remover_biometria";
         };
+        CompraDto: {
+            /** @enum {string} */
+            entrega: "retirada" | "entrega";
+            /** @enum {string} */
+            forma: "pix" | "balcao";
+            itens: components["schemas"]["ItemDoCarrinhoDto"][];
+        };
         ComunicadoDto: {
             /** @description Só estes alunos; sem a lista, todos os alunos da academia. */
             alunoIds?: string[];
@@ -3759,6 +4057,26 @@ export interface components {
             estado: "conectado" | "verificacao_pendente" | "desconectado" | "expirado";
             /** Format: date-time */
             expiraEm: string | null;
+        };
+        ConfiguracaoDaLojaDto: {
+            avisarEstoqueBaixo: boolean;
+            bloquearVendaSemEstoque: boolean;
+            cartao: boolean;
+            cartaoParcelasMax: number;
+            cupomPrimeiraCompra: boolean;
+            cupomPrimeiraCompraPontosBase: number;
+            /** @description 1000 são 10%. */
+            descontoPlanoAnualPontosBase: number;
+            emitirNfce: boolean;
+            entregaNaAcademia: boolean;
+            estoqueMinimoPadrao: number;
+            mostrarSemEstoque: boolean;
+            /** @enum {string} */
+            ordenacaoDaVitrine: "mais_vendidos" | "nome" | "menor_preco";
+            pagarNoBalcao: boolean;
+            pix: boolean;
+            prazoDeRetiradaDias: number;
+            retiradaNoBalcao: boolean;
         };
         ConfiguracaoDeAcessoDto: {
             /** @example 05:00 */
@@ -3949,6 +4267,15 @@ export interface components {
             /** @example 11900 */
             valorCentavos?: number;
         };
+        CotacaoDto: {
+            desconto: components["schemas"]["DescontoDto"] | null;
+            descontoCentavos: number;
+            formas: components["schemas"]["FormasAceitasDto"];
+            itens: components["schemas"]["ItemCotadoDto"][];
+            podeFinalizar: boolean;
+            subtotalCentavos: number;
+            totalCentavos: number;
+        };
         CredencialDoAgenteDto: {
             /** Format: uuid */
             agenteId?: string;
@@ -4002,6 +4329,18 @@ export interface components {
             professorId: string | null;
             /** @example 22 */
             vagas: number;
+        };
+        DadosDaCategoriaDto: {
+            ativa: boolean;
+            /** @enum {string} */
+            cor: "verde" | "azul" | "laranja" | "roxo" | "amarelo";
+            /** @example Suplementos */
+            nome: string;
+            /**
+             * @description Posição na vitrine.
+             * @example 1
+             */
+            posicao: number;
         };
         DadosDoAlunoDto: {
             /**
@@ -4151,6 +4490,11 @@ export interface components {
              */
             tipo: "plano" | "aula" | "reserva" | "ficha" | "comunicado" | "loja" | "saude";
         };
+        DescontoDto: {
+            pontosBase: number;
+            /** @enum {string} */
+            tipo: "plano_anual" | "primeira_compra";
+        };
         DespesaPorCategoriaDto: {
             /** @example folha */
             categoria: string;
@@ -4254,6 +4598,29 @@ export interface components {
             id: string;
             online: boolean;
         };
+        EdicaoDoProdutoDto: {
+            apareceNoApp: boolean;
+            ativo: boolean;
+            avisarEstoqueBaixo: boolean;
+            /** Format: uuid */
+            categoriaId: string;
+            /** @example 8200 */
+            custoCentavos: number;
+            descricao: string;
+            /** @example 24 */
+            estoque: number;
+            /** @description O estoque que a tela mostrava. Se `estoque` for diferente, o ajuste só vale se ele não mudou (senão 409). */
+            estoqueAnterior: number;
+            estoqueMinimo: number;
+            /** @description Chave do upload na pasta `loja`. */
+            fotoChave: string | null;
+            /** @example Whey protein 900 g */
+            nome: string;
+            /** @example 12900 */
+            precoCentavos: number;
+            /** @example WH-900 */
+            sku: string;
+        };
         EmissorDto: {
             conectado: boolean;
             /** @example fiscal-fake */
@@ -4310,6 +4677,13 @@ export interface components {
             email: string;
             senha: string;
         };
+        EntregaDoPedidoDto: {
+            /**
+             * @description Obrigatória no pedido pago no balcão.
+             * @enum {string}
+             */
+            formaDoPagamento?: "dinheiro" | "pix" | "cartao_credito" | "cartao_debito";
+        };
         EnviarCobrancaDto: {
             /**
              * @default link
@@ -4358,6 +4732,18 @@ export interface components {
             passoAtual: number;
             planos: components["schemas"]["PlanoDoAssistenteDto"][];
             situacoes: components["schemas"]["PassoRegistradoDto"][];
+        };
+        EstoqueBaixoDto: {
+            produtos: string[];
+            quantidade: number;
+        };
+        EstoqueDoProdutoDto: {
+            estoque: number;
+            nome: string;
+            /** @description Largura da barra, de 0 a 100. */
+            percentual: number;
+            /** Format: uuid */
+            produtoId: string;
         };
         EstornoDto: {
             /** @example Pagamento em duplicidade */
@@ -4525,6 +4911,15 @@ export interface components {
             forma: "pix" | "cartao" | "boleto";
             /** @description Token do cartão gerado pelo SDK do provedor (só cartão). */
             tokenDoCartao?: string;
+        };
+        FormasAceitasDto: {
+            cartao: boolean;
+            cartaoParcelasMax: number;
+            entregaNaAcademia: boolean;
+            pagarNoBalcao: boolean;
+            pix: boolean;
+            prazoDeRetiradaDias: number;
+            retiradaNoBalcao: boolean;
         };
         FrequenciaDoAlunoDto: {
             /** @enum {string|null} */
@@ -4724,6 +5119,16 @@ export interface components {
             expirationTime?: number | null;
             keys: components["schemas"]["ChavesDaInscricaoDto"];
         };
+        ItemCotadoDto: {
+            nome: string;
+            precoComDescontoCentavos: number;
+            precoUnitarioCentavos: number;
+            /** Format: uuid */
+            produtoId: string;
+            quantidade: number;
+            temEstoque: boolean;
+            totalCentavos: number;
+        };
         ItemDaListaDeAlunosDto: {
             /**
              * @description "Em atraso, 6 dias".
@@ -4756,6 +5161,27 @@ export interface components {
             destaque: string;
             /** @example CrossFit */
             texto: string;
+        };
+        ItemDoCarrinhoDto: {
+            /** Format: uuid */
+            produtoId: string;
+            quantidade: number;
+        };
+        ItemDoPedidoDto: {
+            nome: string;
+            precoComDescontoCentavos: number;
+            precoUnitarioCentavos: number;
+            /** Format: uuid */
+            produtoId: string;
+            quantidade: number;
+            totalCentavos: number;
+        };
+        KpisDaLojaDto: {
+            aguardandoRetirada: number;
+            estoqueBaixo: components["schemas"]["EstoqueBaixoDto"];
+            pedidosNoMes: number;
+            ticketMedioCentavos: number;
+            vendasNoMesCentavos: number;
         };
         KpisDasAulasDto: {
             ativas: number;
@@ -5192,6 +5618,28 @@ export interface components {
              */
             valorCentavos: number;
         };
+        NovoProdutoDto: {
+            apareceNoApp: boolean;
+            ativo: boolean;
+            avisarEstoqueBaixo: boolean;
+            /** Format: uuid */
+            categoriaId: string;
+            /** @example 8200 */
+            custoCentavos: number;
+            descricao: string;
+            /** @example 24 */
+            estoque: number;
+            /** @description Sem valor, o padrão da loja. */
+            estoqueMinimo?: number;
+            /** @description Chave do upload na pasta `loja`. */
+            fotoChave: string | null;
+            /** @example Whey protein 900 g */
+            nome: string;
+            /** @example 12900 */
+            precoCentavos: number;
+            /** @example WH-900 */
+            sku: string;
+        };
         NovoTipoDeAcessoDto: {
             /** @example Instrutor */
             nome: string;
@@ -5320,6 +5768,16 @@ export interface components {
             itens: components["schemas"]["NotaFiscalDto"][];
             proximoCursor: string | null;
         };
+        PaginaDePedidosDto: {
+            itens: components["schemas"]["PedidoDoPainelDto"][];
+            proximoCursor: string | null;
+        };
+        PaginaDeProdutosDto: {
+            itens: components["schemas"]["ProdutoDto"][];
+            proximoCursor: string | null;
+            /** @description Produtos cadastrados na loja, sem o filtro. */
+            total: number;
+        };
         PaginaDoCacheDto: {
             alunos: components["schemas"]["AlunoAutorizadoDto"][];
             /** @description Há mais alunos além deste lote: chame de novo com a `versao`. */
@@ -5400,6 +5858,75 @@ export interface components {
             passo: number;
             /** @enum {string} */
             situacao: "concluido" | "pulado";
+        };
+        PedidoDoPainelDto: {
+            alunoNome: string;
+            /** Format: date-time */
+            canceladoEm: string | null;
+            /** Format: date-time */
+            criadoEm: string;
+            /** @enum {string|null} */
+            desconto: "plano_anual" | "primeira_compra" | null;
+            descontoCentavos: number;
+            /** @enum {string} */
+            entrega: "retirada" | "entrega";
+            /** Format: date-time */
+            entregueEm: string | null;
+            /** @enum {string} */
+            forma: "pix" | "balcao";
+            /** Format: uuid */
+            id: string;
+            itens: components["schemas"]["ItemDoPedidoDto"][];
+            /** @enum {string|null} */
+            motivoDoCancelamento: "reserva_expirada" | "sem_estoque" | "retirada_vencida" | "pela_equipe" | "estornado" | "exclusao_do_titular" | null;
+            /** @enum {string} */
+            nota: "aguardando_pagamento" | "pendente" | "processando" | "emitida" | "rejeitada" | "cancelada" | "sem_nota";
+            /** @example 1042 */
+            numero: number;
+            /** @description Já foi pago (pelo PIX ou no balcão). */
+            pago: boolean;
+            /** Format: date-time */
+            pagoEm: string | null;
+            /** @description "Creatina 300 g + Coqueteleira". */
+            resumo: string;
+            /** Format: date-time */
+            retirarAte: string | null;
+            /** @enum {string} */
+            situacao: "pagamento_pendente" | "aguardando_retirada" | "entregue" | "cancelado";
+            subtotalCentavos: number;
+            totalCentavos: number;
+        };
+        PedidoNoAppDto: {
+            /** Format: date-time */
+            canceladoEm: string | null;
+            /** Format: date-time */
+            criadoEm: string;
+            /** @enum {string|null} */
+            desconto: "plano_anual" | "primeira_compra" | null;
+            descontoCentavos: number;
+            /** @enum {string} */
+            entrega: "retirada" | "entrega";
+            /** Format: date-time */
+            entregueEm: string | null;
+            /** @enum {string} */
+            forma: "pix" | "balcao";
+            /** Format: uuid */
+            id: string;
+            itens: components["schemas"]["ItemDoPedidoDto"][];
+            /** @enum {string|null} */
+            motivoDoCancelamento: "reserva_expirada" | "sem_estoque" | "retirada_vencida" | "pela_equipe" | "estornado" | "exclusao_do_titular" | null;
+            /** @example 1042 */
+            numero: number;
+            /** Format: date-time */
+            pagoEm: string | null;
+            /** @description Só enquanto dá para pagar. */
+            pix: components["schemas"]["PixDoPedidoDto"] | null;
+            /** Format: date-time */
+            retirarAte: string | null;
+            /** @enum {string} */
+            situacao: "pagamento_pendente" | "aguardando_retirada" | "entregue" | "cancelado";
+            subtotalCentavos: number;
+            totalCentavos: number;
         };
         PendenciaDeFichaDto: {
             /** Format: uuid */
@@ -5507,6 +6034,12 @@ export interface components {
              *     ]
              */
             permissoes: string[];
+        };
+        PixDoPedidoDto: {
+            copiaECola: string;
+            /** Format: date-time */
+            expiraEm: string;
+            qrCode: string;
         };
         PlanoDoAssistenteDto: {
             /** @example mensal */
@@ -5663,6 +6196,45 @@ export interface components {
              */
             identificador: string;
             senha: string;
+        };
+        ProdutoDaVitrineDto: {
+            /** Format: uuid */
+            categoriaId: string;
+            descricao: string;
+            disponivel: boolean;
+            fotoUrl: string | null;
+            /** Format: uuid */
+            id: string;
+            nome: string;
+            precoCentavos: number;
+            precoComDescontoCentavos: number;
+        };
+        ProdutoDto: {
+            apareceNoApp: boolean;
+            ativo: boolean;
+            avisarEstoqueBaixo: boolean;
+            /** Format: uuid */
+            categoriaId: string;
+            categoriaNome: string;
+            /**
+             * @description Cor da categoria.
+             * @enum {string}
+             */
+            cor: "verde" | "azul" | "laranja" | "roxo" | "amarelo";
+            custoCentavos: number;
+            descricao: string;
+            estoque: number;
+            estoqueMinimo: number;
+            fotoChave: string | null;
+            fotoUrl: string | null;
+            /** Format: uuid */
+            id: string;
+            nome: string;
+            precoCentavos: number;
+            reservado: number;
+            /** @enum {string} */
+            situacao: "ativo" | "estoque_baixo" | "sem_estoque" | "inativo";
+            sku: string;
         };
         ProfessorDoDiaDto: {
             /**
@@ -5872,6 +6444,10 @@ export interface components {
             situacao: "rascunho" | "aguardando_aprovacao" | "ativa" | "recusada" | "arquivada" | "vencida";
             /** Format: date */
             validaAte: string | null;
+        };
+        ResumoDaLojaDto: {
+            estoque: components["schemas"]["EstoqueDoProdutoDto"][];
+            kpis: components["schemas"]["KpisDaLojaDto"];
         };
         ResumoDasNotasDto: {
             /** @example 2026-11 */
@@ -6126,6 +6702,11 @@ export interface components {
             tabela: components["schemas"]["TabelaDaVisaoDto"];
             /** @enum {string} */
             visao: "setores" | "funcionarios" | "alunos" | "aulas" | "planos" | "formas-de-pagamento";
+        };
+        VitrineDto: {
+            categorias: components["schemas"]["CategoriaDaVitrineDto"][];
+            desconto: components["schemas"]["DescontoDto"] | null;
+            formas: components["schemas"]["FormasAceitasDto"];
         };
     };
     responses: never;
@@ -8309,6 +8890,131 @@ export interface operations {
             };
             /** @description Contrato encerrado por atraso ou trancado. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    meusPedidosDaLoja: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidoNoAppDto"][];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    finalizarCompraNaLoja: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompraDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidoNoAppDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Compra recusada; `motivo` diz por quê (ex.: `sem_estoque`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    meuPedidoDaLoja: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidoNoAppDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    vitrineDaLoja: {
+        parameters: {
+            query?: {
+                categoriaId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VitrineDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -11870,6 +12576,680 @@ export interface operations {
             };
             /** @description Canal desconhecido. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cotarCarrinhoDaLoja: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarrinhoDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CotacaoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Produto indisponível. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    categoriasDaLoja: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoriaComContagemDto"][];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão loja:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    criarCategoriaDaLoja: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DadosDaCategoriaDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoriaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão loja:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    editarCategoriaDaLoja: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DadosDaCategoriaDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoriaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão loja:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    excluirCategoriaDaLoja: {
+        parameters: {
+            query?: {
+                /** @description Obrigatória quando a categoria tem produtos: para onde eles vão. */
+                destinoId?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão loja:excluir. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Tem produtos e não veio `destinoId`; `produtos` diz quantos. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    configuracaoDaLoja: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfiguracaoDaLojaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão loja:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    salvarConfiguracaoDaLoja: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfiguracaoDaLojaDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfiguracaoDaLojaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão loja:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    pedidosDaLoja: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limite?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaDePedidosDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão loja:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    exportarVendasDaLoja: {
+        parameters: {
+            query?: {
+                /** @description Sem valor, o mês atual. */
+                mes?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Arquivo CSV (UTF-8 com BOM, separador `;`). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão loja:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    resumoDaLoja: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumoDaLojaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão loja:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    pedidoDaLoja: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidoDoPainelDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão loja:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cancelarPedidoDaLoja: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidoDoPainelDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão loja:excluir. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    entregarPedidoDaLoja: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntregaDoPedidoDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidoDoPainelDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão loja:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    produtosDaLoja: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limite?: number;
+                /** @description Parte do nome ou do código. */
+                busca?: string;
+                categoriaId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaDeProdutosDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão loja:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    criarProdutoDaLoja: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NovoProdutoDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProdutoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão loja:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Código (SKU) repetido. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    produtoDaLoja: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProdutoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão loja:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    editarProdutoDaLoja: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EdicaoDoProdutoDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProdutoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão loja:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description SKU repetido ou o estoque mudou durante a edição. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

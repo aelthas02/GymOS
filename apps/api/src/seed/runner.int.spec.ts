@@ -16,6 +16,7 @@ import { MODULOS_DE_SEED } from './modulos';
 import { ACADEMIA_RITMO } from './plataforma';
 import { executarSeed } from './runner';
 import { AulasModule } from '../modules/aulas/aulas.module';
+import { LojaModule } from '../modules/loja/loja.module';
 
 describe('runner de seed', () => {
   const banco = usarBancoDeTeste();
@@ -33,6 +34,7 @@ describe('runner de seed', () => {
       AulasModule,
       FiscalModule,
       FinanceiroModule,
+      LojaModule,
     ]);
   });
 
@@ -61,6 +63,7 @@ describe('runner de seed', () => {
       'treinos',
       'lancamentos',
       'aulas',
+      'loja',
       'sonda',
     ]);
     await executarSeed(app, modulos);
@@ -89,6 +92,6 @@ describe('runner de seed', () => {
       );
       return contagens.map((contagem) => contagem.rows[0]?.n);
     });
-    expect(total).toEqual(['1', '4', '6', '8', '8', '8', '25', '19', '5', '7']);
+    expect(total).toEqual(['1', '4', '6', '8', '8', '8', '25', '22', '5', '7']);
   });
 });

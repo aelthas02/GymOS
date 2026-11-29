@@ -91,6 +91,18 @@ export const ACOES_DA_AUDITORIA = {
     modulo: 'aulas',
     sensivel: false,
   },
+  'cadastrou-produto': { texto: 'Cadastrou produto', modulo: 'loja', sensivel: false },
+  'editou-produto': { texto: 'Editou produto', modulo: 'loja', sensivel: false },
+  'cadastrou-categoria-da-loja': {
+    texto: 'Cadastrou categoria',
+    modulo: 'loja',
+    sensivel: false,
+  },
+  'editou-categoria-da-loja': { texto: 'Editou categoria', modulo: 'loja', sensivel: false },
+  'excluiu-categoria-da-loja': { texto: 'Excluiu categoria', modulo: 'loja', sensivel: true },
+  'entregou-pedido': { texto: 'Entregou pedido', modulo: 'loja', sensivel: false },
+  'cancelou-pedido': { texto: 'Cancelou pedido', modulo: 'loja', sensivel: true },
+  'alterou-regras-da-loja': { texto: 'Alterou regras da loja', modulo: 'loja', sensivel: false },
   'registrou-check-in': { texto: 'Registrou check-in', modulo: 'acesso', sensivel: false },
   'enviou-mensagem-ao-aluno': {
     texto: 'Enviou mensagem a aluno',

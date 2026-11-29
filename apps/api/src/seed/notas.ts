@@ -76,7 +76,8 @@ export const seedDasNotas: ModuloDeSeed = {
       doMes.sort((a, b) => a.pagamento.confirmadoEm.getTime() - b.pagamento.confirmadoEm.getTime());
       let numero = PRIMEIRO_NUMERO;
       for (const { alunoId, nome, cpf, pagamento } of doMes) {
-        if (!ehOrigemDaNota(pagamento.origem)) {
+        // As vendas da Loja (NFC-e) são do seed `loja`, que roda depois: aqui só NFS-e.
+        if (!ehOrigemDaNota(pagamento.origem) || pagamento.origem === 'loja') {
           continue;
         }
         const tipo = tipoDaOrigem(pagamento.origem);

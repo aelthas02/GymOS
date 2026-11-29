@@ -58,6 +58,8 @@ export interface Cobranca {
   idExterno: string;
   situacao: SituacaoDaCobranca;
   dados: DadosDaCobranca;
+  /** O que a cobrança paga: vira a origem (e o setor) do pagamento. */
+  origem: Origem;
   criadoEm: Date;
 }
 
