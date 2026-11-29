@@ -1821,7 +1821,7 @@
           },
           "cargoDescricao": {
             "nullable": true,
-            "type": "object"
+            "type": "string"
           },
           "custoMensalCentavos": {
             "description": "Centavos.",
@@ -1962,10 +1962,10 @@
             "description": "Obrigatório no cargo \"outro\".",
             "maxLength": 80,
             "nullable": true,
-            "type": "object"
+            "type": "string"
           },
           "custoMensalCentavos": {
-            "description": "Custo mensal em centavos.",
+            "description": "Custo mensal em centavos. Na edição, sem o campo o custo atual se mantém.",
             "example": 45000,
             "minimum": 0,
             "type": "number"
@@ -1974,7 +1974,7 @@
             "description": "E-mail de login: obrigatório com tipo de acesso, opcional sem acesso.",
             "maxLength": 160,
             "nullable": true,
-            "type": "object"
+            "type": "string"
           },
           "nome": {
             "example": "Diego Martins",
@@ -1985,13 +1985,13 @@
             "example": "11987654321",
             "maxLength": 30,
             "nullable": true,
-            "type": "object"
+            "type": "string"
           },
           "tipoDeAcessoId": {
             "description": "Tipo de acesso ao painel. Nulo ou o tipo \"Sem acesso\": só cadastro.",
             "format": "uuid",
             "nullable": true,
-            "type": "object"
+            "type": "string"
           }
         },
         "required": [
@@ -3251,7 +3251,7 @@
           },
           "cargoDescricao": {
             "nullable": true,
-            "type": "object"
+            "type": "string"
           },
           "cargoNome": {
             "description": "Texto do cargo (a descrição, no cargo \"outro\").",
@@ -3264,7 +3264,7 @@
           },
           "email": {
             "nullable": true,
-            "type": "object"
+            "type": "string"
           },
           "id": {
             "format": "uuid",
@@ -3276,7 +3276,7 @@
           "telefone": {
             "description": "Só dígitos.",
             "nullable": true,
-            "type": "object"
+            "type": "string"
           },
           "tipoDeAcesso": {
             "allOf": [
@@ -4459,6 +4459,19 @@
         ],
         "type": "object"
       },
+      "NovoTipoDeAcessoDto": {
+        "properties": {
+          "nome": {
+            "example": "Instrutor",
+            "maxLength": 60,
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome"
+        ],
+        "type": "object"
+      },
       "OpcaoDeFiltroDto": {
         "properties": {
           "chave": {
@@ -5218,6 +5231,24 @@
         ],
         "type": "object"
       },
+      "PermissoesDoTipoDto": {
+        "properties": {
+          "permissoes": {
+            "example": [
+              "alunos:ver",
+              "alunos:criar"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "permissoes"
+        ],
+        "type": "object"
+      },
       "PlanoDto": {
         "properties": {
           "acessosPorSemana": {
@@ -5605,7 +5636,7 @@
           },
           "cargoDescricao": {
             "nullable": true,
-            "type": "object"
+            "type": "string"
           },
           "id": {
             "format": "uuid",
@@ -6480,6 +6511,47 @@
         ],
         "type": "object"
       },
+      "TipoDeAcessoDto": {
+        "properties": {
+          "chave": {
+            "description": "Só os tipos padrão têm chave.",
+            "example": "gerente",
+            "nullable": true,
+            "type": "string"
+          },
+          "funcionarios": {
+            "description": "Funcionários cadastrados com este tipo.",
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "nome": {
+            "example": "Gerente",
+            "type": "string"
+          },
+          "permissoes": {
+            "description": "Permissões `modulo:acao` (ações: ver, criar, editar, excluir).",
+            "example": [
+              "alunos:ver",
+              "alunos:criar"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "chave",
+          "funcionarios",
+          "permissoes"
+        ],
+        "type": "object"
+      },
       "TipoDeAcessoResumidoDto": {
         "properties": {
           "id": {
@@ -6618,6 +6690,27 @@
         },
         "required": [
           "alunoId"
+        ],
+        "type": "object"
+      },
+      "UsuarioDoPainelDto": {
+        "properties": {
+          "ativo": {
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "nome": {
+            "example": "Carla Menezes",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "ativo"
         ],
         "type": "object"
       },
@@ -13377,6 +13470,150 @@
         ]
       }
     },
+    "/api/tipos-de-acesso": {
+      "get": {
+        "operationId": "listarTiposDeAcesso",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TipoDeAcessoDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão permissoes:ver ou equipe:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tipos de acesso com permissões e contagem (Permissões e o cadastro da Equipe).",
+        "tags": [
+          "permissoes"
+        ]
+      },
+      "post": {
+        "operationId": "criarTipoDeAcesso",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoTipoDeAcessoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TipoDeAcessoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "Nome inválido."
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão permissoes:editar."
+          },
+          "409": {
+            "description": "Já existe um tipo de acesso com este nome."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cria um tipo de acesso da academia, só com o básico de todo login.",
+        "tags": [
+          "permissoes"
+        ]
+      }
+    },
+    "/api/tipos-de-acesso/{id}": {
+      "put": {
+        "operationId": "salvarPermissoesDoTipo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PermissoesDoTipoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TipoDeAcessoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "Permissão inexistente, do módulo Permissões ou sem o \"ver\" do módulo."
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão permissoes:editar."
+          },
+          "404": {
+            "description": "Tipo de acesso inexistente."
+          },
+          "409": {
+            "description": "Administrador e \"Sem acesso\" são somente leitura."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Substitui as permissões do tipo; audita \"Alterou permissão\" como sensível.",
+        "tags": [
+          "permissoes"
+        ]
+      }
+    },
     "/api/treinos/alunos/{alunoId}/acompanhamento": {
       "get": {
         "operationId": "acompanhamentoDeTreinoDoAluno",
@@ -14116,6 +14353,42 @@
         "summary": "Fichas para aprovar: provedor de pendências do Início (\"Ficha de treino para aprovar\").",
         "tags": [
           "treinos"
+        ]
+      }
+    },
+    "/api/usuarios": {
+      "get": {
+        "operationId": "listarUsuariosDoPainel",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UsuarioDoPainelDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão permissoes:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Usuários do painel, ativos ou não (filtro \"Usuário\" do Log de atividades).",
+        "tags": [
+          "permissoes"
         ]
       }
     }

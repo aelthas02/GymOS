@@ -166,7 +166,11 @@ export class Funcionarios {
     entrada: EntradaDoFuncionario,
   ): Promise<Funcionario> {
     const atual = await this.buscar(id);
-    const dados = await this.preparar(entrada);
+    // Quem não manda o custo (a tela Equipe não o edita) não o apaga: a folha do Financeiro depende.
+    const dados = await this.preparar({
+      ...entrada,
+      custoMensalCentavos: entrada.custoMensalCentavos ?? atual.custoMensalCentavos,
+    });
     if (dados.email !== atual.email) {
       if (atual.usuarioId !== null) {
         throw new FuncionarioInvalidoError(

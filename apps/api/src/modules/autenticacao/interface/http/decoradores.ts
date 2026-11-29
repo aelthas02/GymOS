@@ -21,13 +21,23 @@ export const Autenticado = (publico?: Publico): MethodDecorator & ClassDecorator
     ApiUnauthorizedResponse({ description: 'Sem sessão válida.' }),
   );
 
+const exigirPermissao = (
+  alternativas: readonly [Permissao, ...Permissao[]],
+): MethodDecorator & ClassDecorator =>
+  applyDecorators(
+    SetMetadata(PERMISSAO_EXIGIDA, alternativas),
+    Autenticado('staff'),
+    ApiForbiddenResponse({ description: `Exige a permissão ${alternativas.join(' ou ')}.` }),
+  );
+
 /** Exige sessão da equipe com a permissão `modulo:acao`; sem ela, 403 e o gancho aoNegarPermissao. */
 export const RequirePermission = (permissao: Permissao): MethodDecorator & ClassDecorator =>
-  applyDecorators(
-    SetMetadata(PERMISSAO_EXIGIDA, permissao),
-    Autenticado('staff'),
-    ApiForbiddenResponse({ description: `Exige a permissão ${permissao}.` }),
-  );
+  exigirPermissao([permissao]);
+
+/** Basta uma das permissões. No 403, o gancho aoNegarPermissao recebe a primeira. */
+export const RequireAnyPermission = (
+  ...alternativas: [Permissao, ...Permissao[]]
+): MethodDecorator & ClassDecorator => exigirPermissao(alternativas);
 
 /** Rota de módulo extra: com o módulo desligado no tenant, responde 404 (ADR-006). */
 export const RequireModule = (modulo: ModuloExtra): MethodDecorator & ClassDecorator =>
