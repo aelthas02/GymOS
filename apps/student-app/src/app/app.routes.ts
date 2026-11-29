@@ -1,3 +1,73 @@
-import { Route } from '@angular/router';
+import type { Route } from '@angular/router';
+import { authGuard, featureFlagGuard } from './core/sessao/guards';
 
-export const appRoutes: Route[] = [];
+/**
+ * Raiz do app do aluno. Cada aba e página interna é uma rota lazy que carrega
+ * `features/<feature>/<feature>.routes.ts`; o dono da tela só mexe nesse arquivo. Aulas, Loja e
+ * Saúde são módulos que a academia pode não ter.
+ */
+export const appRoutes: Route[] = [
+  {
+    path: 'entrar',
+    title: 'Entrar no app',
+    loadComponent: () => import('./features/entrada/pages/entrar.page').then((m) => m.EntrarPage),
+  },
+  {
+    path: 'primeiro-acesso',
+    title: 'Primeiro acesso',
+    data: { semReferencia: true },
+    loadComponent: () =>
+      import('./features/entrada/pages/primeiro-acesso.page').then((m) => m.PrimeiroAcessoPage),
+  },
+  {
+    path: 'esqueci-senha',
+    title: 'Esqueci minha senha',
+    data: { semReferencia: true },
+    loadComponent: () =>
+      import('./features/entrada/pages/esqueci-senha.page').then((m) => m.EsqueciSenhaPage),
+  },
+  {
+    // O link do e-mail é `/redefinir-senha?token=...` (T12).
+    path: 'redefinir-senha',
+    title: 'Criar nova senha',
+    data: { semReferencia: true },
+    loadComponent: () =>
+      import('./features/entrada/pages/redefinir-senha.page').then((m) => m.RedefinirSenhaPage),
+  },
+  {
+    path: '',
+    canActivate: [authGuard],
+    loadComponent: () => import('./core/shell/shell.page').then((m) => m.ShellPage),
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        loadChildren: () => import('./features/inicio/inicio.routes'),
+      },
+      { path: 'treino', loadChildren: () => import('./features/treino/treino.routes') },
+      {
+        path: 'aulas',
+        canActivate: [featureFlagGuard('aulas')],
+        loadChildren: () => import('./features/aulas/aulas.routes'),
+      },
+      {
+        path: 'loja',
+        canActivate: [featureFlagGuard('loja')],
+        loadChildren: () => import('./features/loja/loja.routes'),
+      },
+      { path: 'mais', loadChildren: () => import('./features/mais/mais.routes') },
+      { path: 'avisos', loadChildren: () => import('./features/avisos/avisos.routes') },
+      { path: 'plano', loadChildren: () => import('./features/plano/plano.routes') },
+      {
+        path: 'desempenho',
+        loadChildren: () => import('./features/desempenho/desempenho.routes'),
+      },
+      {
+        path: 'saude',
+        canActivate: [featureFlagGuard('saude')],
+        loadChildren: () => import('./features/saude/saude.routes'),
+      },
+      { path: '**', redirectTo: '' },
+    ],
+  },
+];
