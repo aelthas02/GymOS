@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { minutoDoDiaEmSaoPaulo } from '@gymos/shared-acesso';
+import { diaEmSaoPaulo, minutoDoDiaEmSaoPaulo } from '@gymos/shared-acesso';
 import { diasEntre, somarDias } from '../../alunos/domain/datas';
 import { type DataCivil, FUSO_PADRAO, Relogio } from '../../platform/domain/relogio';
 import { RegistroDeAcessoInvalidoError } from './erros';
@@ -38,10 +38,39 @@ export interface FrequenciaDoAlunoNoMes {
   alerta: 'comum' | 'urgente' | null;
 }
 
+/** Situação da linha: sem alerta aberto, ou o nível do alerta. */
+export const SITUACOES_DE_FREQUENCIA = ['regular', 'comum', 'urgente'] as const;
+export type SituacaoDeFrequencia = (typeof SITUACOES_DE_FREQUENCIA)[number];
+
+export interface FiltroDaFrequencia {
+  planoId?: string;
+  /** Professor responsável pelo aluno (funcionário). */
+  professorId?: string;
+  situacao?: SituacaoDeFrequencia;
+}
+
+export interface CheckInsDoDiaDaSemana {
+  /** 1 é segunda-feira; 7, domingo. */
+  diaDaSemana: number;
+  checkins: number;
+  /** Check-ins por dia encerrado daquele dia da semana, com uma casa decimal. */
+  media: number;
+}
+
+export interface FrequenciaPorDiaDaSemana {
+  mes: string;
+  /** Dias do mês já encerrados, os que entram na média. */
+  diasEncerrados: number;
+  dias: CheckInsDoDiaDaSemana[];
+}
+
 export interface PaginaDeFrequenciaPorAluno {
   mes: string;
   itens: FrequenciaDoAlunoNoMes[];
+  /** Alunos que passam pelo filtro. */
   total: number;
+  /** Todos os alunos da academia, com ou sem filtro. */
+  totalDeAlunos: number;
   proximoCursor: string | null;
 }
 
@@ -134,6 +163,43 @@ export class Frequencia {
     };
   }
 
+  /**
+   * "Check-ins por dia da semana": média de entradas liberadas em cada dia da semana do mês. Hoje
+   * fica de fora (o dia ainda não acabou e puxaria a média para baixo).
+   */
+  async porDiaDaSemana(mes: string): Promise<FrequenciaPorDiaDaSemana> {
+    const { de, ate } = intervaloDoMes(mes);
+    const ontem = somarDias(this.hoje(), -1);
+    const fim = ontem < ate ? ontem : ate;
+    const indiceDe = (dia: DataCivil): number => (new Date(`${dia}T00:00:00Z`).getUTCDay() + 6) % 7;
+    const ocorrencias = new Array<number>(7).fill(0);
+    const checkins = new Array<number>(7).fill(0);
+    let diasEncerrados = 0;
+    for (let dia = de; dia <= fim; dia = somarDias(dia, 1)) {
+      const indice = indiceDe(dia);
+      ocorrencias[indice] = (ocorrencias[indice] ?? 0) + 1;
+      diasEncerrados += 1;
+    }
+    if (diasEncerrados > 0) {
+      for (const instante of await this.acessos.entradasNoPeriodo(de, fim)) {
+        const indice = indiceDe(diaEmSaoPaulo(instante) as DataCivil);
+        checkins[indice] = (checkins[indice] ?? 0) + 1;
+      }
+    }
+    return {
+      mes,
+      diasEncerrados,
+      dias: checkins.map((total, indice) => {
+        const dias = ocorrencias[indice] ?? 0;
+        return {
+          diaDaSemana: indice + 1,
+          checkins: total,
+          media: dias === 0 ? 0 : Math.round((total * 10) / dias) / 10,
+        };
+      }),
+    };
+  }
+
   /** Presenças por aluno no mês, para o rateio de receita do T21. */
   async presencasDoMes(mes: string): Promise<PresencasDoMes> {
     const { de, ate } = intervaloDoMes(mes);
@@ -151,6 +217,7 @@ export class Frequencia {
   async frequenciaPorAluno(
     mes: string,
     paginacao: { limite: number; cursor?: string },
+    filtro: FiltroDaFrequencia = {},
   ): Promise<PaginaDeFrequenciaPorAluno> {
     const { de, ate } = intervaloDoMes(mes);
     const hoje = this.hoje();
@@ -170,7 +237,8 @@ export class Frequencia {
         nivelDoAluno.set(alerta.alunoId, alerta.nivel);
       }
     }
-    const ordenados = ids
+    const filtrados = await this.filtrar(ids, filtro, nivelDoAluno);
+    const ordenados = filtrados
       .map((alunoId) => ({ alunoId, treinos: treinos.get(alunoId) ?? 0 }))
       .sort((a, b) => b.treinos - a.treinos || a.alunoId.localeCompare(b.alunoId));
     const posicao = paginacao.cursor ? lerCursor(paginacao.cursor) : null;
@@ -201,8 +269,25 @@ export class Frequencia {
       mes,
       itens,
       total: ordenados.length,
+      totalDeAlunos: ids.length,
       proximoCursor:
         restantes.length > paginacao.limite && ultimoItem ? escreverCursor(ultimoItem) : null,
     };
+  }
+
+  /** Os filtros valem antes da paginação: o cursor anda só pelos alunos filtrados. */
+  private async filtrar(
+    ids: readonly string[],
+    { planoId, professorId, situacao }: FiltroDaFrequencia,
+    nivelDoAluno: ReadonlyMap<string, 'comum' | 'urgente'>,
+  ): Promise<string[]> {
+    const planos = planoId ? await this.alunos.planosDosAlunos() : null;
+    const resumos = professorId ? await this.alunos.resumos(ids) : null;
+    return ids.filter(
+      (id) =>
+        (!planos || planos.get(id) === planoId) &&
+        (!resumos || resumos.get(id)?.professorId === professorId) &&
+        (!situacao || (nivelDoAluno.get(id) ?? 'regular') === situacao),
+    );
   }
 }

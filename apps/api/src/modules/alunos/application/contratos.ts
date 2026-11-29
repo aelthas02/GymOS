@@ -105,6 +105,11 @@ export class Contratos {
     return contrato;
   }
 
+  /** `alunoId → planoId` de quem tem contrato vigente: o filtro por plano da frequência (T23c). */
+  planosVigentes(): Promise<Map<string, string>> {
+    return this.contratos.planosDosVigentes();
+  }
+
   async situacao(alunoId: string): Promise<SituacaoDoAluno> {
     const contrato = await this.contratos.vigenteDoAluno(alunoId);
     const hoje = this.hoje();

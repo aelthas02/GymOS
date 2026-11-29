@@ -58,6 +58,16 @@ export const ACOES_DA_AUDITORIA = {
     sensivel: true,
   },
   'liberou-acesso-manual': { texto: 'Liberou acesso manual', modulo: 'acesso', sensivel: true },
+  'enviou-mensagem-de-frequencia': {
+    texto: 'Enviou WhatsApp a aluno afastado',
+    modulo: 'acesso',
+    sensivel: false,
+  },
+  'alterou-capacidade-da-academia': {
+    texto: 'Alterou capacidade da academia',
+    modulo: 'configuracoes',
+    sensivel: false,
+  },
   'registrou-check-in': { texto: 'Registrou check-in', modulo: 'acesso', sensivel: false },
   'alterou-regras-de-acesso': {
     texto: 'Alterou regras de acesso',

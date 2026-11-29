@@ -1,11 +1,14 @@
 import { Module, type OnModuleInit } from '@nestjs/common';
 import { AlunosModule } from '../alunos/alunos.module';
+import { IntegracoesModule } from '../integracoes/integracoes.module';
 import { RegistroDeProvedoresDoTitular } from '../platform/application/direitos-do-titular';
 import { Acessos } from './application/acessos';
 import { AlertasDeFrequencia } from './application/alertas';
 import { AutoriaDoAcesso } from './application/autoria';
 import { ConfiguracoesDoAcesso, ConfiguracoesDosAlertas } from './application/configuracoes';
+import { ContatoDeFrequencia } from './application/contato';
 import { Frequencia } from './application/frequencia';
+import { PainelDeAcessos } from './application/painel';
 import {
   AcademiaAtual,
   AlunosParaAcesso,
@@ -36,6 +39,7 @@ import {
   AcessoDoAppController,
   ConfiguracoesDoAcessoController,
 } from './interface/http/acesso.controller';
+import { PainelDeAcessoController } from './interface/http/painel.controller';
 
 /**
  * Acesso e frequência (T23a, ADR-018): check-in e check-out, regras de acesso (o pacote
@@ -45,8 +49,13 @@ import {
  * Dispositivos, pareamento e tempo real são do T23b (`DispositivosModule`).
  */
 @Module({
-  imports: [AlunosModule],
-  controllers: [AcessoController, AcessoDoAppController, ConfiguracoesDoAcessoController],
+  imports: [AlunosModule, IntegracoesModule],
+  controllers: [
+    AcessoController,
+    AcessoDoAppController,
+    ConfiguracoesDoAcessoController,
+    PainelDeAcessoController,
+  ],
   providers: [
     { provide: RepositorioDeAcessos, useClass: RepositorioDeAcessosPrisma },
     {
@@ -66,6 +75,8 @@ import {
     QrDeCheckin,
     Acessos,
     Frequencia,
+    PainelDeAcessos,
+    ContatoDeFrequencia,
     AlertasDeFrequencia,
     ConfiguracoesDoAcesso,
     ConfiguracoesDosAlertas,

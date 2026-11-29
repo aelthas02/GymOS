@@ -336,3 +336,17 @@ export class DispositivoDoAgenteDto {
 export class ListaDeDispositivosDoAgenteDto {
   @ApiProperty({ type: [DispositivoDoAgenteDto] }) itens!: DispositivoDoAgenteDto[];
 }
+
+// ---------- Tempo real ----------
+
+/** Evento `dispositivo` do SSE: queda ou volta de uma catraca ou leitor. */
+export class MensagemDeDispositivoAoVivoDto {
+  @ApiProperty({ enum: ['dispositivo'] }) tipo!: 'dispositivo';
+  @ApiProperty({ format: 'uuid' }) dispositivoId!: string;
+  @ApiProperty() nome!: string;
+  @ApiProperty() online!: boolean;
+  @ApiProperty({ type: String, format: 'date-time' }) desde!: string;
+  @ApiProperty({ type: String, format: 'date-time', nullable: true }) voltouEm!: string | null;
+  @ApiProperty({ nullable: true, type: Number }) duracaoEmSegundos!: number | null;
+  @ApiProperty() texto!: string;
+}

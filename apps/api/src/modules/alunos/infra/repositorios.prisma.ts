@@ -257,6 +257,14 @@ export class RepositorioDeContratosPrisma extends RepositorioDeContratos {
     });
     return linhas.map(contratoDaLinha);
   }
+
+  async planosDosVigentes(): Promise<Map<string, string>> {
+    const linhas = await this.contexto.cliente().contrato.findMany({
+      where: { vigente: true },
+      select: { alunoId: true, planoId: true },
+    });
+    return new Map(linhas.map((linha) => [linha.alunoId, linha.planoId]));
+  }
 }
 
 @Injectable()

@@ -259,6 +259,36 @@
         ],
         "type": "object"
       },
+      "AlertasDoDiaDto": {
+        "properties": {
+          "atrasados": {
+            "items": {
+              "$ref": "#/components/schemas/TentativaComAtrasoDto"
+            },
+            "type": "array"
+          },
+          "dia": {
+            "example": "2026-11-19",
+            "type": "string"
+          },
+          "negados": {
+            "type": "number"
+          },
+          "negadosPorMotivo": {
+            "items": {
+              "$ref": "#/components/schemas/NegadosPorMotivoDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "dia",
+          "atrasados",
+          "negados",
+          "negadosPorMotivo"
+        ],
+        "type": "object"
+      },
       "AlunoAutorizadoDto": {
         "properties": {
           "acessosPorSemana": {
@@ -868,6 +898,21 @@
         ],
         "type": "object"
       },
+      "CapacidadeDto": {
+        "properties": {
+          "capacidade": {
+            "example": 120,
+            "maximum": 100000,
+            "minimum": 1,
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "required": [
+          "capacidade"
+        ],
+        "type": "object"
+      },
       "CertificadoA1Dto": {
         "properties": {
           "arquivoBase64": {
@@ -1027,6 +1072,29 @@
         },
         "required": [
           "token"
+        ],
+        "type": "object"
+      },
+      "CheckInsDoDiaDaSemanaDto": {
+        "properties": {
+          "checkins": {
+            "type": "number"
+          },
+          "diaDaSemana": {
+            "description": "1 é segunda-feira.",
+            "maximum": 7,
+            "minimum": 1,
+            "type": "number"
+          },
+          "media": {
+            "description": "Check-ins por dia encerrado, com uma casa decimal.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "diaDaSemana",
+          "checkins",
+          "media"
         ],
         "type": "object"
       },
@@ -1563,6 +1631,28 @@
           "em_dia",
           "a_vencer",
           "em_atraso"
+        ],
+        "type": "object"
+      },
+      "ContatoDeFrequenciaDto": {
+        "properties": {
+          "enviada": {
+            "type": "boolean"
+          },
+          "motivo": {
+            "example": "sem_consentimento",
+            "nullable": true,
+            "type": "string"
+          },
+          "motivoTexto": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "enviada",
+          "motivo",
+          "motivoTexto"
         ],
         "type": "object"
       },
@@ -3183,6 +3273,29 @@
         ],
         "type": "object"
       },
+      "FrequenciaPorDiaDaSemanaDto": {
+        "properties": {
+          "dias": {
+            "items": {
+              "$ref": "#/components/schemas/CheckInsDoDiaDaSemanaDto"
+            },
+            "type": "array"
+          },
+          "diasEncerrados": {
+            "description": "Dias do mês já encerrados (hoje fica de fora).",
+            "type": "number"
+          },
+          "mes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mes",
+          "diasEncerrados",
+          "dias"
+        ],
+        "type": "object"
+      },
       "FrequenciaPorHorarioDto": {
         "properties": {
           "ate": {
@@ -3951,6 +4064,91 @@
         ],
         "type": "object"
       },
+      "MensagemDeAcessoAoVivoDto": {
+        "properties": {
+          "acessoId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "alunoId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "direcao": {
+            "enum": [
+              "entrada",
+              "saida"
+            ],
+            "type": "string"
+          },
+          "dispositivoId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "metodo": {
+            "enum": [
+              "facial",
+              "biometria",
+              "qr_code",
+              "manual"
+            ],
+            "type": "string"
+          },
+          "motivo": {
+            "example": "mensalidade_em_atraso",
+            "nullable": true,
+            "type": "string"
+          },
+          "motivoTexto": {
+            "example": "Mensalidade em atraso",
+            "nullable": true,
+            "type": "string"
+          },
+          "nome": {
+            "nullable": true,
+            "type": "string"
+          },
+          "registradoEm": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "resultado": {
+            "enum": [
+              "liberado",
+              "tolerancia",
+              "negado"
+            ],
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "acesso"
+            ],
+            "type": "string"
+          },
+          "unidadeId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tipo",
+          "acessoId",
+          "alunoId",
+          "nome",
+          "unidadeId",
+          "dispositivoId",
+          "metodo",
+          "direcao",
+          "resultado",
+          "motivo",
+          "motivoTexto",
+          "registradoEm"
+        ],
+        "type": "object"
+      },
       "MensagemDeDevDto": {
         "properties": {
           "idExterno": {
@@ -3967,6 +4165,53 @@
         "required": [
           "idExterno",
           "telefone",
+          "texto"
+        ],
+        "type": "object"
+      },
+      "MensagemDeDispositivoAoVivoDto": {
+        "properties": {
+          "desde": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "dispositivoId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "duracaoEmSegundos": {
+            "nullable": true,
+            "type": "number"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "online": {
+            "type": "boolean"
+          },
+          "texto": {
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "dispositivo"
+            ],
+            "type": "string"
+          },
+          "voltouEm": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "tipo",
+          "dispositivoId",
+          "nome",
+          "online",
+          "desde",
+          "voltouEm",
+          "duracaoEmSegundos",
           "texto"
         ],
         "type": "object"
@@ -4027,6 +4272,40 @@
           "saude"
         ],
         "type": "string"
+      },
+      "NegadosPorMotivoDto": {
+        "properties": {
+          "motivo": {
+            "enum": [
+              "mensalidade_em_atraso",
+              "contrato_encerrado",
+              "plano_trancado",
+              "sem_contrato",
+              "fora_do_horario",
+              "modalidade_fora_do_plano",
+              "limite_diario",
+              "anti_passback",
+              "limite_semanal",
+              "qr_ja_usado",
+              "qr_invalido",
+              "qr_expirado",
+              "aluno_nao_encontrado"
+            ],
+            "type": "string"
+          },
+          "motivoTexto": {
+            "type": "string"
+          },
+          "quantidade": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "motivo",
+          "motivoTexto",
+          "quantidade"
+        ],
+        "type": "object"
       },
       "NotaFiscalDetalheDto": {
         "properties": {
@@ -4472,6 +4751,28 @@
         ],
         "type": "object"
       },
+      "OcupacaoAgoraDto": {
+        "properties": {
+          "capacidade": {
+            "nullable": true,
+            "type": "number"
+          },
+          "permanenciaMaximaHoras": {
+            "example": 3,
+            "type": "number"
+          },
+          "presentes": {
+            "description": "Alunos cuja última passagem liberada de hoje é uma entrada dentro da permanência máxima.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "presentes",
+          "capacidade",
+          "permanenciaMaximaHoras"
+        ],
+        "type": "object"
+      },
       "OpcaoDeFiltroDto": {
         "properties": {
           "chave": {
@@ -4673,6 +4974,25 @@
         ],
         "type": "object"
       },
+      "PaginaDeAcessosRecentesDto": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/MensagemDeAcessoAoVivoDto"
+            },
+            "type": "array"
+          },
+          "proximoCursor": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "itens",
+          "proximoCursor"
+        ],
+        "type": "object"
+      },
       "PaginaDeAlunosDto": {
         "properties": {
           "contadores": {
@@ -4785,6 +5105,11 @@
             "type": "string"
           },
           "total": {
+            "description": "Alunos que passam pelo filtro.",
+            "type": "number"
+          },
+          "totalDeAlunos": {
+            "description": "Todos os alunos da academia, com ou sem filtro.",
             "type": "number"
           }
         },
@@ -4792,6 +5117,7 @@
           "mes",
           "itens",
           "total",
+          "totalDeAlunos",
           "proximoCursor"
         ],
         "type": "object"
@@ -6498,6 +6824,32 @@
         ],
         "type": "object"
       },
+      "TentativaComAtrasoDto": {
+        "properties": {
+          "alunoId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "diasDeAtraso": {
+            "description": "Dias de atraso hoje (Cobrança); zero se já regularizou.",
+            "type": "number"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "tentativaEm": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "alunoId",
+          "nome",
+          "diasDeAtraso",
+          "tentativaEm"
+        ],
+        "type": "object"
+      },
       "TesteDeConexaoDto": {
         "properties": {
           "comandoId": {
@@ -6762,13 +7114,60 @@
   },
   "openapi": "3.0.0",
   "paths": {
+    "/api/acesso/alertas-do-dia": {
+      "get": {
+        "operationId": "obterAlertasDeAcessoDoDia",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertasDoDiaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão acesso:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Quem tentou entrar com mensalidade em atraso (e há quantos dias) e os negados por motivo.",
+        "tags": [
+          "acesso"
+        ]
+      }
+    },
     "/api/acesso/ao-vivo/stream": {
       "get": {
         "operationId": "acompanharAcessosAoVivo",
         "parameters": [],
         "responses": {
           "200": {
-            "description": "Fluxo text/event-stream."
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/MensagemDeAcessoAoVivoDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MensagemDeDispositivoAoVivoDto"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Fluxo text/event-stream; o `data` de cada evento é um destes objetos."
           },
           "401": {
             "description": "Sem sessão válida."
@@ -6874,6 +7273,52 @@
           }
         ],
         "summary": "Face e biometria cadastradas do aluno (só o status, nunca o template).",
+        "tags": [
+          "acesso"
+        ]
+      }
+    },
+    "/api/acesso/capacidade": {
+      "put": {
+        "operationId": "salvarCapacidadeDaAcademia",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapacidadeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OcupacaoAgoraDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "Valor fora dos limites."
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão configuracoes.catraca:editar."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Informa quantas pessoas cabem ao mesmo tempo; nulo apaga. Nenhuma regra barra por ela.",
         "tags": [
           "acesso"
         ]
@@ -7043,6 +7488,51 @@
         ]
       }
     },
+    "/api/acesso/frequencia/alunos/{alunoId}/whatsapp": {
+      "post": {
+        "operationId": "chamarAlunoNoWhatsapp",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "alunoId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContatoDeFrequenciaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão acesso:criar."
+          },
+          "404": {
+            "description": "Aluno não encontrado."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Chama o aluno no WhatsApp (finalidade marketing). Sem consentimento ou sem canal, nada é enviado e a resposta traz o motivo.",
+        "tags": [
+          "acesso"
+        ]
+      }
+    },
     "/api/acesso/frequencia/checkins-de-hoje": {
       "get": {
         "operationId": "obterCheckinsDeHoje",
@@ -7109,6 +7599,40 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "Plano do contrato vigente.",
+            "in": "query",
+            "name": "planoId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Só os alunos deste professor (funcionário).",
+            "in": "query",
+            "name": "professorId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sem alerta aberto (regular) ou o nível do alerta.",
+            "in": "query",
+            "name": "situacao",
+            "required": false,
+            "schema": {
+              "enum": [
+                "regular",
+                "comum",
+                "urgente"
+              ],
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -7138,6 +7662,53 @@
           }
         ],
         "summary": "Treinos de cada aluno no mês, de quem mais treina a quem está em risco.",
+        "tags": [
+          "acesso"
+        ]
+      }
+    },
+    "/api/acesso/frequencia/por-dia-da-semana": {
+      "get": {
+        "operationId": "obterFrequenciaPorDiaDaSemana",
+        "parameters": [
+          {
+            "description": "Mês no formato AAAA-MM.",
+            "in": "query",
+            "name": "mes",
+            "required": true,
+            "schema": {
+              "example": "2026-11",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FrequenciaPorDiaDaSemanaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "Mês inválido."
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão acesso:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Média de check-ins em cada dia da semana do mês, só com os dias já encerrados.",
         "tags": [
           "acesso"
         ]
@@ -7261,6 +7832,96 @@
           }
         ],
         "summary": "Libera a entrada do aluno apesar da regra que negaria. Exige o motivo e é auditada como sensível.",
+        "tags": [
+          "acesso"
+        ]
+      }
+    },
+    "/api/acesso/ocupacao": {
+      "get": {
+        "operationId": "obterOcupacaoAgora",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OcupacaoAgoraDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão acesso:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Quantos alunos estão na academia agora e a capacidade informada.",
+        "tags": [
+          "acesso"
+        ]
+      }
+    },
+    "/api/acesso/recentes": {
+      "get": {
+        "operationId": "listarAcessosRecentes",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Cursor opaco devolvido pela página anterior.",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaDeAcessosRecentesDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "Cursor inválido."
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão acesso:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Acessos de hoje, do mais novo ao mais antigo, no formato do SSE: abre \"Acessos de agora\" e repõe o que o fluxo perdeu.",
         "tags": [
           "acesso"
         ]

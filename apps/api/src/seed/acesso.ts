@@ -2,7 +2,10 @@ import { createHash } from 'node:crypto';
 import type { DirecaoDeAcesso, MotivoDeNegacao, ResultadoDeAcesso } from '@gymos/shared-acesso';
 import { RepositorioDeAlunos } from '../modules/alunos/application/portas';
 import { somarDias } from '../modules/alunos/domain/datas';
-import { RepositorioDeAcessos } from '../modules/acesso/application/portas';
+import {
+  RepositorioDeAcessos,
+  RepositorioDeConfiguracaoDeAcesso,
+} from '../modules/acesso/application/portas';
 import type { DataCivil } from '../modules/platform/domain/relogio';
 import { ALUNOS_DO_SEED, HOJE_DO_SEED } from './alunos';
 import type { ModuloDeSeed } from './modulo-de-seed';
@@ -104,6 +107,7 @@ export const seedDoAcesso: ModuloDeSeed = {
     const alunos = app.get(RepositorioDeAlunos);
     const acessos = app.get(RepositorioDeAcessos);
     await contexto.noTenant(async () => {
+      await app.get(RepositorioDeConfiguracaoDeAcesso).salvarCapacidade(120);
       const unidadeId = await alunos.unidadePadrao();
       const idDoAluno = new Map<string, string>();
       for (const dados of ALUNOS_DO_SEED) {
