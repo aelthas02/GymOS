@@ -61,8 +61,14 @@ export interface PermissionChange {
     th:first-child {
       text-align: left;
     }
+    /* Colunas de 70 px com 8 px de intervalo e 16 px à direita, como na grade do protótipo. */
     thead th:not(:first-child) {
       width: 78px;
+      padding-inline: 0;
+    }
+    thead th:last-child {
+      width: 88px;
+      padding-right: 10px;
     }
     tbody tr {
       border-top: 1px solid var(--divider);
@@ -78,10 +84,15 @@ export interface PermissionChange {
       padding: 10px 8px;
       text-align: center;
     }
+    td:last-child {
+      padding-right: 18px;
+    }
     input {
+      /* Em bloco e com 3 px de respiro (a margem que o protótipo herda do navegador): linha de 49 px. */
+      display: block;
       width: 22px;
       height: 22px;
-      margin: 0;
+      margin: 3px auto;
       accent-color: var(--accent-text);
       cursor: pointer;
     }

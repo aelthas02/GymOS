@@ -155,6 +155,7 @@ function blocoDoTutorial(documento: Document, id: string): HTMLElement | null {
                 tabindex="0"
                 [style.left.px]="marca.esquerda + 14"
                 [style.top.px]="marca.topo - 14"
+                [style.max-width.px]="marca.largura - 40"
               >
                 <span class="ui-tutorial__numero" aria-hidden="true">{{ marca.numero }}</span>
                 <span
