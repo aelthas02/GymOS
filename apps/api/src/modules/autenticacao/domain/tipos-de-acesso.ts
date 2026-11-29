@@ -116,6 +116,28 @@ export function temPermissao(
   return permissoesEfetivas(tipo).includes(permissao);
 }
 
+type Acesso = Pick<TipoDeAcesso, 'chave' | 'permissoes'>;
+
+/** Ninguém concede o que não tem: a primeira das `permissoes` que falta ao autor, ou nulo. */
+export function permissaoQueFalta(
+  autor: Acesso,
+  permissoes: readonly Permissao[],
+): Permissao | null {
+  return permissoes.find((permissao) => !temPermissao(autor, permissao)) ?? null;
+}
+
+/**
+ * Para atribuir um tipo a alguém, as permissões dele têm de caber nas do autor, e o Administrador só
+ * é atribuído por um Administrador. Devolve a permissão que impede, ou nulo quando pode.
+ */
+export function permissaoQueImpedeAtribuir(autor: Acesso, tipo: Acesso): Permissao | null {
+  if (tipo.chave === 'administrador' && autor.chave !== 'administrador') {
+    // Só o Administrador tem Permissões: é o que a tentativa negada registra.
+    return 'permissoes:editar';
+  }
+  return permissaoQueFalta(autor, permissoesEfetivas(tipo));
+}
+
 /** "Sem acesso" não entra no painel. */
 export function podeEntrarNoPainel(tipo: Pick<TipoDeAcesso, 'chave'>): boolean {
   return tipo.chave !== 'sem-acesso';

@@ -26,7 +26,8 @@ describe('Funcionários (acesso, convite, vínculos e auditoria)', () => {
   const redis = usarRedisDeTeste();
   let app: INestApplicationContext;
   let tenant: Tenant;
-  const executor = { usuarioId: '00000000-0000-4000-8000-000000000001' };
+  /** Quem age: um Administrador de verdade, porque ninguém concede acesso maior que o próprio. */
+  const executor = { usuarioId: '' };
 
   const noTenant = <T>(corpo: () => Promise<T>): Promise<T> =>
     app.get(ExecutorDeTenant).runAsTenant(tenant.id, corpo);
@@ -41,6 +42,16 @@ describe('Funcionários (acesso, convite, vínculos e auditoria)', () => {
     }
     tenant = achado;
     await noTenant(() => app.get(RepositorioDeTiposDeAcesso).garantirPadrao(TIPOS_PADRAO));
+    executor.usuarioId = await noTenant(async () => {
+      const administrador = await app.get(RepositorioDeTiposDeAcesso).porChave('administrador');
+      const usuario = await app.get(RepositorioDeUsuarios).criar({
+        nome: 'Administrador',
+        email: 'admin@ritmo.com',
+        senhaHash: null,
+        tipoDeAcessoId: administrador?.id ?? '',
+      });
+      return usuario.id;
+    });
   });
 
   const tipo = (chave: string) =>

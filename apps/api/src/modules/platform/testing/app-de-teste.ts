@@ -11,6 +11,10 @@ import {
 import { LocalizadorDeAlunoEmMemoria } from '../../autenticacao/infra/localizador-de-aluno';
 import { CONFIGURACAO_DA_PLATAFORMA, type ConfiguracaoDaPlataforma } from '../infra/configuracao';
 import {
+  CONFIGURACAO_DAS_FILAS,
+  type ConfiguracaoDasFilas,
+} from '../infra/filas/configuracao-das-filas';
+import {
   CONFIGURACAO_DA_CIFRA,
   type ConfiguracaoDaCifra,
 } from '../infra/protecao-de-dados/configuracao';
@@ -27,6 +31,8 @@ export interface OpcoesDoAppDeTeste {
   /** Controllers só do teste (rotas com @RequirePermission ou @RequireModule de exemplo). */
   controllers?: Type[];
   autenticacao?: Partial<ConfiguracaoDaAutenticacao>;
+  /** Módulos de domínio além da plataforma e da autenticação. */
+  modulos?: Type[];
 }
 
 // App Nest com a plataforma e a autenticação, ligado ao banco do arquivo de teste. E-mail fake,
@@ -37,7 +43,13 @@ export async function criarAppDeTeste(
   opcoes: OpcoesDoAppDeTeste = {},
 ): Promise<INestApplication> {
   const modulo = await Test.createTestingModule({
-    imports: [PlatformModule, AutenticacaoModule, ProtecaoDeDadosModule, AuditoriaModule],
+    imports: [
+      PlatformModule,
+      AutenticacaoModule,
+      ProtecaoDeDadosModule,
+      AuditoriaModule,
+      ...(opcoes.modulos ?? []),
+    ],
     controllers: opcoes.controllers ?? [],
   })
     .overrideProvider(CONFIGURACAO_DA_PLATAFORMA)
@@ -62,6 +74,18 @@ export async function criarAppDeTeste(
     } satisfies ConfiguracaoDaAutenticacao)
     .overrideProvider(CONFIGURACAO_DA_CIFRA)
     .useValue({ chaveMestraLocal: CHAVE_MESTRA_DE_TESTE } satisfies ConfiguracaoDaCifra)
+    // Só vale quando `modulos` traz o EventosModule: sem workers e com prefixo de Redis próprio.
+    .overrideProvider(CONFIGURACAO_DAS_FILAS)
+    .useValue({
+      urlDoRedis: process.env['REDIS_URL'] ?? 'redis://localhost:6379',
+      prefixo: `gymos-teste-${randomBytes(4).toString('hex')}`,
+      processar: false,
+      painel: false,
+      tentativas: 5,
+      atrasoInicialMs: 10,
+      intervaloDoDespachoMs: 100,
+      tamanhoDoLote: 50,
+    } satisfies ConfiguracaoDasFilas)
     .overrideProvider(LocalizadorDeAlunoPorCpf)
     .useClass(LocalizadorDeAlunoEmMemoria)
     .compile();

@@ -7,6 +7,7 @@ import {
   normalizarEmail,
   usoUnicoDisponivel,
 } from '../domain/credenciais';
+import { ConcessaoDeAcesso } from './concessao-de-acesso';
 import {
   CifraDeSenha,
   EnderecosDosApps,
@@ -38,8 +39,32 @@ export class ConvidarParaEquipe {
     private readonly enderecos: EnderecosDosApps,
     private readonly email: EnvioDeEmail,
     private readonly relogio: Relogio,
+    private readonly concessao: ConcessaoDeAcesso,
   ) {}
 
+  /**
+   * Convite pedido por alguém do painel. Tanto o tipo do convite quanto o do usuário pendente com o
+   * mesmo e-mail (é o que ele terá ao aceitar) têm de caber no acesso de quem pede.
+   *
+   * @throws ConcessaoNegadaError
+   */
+  async convidarComo(
+    autorId: string,
+    tenant: Tenant,
+    dados: { email: string; nome: string | null; tipoDeAcessoId: string },
+  ): Promise<ResultadoDoConvite> {
+    const tipo = await this.tipos.porId(dados.tipoDeAcessoId);
+    if (tipo) {
+      await this.concessao.exigirAtribuicao(autorId, tipo);
+      const existente = await this.usuarios.porEmail(normalizarEmail(dados.email));
+      if (existente && usuarioPendente(existente)) {
+        await this.concessao.exigirAtribuicao(autorId, existente.tipoDeAcesso);
+      }
+    }
+    return this.executar(tenant, dados);
+  }
+
+  /** Sem autor: só para o sistema (convite do primeiro administrador) e para quem já conferiu. */
   async executar(
     tenant: Tenant,
     dados: { email: string; nome: string | null; tipoDeAcessoId: string },

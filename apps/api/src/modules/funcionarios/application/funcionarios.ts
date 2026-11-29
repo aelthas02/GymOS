@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { centavos, formatarBrl } from '@gymos/shared-money';
+import { ConcessaoDeAcesso } from '../../autenticacao/application/concessao-de-acesso';
 import { ConvidarParaEquipe } from '../../autenticacao/application/convites';
 import {
   RepositorioDeRefresh,
@@ -95,6 +96,7 @@ export class Funcionarios {
     private readonly vinculos: RegistroDeVinculos,
     private readonly autoria: AutoriaDosFuncionarios,
     private readonly relogio: Relogio,
+    private readonly concessao: ConcessaoDeAcesso,
   ) {}
 
   listar(consulta: ConsultaDeFuncionarios): Promise<PaginaDeFuncionarios> {
@@ -180,6 +182,9 @@ export class Funcionarios {
       if (dados.email !== null && (await this.repositorio.porEmail(dados.email))) {
         throw new ConflitoError('Já existe um funcionário com este e-mail.');
       }
+    }
+    if (dados.tipoDeAcessoId !== atual.tipoDeAcessoId) {
+      await this.exigirAtribuicao(executor, dados.tipoDeAcessoId);
     }
     const usuarioId = await this.aplicarAcesso(
       tenant,
@@ -267,11 +272,20 @@ export class Funcionarios {
     return normalizarFuncionario({ ...entrada, tipoDeAcessoId });
   }
 
+  /** Quem age só atribui um tipo que caiba no próprio acesso; "Sem acesso" não concede nada. */
+  private async exigirAtribuicao(executor: Executor, tipoDeAcessoId: string | null): Promise<void> {
+    const tipo = tipoDeAcessoId === null ? null : await this.tipos.porId(tipoDeAcessoId);
+    if (tipo) {
+      await this.concessao.exigirAtribuicao(executor.usuarioId, tipo);
+    }
+  }
+
   private async gravarNovo(
     tenant: Tenant,
     executor: Executor,
     dados: DadosDoFuncionario,
   ): Promise<Funcionario> {
+    await this.exigirAtribuicao(executor, dados.tipoDeAcessoId);
     const usuarioId = await this.garantirUsuario(tenant, null, dados);
     const criado = await this.repositorio.criar({ ...dados, usuarioId });
     await this.autoria.registrar(executor, {
@@ -290,6 +304,10 @@ export class Funcionarios {
     const atual = await this.buscar(id);
     if (atual.ativo === ativo) {
       return atual;
+    }
+    // Reativar religa o login: é dar o acesso de novo.
+    if (ativo) {
+      await this.exigirAtribuicao(executor, atual.tipoDeAcessoId);
     }
     const usuarioId = await this.aplicarAcesso(
       tenant,

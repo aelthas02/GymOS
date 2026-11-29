@@ -10,6 +10,7 @@ import {
   TIPOS_PADRAO,
   validarPermissoesDoTipo,
 } from '../domain/tipos-de-acesso';
+import { ConcessaoDeAcesso } from './concessao-de-acesso';
 import {
   ContagemDeFuncionariosPorTipo,
   type FuncionariosPorTipo,
@@ -54,6 +55,7 @@ export class TiposDeAcesso {
     private readonly tipos: RepositorioDeTiposDeAcesso,
     private readonly contagem: ContagemDeFuncionariosPorTipo,
     private readonly auditoria: Auditoria,
+    private readonly concessao: ConcessaoDeAcesso,
   ) {}
 
   async listar(): Promise<TipoComContagem[]> {
@@ -71,6 +73,7 @@ export class TiposDeAcesso {
     if ((await this.tipos.listar()).some(mesmoNome)) {
       return { tipo: 'nome-em-uso' };
     }
+    await this.concessao.exigirPermissoes(usuarioId, BASE_DA_EQUIPE);
     const criado = await this.tipos.criar({ nome: limpo, permissoes: BASE_DA_EQUIPE });
     if (!criado) {
       return { tipo: 'nome-em-uso' };
@@ -79,7 +82,7 @@ export class TiposDeAcesso {
     return { tipo: 'ok', criado: { ...criado, funcionarios: 0 } };
   }
 
-  /** @throws PermissoesInvalidasError */
+  /** @throws PermissoesInvalidasError | ConcessaoNegadaError */
   async salvarPermissoes(
     usuarioId: string,
     id: string,
@@ -93,6 +96,11 @@ export class TiposDeAcesso {
       return { tipo: 'somente-leitura' };
     }
     const novas = validarPermissoesDoTipo(permissoes);
+    // Só o que está sendo marcado agora: dá para tirar permissão que o autor não tem.
+    await this.concessao.exigirPermissoes(
+      usuarioId,
+      novas.filter((permissao) => !atual.permissoes.includes(permissao)),
+    );
     const mudanca = descreverMudanca(atual.permissoes, novas);
     if (mudanca !== '') {
       await this.tipos.definirPermissoes(id, novas);
