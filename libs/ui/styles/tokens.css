@@ -43,6 +43,13 @@
   --agenda-waiting-fg: #5e4000;
   --agenda-waiting-bar: #e0a000;
   --whatsapp-bg: #e7ded2;
+  /* Cartões da grade de aulas (AulasGrade.html), T28. */
+  --aula-laranja: #ffe3cc;
+  --aula-azul: #e6f1fb;
+  --aula-roxo: #eeedfe;
+  --aula-verde: #d7f5e8;
+  --aula-amarelo: #fff3d6;
+  --aula-vermelho: #fdece8;
 
   /* Tema padrão; o ThemeService troca os três pela cor da academia (ADR-014). */
   --accent: #22c98a;
