@@ -163,6 +163,8 @@ export default {
     { caminho: '/configuracoes/alertas/previa', corpo: previa },
     { caminho: '/configuracoes/fiscal', corpo: fiscais },
     { caminho: '/dispositivos', corpo: dispositivos },
+    // A tela de referência não tem "Baixar agente": o link só aparece com instalador publicado.
+    { caminho: '/public/tenant/agente-catraca', corpo: { disponivel: false, versao: null } },
     { caminho: '/agentes-da-catraca', corpo: agentes },
     { caminho: '/configuracoes/contratos', corpo: contratos },
   ],

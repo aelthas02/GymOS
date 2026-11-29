@@ -202,6 +202,48 @@ jobs:
             dist/e2e/relatorio
           if-no-files-found: ignore
 
+  # Instala o agente da catraca de verdade num Windows descartável (T24b): serviço, atualização de uma
+  # versão para a seguinte, recusa de pacotes ruins, rollback e desinstalação. Chaves geradas na hora.
+  agente:
+    name: Agente da catraca no Windows
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: O agente foi tocado?
+        id: tocado
+        shell: bash
+        run: |
+          if git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -Eq '^(apps/turnstile-agent/|libs/shared/acesso/|tools/agente/|pnpm-lock.yaml|.nvmrc)'; then
+            echo "sim=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Agente não tocado: teste de instalação pulado."
+          fi
+      - if: steps.tocado.outputs.sim == 'true'
+        uses: pnpm/action-setup@v6
+      - if: steps.tocado.outputs.sim == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - if: steps.tocado.outputs.sim == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.tocado.outputs.sim == 'true'
+        run: pnpm nx build turnstile-agent --configuration=production
+      - if: steps.tocado.outputs.sim == 'true'
+        run: choco upgrade innosetup --version=6.4.3 --allow-downgrade --no-progress -y
+      - name: Pacotes de teste (chaves descartáveis)
+        if: steps.tocado.outputs.sim == 'true'
+        run: node tools/agente/preparar-teste.mjs dist/agente-teste
+        env:
+          ISCC: C:\Program Files (x86)\Inno Setup 6\ISCC.exe
+      - name: Instala, atualiza, volta e desinstala
+        if: steps.tocado.outputs.sim == 'true'
+        shell: powershell
+        run: ./tools/agente/testar-instalacao.ps1 -Pacotes dist/agente-teste
+
   portoes:
     name: Verifica os portões (budget, cobertura e rollback)
     runs-on: ubuntu-latest

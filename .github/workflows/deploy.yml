@@ -40,9 +40,57 @@ jobs:
             echo "configuracao=staging" >> "$GITHUB_OUTPUT"
           fi
 
+  # Instalador e atualização assinada do agente da catraca (T24b). A chave privada fica só no cofre do
+  # CI e só o passo de empacotar a recebe. Produção (tag) e staging (main) usam chaves diferentes, para
+  # um build da main nunca valer nos agentes das academias. Sem o segredo, a API sobe sem o download.
+  agente:
+    name: Agente da catraca (instalador assinado)
+    needs: contexto
+    runs-on: windows-latest
+    timeout-minutes: 30
+    outputs:
+      publicado: ${{ steps.chave.outputs.existe }}
+    steps:
+      - id: chave
+        shell: bash
+        env:
+          TEM_CHAVE: ${{ (needs.contexto.outputs.ambiente == 'production' && secrets.AGENTE_CHAVE_DE_ASSINATURA != '') || (needs.contexto.outputs.ambiente == 'staging' && secrets.AGENTE_CHAVE_DE_ASSINATURA_STAGING != '') }}
+        run: |
+          echo "existe=$TEM_CHAVE" >> "$GITHUB_OUTPUT"
+          if [[ "$TEM_CHAVE" != "true" ]]; then
+            echo "::warning::Sem chave de assinatura: o instalador do agente não será publicado (docs/runbooks/agente-catraca.md)."
+          fi
+      - if: steps.chave.outputs.existe == 'true'
+        uses: actions/checkout@v7
+      - if: steps.chave.outputs.existe == 'true'
+        uses: pnpm/action-setup@v6
+      - if: steps.chave.outputs.existe == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - if: steps.chave.outputs.existe == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.chave.outputs.existe == 'true'
+        run: pnpm nx build turnstile-agent --configuration=production --skip-nx-cache
+      - if: steps.chave.outputs.existe == 'true'
+        run: choco upgrade innosetup --version=6.4.3 --allow-downgrade --no-progress -y
+      - name: Empacota e assina
+        if: steps.chave.outputs.existe == 'true'
+        run: node tools/agente/empacotar.mjs --saida dist/agente --instalador
+        env:
+          AGENTE_CHAVE_DE_ASSINATURA: ${{ needs.contexto.outputs.ambiente == 'production' && secrets.AGENTE_CHAVE_DE_ASSINATURA || secrets.AGENTE_CHAVE_DE_ASSINATURA_STAGING }}
+          ISCC: C:\Program Files (x86)\Inno Setup 6\ISCC.exe
+      - if: steps.chave.outputs.existe == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: agente-pacotes
+          path: dist/agente
+          if-no-files-found: error
+
   imagens:
     name: Imagem ${{ matrix.imagem }}
-    needs: contexto
+    needs: [contexto, agente]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -63,6 +111,12 @@ jobs:
             app: student-app
     steps:
       - uses: actions/checkout@v7
+      # A imagem da API leva o instalador e é ela que serve o download e a atualização.
+      - if: matrix.app == 'api' && needs.agente.outputs.publicado == 'true'
+        uses: actions/download-artifact@v7
+        with:
+          name: agente-pacotes
+          path: docker/agente-pacotes
       - uses: docker/setup-buildx-action@v4
       - uses: docker/login-action@v4
         with:

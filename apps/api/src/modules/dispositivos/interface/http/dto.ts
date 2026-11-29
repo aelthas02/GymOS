@@ -337,6 +337,24 @@ export class ListaDeDispositivosDoAgenteDto {
   @ApiProperty({ type: [DispositivoDoAgenteDto] }) itens!: DispositivoDoAgenteDto[];
 }
 
+// ---------- Pacotes do agente ----------
+
+export class InstaladorDoAgenteDto {
+  @ApiProperty({ description: 'Há um instalador publicado para baixar.' }) disponivel!: boolean;
+  @ApiProperty({ nullable: true, type: String, example: '0.2.0' }) versao!: string | null;
+}
+
+export class PacoteAssinadoDto {
+  @ApiProperty({ description: 'JSON do manifesto, exatamente como foi assinado.' })
+  manifesto!: string;
+  @ApiProperty({ description: 'Assinatura Ed25519 do manifesto, em base64.' }) assinatura!: string;
+}
+
+export class AtualizacaoDoAgenteDto {
+  @ApiProperty({ type: PacoteAssinadoDto, nullable: true })
+  atualizacao!: PacoteAssinadoDto | null;
+}
+
 // ---------- Tempo real ----------
 
 /** Evento `dispositivo` do SSE: queda ou volta de uma catraca ou leitor. */

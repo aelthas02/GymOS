@@ -6,6 +6,10 @@ out-tsc
 # dependencies
 node_modules
 
+# Pacotes do agente da catraca baixados pelo CI para a imagem da API
+docker/agente-pacotes/*
+!docker/agente-pacotes/.gitkeep
+
 # environment
 .env
 .env.*

@@ -1,9 +1,6 @@
 import type { Agente, Dispositivo } from '../../configuracoes/utils/apresentacao';
 import type { ResultadoDoTeste } from '../../configuracoes/data-access/catraca.store';
 
-/** O instalador do agente chega com o T24b; até lá, "Baixar agente" não aparece. */
-export const INSTALADOR_DO_AGENTE: string | null = null;
-
 /** O agente pareado e não revogado; entre vários, o que está no ar. */
 export function agenteDaAcademia(agentes: readonly Agente[]): Agente | undefined {
   const pareados = agentes.filter((agente) => !agente.revogadoEm);

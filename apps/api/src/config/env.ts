@@ -77,6 +77,9 @@ export const envSchema = z
     MENSAGERIA_TRANSPORTE: z.enum(['fake']).default('fake'),
     MENSAGERIA_WEBHOOK_SEGREDO: z.string().min(16).default('gymos-dev-segredo-da-mensageria'),
     IA_PROVEDOR: z.enum(['fake']).default('fake'),
+    // Pasta com o instalador e a atualização assinada do agente da catraca (T24b), gerados no CI por
+    // tools/agente/empacotar.mjs. Vazia ou sem os arquivos: o painel não oferece o download.
+    AGENTE_PACOTES_DIR: optional(required),
     // fake guarda os arquivos em memória e serve as URLs assinadas pela própria API; s3 usa o bucket.
     ARMAZENAMENTO: z.enum(['fake', 's3']).default('fake'),
     // Endereço público da API, usado nas URLs assinadas do armazenamento fake.

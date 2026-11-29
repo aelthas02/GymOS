@@ -21,14 +21,6 @@ interface Tela {
   readonly fixture: FixtureDeTela;
   /** O último dado que a tela mostra. */
   readonly pronta: (page: Page) => Promise<void>;
-  readonly prepararReferencia?: (referencia: Page) => Promise<void>;
-}
-
-/** "Baixar agente" fica oculto até existir o instalador (T24b): sai também da referência. */
-async function tirarBaixarAgente(referencia: Page): Promise<void> {
-  await referencia
-    .getByRole('button', { name: 'Baixar agente' })
-    .evaluate((botao) => botao.remove());
 }
 
 const TELAS: readonly Tela[] = [
@@ -57,8 +49,10 @@ const TELAS: readonly Tela[] = [
     nome: 'Passo4',
     caminho: '/primeiros-passos/4',
     fixture: passo4,
-    pronta: (page) => expect(page.getByText('4F7-92K')).toBeVisible(),
-    prepararReferencia: tirarBaixarAgente,
+    pronta: async (page) => {
+      await expect(page.getByText('4F7-92K')).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Baixar agente' })).toBeVisible();
+    },
   },
   {
     nome: 'Passo5',
@@ -85,10 +79,7 @@ for (const tela of TELAS) {
     await tela.pronta(page);
     await tirarFoco(page);
 
-    await expectScreenMatchesReference(tela.nome, {
-      largura,
-      prepararReferencia: tela.prepararReferencia,
-    });
+    await expectScreenMatchesReference(tela.nome, { largura });
     expect(naoServidas).toEqual([]);
   });
 }
