@@ -19,6 +19,7 @@ import { usarRedisDeTeste } from '../platform/testing/redis-de-teste';
 import { Financeiro } from './application/financeiro';
 import { Lancamentos } from './application/lancamentos';
 import { FinanceiroModule } from './financeiro.module';
+import { AulasModule } from '../aulas/aulas.module';
 
 // Consultas do T21 com o seed de 19/11/2026: totais coerentes entre as visões, lançamento novo e cache.
 describe('Financeiro (visões, rateio e cache)', () => {
@@ -39,6 +40,7 @@ describe('Financeiro (visões, rateio e cache)', () => {
       FuncionariosModule,
       AvisosModule,
       AcessoModule,
+      AulasModule,
       FiscalModule,
       TreinosModule,
       FinanceiroModule,
@@ -90,7 +92,7 @@ describe('Financeiro (visões, rateio e cache)', () => {
     expect(pesos.reduce((soma, valor) => soma + valor, 0)).toBe(100);
   });
 
-  it('demais visões respondem com a mesma forma (aulas e professores vazios até o T28)', async () => {
+  it('demais visões respondem com a mesma forma (aulas com a receita das presenças, T28)', async () => {
     const visoes = await noTenant(async () => ({
       funcionarios: await app.get(Financeiro).visao('funcionarios', pedido),
       alunos: await app.get(Financeiro).visao('alunos', pedido, { limite: 3 }),
@@ -102,7 +104,8 @@ describe('Financeiro (visões, rateio e cache)', () => {
     expect(visoes.funcionarios.tabela.total).toBeGreaterThan(0);
     expect(visoes.alunos.tabela.linhas).toHaveLength(3);
     expect(visoes.alunos.tabela.proximoCursor).not.toBeNull();
-    expect(visoes.aulas.tabela.linhas).toEqual([]);
+    // O seed das aulas (T28) tem presenças em novembro: a receita delas aparece por aula.
+    expect(visoes.aulas.tabela.linhas.map((linha) => linha.celulas['aula'])).toContain('Spinning');
     expect(visoes.planos.tabela.total).toBeGreaterThan(0);
     expect(visoes.formas.tabela.total).toBeGreaterThan(0);
   });

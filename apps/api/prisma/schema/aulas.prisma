@@ -1,0 +1,100 @@
+// Modelos do domínio aulas (T28): a grade, cada aula num dia (a linha que as reservas travam), as
+// reservas, os bloqueios por falta e as regras. Tabelas criadas por `nx g @gymos/api:tabela`; campos
+// na migração `campos_das_aulas`.
+
+/// Aula coletiva ou luta da grade. `dias`: 1 (segunda) a 7 (domingo). `horario` é de São Paulo (`HH:MM`).
+model Aula {
+  id                    String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId              String    @map("tenant_id") @db.Uuid
+  criadoEm              DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  nome                  String
+  modalidade            String
+  professorId           String?   @map("professor_id") @db.Uuid
+  dias                  Int[]
+  horario               String
+  duracaoMinutos        Int       @map("duracao_minutos")
+  vagas                 Int
+  exigirReserva         Boolean   @map("exigir_reserva")
+  listaDeEspera         Boolean   @map("lista_de_espera")
+  notificar             Boolean
+  notificarMinutosAntes Int       @map("notificar_minutos_antes")
+  cor                   String
+  excluidaEm            DateTime? @map("excluida_em") @db.Timestamptz(3)
+
+  @@index([tenantId])
+  @@index([tenantId, professorId])
+  @@map("aula")
+}
+
+/// Uma aula num dia. Reserva, cancelamento, promoção e presença travam esta linha (`FOR UPDATE`).
+model OcorrenciaDeAula {
+  id                    String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId              String    @map("tenant_id") @db.Uuid
+  criadoEm              DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  aulaId                String    @map("aula_id") @db.Uuid
+  data                  DateTime  @db.Date
+  inicio                DateTime  @db.Timestamptz(3)
+  professorSubstitutoId String?   @map("professor_substituto_id") @db.Uuid
+  semProfessor          Boolean   @default(false) @map("sem_professor")
+  presencaFechadaEm     DateTime? @map("presenca_fechada_em") @db.Timestamptz(3)
+
+  @@unique([tenantId, aulaId, data])
+  @@index([tenantId])
+  @@index([tenantId, data])
+  @@index([tenantId, inicio])
+  @@map("ocorrencia_de_aula")
+}
+
+/// `situacao`: reservada, aguardando_confirmacao, na_fila, cancelada, presente ou falta. `faltaEm`
+/// marca a falta (inclusive o cancelamento fora do prazo) e `penalidadeId`, o bloqueio que a consumiu.
+model ReservaDeAula {
+  id                   String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId             String    @map("tenant_id") @db.Uuid
+  criadoEm             DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  ocorrenciaId         String    @map("ocorrencia_id") @db.Uuid
+  alunoId              String    @map("aluno_id") @db.Uuid
+  situacao             String
+  origem               String
+  entrouEm             DateTime  @map("entrou_em") @db.Timestamptz(3)
+  confirmarAte         DateTime? @map("confirmar_ate") @db.Timestamptz(3)
+  canceladaEm          DateTime? @map("cancelada_em") @db.Timestamptz(3)
+  motivoDoCancelamento String?   @map("motivo_do_cancelamento")
+  faltaEm              DateTime? @map("falta_em") @db.Timestamptz(3)
+  penalidadeId         String?   @map("penalidade_id") @db.Uuid
+  presencaEm           DateTime? @map("presenca_em") @db.Timestamptz(3)
+  presencaOrigem       String?   @map("presenca_origem")
+  professorId          String?   @map("professor_id") @db.Uuid
+
+  @@index([tenantId])
+  @@index([tenantId, ocorrenciaId])
+  @@index([tenantId, alunoId])
+  @@index([tenantId, situacao, confirmarAte])
+  @@map("reserva_de_aula")
+}
+
+/// Bloqueio de reservas por faltas: de `inicio` até `ate`.
+model PenalidadeDeAula {
+  id       String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId String   @map("tenant_id") @db.Uuid
+  criadoEm DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  alunoId  String   @map("aluno_id") @db.Uuid
+  inicio   DateTime @db.Timestamptz(3)
+  ate      DateTime @db.Timestamptz(3)
+
+  @@index([tenantId])
+  @@index([tenantId, alunoId, ate])
+  @@map("penalidade_de_aula")
+}
+
+/// Regras de AulasConfig.html, uma linha por academia. `resumoEnviadoEm`: último dia do resumo diário.
+model ConfiguracaoDeAulas {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String    @map("tenant_id") @db.Uuid
+  criadoEm        DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  regras          Json?
+  resumoEnviadoEm DateTime? @map("resumo_enviado_em") @db.Date
+
+  @@unique([tenantId])
+  @@index([tenantId])
+  @@map("configuracao_de_aulas")
+}

@@ -23,6 +23,7 @@ import { Acessos } from './application/acessos';
 import { AlertasDeFrequencia } from './application/alertas';
 import { Frequencia } from './application/frequencia';
 import { QrDeCheckin } from './application/qr';
+import { AulasModule } from '../aulas/aulas.module';
 
 // Fluxo do T23a com o seed de 19/11/2026: ADR-018 (Rafael com 6 dias é negado, Juliana com 2 é liberada
 // na tolerância), QR de uso único, acessos offline e alertas de frequência.
@@ -47,6 +48,7 @@ describe('Acesso (regras, QR, offline e alertas)', () => {
       TreinosModule,
       AvisosModule,
       AcessoModule,
+      AulasModule,
       FiscalModule,
       FinanceiroModule,
     ]);
