@@ -1,12 +1,26 @@
 import type { Routes } from '@angular/router';
 
-/** Rotas da feature; o dono troca a página provisória pelas telas reais. */
+/** Módulo Loja (T29): chunk próprio, atrás da flag `loja` (guarda na rota raiz). */
 export default [
+  { path: '', pathMatch: 'full', redirectTo: 'produtos' },
   {
-    path: '',
+    path: 'produtos',
     title: 'Loja',
-    data: { titulo: 'Loja' },
-    loadComponent: () =>
-      import('../../core/paginas/em-construcao.page').then((m) => m.EmConstrucaoPage),
+    loadComponent: () => import('./pages/produtos.page').then((m) => m.ProdutosPage),
+  },
+  {
+    path: 'categorias',
+    title: 'Categorias da loja',
+    loadComponent: () => import('./pages/categorias.page').then((m) => m.CategoriasPage),
+  },
+  {
+    path: 'pedidos',
+    title: 'Pedidos e estoque',
+    loadComponent: () => import('./pages/pedidos.page').then((m) => m.PedidosPage),
+  },
+  {
+    path: 'configuracoes',
+    title: 'Configurações da loja',
+    loadComponent: () => import('./pages/regras.page').then((m) => m.RegrasDaLojaPage),
   },
 ] satisfies Routes;
