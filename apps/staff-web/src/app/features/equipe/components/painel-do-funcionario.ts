@@ -18,10 +18,7 @@ import {
   Validadores,
 } from '@gymos/shared-forms';
 import { Button, Field, FieldControl, Select, type SelectOption } from '@gymos/ui';
-import {
-  CHAVE_SEM_ACESSO,
-  type TipoDeAcesso,
-} from '../../../core/tipos-de-acesso/tipos-de-acesso.api';
+import { CHAVE_SEM_ACESSO, type TipoDeAcesso } from '../../../core/tipos-de-acesso/tipo-de-acesso';
 import type { ChaveDoCargo, DadosDoFuncionario, Funcionario } from '../models/equipe';
 import { CARGOS } from '../utils/apresentacao';
 
@@ -274,8 +271,6 @@ export class PainelDoFuncionario {
       telefone: telefone || null,
       email: emailDeLogin === '' ? null : emailDeLogin,
       tipoDeAcessoId: comAcesso ? tipoId : null,
-      // A tela não edita o custo, mas a API zera o que não vier: reenvia o atual (Financeiro, T21).
-      custoMensalCentavos: emEdicao?.custoMensalCentavos ?? 0,
     });
   }
 

@@ -13,11 +13,7 @@ import {
   tap,
   timer,
 } from 'rxjs';
-import {
-  CHAVE_SEM_ACESSO,
-  type TipoDeAcesso,
-  TiposDeAcessoApi,
-} from '../../../core/tipos-de-acesso/tipos-de-acesso.api';
+import { CHAVE_SEM_ACESSO, type TipoDeAcesso } from '../../../core/tipos-de-acesso/tipo-de-acesso';
 import type {
   DadosDoFuncionario,
   FiltroDaEquipe,
@@ -46,7 +42,6 @@ interface Consulta {
 @Injectable()
 export class EquipeStore {
   private readonly api = inject(CLIENTE_DA_API);
-  private readonly tiposApi = inject(TiposDeAcessoApi);
 
   readonly estado = signal<EstadoDaEquipe>('carregando');
   readonly pagina = signal<PaginaDaEquipe | null>(null);
@@ -117,12 +112,9 @@ export class EquipeStore {
   salvar(dados: DadosDoFuncionario, id: string | null): Observable<Funcionario> {
     this.salvando.set(true);
     this.erroAoSalvar.set(null);
-    const corpo = dados as never;
-    const requisicao = (
-      id
-        ? this.api.put('/api/funcionarios/{id}', corpo, { caminho: { id } })
-        : this.api.post('/api/funcionarios', corpo)
-    ) as Observable<Funcionario>;
+    const requisicao = id
+      ? this.api.put('/api/funcionarios/{id}', dados, { caminho: { id } })
+      : this.api.post('/api/funcionarios', dados);
     return requisicao.pipe(
       tap({
         next: () => this.pedirLista(),
@@ -143,14 +135,14 @@ export class EquipeStore {
 
   inativar(funcionario: Funcionario): Observable<Funcionario> {
     this.processando.set(true);
-    return (
-      this.api.post('/api/funcionarios/{id}/inativar', undefined as never, {
+    return this.api
+      .post('/api/funcionarios/{id}/inativar', undefined as never, {
         caminho: { id: funcionario.id },
-      }) as Observable<Funcionario>
-    ).pipe(
-      tap(() => this.pedirLista()),
-      finalize(() => this.processando.set(false)),
-    );
+      })
+      .pipe(
+        tap(() => this.pedirLista()),
+        finalize(() => this.processando.set(false)),
+      );
   }
 
   limparErro(): void {
@@ -174,7 +166,7 @@ export class EquipeStore {
   }
 
   private carregarTipos(): void {
-    this.tiposApi.listar().subscribe({
+    this.api.get('/api/tipos-de-acesso').subscribe({
       next: (tipos) => this.tipos.set(tipos),
       // Sem a lista de tipos, o formulário só cadastra "Sem acesso"; a lista da equipe segue.
       error: () => this.tipos.set([]),
@@ -189,7 +181,7 @@ export class EquipeStore {
     };
     return this.api.get('/api/funcionarios', { consulta }).pipe(
       tap((resposta) => {
-        this.pagina.set(resposta as unknown as PaginaDaEquipe);
+        this.pagina.set(resposta);
         this.estado.set('pronto');
       }),
       catchError((falha: unknown) => {

@@ -304,6 +304,7 @@ export class LogPage {
   );
 
   constructor() {
+    this.store.carregarUsuarios();
     this.store.carregar();
   }
 

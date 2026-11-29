@@ -117,6 +117,15 @@ export default {
   respostas: [
     ...respostasDaSessao,
     {
+      caminho: '/usuarios',
+      corpo: [
+        { id: ADMIN, nome: 'Administrador', ativo: true },
+        { id: CARLA, nome: 'Carla Menezes', ativo: true },
+        { id: DIEGO, nome: 'Diego Martins', ativo: true },
+        { id: JOAO, nome: 'João Batista', ativo: true },
+      ] satisfies Schemas['UsuarioDoPainelDto'][],
+    },
+    {
       caminho: /^\/auditoria\/atividades\?/,
       corpo: { itens, proximoCursor: null } satisfies Schemas['PaginaDoLogDto'],
     },

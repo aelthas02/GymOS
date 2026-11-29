@@ -8,8 +8,7 @@ import {
   CHAVE_ADMINISTRADOR,
   CHAVE_SEM_ACESSO,
   type TipoDeAcesso,
-  TiposDeAcessoApi,
-} from '../../../core/tipos-de-acesso/tipos-de-acesso.api';
+} from '../../../core/tipos-de-acesso/tipo-de-acesso';
 import { aplicarMudanca, linhasDaMatriz, mesmasPermissoes } from '../utils/matriz';
 
 export type EstadoDosTipos = 'carregando' | 'pronto' | 'erro' | 'sem-permissao';
@@ -23,7 +22,6 @@ export interface GrupoDeAcesso {
 /** Estado da tela Permissões: tipos de acesso, rascunho da matriz do tipo escolhido e gravação. */
 @Injectable()
 export class TiposDeAcessoStore {
-  private readonly tiposApi = inject(TiposDeAcessoApi);
   private readonly api = inject(CLIENTE_DA_API);
   private readonly permissoes = inject(PERMISSION_CHECKER);
 
@@ -62,7 +60,7 @@ export class TiposDeAcessoStore {
 
   carregar(): void {
     this.estado.set('carregando');
-    this.tiposApi.listar().subscribe({
+    this.api.get('/api/tipos-de-acesso').subscribe({
       next: (tipos) => {
         this.tipos.set(tipos);
         const atual = this.selecionadoId();
@@ -98,7 +96,8 @@ export class TiposDeAcessoStore {
       return null;
     }
     this.salvando.set(true);
-    return this.tiposApi.salvarPermissoes(tipo.id, this.rascunho()).pipe(
+    const corpo = { permissoes: [...this.rascunho()] };
+    return this.api.put('/api/tipos-de-acesso/{id}', corpo, { caminho: { id: tipo.id } }).pipe(
       tap((salvo) => {
         this.tipos.update((tipos) => tipos.map((item) => (item.id === salvo.id ? salvo : item)));
         // Se o usuário já passou para outro tipo, o rascunho dele fica como está.
@@ -112,7 +111,7 @@ export class TiposDeAcessoStore {
 
   criar(nome: string): Observable<TipoDeAcesso> {
     this.criando.set(true);
-    return this.tiposApi.criar(nome).pipe(
+    return this.api.post('/api/tipos-de-acesso', { nome }).pipe(
       tap((novo) => {
         this.tipos.update((tipos) => [...tipos, novo]);
         this.escolher(novo.id);

@@ -19,7 +19,7 @@ import {
 import {
   CHAVE_ADMINISTRADOR,
   CHAVE_SEM_ACESSO,
-} from '../../../core/tipos-de-acesso/tipos-de-acesso.api';
+} from '../../../core/tipos-de-acesso/tipo-de-acesso';
 import { mensagemDaApi } from '../../../core/mensagem-da-api';
 import { AbasDePermissoes } from '../components/abas-de-permissoes';
 import { TiposDeAcessoStore } from '../data-access/tipos-de-acesso.store';
@@ -261,7 +261,7 @@ import { TUTORIAL_PERMISSOES } from '../utils/tutorial';
                 <div class="tipo__quantos">{{ quantos(tipo.funcionarios) }}</div>
               </button>
             }
-            <div *appPermission="'permissoes:criar'" class="aside__novo">
+            <div *appPermission="'permissoes:editar'" class="aside__novo">
               <ui-button variant="outline" [block]="true" (click)="abrirNovoTipo()">
                 Novo tipo de acesso
               </ui-button>

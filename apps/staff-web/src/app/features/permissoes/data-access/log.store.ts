@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { CLIENTE_DA_API, URL_BASE_DA_API } from '@gymos/api-contracts';
 import type { Observable } from 'rxjs';
-import type { Atividade, FiltrosDoLog, PeriodoDoLog } from '../models/log';
+import type { Atividade, FiltrosDoLog, PeriodoDoLog, UsuarioDoPainel } from '../models/log';
 
 export type EstadoDoLog = 'carregando' | 'pronto' | 'erro' | 'sem-permissao';
 
@@ -34,10 +34,18 @@ export class LogStore {
   /** Muda a cada consulta nova; a resposta de uma consulta anterior é ignorada. */
   private geracao = 0;
 
-  /** Usuários que já apareceram no log: a API ainda não lista os usuários do painel (T26b, desvios). */
-  readonly usuarios = signal<readonly { readonly id: string; readonly nome: string }[]>([]);
+  /** Usuários do painel, para o filtro "Usuário". */
+  readonly usuarios = signal<readonly UsuarioDoPainel[]>([]);
 
   readonly vazio = computed(() => this.estado() === 'pronto' && this.atividades().length === 0);
+
+  /** Sem a lista, o filtro "Usuário" fica só com "Todos"; o log segue. */
+  carregarUsuarios(): void {
+    this.api.get('/api/usuarios').subscribe({
+      next: (usuarios) => this.usuarios.set(usuarios),
+      error: () => this.usuarios.set([]),
+    });
+  }
 
   editar(parcial: Partial<FiltrosDoLog>): void {
     this.filtros.update((atuais) => ({ ...atuais, ...parcial }));
@@ -61,7 +69,6 @@ export class LogStore {
         }
         this.atividades.set(pagina.itens);
         this.proximoCursor.set(pagina.proximoCursor);
-        this.lembrarOpcoes(pagina.itens);
         this.estado.set('pronto');
       },
       error: (falha: unknown) => {
@@ -88,7 +95,6 @@ export class LogStore {
         }
         this.atividades.update((atuais) => [...atuais, ...pagina.itens]);
         this.proximoCursor.set(pagina.proximoCursor);
-        this.lembrarOpcoes(pagina.itens);
         this.carregandoMais.set(false);
       },
       error: () => this.carregandoMais.set(false),
@@ -115,19 +121,5 @@ export class LogStore {
 
   private consulta(cursor: string | null) {
     return { ...this.filtrosAplicados(), limite: 50, ...(cursor ? { cursor } : {}) };
-  }
-
-  private lembrarOpcoes(itens: readonly Atividade[]): void {
-    this.usuarios.update((atuais) => {
-      const novos = itens
-        .filter((item) => item.quemId && !atuais.some((u) => u.id === item.quemId))
-        .map((item) => ({ id: item.quemId as string, nome: item.quem }));
-      return novos.length === 0
-        ? atuais
-        : [
-            ...atuais,
-            ...novos.filter((n, i, todos) => todos.findIndex((t) => t.id === n.id) === i),
-          ];
-    });
   }
 }

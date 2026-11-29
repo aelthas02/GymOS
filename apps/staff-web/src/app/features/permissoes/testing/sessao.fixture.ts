@@ -45,7 +45,6 @@ const perfil: Schemas['PerfilDto'] = {
     'equipe:criar',
     'equipe:editar',
     'equipe:excluir',
-    'permissoes:criar',
     'permissoes:editar',
   ],
 };

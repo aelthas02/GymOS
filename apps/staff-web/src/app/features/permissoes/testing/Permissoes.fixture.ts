@@ -1,5 +1,5 @@
 import type { FixtureDeTela } from '../../../../../../e2e/src/fixture-de-tela';
-import type { TipoDeAcesso } from '../../../core/tipos-de-acesso/tipos-de-acesso.api';
+import type { TipoDeAcesso } from '../../../core/tipos-de-acesso/tipo-de-acesso';
 import { respostasDaSessao } from './sessao.fixture';
 
 const MODULOS = [

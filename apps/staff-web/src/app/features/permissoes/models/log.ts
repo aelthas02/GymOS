@@ -1,7 +1,7 @@
 import type { Schemas } from '@gymos/api-contracts';
 
 export type Atividade = Schemas['AtividadeDto'];
-export type PaginaDoLog = Schemas['PaginaDoLogDto'];
+export type UsuarioDoPainel = Schemas['UsuarioDoPainelDto'];
 
 /** Valores do filtro "Tipo" aceitos pela API. */
 export type TipoDeAtividade = 'todos' | 'destaque' | 'sensiveis';
