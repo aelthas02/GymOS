@@ -790,6 +790,16 @@ e só então comanda a catraca; com ou sem internet o caminho é o mesmo. O hard
 `Catraca` (ADR-010). Como rodar e os limites conhecidos estão no
 [README do agente](apps/turnstile-agent/README.md).
 
+**Instalação e atualização** (T24b). O agente é um executável único (SEA do Node) com a chave pública
+Ed25519 embutida, registrado como serviço pelo WinSW numa conta virtual. A atualização separa os
+privilégios: o serviço só baixa; uma tarefa SYSTEM verifica a assinatura, a versão (nunca rebaixa) e o
+SHA-256, troca o executável e volta ao anterior se a versão nova não subir em 60 s. O CI assina
+(`tools/agente/empacotar.mjs`) e põe os arquivos na imagem da API, que os serve de
+`AGENTE_PACOTES_DIR`: o instalador em `GET /public/tenant/agente-catraca/instalador` (público, no domínio
+da academia) e a atualização em `GET /agente/atualizacao[/pacote]` (credencial do agente). A API não tem
+chave: um pacote trocado no servidor é recusado pelo agente.
+[Runbook](docs/runbooks/agente-catraca.md).
+
 ## Regras comuns de tela e de fatia vertical
 
 O detalhe está no ticket "Regras comuns a toda tela e fatia vertical"; o essencial:
