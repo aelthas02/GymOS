@@ -174,10 +174,46 @@ describe('bancos', () => {
     ]);
   });
 
-  it('apagarBanco usa DROP ... WITH (FORCE)', async () => {
-    await apagarBanco(URL_ADMIN, 'velho');
+  const drops = (): string[] =>
+    fake.consultas.map((c) => c.sql).filter((sql) => sql.startsWith('DROP'));
 
-    expect(fake.consultas[0]?.sql).toBe('DROP DATABASE IF EXISTS "velho" WITH (FORCE)');
+  it('apagarBanco encerra as conexões de cada papel antes do DROP ... WITH (FORCE)', async () => {
+    await apagarBanco(URL_ADMIN, 'velho', ['postgresql://app:a@localhost:5432/gymos']);
+
+    expect(fake.consultas.map((c) => c.sql)).toEqual([
+      expect.stringContaining('usename = current_user'),
+      expect.stringContaining('usename = current_user'),
+      'DROP DATABASE IF EXISTS "velho" WITH (FORCE)',
+    ]);
+    expect(fake.consultas[0]?.valores).toEqual(['velho']);
+    expect(fake.encerrados).toBe(3);
+  });
+
+  it('apagarBanco repete o DROP até conseguir', async () => {
+    vi.useFakeTimers();
+    fake.respostas.push({ rows: [] }, erroPg('42501'));
+
+    const apagando = apagarBanco(URL_ADMIN, 'velho');
+    await vi.runAllTimersAsync();
+    await apagando;
+
+    expect(drops()).toHaveLength(2);
+  });
+
+  it('apagarBanco avisa em vez de falhar quando o DROP não passa', async () => {
+    vi.useFakeTimers();
+    const aviso = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    for (let i = 0; i < 5; i++) {
+      fake.respostas.push({ rows: [] }, erroPg('42501'));
+    }
+
+    const apagando = apagarBanco(URL_ADMIN, 'velho');
+    await vi.runAllTimersAsync();
+
+    await expect(apagando).resolves.toBeUndefined();
+    expect(drops()).toHaveLength(5);
+    expect(aviso).toHaveBeenCalledWith('Não apaguei o banco velho: 42501');
+    aviso.mockRestore();
   });
 
   it('apagarBancosComPrefixo apaga cada banco encontrado', async () => {
@@ -185,7 +221,7 @@ describe('bancos', () => {
 
     await apagarBancosComPrefixo(URL_ADMIN, 'gymos_test_');
 
-    expect(fake.consultas.slice(1).map((c) => c.sql)).toEqual([
+    expect(drops()).toEqual([
       'DROP DATABASE IF EXISTS "gymos_test_a" WITH (FORCE)',
       'DROP DATABASE IF EXISTS "gymos_test_b" WITH (FORCE)',
     ]);
