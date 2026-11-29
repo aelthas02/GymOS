@@ -100,6 +100,8 @@ export class BarChart extends GraficoDeSerie {
   readonly destaque = input<number>();
   /** Barras ocupando a coluna toda, em vez das barras finas. */
   readonly colunasCheias = input<ColunasCheias | null>(null);
+  /** De quantas em quantas barras vai um rótulo; sem ele, o que cabe (1 mostra todos). */
+  readonly passoDosRotulos = input<number>();
 
   /** Colunas cheias: o rótulo encosta no fim do desenho e a barra termina 4 unidades acima dele. */
   private readonly rodape = computed(() => (this.colunasCheias() ? 17 : RODAPE));
@@ -113,7 +115,7 @@ export class BarChart extends GraficoDeSerie {
     const cheias = this.colunasCheias();
     const hs = alturas(valores, base - (cheias ? 5 : RODAPE));
     const pico = this.destaque() ?? indiceDestaque(valores);
-    const passo = passoDeRotulos(dados.length);
+    const passo = this.passoDosRotulos() ?? passoDeRotulos(dados.length);
     const faixa = this.largura() / dados.length;
     // Nas colunas cheias não há folga nas pontas: a primeira e a última barra encostam na borda.
     const vao = cheias?.espaco ?? 0;
