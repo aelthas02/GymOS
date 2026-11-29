@@ -11844,7 +11844,7 @@
             "description": "Funcionário não encontrado."
           },
           "409": {
-            "description": "Tem vínculos; inative em vez de excluir."
+            "description": "Tem vínculos (inative em vez de excluir) ou é o único Administrador ativo."
           }
         },
         "security": [
@@ -11946,7 +11946,7 @@
             "description": "Funcionário não encontrado."
           },
           "409": {
-            "description": "E-mail já usado por outro funcionário ou acesso."
+            "description": "E-mail já usado, ou a mudança deixaria a academia sem Administrador ativo."
           }
         },
         "security": [
@@ -11992,6 +11992,9 @@
           },
           "404": {
             "description": "Funcionário não encontrado."
+          },
+          "409": {
+            "description": "É o único Administrador ativo da academia."
           }
         },
         "security": [

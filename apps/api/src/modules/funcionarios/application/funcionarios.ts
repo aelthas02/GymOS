@@ -8,7 +8,7 @@ import {
   RepositorioDeUsuarios,
   type Usuario,
 } from '../../autenticacao/application/portas';
-import type { TipoDeAcesso } from '../../autenticacao/domain/tipos-de-acesso';
+import { ehAdministrador, type TipoDeAcesso } from '../../autenticacao/domain/tipos-de-acesso';
 import type { ChaveDaAcao } from '../../platform/domain/atividade';
 import { Relogio } from '../../platform/domain/relogio';
 import type { Tenant } from '../../platform/domain/tenant';
@@ -84,6 +84,9 @@ const pendente = (usuario: Usuario): boolean => usuario.senhaHash === null && us
  * painel que vem junto. Com tipo de acesso, o cadastro cria o `Usuario` (sem senha) e convida por
  * e-mail (T12); sem acesso, é só cadastro. Voltar para "Sem acesso" ou inativar desativa o usuário e
  * derruba as sessões. Tudo roda na transação da requisição, junto com a auditoria.
+ *
+ * O acesso de um Administrador (tipo, atividade e exclusão) só é mexido por outro Administrador, e a
+ * academia nunca fica sem um que consiga entrar.
  */
 @Injectable()
 export class Funcionarios {
@@ -184,7 +187,9 @@ export class Funcionarios {
       }
     }
     if (dados.tipoDeAcessoId !== atual.tipoDeAcessoId) {
+      await this.protegerAdministrador(executor, atual);
       await this.exigirAtribuicao(executor, dados.tipoDeAcessoId);
+      await this.manterUmAdministrador(atual.usuarioId);
     }
     const usuarioId = await this.aplicarAcesso(
       tenant,
@@ -209,6 +214,8 @@ export class Funcionarios {
   /** Só sem vínculos (aluno que ele acompanha, aula, atendimento); com vínculo, inative. */
   async excluir(executor: Executor, id: string): Promise<void> {
     const atual = await this.buscar(id);
+    await this.protegerAdministrador(executor, atual);
+    await this.manterUmAdministrador(atual.usuarioId);
     const vinculos = await this.vinculos.descrever(id);
     if (vinculos.length > 0) {
       throw new ConflitoError(
@@ -280,6 +287,35 @@ export class Funcionarios {
     }
   }
 
+  /**
+   * Vale o tipo do cadastro ou o do usuário ligado a ele: quem voltou para "Sem acesso" continua com
+   * o login de Administrador guardado.
+   */
+  private async protegerAdministrador(executor: Executor, alvo: Funcionario): Promise<void> {
+    const tipo = alvo.tipoDeAcessoId === null ? null : await this.tipos.porId(alvo.tipoDeAcessoId);
+    const usuario = alvo.usuarioId === null ? null : await this.usuarios.porId(alvo.usuarioId);
+    const deAdministrador = [tipo, usuario?.tipoDeAcesso].some((t) => t && ehAdministrador(t));
+    if (deAdministrador) {
+      await this.concessao.exigirAdministrador(executor.usuarioId);
+    }
+  }
+
+  /** Chamado antes de a pessoa perder o acesso: recusa se ela for o último Administrador. */
+  private async manterUmAdministrador(usuarioId: string | null): Promise<void> {
+    const usuario = usuarioId === null ? null : await this.usuarios.porId(usuarioId);
+    const emAtividade =
+      usuario?.ativo && usuario.senhaHash !== null && ehAdministrador(usuario.tipoDeAcesso);
+    if (
+      emAtividade &&
+      (await this.usuarios.contarOutrosAdministradoresEmAtividade(usuario.id)) === 0
+    ) {
+      throw new ConflitoError(
+        'Este é o único Administrador ativo da academia. Antes, outra pessoa precisa ter o ' +
+          'acesso de Administrador e já ter criado a senha.',
+      );
+    }
+  }
+
   private async gravarNovo(
     tenant: Tenant,
     executor: Executor,
@@ -305,9 +341,12 @@ export class Funcionarios {
     if (atual.ativo === ativo) {
       return atual;
     }
-    // Reativar religa o login: é dar o acesso de novo.
+    await this.protegerAdministrador(executor, atual);
     if (ativo) {
+      // Reativar religa o login: é dar o acesso de novo.
       await this.exigirAtribuicao(executor, atual.tipoDeAcessoId);
+    } else {
+      await this.manterUmAdministrador(atual.usuarioId);
     }
     const usuarioId = await this.aplicarAcesso(
       tenant,
