@@ -25,6 +25,7 @@ const codigo: Schemas['CodigoDePareamentoDto'] = {
 /** `Passo4.html`: catraca informada, código gerado e nenhum agente pareado. */
 const fixture: FixtureDeTela = {
   respostas: [
+    { caminho: '/public/tenant/agente-catraca', corpo: { disponivel: true, versao: '0.2.0' } },
     {
       caminho: '/primeiros-passos',
       corpo: progressoNoPasso(4, { dispositivoId: catraca.id }),

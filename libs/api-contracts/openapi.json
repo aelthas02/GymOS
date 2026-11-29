@@ -646,6 +646,23 @@
         ],
         "type": "object"
       },
+      "AtualizacaoDoAgenteDto": {
+        "properties": {
+          "atualizacao": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PacoteAssinadoDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "atualizacao"
+        ],
+        "type": "object"
+      },
       "AulaDaListaDto": {
         "properties": {
           "cor": {
@@ -5696,6 +5713,24 @@
         ],
         "type": "object"
       },
+      "InstaladorDoAgenteDto": {
+        "properties": {
+          "disponivel": {
+            "description": "Há um instalador publicado para baixar.",
+            "type": "boolean"
+          },
+          "versao": {
+            "example": "0.2.0",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "disponivel",
+          "versao"
+        ],
+        "type": "object"
+      },
       "ItemCotadoDto": {
         "properties": {
           "nome": {
@@ -7508,6 +7543,23 @@
           "modalidades",
           "formas",
           "categorias"
+        ],
+        "type": "object"
+      },
+      "PacoteAssinadoDto": {
+        "properties": {
+          "assinatura": {
+            "description": "Assinatura Ed25519 do manifesto, em base64.",
+            "type": "string"
+          },
+          "manifesto": {
+            "description": "JSON do manifesto, exatamente como foi assinado.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "manifesto",
+          "assinatura"
         ],
         "type": "object"
       },
@@ -11695,6 +11747,52 @@
           }
         },
         "summary": "Cache de autorização com versão: alunos com contrato, atraso e plano mais as regras. Sem `desde` é a carga completa; com `desde`, só o que mudou. Repita com a `versao` devolvida enquanto `maisPaginas`.",
+        "tags": [
+          "agente"
+        ]
+      }
+    },
+    "/api/agente/atualizacao": {
+      "get": {
+        "operationId": "consultarAtualizacaoDoAgente",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtualizacaoDoAgenteDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Credencial ausente, inválida ou revogada."
+          }
+        },
+        "summary": "Manifesto assinado da última versão publicada. O agente confere a assinatura com a chave embutida; a API só repassa o que o CI assinou.",
+        "tags": [
+          "agente"
+        ]
+      }
+    },
+    "/api/agente/atualizacao/pacote": {
+      "get": {
+        "operationId": "baixarAtualizacaoDoAgente",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Executável do agente."
+          },
+          "401": {
+            "description": "Credencial ausente, inválida ou revogada."
+          },
+          "404": {
+            "description": "Nenhuma atualização publicada."
+          }
+        },
+        "summary": "O executável descrito no manifesto de `GET /agente/atualizacao`.",
         "tags": [
           "agente"
         ]
@@ -19753,6 +19851,46 @@
           }
         },
         "summary": "Identidade da academia do subdomínio, antes do login (Entrar, manifesto do PWA).",
+        "tags": [
+          "tenant"
+        ]
+      }
+    },
+    "/api/public/tenant/agente-catraca": {
+      "get": {
+        "operationId": "consultarInstaladorDoAgente",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstaladorDoAgenteDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Se há instalador do agente da catraca publicado, e de que versão.",
+        "tags": [
+          "tenant"
+        ]
+      }
+    },
+    "/api/public/tenant/agente-catraca/instalador": {
+      "get": {
+        "operationId": "baixarInstaladorDoAgente",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Instalador (.exe)."
+          },
+          "404": {
+            "description": "Nenhum instalador publicado."
+          }
+        },
+        "summary": "Instalador do agente da catraca para Windows.",
         "tags": [
           "tenant"
         ]

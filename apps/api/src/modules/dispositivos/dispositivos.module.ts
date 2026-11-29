@@ -8,6 +8,7 @@ import { CadastrosBiometricos } from './application/biometria';
 import { CacheDeAutorizacao } from './application/cache-de-acesso';
 import { ComandosDoAgente } from './application/comandos';
 import { Dispositivos } from './application/dispositivos';
+import { PacotesDoAgente } from './application/pacotes-do-agente';
 import { Pareamento } from './application/pareamento';
 import {
   RepositorioDeAgentes,
@@ -19,6 +20,7 @@ import {
   RepositorioDoCacheDeAcesso,
 } from './application/portas';
 import { DadosDoTitularDosDispositivos, RotinaDasQuedas } from './infra/adapters';
+import { PacotesDoAgenteEmDisco } from './infra/pacotes-em-disco';
 import {
   RepositorioDeAgentesPrisma,
   RepositorioDeCadastrosBiometricosPrisma,
@@ -30,6 +32,7 @@ import {
 } from './infra/repositorios.prisma';
 import { AgenteController, PareamentoDoAgenteController } from './interface/http/agente.controller';
 import { AgenteGuard } from './interface/http/agente.guard';
+import { InstaladorDoAgenteController } from './interface/http/instalador.controller';
 import {
   AgentesDaCatracaController,
   AoVivoController,
@@ -67,6 +70,7 @@ const EVENTOS_DO_ALUNO = [
     AoVivoController,
     PareamentoDoAgenteController,
     AgenteController,
+    InstaladorDoAgenteController,
   ],
   providers: [
     { provide: RepositorioDeAgentes, useClass: RepositorioDeAgentesPrisma },
@@ -79,6 +83,7 @@ const EVENTOS_DO_ALUNO = [
       useClass: RepositorioDeCadastrosBiometricosPrisma,
     },
     { provide: RepositorioDoCacheDeAcesso, useClass: RepositorioDoCacheDeAcessoPrisma },
+    { provide: PacotesDoAgente, useClass: PacotesDoAgenteEmDisco },
     Pareamento,
     Dispositivos,
     ComandosDoAgente,

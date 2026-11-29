@@ -1,5 +1,6 @@
 import { validarConfiguracaoDeAcesso } from '@gymos/shared-acesso';
 import { z } from 'zod';
+import type { ServidorDeAtualizacoes } from '../application/atualizacao';
 import {
   ErroDaApi,
   type Identidade,
@@ -9,6 +10,7 @@ import {
   type TrocaDeCodigo,
   textoDoErro,
 } from '../application/portas';
+import type { PacoteAssinado } from '../domain/atualizacao';
 import type { RespostaDoEnvio } from '../domain/fila';
 import type {
   ChavesDaAcademia,
@@ -21,6 +23,8 @@ import type {
 // responde 200 com outra coisa não pode apagar o cache nem a fila.
 
 const TEMPO_LIMITE_MS = 10_000;
+/** O executável tem perto de 100 MB, e a internet da academia pode ser lenta. */
+const TEMPO_LIMITE_DO_PACOTE_MS = 30 * 60_000;
 
 const contagem = z.number().int().nonnegative();
 
@@ -90,6 +94,10 @@ const DISPOSITIVOS = z.object({
 
 const ENVIO = z.object({ gravados: contagem, repetidos: contagem });
 
+const ATUALIZACAO = z.object({
+  atualizacao: z.object({ manifesto: z.string(), assinatura: z.string() }).nullable(),
+});
+
 export interface DestinoDaApi {
   apiUrl: string;
   /** Cabeçalho `x-tenant` (só desenvolvimento). */
@@ -100,6 +108,7 @@ interface Pedido {
   metodo: 'GET' | 'POST';
   caminho: string;
   corpo?: unknown;
+  tempoLimiteMs?: number;
 }
 
 async function pedir(
@@ -125,7 +134,7 @@ async function pedir(
       body: pedido.corpo === undefined ? undefined : JSON.stringify(pedido.corpo),
       // Um redirecionamento é portal de login ou endereço errado: a credencial não o segue.
       redirect: 'error',
-      signal: AbortSignal.timeout(TEMPO_LIMITE_MS),
+      signal: AbortSignal.timeout(pedido.tempoLimiteMs ?? TEMPO_LIMITE_MS),
     });
   } catch (erro) {
     const causa = erro instanceof Error && erro.cause ? ` (${textoDoErro(erro.cause)})` : '';
@@ -168,7 +177,7 @@ export class TrocaDeCodigoHttp implements TrocaDeCodigo {
 }
 
 /** A credencial só vai ao endereço em que foi emitida. */
-export class ServidorHttp implements ServidorDoAgente {
+export class ServidorHttp implements ServidorDoAgente, ServidorDeAtualizacoes {
   constructor(private readonly identidade: Identidade) {}
 
   async batimento(entrada: {
@@ -219,6 +228,33 @@ export class ServidorHttp implements ServidorDoAgente {
       },
       this.identidade.credencial,
     );
+  }
+
+  async atualizacaoDisponivel(): Promise<PacoteAssinado | null> {
+    return (await this.ler({ metodo: 'GET', caminho: 'atualizacao' }, ATUALIZACAO)).atualizacao;
+  }
+
+  async baixarPacote(tamanho: number): Promise<Uint8Array> {
+    const resposta = await pedir(
+      this.identidade,
+      { metodo: 'GET', caminho: 'atualizacao/pacote', tempoLimiteMs: TEMPO_LIMITE_DO_PACOTE_MS },
+      this.identidade.credencial,
+    );
+    // Não acumula mais do que o manifesto assinado anuncia.
+    const partes: Uint8Array[] = [];
+    let recebido = 0;
+    try {
+      for await (const parte of resposta.body ?? []) {
+        recebido += parte.byteLength;
+        if (recebido > tamanho) {
+          throw new Error('o pacote é maior que o anunciado');
+        }
+        partes.push(parte);
+      }
+    } catch (erro) {
+      throw new ErroDaApi(null, `O download da atualização falhou: ${textoDoErro(erro)}`);
+    }
+    return Buffer.concat(partes);
   }
 
   private async ler<T>(pedido: Pedido, formato: z.ZodType<T>): Promise<T> {

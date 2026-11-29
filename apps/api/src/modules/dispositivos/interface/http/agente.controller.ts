@@ -2,11 +2,13 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   HttpCode,
   Param,
   ParseUUIDPipe,
   Post,
   Query,
+  StreamableFile,
   UseFilters,
   UseGuards,
 } from '@nestjs/common';
@@ -27,6 +29,9 @@ import {
 } from '../../../acesso/interface/http/dto';
 import { ErrosDoAcessoFilter } from '../../../acesso/interface/http/erros.filter';
 import { Publica } from '../../../platform/interface/http/acesso-publico';
+import { SemTransacao } from '../../../platform/interface/http/sem-transacao';
+import { PacotesDoAgente } from '../../application/pacotes-do-agente';
+import { comoArquivo } from './arquivo-do-agente';
 import {
   CacheDeAutorizacao,
   LIMITE_PADRAO_DA_SINCRONIZACAO,
@@ -37,6 +42,7 @@ import { Pareamento } from '../../application/pareamento';
 import type { AgenteDaCatraca } from '../../application/portas';
 import { AgenteAtual, AgenteGuard } from './agente.guard';
 import {
+  AtualizacaoDoAgenteDto,
   BatimentoDto,
   CredencialDoAgenteDto,
   ConsultaDoCacheDto,
@@ -89,6 +95,7 @@ export class AgenteController {
     private readonly acessos: Acessos,
     private readonly qr: QrDeCheckin,
     private readonly comandos: ComandosDoAgente,
+    private readonly pacotes: PacotesDoAgente,
   ) {}
 
   @Post('batimento')
@@ -180,6 +187,30 @@ export class AgenteController {
     @Body() corpo: RespostaDeComandoDto,
   ): Promise<void> {
     await this.comandos.responder(agente, id, corpo);
+  }
+
+  @Get('atualizacao')
+  @ApiOperation({
+    operationId: 'consultarAtualizacaoDoAgente',
+    summary:
+      'Manifesto assinado da última versão publicada. O agente confere a assinatura com a chave embutida; a API só repassa o que o CI assinou.',
+  })
+  @ApiOkResponse({ type: AtualizacaoDoAgenteDto })
+  async atualizacao(): Promise<AtualizacaoDoAgenteDto> {
+    return { atualizacao: await this.pacotes.atualizacao() };
+  }
+
+  @Get('atualizacao/pacote')
+  @SemTransacao()
+  @Header('x-content-type-options', 'nosniff')
+  @ApiOperation({
+    operationId: 'baixarAtualizacaoDoAgente',
+    summary: 'O executável descrito no manifesto de `GET /agente/atualizacao`.',
+  })
+  @ApiOkResponse({ description: 'Executável do agente.' })
+  @ApiNotFoundResponse({ description: 'Nenhuma atualização publicada.' })
+  async baixarAtualizacao(): Promise<StreamableFile> {
+    return comoArquivo(await this.pacotes.executavel(), 'gymos-agente.exe');
   }
 
   @Post('credencial/rotacionar')

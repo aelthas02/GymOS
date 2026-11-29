@@ -20,6 +20,7 @@ import {
   textoDaCatraca,
 } from '../utils/apresentacao';
 import { mensagemDoCampo } from '../utils/formulario';
+import { BaixarAgente } from './baixar-agente';
 import { CartaoDoBloco } from './cartao-do-bloco';
 import { ESTILOS_DOS_CAMPOS } from './estilos';
 
@@ -48,7 +49,7 @@ function textoDoTeste(teste: Teste): string {
   selector: 'app-bloco-catraca',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [CatracaStore],
-  imports: [ReactiveFormsModule, Button, CartaoDoBloco, Field, FieldControl, Select],
+  imports: [ReactiveFormsModule, BaixarAgente, Button, CartaoDoBloco, Field, FieldControl, Select],
   styles: [
     ESTILOS_DOS_CAMPOS,
     `
@@ -57,6 +58,9 @@ function textoDoTeste(teste: Teste): string {
       }
       ui-select {
         min-width: 0;
+      }
+      .acoes:not(:has(a, ui-button)) {
+        display: none;
       }
       .catraca__situacao {
         display: flex;
@@ -137,6 +141,9 @@ function textoDoTeste(teste: Teste): string {
         }
       } @else {
         <p class="texto">Nenhuma catraca cadastrada ainda.</p>
+      }
+      @if (podeEditar) {
+        <div class="acoes"><app-baixar-agente /></div>
       }
     </app-cartao-do-bloco>
   `,

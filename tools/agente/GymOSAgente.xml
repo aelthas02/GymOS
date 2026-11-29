@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Configuração do WinSW, que registra o agente como serviço do Windows (T24b). A conta do serviço é
+     definida por `gymos-agente.exe instalar`. -->
+<service>
+  <id>GymOSAgente</id>
+  <name>GymOS - Agente da catraca</name>
+  <description>Controla a catraca da academia e sincroniza os acessos com o GymOS.</description>
+  <executable>%BASE%\gymos-agente.exe</executable>
+  <arguments>servico</arguments>
+  <startmode>Automatic</startmode>
+  <!-- Reinicia em falha; a última ação vale para as quedas seguintes. -->
+  <onfailure action="restart" delay="10 sec" />
+  <onfailure action="restart" delay="30 sec" />
+  <onfailure action="restart" delay="60 sec" />
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>30 sec</stoptimeout>
+  <logpath>%ProgramData%\GymOS\agente\log\servico</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>5120</sizeThreshold>
+    <keepFiles>3</keepFiles>
+  </log>
+</service>

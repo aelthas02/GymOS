@@ -26,6 +26,7 @@ import {
   timer,
 } from 'rxjs';
 import { mensagemDaApi } from '../../../core/mensagem-da-api';
+import { BaixarAgente } from '../../configuracoes/components/baixar-agente';
 import { ESTILOS_DOS_CAMPOS } from '../../configuracoes/components/estilos';
 import { Recurso } from '../../configuracoes/data-access/recurso';
 import {
@@ -39,12 +40,7 @@ import { MolduraDoPasso } from '../components/moldura-do-passo';
 import { AssistenteStore } from '../data-access/assistente.store';
 import { type CodigoDePareamento, CodigoEmUso } from '../data-access/codigo-de-pareamento';
 import type { Progresso } from '../models/progresso';
-import {
-  agenteDaAcademia,
-  catracaDoAssistente,
-  INSTALADOR_DO_AGENTE,
-  textoDoResultado,
-} from '../utils/catraca';
+import { agenteDaAcademia, catracaDoAssistente, textoDoResultado } from '../utils/catraca';
 
 const PASSO = 4;
 const RECONHECIMENTO_PADRAO = 'facial,biometria';
@@ -69,7 +65,7 @@ interface Dados {
   selector: 'app-passo-catraca-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [AssistenteStore],
-  imports: [MolduraDoPasso, Field, FieldControl, Select, Badge, Button],
+  imports: [MolduraDoPasso, Field, FieldControl, Select, Badge, Button, BaixarAgente],
   styles: [
     ESTILOS_DOS_CAMPOS,
     `
@@ -227,9 +223,7 @@ interface Dados {
             </li>
           </ol>
           <div class="acoes">
-            @if (instalador) {
-              <a class="agente__baixar" [href]="instalador">Baixar agente</a>
-            }
+            <app-baixar-agente />
             <ui-button variant="outline" [loading]="testando()" (click)="testar()">
               Testar conexão
             </ui-button>
@@ -252,7 +246,6 @@ export class PassoCatracaPage {
   protected readonly assistente = inject(AssistenteStore);
 
   protected readonly reconhecimentos = OPCOES_DE_RECONHECIMENTO;
-  protected readonly instalador = INSTALADOR_DO_AGENTE;
 
   protected readonly reconhecimento = signal(RECONHECIMENTO_PADRAO);
   protected readonly equipamento = signal('');

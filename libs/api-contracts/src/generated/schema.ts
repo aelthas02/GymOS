@@ -327,6 +327,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/agente/atualizacao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Manifesto assinado da última versão publicada. O agente confere a assinatura com a chave embutida; a API só repassa o que o CI assinou. */
+        get: operations["consultarAtualizacaoDoAgente"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/agente/atualizacao/pacote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** O executável descrito no manifesto de `GET /agente/atualizacao`. */
+        get: operations["baixarAtualizacaoDoAgente"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/agente/batimento": {
         parameters: {
             query?: never;
@@ -2892,6 +2926,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/tenant/agente-catraca": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Se há instalador do agente da catraca publicado, e de que versão. */
+        get: operations["consultarInstaladorDoAgente"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/tenant/agente-catraca/instalador": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Instalador do agente da catraca para Windows. */
+        get: operations["baixarInstaladorDoAgente"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/tenant/icone/{arquivo}": {
         parameters: {
             query?: never;
@@ -3685,6 +3753,9 @@ export interface components {
              */
             quemId: string | null;
             sensivel: boolean;
+        };
+        AtualizacaoDoAgenteDto: {
+            atualizacao: components["schemas"]["PacoteAssinadoDto"] | null;
         };
         AulaDaListaDto: {
             /** @enum {string} */
@@ -5369,6 +5440,12 @@ export interface components {
             expirationTime?: number | null;
             keys: components["schemas"]["ChavesDaInscricaoDto"];
         };
+        InstaladorDoAgenteDto: {
+            /** @description Há um instalador publicado para baixar. */
+            disponivel: boolean;
+            /** @example 0.2.0 */
+            versao: string | null;
+        };
         ItemCotadoDto: {
             nome: string;
             precoComDescontoCentavos: number;
@@ -5960,6 +6037,12 @@ export interface components {
             modalidades: string[];
             planos: components["schemas"]["UnidadeOuPlanoDto"][];
             unidades: components["schemas"]["UnidadeOuPlanoDto"][];
+        };
+        PacoteAssinadoDto: {
+            /** @description Assinatura Ed25519 do manifesto, em base64. */
+            assinatura: string;
+            /** @description JSON do manifesto, exatamente como foi assinado. */
+            manifesto: string;
         };
         PagamentoDto: {
             /** @enum {string} */
@@ -7783,6 +7866,64 @@ export interface operations {
             };
             /** @description Credencial ausente, inválida ou revogada. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    consultarAtualizacaoDoAgente: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AtualizacaoDoAgenteDto"];
+                };
+            };
+            /** @description Credencial ausente, inválida ou revogada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    baixarAtualizacaoDoAgente: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Executável do agente. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Credencial ausente, inválida ou revogada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Nenhuma atualização publicada. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -14641,6 +14782,50 @@ export interface operations {
                 };
             };
             /** @description Academia não encontrada. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    consultarInstaladorDoAgente: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstaladorDoAgenteDto"];
+                };
+            };
+        };
+    };
+    baixarInstaladorDoAgente: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Instalador (.exe). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Nenhum instalador publicado. */
             404: {
                 headers: {
                     [name: string]: unknown;

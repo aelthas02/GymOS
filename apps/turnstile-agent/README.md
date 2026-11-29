@@ -2,7 +2,7 @@
 
 App Node (ADR-016) que roda no computador da recepção. Decide cada leitura pelo cache local, com ou sem
 internet, e envia os acessos depois. Núcleo do T24a; instalador, serviço do Windows e atualização
-automática são do T24b. Por enquanto só há o adapter de catraca **simulado** (ADR-010).
+assinada do T24b. Por enquanto só há o adapter de catraca **simulado** (ADR-010).
 
 ## Rodar contra a API local
 
@@ -33,6 +33,33 @@ reinicie o agente.
 | `GYMOS_AGENTE_DADOS`              | `%LOCALAPPDATA%\GymOS\agente` ou `~/.gymos/agente`     |
 | `GYMOS_AGENTE_CATRACA`            | `simulada`                                             |
 | `GYMOS_AGENTE_CARGA_COMPLETA_MIN` | `60`                                                   |
+
+## No computador da recepção
+
+O instalador (`GymOS-Agente-Instalador.exe`, baixado no Passo 4 ou em Configurações) pede o código de
+pareamento e registra:
+
+| O quê                                                        | Onde                                 | Conta                                               |
+| ------------------------------------------------------------ | ------------------------------------ | --------------------------------------------------- |
+| Serviço `GymOSAgente` (WinSW), automático, reinicia em falha | `Arquivos de Programas\GymOS Agente` | `NT SERVICE\GymOSAgente` (virtual, sem privilégios) |
+| Tarefa "GymOS - Atualizacao do agente", a cada 15 min        | `gymos-atualizador.exe`, ao lado     | SYSTEM                                              |
+| Dados: credencial, cache, fila e log                         | `ProgramData\GymOS\agente`           | só sistema, administradores e o serviço             |
+
+- **Pareamento**: a credencial é cifrada pela DPAPI **da conta do serviço**, então é ele que pareia.
+  `parear <código> --servico --api <url>` (como administrador) deixa um pedido na pasta de dados; o
+  serviço troca o código, responde e se reinicia por dentro. O atalho "Parear o agente da catraca" do
+  menu Iniciar faz o mesmo.
+- **Uma instância por pasta de dados** (`trava.db`): `iniciar` com o serviço no ar é recusado.
+- **Atualização**: de hora em hora o serviço pergunta à API; se há versão maior com assinatura válida,
+  baixa para `ProgramData\...\atualizacao`. O atualizador confere assinatura, versão e SHA-256 outra vez,
+  troca o executável e espera até 60 s o serviço declarar a versão nova (`saude.json`) e continuar vivo.
+  Se não subir, volta ao anterior e não tenta mais aquela versão. Log em
+  `GymOS Agente\log\atualizador.log`.
+- **Desinstalar** apaga serviço, tarefa e a pasta de dados, inclusive acessos ainda não enviados. A
+  credencial continua válida no servidor até ser revogada no painel.
+
+Empacotar, publicar e cuidar da chave: [runbook](../../docs/runbooks/agente-catraca.md). Teste com o
+equipamento: [roteiro](../../docs/qa/catraca.md).
 
 ## Como funciona
 
