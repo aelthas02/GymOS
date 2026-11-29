@@ -9,6 +9,7 @@ import {
   Post,
   Put,
   UnauthorizedException,
+  UseFilters,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -29,6 +30,7 @@ import { ConvidarParaEquipe } from '../../application/convites';
 import { ObterPerfil } from '../../application/perfil';
 import { RepositorioDeModulos, type ReivindicacoesDoAcesso } from '../../application/portas';
 import { ehModuloExtra } from '../../domain/permissoes';
+import { ConcessaoNegadaFilter } from './concessao-negada.filter';
 import { Autenticado, RequirePermission, SessaoAtual } from './decoradores';
 import { ConviteCriadoDto, ConvidarDto, PerfilDto, SobrescreverModuloDto } from './dto';
 
@@ -57,6 +59,7 @@ export class PerfilController {
 }
 
 @ApiTags('equipe')
+@UseFilters(ConcessaoNegadaFilter)
 @Controller('equipe/convites')
 export class ConvitesController {
   constructor(
@@ -73,8 +76,15 @@ export class ConvitesController {
   @ApiCreatedResponse({ type: ConviteCriadoDto })
   @ApiBadRequestResponse({ description: 'Campos inválidos ou tipo de acesso inexistente.' })
   @ApiConflictResponse({ description: 'Já existe um usuário com este e-mail.' })
-  async criar(@Body() corpo: ConvidarDto): Promise<ConviteCriadoDto> {
-    const resultado = await this.convidar.executar(this.contexto.tenant(), corpo);
+  async criar(
+    @SessaoAtual() sessao: ReivindicacoesDoAcesso,
+    @Body() corpo: ConvidarDto,
+  ): Promise<ConviteCriadoDto> {
+    const resultado = await this.convidar.convidarComo(
+      sessao.sujeitoId,
+      this.contexto.tenant(),
+      corpo,
+    );
     switch (resultado.tipo) {
       case 'tipo-inexistente':
         throw new BadRequestException('Tipo de acesso não encontrado.');

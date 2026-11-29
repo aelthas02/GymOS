@@ -9,6 +9,7 @@ import {
   ParseUUIDPipe,
   Post,
   Put,
+  UseFilters,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
@@ -22,6 +23,7 @@ import {
 import { type ReivindicacoesDoAcesso, RepositorioDeUsuarios } from '../../application/portas';
 import { type TipoComContagem, TiposDeAcesso } from '../../application/tipos-de-acesso';
 import { PermissoesInvalidasError } from '../../domain/tipos-de-acesso';
+import { ConcessaoNegadaFilter } from './concessao-negada.filter';
 import { RequireAnyPermission, RequirePermission, SessaoAtual } from './decoradores';
 import {
   NovoTipoDeAcessoDto,
@@ -39,6 +41,7 @@ const paraDto = (tipo: TipoComContagem): TipoDeAcessoDto => ({
 });
 
 @ApiTags('permissoes')
+@UseFilters(ConcessaoNegadaFilter)
 @Controller('tipos-de-acesso')
 export class TiposDeAcessoController {
   constructor(private readonly tipos: TiposDeAcesso) {}

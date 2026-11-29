@@ -47,6 +47,7 @@ import { LimiteDeTentativasRedis } from './infra/limite-de-tentativas.redis';
 import { LocalizadorDeAlunoPeloIndiceCego } from '../alunos/infra/localizador-de-aluno';
 import { ContagemDeFuncionariosPorTipoPrisma } from '../funcionarios/infra/contagem-por-tipo.prisma';
 import { TiposDeAcesso } from './application/tipos-de-acesso';
+import { ConcessaoDeAcesso } from './application/concessao-de-acesso';
 import {
   RepositorioDeConvitesPrisma,
   RepositorioDeCredenciaisDeAlunoPrisma,
@@ -102,6 +103,7 @@ import {
     { provide: RepositorioDeModulos, useClass: RepositorioDeModulosPrisma },
     { provide: LocalizadorDeAlunoPorCpf, useClass: LocalizadorDeAlunoPeloIndiceCego },
     { provide: ContagemDeFuncionariosPorTipo, useClass: ContagemDeFuncionariosPorTipoPrisma },
+    ConcessaoDeAcesso,
     TiposDeAcesso,
     { provide: CifraDeSenha, useClass: CifraDeSenhaArgon2 },
     { provide: GeradorDeSegredos, useClass: GeradorDeSegredosCripto },
@@ -132,6 +134,7 @@ import {
     { provide: APP_GUARD, useClass: AcessoGuard },
   ],
   exports: [
+    ConcessaoDeAcesso,
     ConviteDoAdministrador,
     ConvidarParaEquipe,
     EnvioDeEmail,

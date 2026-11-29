@@ -27,6 +27,7 @@ import {
   RequirePermission,
   SessaoAtual,
 } from '../../../autenticacao/interface/http/decoradores';
+import { ConcessaoNegadaFilter } from '../../../autenticacao/interface/http/concessao-negada.filter';
 import { ContextoDoTenant } from '../../../platform/infra/contexto/contexto-do-tenant';
 import {
   type ResultadoDaCriacao,
@@ -52,7 +53,7 @@ const executor = (sessao: ReivindicacoesDoAcesso) => ({ usuarioId: sessao.sujeit
 const uuid = new ParseUUIDPipe({ version: '4' });
 
 @ApiTags('funcionarios')
-@UseFilters(ErrosDosFuncionariosFilter)
+@UseFilters(ErrosDosFuncionariosFilter, ConcessaoNegadaFilter)
 @Controller('funcionarios')
 export class FuncionariosController {
   constructor(
