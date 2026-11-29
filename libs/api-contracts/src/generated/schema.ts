@@ -351,7 +351,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Chaves públicas do QR para o agente conferir a assinatura offline. */
+        /** Chaves públicas do QR e a academia, para o agente conferir a assinatura offline. */
         get: operations["listarChavesPublicasDoQr"];
         put?: never;
         post?: never;
@@ -3170,6 +3170,11 @@ export interface components {
             chaves: {
                 [key: string]: string;
             };
+            /**
+             * Format: uuid
+             * @description A academia que o QR offline precisa trazer.
+             */
+            tenantId: string;
         };
         CheckInDto: {
             /** Format: uuid */

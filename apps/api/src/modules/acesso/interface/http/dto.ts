@@ -404,6 +404,9 @@ export class QrDeCheckinDto {
 }
 
 export class ChavesPublicasDoQrDto {
+  @ApiProperty({ format: 'uuid', description: 'A academia que o QR offline precisa trazer.' })
+  tenantId!: string;
+
   @ApiProperty({
     type: 'object',
     additionalProperties: { type: 'string' },
