@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 export interface StatusStep {
   readonly label: string;
+  /** Cor fixa da pílula (os pares `--badge-*`), como na cadeia de "Contratos e atraso". */
+  readonly tone?: 'ok' | 'soon' | 'late';
 }
 
 /**
@@ -41,6 +43,18 @@ export interface StatusStep {
       color: var(--badge-off-fg);
       font-weight: var(--font-weight-semibold);
     }
+    .ui-status-flow__step--ok {
+      background: var(--badge-ok-bg);
+      color: var(--badge-ok-fg);
+    }
+    .ui-status-flow__step--soon {
+      background: var(--badge-soon-bg);
+      color: var(--badge-soon-fg);
+    }
+    .ui-status-flow__step--late {
+      background: var(--badge-late-bg);
+      color: var(--badge-late-fg);
+    }
     .ui-status-flow__step--current {
       background: var(--ink);
       color: var(--on-ink);
@@ -52,6 +66,9 @@ export interface StatusStep {
         <li [attr.aria-current]="i === current() ? 'step' : null">
           <span
             class="ui-status-flow__step"
+            [class.ui-status-flow__step--ok]="passo.tone === 'ok'"
+            [class.ui-status-flow__step--soon]="passo.tone === 'soon'"
+            [class.ui-status-flow__step--late]="passo.tone === 'late'"
             [class.ui-status-flow__step--current]="i === current()"
           >
             {{ passo.label }}

@@ -17,14 +17,16 @@ type Operacao<C extends keyof paths, M extends Metodo> = NonNullable<paths[C][M]
 
 type Json<T> = T extends { content: { 'application/json': infer Corpo } } ? Corpo : void;
 
-/** Corpo da resposta de sucesso (200 ou 201) da operação. */
+/** Corpo da resposta de sucesso (200, 201 ou 202) da operação. */
 export type Resposta<C extends keyof paths, M extends Metodo> =
   Operacao<C, M> extends { responses: infer R }
     ? R extends { 200: infer Ok }
       ? Json<Ok>
       : R extends { 201: infer Criado }
         ? Json<Criado>
-        : void
+        : R extends { 202: infer Aceito }
+          ? Json<Aceito>
+          : void
     : never;
 
 /** Corpo da requisição da operação (`never` quando não tem). */
