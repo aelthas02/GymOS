@@ -104,6 +104,11 @@ export abstract class RepositorioDeMensagens {
   ): Promise<void>;
   /** Mais recentes primeiro. */
   abstract doAluno(alunoId: string): Promise<Mensagem[]>;
+  /**
+   * Uma por aluno, a mais recente, sem as recusadas (não chegaram a sair). Com `direcao`, a mais
+   * recente daquela direção. É a lista de conversas da Recepção (T18).
+   */
+  abstract ultimasPorAluno(direcao?: Mensagem['direcao']): Promise<Mensagem[]>;
   abstract excluirDoAluno(alunoId: string): Promise<number>;
 }
 

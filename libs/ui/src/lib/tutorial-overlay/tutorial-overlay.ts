@@ -31,9 +31,13 @@ interface Marca {
   readonly largura: number;
   readonly altura: number;
   readonly raio: string;
+  /** Onde a etiqueta termina (ela sobe a partir daqui). */
+  readonly baseDaEtiqueta: number;
 }
 
 const RAIO_PADRAO = '18px';
+/** Altura de uma etiqueta com folga: menos que isto acima do bloco e ela sairia pelo topo. */
+const BASE_MINIMA_DA_ETIQUETA = 36;
 
 function blocoDoTutorial(documento: Document, id: string): HTMLElement | null {
   const candidatos = documento.querySelectorAll<HTMLElement>('[data-tutorial]');
@@ -154,7 +158,7 @@ function blocoDoTutorial(documento: Document, id: string): HTMLElement | null {
                 class="ui-tutorial__etiqueta"
                 tabindex="0"
                 [style.left.px]="marca.esquerda + 14"
-                [style.top.px]="marca.topo - 14"
+                [style.top.px]="marca.baseDaEtiqueta"
                 [style.max-width.px]="marca.largura - 40"
               >
                 <span class="ui-tutorial__numero" aria-hidden="true">{{ marca.numero }}</span>
@@ -233,6 +237,9 @@ export class TutorialOverlay {
         largura: caixa.width,
         altura: caixa.height,
         raio: !raio || raio === '0px' ? RAIO_PADRAO : raio,
+        // Bloco colado no topo: a etiqueta desce para dentro dele. Bloco rolado para fora não muda.
+        baseDaEtiqueta:
+          caixa.top >= 0 ? Math.max(caixa.top - 14, BASE_MINIMA_DA_ETIQUETA) : caixa.top - 14,
       });
     }
     this.marcas.set(marcas);

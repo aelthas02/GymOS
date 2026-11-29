@@ -4,6 +4,7 @@ import { centavos, formatarBrl } from '@gymos/shared-money';
 import { formatarDataBr } from '@gymos/shared-pipes/formatadores';
 import { type Executor, RegistroDeAtividade } from '../../alunos/application/autoria';
 import { Mensageria } from '../../integracoes/application/mensageria';
+import type { ResultadoDoEnvio } from '../../integracoes/application/portas';
 import { PublicadorDeEventos } from '../../platform/application/eventos';
 import { FUSO_PADRAO, Relogio } from '../../platform/domain/relogio';
 import {
@@ -58,6 +59,9 @@ export interface NovaFormaDePagamento {
 
 export type ResultadoDoProvedor = 'processado' | 'recurso-nao-encontrado';
 
+/** A cobrança e, quando ela foi mandada ao aluno, o que a Mensageria respondeu. */
+export type CobrancaEnviada = Cobranca & { envio?: ResultadoDoEnvio };
+
 type DadosDaConfirmacao = Omit<NovoPagamento, 'emDuplicidade' | 'setor' | 'contratoId'>;
 
 /**
@@ -87,14 +91,35 @@ export class Pagamentos {
   // ---------- Cobranças ----------
 
   /** Enviar link de pagamento: reaproveita a cobrança pendente da mesma forma e valor. */
-  async enviarLink(parcelaId: string, forma: FormaDeCobranca = 'link'): Promise<Cobranca> {
+  async enviarLink(parcelaId: string, forma: FormaDeCobranca = 'link'): Promise<CobrancaEnviada> {
     const parcela = await this.aReceber(parcelaId);
+    const cobranca = await this.cobrancaPendente(parcela, forma);
+    return { ...cobranca, envio: await this.enviarAoAluno(parcela, cobranca) };
+  }
+
+  /**
+   * "Lembrar vencimento" (Falar com aluno, T18): o link da parcela num texto de lembrete, no tempo
+   * certo para a parcela que vence ou que já venceu. Finalidade transacional.
+   */
+  async lembrarVencimento(parcelaId: string): Promise<CobrancaEnviada> {
+    const parcela = await this.aReceber(parcelaId);
+    const cobranca = await this.cobrancaPendente(parcela, 'link');
+    const venceu = parcela.vencimento < this.relogio.hojeEm(FUSO_PADRAO);
+    return {
+      ...cobranca,
+      envio: await this.enviarAoAluno(
+        parcela,
+        cobranca,
+        `Olá, {nome}! Lembrete: sua mensalidade de {valor} ${venceu ? 'venceu' : 'vence'} em {vencimento}. Pague por aqui: {link}`,
+      ),
+    };
+  }
+
+  private async cobrancaPendente(parcela: Parcela, forma: FormaDeCobranca): Promise<Cobranca> {
     const pendente = (await this.cobrancas.pendentesDaParcela(parcela.id)).find(
       (cobranca) => cobranca.forma === forma && cobranca.valorCentavos === saldo(parcela),
     );
-    const cobranca = pendente ?? (await this.criarCobranca(parcela, forma));
-    await this.enviarAoAluno(parcela, cobranca);
-    return cobranca;
+    return pendente ?? (await this.criarCobranca(parcela, forma));
   }
 
   /**
@@ -105,17 +130,16 @@ export class Pagamentos {
     parcelaId: string,
     forma: FormaDeCobranca,
     opcoes: { enviar: boolean; doAluno?: string },
-  ): Promise<Cobranca> {
+  ): Promise<CobrancaEnviada> {
     const parcela = await this.aReceber(parcelaId, opcoes.doAluno);
     for (const pendente of await this.cobrancas.pendentesDaParcela(parcela.id)) {
       await this.gateway.cancelar(pendente.idExterno);
       await this.cobrancas.atualizarSituacao(pendente.id, 'cancelada');
     }
     const cobranca = await this.criarCobranca(parcela, forma);
-    if (opcoes.enviar) {
-      await this.enviarAoAluno(parcela, cobranca);
-    }
-    return cobranca;
+    return opcoes.enviar
+      ? { ...cobranca, envio: await this.enviarAoAluno(parcela, cobranca) }
+      : cobranca;
   }
 
   /**
@@ -226,13 +250,18 @@ export class Pagamentos {
     return cobranca;
   }
 
-  private async enviarAoAluno(parcela: Parcela, cobranca: Cobranca): Promise<void> {
+  private async enviarAoAluno(
+    parcela: Parcela,
+    cobranca: Cobranca,
+    modelo?: string,
+  ): Promise<ResultadoDoEnvio> {
     const alunoId = parcela.alunoId as string;
     const nome = (await this.alunos.nomes([alunoId])).get(alunoId) ?? '';
-    await this.mensageria.enviar({
+    return this.mensageria.enviar({
       alunoId,
       finalidade: 'transacional',
       contexto: 'cobranca',
+      ...(modelo ? { modelo } : {}),
       variaveis: {
         nome: nome.split(' ')[0] ?? nome,
         valor: formatarBrl(centavos(cobranca.valorCentavos)),

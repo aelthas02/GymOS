@@ -26,6 +26,7 @@ export interface ChatQuickAction {
       display: block;
     }
     .ui-chat__mensagens {
+      box-sizing: content-box;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -47,7 +48,8 @@ export interface ChatQuickAction {
       align-items: flex-start;
     }
     .ui-chat__bolha {
-      box-sizing: border-box;
+      /* Como nas telas: os 78% valem para o texto, e o respiro da bolha vem por fora. */
+      box-sizing: content-box;
       max-width: 78%;
       padding: 10px 14px;
       border-radius: 14px;

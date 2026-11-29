@@ -42,6 +42,7 @@ const recenteDto = (acesso: AcessoRecente): MensagemDeAcessoAoVivoDto => ({
   acessoId: acesso.id,
   alunoId: acesso.alunoId,
   nome: acesso.nome,
+  planoNome: acesso.planoNome,
   unidadeId: acesso.unidadeId,
   dispositivoId: acesso.dispositivoId,
   metodo: acesso.metodo,

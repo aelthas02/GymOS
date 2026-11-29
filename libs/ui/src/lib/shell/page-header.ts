@@ -97,7 +97,7 @@ export interface Crumb {
                   <span [attr.aria-current]="ultimo ? 'page' : null">{{ item.label }}</span>
                 }
                 @if (!ultimo) {
-                  <span aria-hidden="true"> /</span>
+                  <span aria-hidden="true"> {{ breadcrumbSeparator() }}</span>
                 }
               </li>
             }
@@ -130,6 +130,8 @@ export class PageHeader {
   readonly heading = input.required<string>();
   readonly subtitle = input<string>();
   readonly breadcrumb = input<readonly Crumb[]>([]);
+  /** Sinal entre os itens da trilha ("›" em Falar com aluno). */
+  readonly breadcrumbSeparator = input('/');
   /** Mostra o botão "?" que abre o tutorial da tela (`helpClick`). */
   readonly help = input(true);
   readonly helpClick = output<void>();

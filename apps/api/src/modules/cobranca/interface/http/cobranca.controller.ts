@@ -100,6 +100,20 @@ export class CobrancaController {
     return cobrancaDto(await this.pagamentos.enviarLink(id, corpo.forma ?? 'link'));
   }
 
+  @Post('parcelas/:id/lembrete')
+  @HttpCode(200)
+  @RequirePermission('financeiro:criar')
+  @ApiOperation({
+    operationId: 'lembrarVencimento',
+    summary: 'Manda ao aluno um lembrete do vencimento com o link da parcela (transacional).',
+  })
+  @ApiOkResponse({ type: CobrancaDto })
+  @ApiNotFoundResponse({ description: 'Parcela não encontrada.' })
+  @ApiConflictResponse({ description: 'Parcela quitada.' })
+  async lembrete(@Param('id', uuid) id: string): Promise<CobrancaDto> {
+    return cobrancaDto(await this.pagamentos.lembrarVencimento(id));
+  }
+
   @Post('parcelas/:id/segunda-via')
   @RequirePermission('financeiro:criar')
   @ApiOperation({

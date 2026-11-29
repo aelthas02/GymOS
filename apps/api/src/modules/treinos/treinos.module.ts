@@ -12,6 +12,8 @@ import {
 } from './application/portas';
 import { Treinos } from './application/treinos';
 import { DadosDoTitularDosTreinos } from './infra/adapters';
+import { FichasParaAprovarNoInicio } from './infra/inicio';
+import { RegistroDoInicio } from '../platform/application/inicio';
 import {
   RepositorioDeExecucoesPrisma,
   RepositorioDeExerciciosPrisma,
@@ -35,6 +37,7 @@ import { TreinoDoAppController, TreinosController } from './interface/http/trein
     AutoriaDosTreinos,
     DadosDoTitularDosTreinos,
     Treinos,
+    FichasParaAprovarNoInicio,
   ],
   exports: [Treinos, RepositorioDeFichas, RepositorioDeExercicios, RepositorioDeModelos],
 })
@@ -42,9 +45,12 @@ export class TreinosModule implements OnModuleInit {
   constructor(
     private readonly titular: RegistroDeProvedoresDoTitular,
     private readonly dadosDoTitular: DadosDoTitularDosTreinos,
+    private readonly inicio: RegistroDoInicio,
+    private readonly fichasParaAprovar: FichasParaAprovarNoInicio,
   ) {}
 
   onModuleInit(): void {
     this.titular.registrar(this.dadosDoTitular);
+    this.inicio.registrarPendencias(this.fichasParaAprovar);
   }
 }

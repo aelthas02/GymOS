@@ -265,6 +265,17 @@ export class RepositorioDeContratosPrisma extends RepositorioDeContratos {
     });
     return new Map(linhas.map((linha) => [linha.alunoId, linha.planoId]));
   }
+
+  async nomesDosPlanosVigentes(alunoIds: readonly string[]): Promise<Map<string, string>> {
+    if (alunoIds.length === 0) {
+      return new Map();
+    }
+    const linhas = await this.contexto.cliente().contrato.findMany({
+      where: { vigente: true, alunoId: { in: [...alunoIds] } },
+      select: { alunoId: true, plano: { select: { nome: true } } },
+    });
+    return new Map(linhas.map((linha) => [linha.alunoId, linha.plano.nome]));
+  }
 }
 
 @Injectable()
@@ -399,6 +410,15 @@ export class RepositorioDeAlunosPrisma extends RepositorioDeAlunos {
       select: { id: true, nome: true, professorId: true },
     });
     return new Map(linhas.map((l) => [l.id, { nome: l.nome, professorId: l.professorId }]));
+  }
+
+  /** SQL direto (o Prisma não filtra por dia do ano); a RLS vale na transação do tenant. */
+  aniversariantes(diasDoAno: readonly string[]): Promise<{ id: string; nome: string }[]> {
+    return this.contexto.cliente().$queryRaw<{ id: string; nome: string }[]>`
+      SELECT id, nome FROM aluno
+      WHERE to_char(data_nascimento, 'MM-DD') = ANY(${[...diasDoAno]}::text[])
+      ORDER BY nome, id
+    `;
   }
 
   async todosOsIds(): Promise<string[]> {

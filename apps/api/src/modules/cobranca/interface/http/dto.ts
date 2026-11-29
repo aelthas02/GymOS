@@ -143,6 +143,13 @@ export class CobrancaDto {
 
   @ApiPropertyOptional({ description: 'Página de pagamento (link, boleto ou cartão).' })
   url?: string;
+
+  @ApiPropertyOptional({
+    example: 'O aluno não tem telefone nem e-mail cadastrados.',
+    description:
+      'Presente quando a cobrança foi criada, mas a mensagem ao aluno não saiu: o motivo.',
+  })
+  naoEnviada?: string;
 }
 
 export class EnviarCobrancaDto {

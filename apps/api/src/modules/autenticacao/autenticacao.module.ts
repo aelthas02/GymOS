@@ -140,6 +140,7 @@ import {
     EnvioDeEmail,
     GerarCodigoDePrimeiroAcesso,
     ModulosDoTenant,
+    ObterPerfil,
     RepositorioDeRefresh,
     RepositorioDeTiposDeAcesso,
     RepositorioDeUsuarios,

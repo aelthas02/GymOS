@@ -200,6 +200,28 @@ export class Frequencia {
     };
   }
 
+  /** Último dia com entrada liberada do aluno ("Última presença" na Recepção, T18). */
+  async ultimaPresenca(alunoId: string): Promise<DataCivil | null> {
+    return (await this.acessos.ultimoDiaComEntrada()).get(alunoId) ?? null;
+  }
+
+  /**
+   * "Sem treinar" da Recepção (T18): quem tem alerta de frequência aberto, com os dias desde a última
+   * presença (`null` para quem nunca treinou).
+   */
+  async semTreinar(): Promise<Map<string, number | null>> {
+    const hoje = this.hoje();
+    // Em série: as duas leituras usam a conexão da transação.
+    const abertos = await this.alertas.abertos();
+    const ultimos = await this.acessos.ultimoDiaComEntrada();
+    return new Map(
+      abertos.map((alerta) => {
+        const ultimo = ultimos.get(alerta.alunoId);
+        return [alerta.alunoId, ultimo ? Math.max(0, diasEntre(ultimo, hoje)) : null];
+      }),
+    );
+  }
+
   /** Presenças por aluno no mês, para o rateio de receita do T21. */
   async presencasDoMes(mes: string): Promise<PresencasDoMes> {
     const { de, ate } = intervaloDoMes(mes);

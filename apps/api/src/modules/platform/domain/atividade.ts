@@ -74,6 +74,11 @@ export const ACOES_DA_AUDITORIA = {
     sensivel: false,
   },
   'registrou-check-in': { texto: 'Registrou check-in', modulo: 'acesso', sensivel: false },
+  'enviou-mensagem-ao-aluno': {
+    texto: 'Enviou mensagem a aluno',
+    modulo: 'recepcao',
+    sensivel: false,
+  },
   'alterou-regras-de-acesso': {
     texto: 'Alterou regras de acesso',
     modulo: 'configuracoes',

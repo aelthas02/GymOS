@@ -167,6 +167,8 @@ export abstract class AlunosParaAcesso {
   abstract resumos(
     ids: readonly string[],
   ): Promise<Map<string, { nome: string; professorId: string | null }>>;
+  /** Nome do plano vigente de quem tem um ("Chegando agora" da Recepção). */
+  abstract nomesDosPlanos(ids: readonly string[]): Promise<Map<string, string>>;
   abstract unidadePadrao(): Promise<string>;
 }
 

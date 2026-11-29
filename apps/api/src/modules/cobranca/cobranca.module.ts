@@ -27,6 +27,8 @@ import {
   WebhookDePagamentos,
 } from './infra/adapters';
 import { CONFIGURACAO_DOS_PAGAMENTOS, configuracaoDosPagamentos } from './infra/configuracao';
+import { PendenciasDaCobrancaNoInicio } from './infra/inicio';
+import { RegistroDoInicio } from '../platform/application/inicio';
 import { GatewayDePagamentoFake } from './infra/gateway.fake';
 import {
   AlunosDaCobrancaPrisma,
@@ -72,6 +74,7 @@ import { PagamentoSimuladoController } from './interface/http/pagamento-simulado
     DadosDoTitularDaCobranca,
     RotinaDosAtrasos,
     VariavelLinkDePagamento,
+    PendenciasDaCobrancaNoInicio,
   ],
   exports: [
     Parcelas,
@@ -92,10 +95,13 @@ export class CobrancaModule implements OnModuleInit {
     private readonly variaveis: RegistroDeVariaveis,
     private readonly link: VariavelLinkDePagamento,
     @Inject(PROVEDORES_DE_WEBHOOK) private readonly provedores: ProvedorDeWebhook[],
+    private readonly inicio: RegistroDoInicio,
+    private readonly pendenciasNoInicio: PendenciasDaCobrancaNoInicio,
   ) {}
 
   onModuleInit(): void {
     this.titular.registrar(this.dadosDoTitular);
+    this.inicio.registrarPendencias(this.pendenciasNoInicio);
     this.variaveis.registrar(this.link);
     if (!this.provedores.some((provedor) => provedor.nome === this.webhook.nome)) {
       this.provedores.push(this.webhook);

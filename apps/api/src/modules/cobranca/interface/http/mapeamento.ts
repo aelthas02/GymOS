@@ -1,5 +1,7 @@
+import { TEXTO_DO_MOTIVO } from '../../../integracoes/domain/mensagens';
+import type { CobrancaEnviada } from '../../application/pagamentos';
 import type { Pendencia } from '../../application/parcelas';
-import type { Cobranca, FormaDePagamentoDoAluno } from '../../application/portas';
+import type { FormaDePagamentoDoAluno } from '../../application/portas';
 import type { Pagamento } from '../../domain/pagamento';
 import { diasDeAtrasoDaParcela, type Parcela, saldo } from '../../domain/parcela';
 import type { DataCivil } from '../../../platform/domain/relogio';
@@ -47,7 +49,8 @@ export function pagamentoDto(pagamento: Pagamento): PagamentoDto {
   };
 }
 
-export function cobrancaDto(cobranca: Cobranca): CobrancaDto {
+export function cobrancaDto(cobranca: CobrancaEnviada): CobrancaDto {
+  const { envio } = cobranca;
   return {
     id: cobranca.id,
     parcelaId: cobranca.parcelaId,
@@ -56,6 +59,7 @@ export function cobrancaDto(cobranca: Cobranca): CobrancaDto {
     vencimento: cobranca.vencimento,
     situacao: cobranca.situacao,
     ...cobranca.dados,
+    ...(envio && !envio.enviada ? { naoEnviada: TEXTO_DO_MOTIVO[envio.motivo] } : {}),
   };
 }
 

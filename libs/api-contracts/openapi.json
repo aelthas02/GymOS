@@ -1,6 +1,30 @@
 {
   "components": {
     "schemas": {
+      "AcaoDaPendenciaDto": {
+        "properties": {
+          "parametros": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "rota": {
+            "description": "Caminho do painel.",
+            "example": "/recepcao/falar",
+            "type": "string"
+          },
+          "rotulo": {
+            "example": "Cobrar",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rotulo",
+          "rota"
+        ],
+        "type": "object"
+      },
       "AceitarConviteDto": {
         "properties": {
           "nome": {
@@ -362,6 +386,35 @@
         ],
         "type": "object"
       },
+      "AlunoDaConversaDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "nome": {
+            "example": "Rafael Souza",
+            "type": "string"
+          },
+          "planoNome": {
+            "example": "Mensal",
+            "nullable": true,
+            "type": "string"
+          },
+          "telefone": {
+            "example": "11999990000",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "telefone",
+          "planoNome"
+        ],
+        "type": "object"
+      },
       "AlunoDto": {
         "properties": {
           "cpf": {
@@ -636,6 +689,23 @@
           "encerraEmDias",
           "encerradoEm",
           "motivoDoEncerramento"
+        ],
+        "type": "object"
+      },
+      "AvisoDeEncerramentoDto": {
+        "properties": {
+          "encerraEmDias": {
+            "example": 1,
+            "type": "number"
+          },
+          "toleranciaDias": {
+            "example": 7,
+            "type": "number"
+          }
+        },
+        "required": [
+          "encerraEmDias",
+          "toleranciaDias"
         ],
         "type": "object"
       },
@@ -1151,6 +1221,37 @@
         ],
         "type": "object"
       },
+      "CobrancaDeHojeDto": {
+        "properties": {
+          "alunoId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "dias": {
+            "description": "Dias de atraso ou dias até vencer.",
+            "example": 6,
+            "type": "number"
+          },
+          "nome": {
+            "example": "Rafael Souza",
+            "type": "string"
+          },
+          "situacao": {
+            "enum": [
+              "em_atraso",
+              "a_vencer"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "alunoId",
+          "nome",
+          "situacao",
+          "dias"
+        ],
+        "type": "object"
+      },
       "CobrancaDto": {
         "properties": {
           "forma": {
@@ -1167,6 +1268,11 @@
             "type": "string"
           },
           "linhaDigitavel": {
+            "type": "string"
+          },
+          "naoEnviada": {
+            "description": "Presente quando a cobrança foi criada, mas a mensagem ao aluno não saiu: o motivo.",
+            "example": "O aluno não tem telefone nem e-mail cadastrados.",
             "type": "string"
           },
           "parcelaId": {
@@ -1634,6 +1740,28 @@
         ],
         "type": "object"
       },
+      "ContadoresDeConversaDto": {
+        "properties": {
+          "a_vencer": {
+            "example": 11,
+            "type": "number"
+          },
+          "em_atraso": {
+            "example": 12,
+            "type": "number"
+          },
+          "sem_treinar": {
+            "example": 9,
+            "type": "number"
+          }
+        },
+        "required": [
+          "em_atraso",
+          "a_vencer",
+          "sem_treinar"
+        ],
+        "type": "object"
+      },
       "ContatoDeFrequenciaDto": {
         "properties": {
           "enviada": {
@@ -1759,6 +1887,38 @@
           "motivoDoEncerramento",
           "trancadoDesde",
           "trancadoAte"
+        ],
+        "type": "object"
+      },
+      "ConversaDto": {
+        "properties": {
+          "alunoId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "nome": {
+            "example": "Rafael Souza",
+            "type": "string"
+          },
+          "previa": {
+            "example": "Oi, vou pagar hoje à tarde.",
+            "type": "string"
+          },
+          "situacao": {
+            "enum": [
+              "em_atraso",
+              "a_vencer",
+              "sem_treinar",
+              "em_dia"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "alunoId",
+          "nome",
+          "situacao",
+          "previa"
         ],
         "type": "object"
       },
@@ -2317,6 +2477,65 @@
         ],
         "type": "object"
       },
+      "DetalheDaConversaDto": {
+        "properties": {
+          "aluno": {
+            "$ref": "#/components/schemas/AlunoDaConversaDto"
+          },
+          "avisoDeEncerramento": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AvisoDeEncerramentoDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "diasDeAtraso": {
+            "example": 6,
+            "type": "number"
+          },
+          "mensagens": {
+            "description": "Da mais antiga à mais nova.",
+            "items": {
+              "$ref": "#/components/schemas/MensagemDaConversaDto"
+            },
+            "type": "array"
+          },
+          "parcela": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ParcelaEmFocoDto"
+              }
+            ],
+            "description": "A parcela a receber mais antiga: a das ações rápidas e do balcão.",
+            "nullable": true,
+            "type": "object"
+          },
+          "resumo": {
+            "$ref": "#/components/schemas/ResumoDaConversaDto"
+          },
+          "situacao": {
+            "enum": [
+              "em_atraso",
+              "a_vencer",
+              "sem_treinar",
+              "em_dia"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "aluno",
+          "situacao",
+          "diasDeAtraso",
+          "mensagens",
+          "resumo",
+          "avisoDeEncerramento",
+          "parcela"
+        ],
+        "type": "object"
+      },
       "DispositivoDoAgenteDto": {
         "properties": {
           "id": {
@@ -2668,6 +2887,23 @@
         },
         "type": "object"
       },
+      "EnvioDaRecepcaoDto": {
+        "properties": {
+          "enviada": {
+            "type": "boolean"
+          },
+          "motivo": {
+            "example": "O aluno não tem telefone nem e-mail cadastrados.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "enviada",
+          "motivo"
+        ],
+        "type": "object"
+      },
       "EsforcoDoDiaDto": {
         "properties": {
           "dia": {
@@ -2780,6 +3016,35 @@
         },
         "required": [
           "motivo"
+        ],
+        "type": "object"
+      },
+      "EtiquetasDoDiaDto": {
+        "properties": {
+          "chave": {
+            "example": "aniversariantes",
+            "type": "string"
+          },
+          "itens": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ordem": {
+            "example": 1,
+            "type": "number"
+          },
+          "titulo": {
+            "example": "Aniversariantes",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chave",
+          "titulo",
+          "ordem",
+          "itens"
         ],
         "type": "object"
       },
@@ -2970,6 +3235,24 @@
         "required": [
           "hora",
           "entradas",
+          "mediaPorDia"
+        ],
+        "type": "object"
+      },
+      "FaixaDoInicioDto": {
+        "properties": {
+          "hora": {
+            "maximum": 23,
+            "minimum": 0,
+            "type": "number"
+          },
+          "mediaPorDia": {
+            "example": 112,
+            "type": "number"
+          }
+        },
+        "required": [
+          "hora",
           "mediaPorDia"
         ],
         "type": "object"
@@ -3330,6 +3613,31 @@
         ],
         "type": "object"
       },
+      "FrequenciaDoInicioDto": {
+        "properties": {
+          "dias": {
+            "example": 30,
+            "type": "number"
+          },
+          "faixas": {
+            "items": {
+              "$ref": "#/components/schemas/FaixaDoInicioDto"
+            },
+            "type": "array"
+          },
+          "horarioMaisCheio": {
+            "example": 18,
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "required": [
+          "dias",
+          "faixas",
+          "horarioMaisCheio"
+        ],
+        "type": "object"
+      },
       "FrequenciaPorDiaDaSemanaDto": {
         "properties": {
           "dias": {
@@ -3544,6 +3852,57 @@
         ],
         "type": "object"
       },
+      "HojeNaAcademiaDto": {
+        "properties": {
+          "dia": {
+            "example": "2026-11-19",
+            "format": "date",
+            "type": "string"
+          },
+          "etiquetas": {
+            "items": {
+              "$ref": "#/components/schemas/EtiquetasDoDiaDto"
+            },
+            "type": "array"
+          },
+          "frequenciaPorHorario": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FrequenciaDoInicioDto"
+              }
+            ],
+            "description": "Nulo sem provedor ativo: o gráfico não aparece.",
+            "nullable": true,
+            "type": "object"
+          },
+          "indicadores": {
+            "items": {
+              "$ref": "#/components/schemas/IndicadorDoDiaDto"
+            },
+            "type": "array"
+          },
+          "listas": {
+            "items": {
+              "$ref": "#/components/schemas/ListaDoDiaDto"
+            },
+            "type": "array"
+          },
+          "unidadeNome": {
+            "example": "Unidade Centro",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "dia",
+          "unidadeNome",
+          "indicadores",
+          "listas",
+          "etiquetas",
+          "frequenciaPorHorario"
+        ],
+        "type": "object"
+      },
       "IdentidadeDoTenantDto": {
         "properties": {
           "corDestaque": {
@@ -3631,6 +3990,33 @@
           "emAtraso",
           "ativos",
           "pontosBase"
+        ],
+        "type": "object"
+      },
+      "IndicadorDoDiaDto": {
+        "properties": {
+          "chave": {
+            "example": "checkins",
+            "type": "string"
+          },
+          "ordem": {
+            "example": 1,
+            "type": "number"
+          },
+          "rotulo": {
+            "example": "Check-ins até agora",
+            "type": "string"
+          },
+          "valor": {
+            "example": 187,
+            "type": "number"
+          }
+        },
+        "required": [
+          "chave",
+          "rotulo",
+          "valor",
+          "ordem"
         ],
         "type": "object"
       },
@@ -3788,6 +4174,32 @@
           "estadoDoContrato",
           "diasDeAtraso",
           "venceEmDias"
+        ],
+        "type": "object"
+      },
+      "ItemDaListaDoDiaDto": {
+        "properties": {
+          "alerta": {
+            "type": "boolean"
+          },
+          "complemento": {
+            "example": "Prof. Diego",
+            "type": "string"
+          },
+          "destaque": {
+            "example": "06h30",
+            "type": "string"
+          },
+          "texto": {
+            "example": "CrossFit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "destaque",
+          "texto",
+          "complemento",
+          "alerta"
         ],
         "type": "object"
       },
@@ -4173,6 +4585,35 @@
         ],
         "type": "object"
       },
+      "ListaDoDiaDto": {
+        "properties": {
+          "chave": {
+            "example": "aulas",
+            "type": "string"
+          },
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemDaListaDoDiaDto"
+            },
+            "type": "array"
+          },
+          "ordem": {
+            "example": 1,
+            "type": "number"
+          },
+          "titulo": {
+            "example": "Aulas do dia",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chave",
+          "titulo",
+          "ordem",
+          "itens"
+        ],
+        "type": "object"
+      },
       "LogotipoEnviadoDto": {
         "properties": {
           "logotipoUrl": {
@@ -4182,6 +4623,92 @@
         },
         "required": [
           "logotipoUrl"
+        ],
+        "type": "object"
+      },
+      "MensagemDaConversaDto": {
+        "properties": {
+          "canal": {
+            "enum": [
+              "whatsapp",
+              "email"
+            ],
+            "type": "string"
+          },
+          "criadaEm": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "direcao": {
+            "enum": [
+              "enviada",
+              "recebida"
+            ],
+            "type": "string"
+          },
+          "estado": {
+            "enum": [
+              "enviada",
+              "entregue",
+              "lida",
+              "falha",
+              "recebida",
+              "recusada"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "texto": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "direcao",
+          "texto",
+          "estado",
+          "canal",
+          "criadaEm"
+        ],
+        "type": "object"
+      },
+      "MensagemDaRecepcaoAoVivoDto": {
+        "properties": {
+          "alunoId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "mensagemId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "mensagem"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "tipo",
+          "alunoId",
+          "mensagemId"
+        ],
+        "type": "object"
+      },
+      "MensagemDaRecepcaoDto": {
+        "properties": {
+          "texto": {
+            "example": "Combinado! Qualquer dúvida estamos por aqui.",
+            "maxLength": 1000,
+            "type": "string"
+          }
+        },
+        "required": [
+          "texto"
         ],
         "type": "object"
       },
@@ -4228,6 +4755,11 @@
             "type": "string"
           },
           "nome": {
+            "nullable": true,
+            "type": "string"
+          },
+          "planoNome": {
+            "example": "Mensal",
             "nullable": true,
             "type": "string"
           },
@@ -5210,6 +5742,29 @@
         ],
         "type": "object"
       },
+      "PaginaDeConversasDto": {
+        "properties": {
+          "contadores": {
+            "$ref": "#/components/schemas/ContadoresDeConversaDto"
+          },
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ConversaDto"
+            },
+            "type": "array"
+          },
+          "proximoCursor": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "itens",
+          "contadores",
+          "proximoCursor"
+        ],
+        "type": "object"
+      },
       "PaginaDeFrequenciaPorAlunoDto": {
         "properties": {
           "itens": {
@@ -5468,6 +6023,28 @@
         ],
         "type": "object"
       },
+      "ParcelaEmFocoDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "saldoCentavos": {
+            "example": 11900,
+            "type": "number"
+          },
+          "vencimento": {
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "saldoCentavos",
+          "vencimento"
+        ],
+        "type": "object"
+      },
       "PassoRegistradoDto": {
         "properties": {
           "passo": {
@@ -5516,6 +6093,56 @@
           "alunoId",
           "alunoNome",
           "resumo"
+        ],
+        "type": "object"
+      },
+      "PendenciaDoInicioDto": {
+        "properties": {
+          "acao": {
+            "$ref": "#/components/schemas/AcaoDaPendenciaDto"
+          },
+          "badge": {
+            "example": "Atrasado",
+            "type": "string"
+          },
+          "data": {
+            "description": "Dia ou instante ISO.",
+            "example": "2026-11-13",
+            "type": "string"
+          },
+          "detalhe": {
+            "example": "Rafael Souza, 6 dias de atraso",
+            "type": "string"
+          },
+          "id": {
+            "example": "mensalidade_em_atraso:5f0b5a52",
+            "type": "string"
+          },
+          "prioridade": {
+            "enum": [
+              "urgente",
+              "proxima"
+            ],
+            "type": "string"
+          },
+          "tipo": {
+            "example": "mensalidade_em_atraso",
+            "type": "string"
+          },
+          "titulo": {
+            "example": "Mensalidade em atraso",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tipo",
+          "prioridade",
+          "data",
+          "titulo",
+          "detalhe",
+          "badge",
+          "acao"
         ],
         "type": "object"
       },
@@ -6583,6 +7210,37 @@
         },
         "required": [
           "estado"
+        ],
+        "type": "object"
+      },
+      "ResumoDaConversaDto": {
+        "properties": {
+          "emAbertoCentavos": {
+            "description": "Saldo vencido; sem atraso, o saldo da próxima parcela.",
+            "example": 11900,
+            "type": "number"
+          },
+          "ultimaPresenca": {
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "valorCentavos": {
+            "example": 11900,
+            "nullable": true,
+            "type": "number"
+          },
+          "vencimento": {
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "valorCentavos",
+          "vencimento",
+          "emAbertoCentavos",
+          "ultimaPresenca"
         ],
         "type": "object"
       },
@@ -10981,6 +11639,54 @@
         ]
       }
     },
+    "/api/cobranca/parcelas/{id}/lembrete": {
+      "post": {
+        "operationId": "lembrarVencimento",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CobrancaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão financeiro:criar."
+          },
+          "404": {
+            "description": "Parcela não encontrada."
+          },
+          "409": {
+            "description": "Parcela quitada."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Manda ao aluno um lembrete do vencimento com o link da parcela (transacional).",
+        "tags": [
+          "cobranca"
+        ]
+      }
+    },
     "/api/cobranca/parcelas/{id}/link": {
       "post": {
         "operationId": "enviarLinkDePagamento",
@@ -12926,6 +13632,75 @@
         ]
       }
     },
+    "/api/inicio/hoje": {
+      "get": {
+        "operationId": "obterHojeNaAcademia",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HojeNaAcademiaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão inicio:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "\"Hoje na academia\" e a frequência por horário. Cache de 60 s por academia.",
+        "tags": [
+          "inicio"
+        ]
+      }
+    },
+    "/api/inicio/pendencias": {
+      "get": {
+        "operationId": "listarPendenciasDoInicio",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PendenciaDoInicioDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão inicio:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "\"Precisa da sua atenção\": urgentes primeiro, depois por data. Cache de 60 s por academia.",
+        "tags": [
+          "inicio"
+        ]
+      }
+    },
     "/api/integracoes/dev/mensagens": {
       "get": {
         "operationId": "listarMensagensDoFake",
@@ -14431,6 +15206,259 @@
         "summary": "Logotipo da academia do subdomínio (público, como a identidade).",
         "tags": [
           "tenant"
+        ]
+      }
+    },
+    "/api/recepcao/cobrancas-de-hoje": {
+      "get": {
+        "operationId": "listarCobrancasDeHoje",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CobrancaDeHojeDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão recepcao:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Alunos em atraso (o mais antigo primeiro) e com vencimento em até 7 dias.",
+        "tags": [
+          "recepcao"
+        ]
+      }
+    },
+    "/api/recepcao/conversas": {
+      "get": {
+        "operationId": "listarConversasDaRecepcao",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "filtro",
+            "required": false,
+            "schema": {
+              "default": "todos",
+              "enum": [
+                "todos",
+                "em_atraso",
+                "a_vencer",
+                "sem_treinar"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Nome (parte), CPF ou telefone completos; olha o cadastro inteiro.",
+            "in": "query",
+            "name": "busca",
+            "required": false,
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaDeConversasDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "Filtro ou cursor inválido."
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão recepcao:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Conversas de \"Falar com aluno\", com os filtros e os contadores. Com busca, olha o cadastro inteiro.",
+        "tags": [
+          "recepcao"
+        ]
+      }
+    },
+    "/api/recepcao/conversas/{alunoId}": {
+      "get": {
+        "operationId": "obterConversaDaRecepcao",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "alunoId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetalheDaConversaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão recepcao:ver."
+          },
+          "404": {
+            "description": "Aluno não encontrado."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A conversa com o aluno, o resumo financeiro e a parcela das ações rápidas.",
+        "tags": [
+          "recepcao"
+        ]
+      }
+    },
+    "/api/recepcao/conversas/{alunoId}/mensagens": {
+      "post": {
+        "operationId": "enviarMensagemDaRecepcao",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "alunoId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MensagemDaRecepcaoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvioDaRecepcaoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "Mensagem vazia ou longa demais."
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão recepcao:criar."
+          },
+          "404": {
+            "description": "Aluno não encontrado."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mensagem escrita pela Recepção (transacional). Sem canal, nada sai e a resposta traz o motivo.",
+        "tags": [
+          "recepcao"
+        ]
+      }
+    },
+    "/api/recepcao/mensagens/ao-vivo/stream": {
+      "get": {
+        "operationId": "acompanharMensagensAoVivo",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/MensagemDaRecepcaoAoVivoDto"
+                }
+              }
+            },
+            "description": "Fluxo text/event-stream; o `data` de cada evento é este objeto."
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão recepcao:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "SSE do tenant: um evento por resposta de aluno (só os ids). Autentica com o Bearer (fetch com stream). Um `ping` a cada 25 s mantém a conexão.",
+        "tags": [
+          "recepcao"
         ]
       }
     },

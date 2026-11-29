@@ -13,7 +13,7 @@ import {
   trancar,
   validarConfiguracao,
 } from '../domain/contrato';
-import { fimDaVigencia, fimDoDiaEm } from '../domain/datas';
+import { diasEntre, fimDaVigencia, fimDoDiaEm } from '../domain/datas';
 import type { Plano } from '../domain/plano';
 import { type Executor, RegistroDeAtividade } from './autoria';
 import { ConflitoError, NaoEncontradoError } from './erros';
@@ -33,6 +33,14 @@ export interface SituacaoDoAluno {
   situacaoDeVencimento: SituacaoDeVencimento;
   /** Fim da vigência às 23:59:59 de São Paulo. */
   vigenteAte: Date | null;
+}
+
+export interface ContratoAVencer {
+  alunoId: string;
+  planoNome: string;
+  vencimento: DataCivil;
+  /** Dias de hoje até o vencimento; zero é hoje. */
+  dias: number;
 }
 
 /**
@@ -108,6 +116,35 @@ export class Contratos {
   /** `alunoId → planoId` de quem tem contrato vigente: o filtro por plano da frequência (T23c). */
   planosVigentes(): Promise<Map<string, string>> {
     return this.contratos.planosDosVigentes();
+  }
+
+  /** Nome do plano vigente de cada aluno pedido ("Chegando agora" da Recepção, T18). */
+  nomesDosPlanosVigentes(alunoIds: readonly string[]): Promise<Map<string, string>> {
+    return this.contratos.nomesDosPlanosVigentes(alunoIds);
+  }
+
+  /**
+   * Quem está "A vencer" (próximo vencimento em até 7 dias, sem atraso), do mais próximo ao mais
+   * distante: a pendência do Início e a lista da Recepção (T18). Trancado não vence.
+   */
+  async aVencer(): Promise<ContratoAVencer[]> {
+    const hoje = this.hoje();
+    return (await this.contratos.vigentesEmAndamento())
+      .flatMap((contrato): ContratoAVencer[] =>
+        contrato.estado !== 'trancado' &&
+        contrato.proximoVencimento !== null &&
+        situacaoDeVencimento(contrato, hoje) === 'a_vencer'
+          ? [
+              {
+                alunoId: contrato.alunoId,
+                planoNome: contrato.planoNome,
+                vencimento: contrato.proximoVencimento,
+                dias: diasEntre(hoje, contrato.proximoVencimento),
+              },
+            ]
+          : [],
+      )
+      .sort((a, b) => a.dias - b.dias || a.alunoId.localeCompare(b.alunoId));
   }
 
   async situacao(alunoId: string): Promise<SituacaoDoAluno> {

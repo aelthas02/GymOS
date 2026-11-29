@@ -20,6 +20,8 @@ import { DiretorioDeAlunos } from '../integracoes/application/mensageria';
 import { RegistroDeVariaveis } from '../integracoes/application/resolvedor';
 import { DadosDoTitularDosAlunos, ParcelasDaCobranca, RotinaDosContratos } from './infra/adapters';
 import { ContatosDosAlunos, VariaveisDeMensagemDosAlunos } from './infra/mensageria';
+import { AniversariantesNoInicio, ContratosAVencerNoInicio } from './infra/inicio';
+import { RegistroDoInicio } from '../platform/application/inicio';
 import {
   RepositorioDeAlunosPrisma,
   RepositorioDeConfiguracaoPrisma,
@@ -61,8 +63,17 @@ import {
     RotinaDosContratos,
     ContatosDosAlunos,
     VariaveisDeMensagemDosAlunos,
+    ContratosAVencerNoInicio,
+    AniversariantesNoInicio,
   ],
-  exports: [Alunos, ImportarAlunos, Contratos, Planos, RepositorioDeAlunos],
+  exports: [
+    Alunos,
+    ImportarAlunos,
+    Contratos,
+    ConfiguracaoDosContratos,
+    Planos,
+    RepositorioDeAlunos,
+  ],
 })
 export class AlunosModule implements OnModuleInit {
   constructor(
@@ -74,10 +85,15 @@ export class AlunosModule implements OnModuleInit {
     private readonly variaveis: RegistroDeVariaveis,
     private readonly contatos: ContatosDosAlunos,
     private readonly variaveisDosAlunos: VariaveisDeMensagemDosAlunos,
+    private readonly inicio: RegistroDoInicio,
+    private readonly contratosAVencer: ContratosAVencerNoInicio,
+    private readonly aniversariantes: AniversariantesNoInicio,
   ) {}
 
   onModuleInit(): void {
     this.titular.registrar(this.dadosDoTitular);
+    this.inicio.registrarPendencias(this.contratosAVencer);
+    this.inicio.registrarResumo(this.aniversariantes);
     this.diretorio.registrar(this.contatos);
     for (const provedor of this.variaveisDosAlunos.provedores()) {
       this.variaveis.registrar(provedor);
