@@ -22,6 +22,8 @@ import {
   type ChaveDeQr,
   type EntradaPorDia,
   type NovoAcesso,
+  type PassagemDoAluno,
+  type PosicaoDoAcesso,
   RegistroDeQrUsado,
   RepositorioDeAcessos,
   RepositorioDeAlertas,
@@ -155,6 +157,60 @@ export class RepositorioDeAcessosPrisma extends RepositorioDeAcessos {
     return { liberados, negados };
   }
 
+  async recentesDoDia(
+    dia: DataCivil,
+    { limite, antes }: { limite: number; antes?: PosicaoDoAcesso },
+  ): Promise<Acesso[]> {
+    const linhas = await this.contexto.cliente().acesso.findMany({
+      where: {
+        dia: paraColunaDeData(dia),
+        ...(antes
+          ? {
+              OR: [
+                { registradoEm: { lt: antes.registradoEm } },
+                { registradoEm: antes.registradoEm, id: { lt: antes.id } },
+              ],
+            }
+          : {}),
+      },
+      orderBy: [{ registradoEm: 'desc' }, { id: 'desc' }],
+      take: limite,
+    });
+    return linhas.map(acesso);
+  }
+
+  async passagensDoDia(dia: DataCivil, ate: Date): Promise<PassagemDoAluno[]> {
+    const linhas = await this.contexto.cliente().acesso.findMany({
+      where: {
+        dia: paraColunaDeData(dia),
+        resultado: { in: LIBERADAS },
+        alunoId: { not: null },
+        registradoEm: { lte: ate },
+      },
+      orderBy: [{ registradoEm: 'asc' }, { id: 'asc' }],
+      select: { alunoId: true, direcao: true, registradoEm: true },
+    });
+    return linhas.flatMap((linha) =>
+      linha.alunoId
+        ? [
+            {
+              alunoId: linha.alunoId,
+              direcao: linha.direcao as DirecaoDeAcesso,
+              registradoEm: linha.registradoEm,
+            },
+          ]
+        : [],
+    );
+  }
+
+  async negadosDoDia(dia: DataCivil): Promise<Acesso[]> {
+    const linhas = await this.contexto.cliente().acesso.findMany({
+      where: { dia: paraColunaDeData(dia), resultado: 'negado' },
+      orderBy: [{ registradoEm: 'desc' }, { id: 'desc' }],
+    });
+    return linhas.map(acesso);
+  }
+
   async excluirDoAluno(alunoId: string): Promise<number> {
     const { count } = await this.contexto.cliente().acesso.deleteMany({ where: { alunoId } });
     return count;
@@ -177,11 +233,13 @@ export class RepositorioDeConfiguracaoDeAcessoPrisma extends RepositorioDeConfig
 
   async obter(): Promise<ConfiguracaoDeAcesso> {
     const tenantId = this.contexto.tenant().id;
-    const linha = await this.contexto.cliente().configuracaoDeAcesso.upsert({
-      where: { tenantId },
-      create: { tenantId },
-      update: {},
-    });
+    const tabela = this.contexto.cliente().configuracaoDeAcesso;
+    let linha = await tabela.findFirst({ where: { tenantId } });
+    if (!linha) {
+      // ON CONFLICT DO NOTHING: duas primeiras leituras ao mesmo tempo não disputam a criação.
+      await tabela.createMany({ data: [{ tenantId }], skipDuplicates: true });
+      linha = await tabela.findFirstOrThrow({ where: { tenantId } });
+    }
     return {
       bloqueioPorAtrasoDias: linha.bloqueioPorAtrasoDias,
       abertura: linha.abertura,
@@ -199,6 +257,22 @@ export class RepositorioDeConfiguracaoDeAcessoPrisma extends RepositorioDeConfig
       update: config,
     });
   }
+
+  async capacidade(): Promise<number | null> {
+    const linha = await this.contexto.cliente().configuracaoDeAcesso.findFirst({
+      select: { capacidade: true },
+    });
+    return linha?.capacidade ?? null;
+  }
+
+  async salvarCapacidade(capacidade: number | null): Promise<void> {
+    const tenantId = this.contexto.tenant().id;
+    await this.contexto.cliente().configuracaoDeAcesso.upsert({
+      where: { tenantId },
+      create: { tenantId, capacidade },
+      update: { capacidade },
+    });
+  }
 }
 
 @Injectable()
@@ -209,11 +283,13 @@ export class RepositorioDeConfiguracaoDeAlertasPrisma extends RepositorioDeConfi
 
   async obter(): Promise<ConfiguracaoDeAlertas> {
     const tenantId = this.contexto.tenant().id;
-    const linha = await this.contexto.cliente().configuracaoDeAlertas.upsert({
-      where: { tenantId },
-      create: { tenantId },
-      update: {},
-    });
+    const tabela = this.contexto.cliente().configuracaoDeAlertas;
+    let linha = await tabela.findFirst({ where: { tenantId } });
+    if (!linha) {
+      // ON CONFLICT DO NOTHING: duas primeiras leituras ao mesmo tempo não disputam a criação.
+      await tabela.createMany({ data: [{ tenantId }], skipDuplicates: true });
+      linha = await tabela.findFirstOrThrow({ where: { tenantId } });
+    }
     return {
       diasSemTreinar: linha.diasSemTreinar,
       urgenteAposDias: linha.urgenteAposDias,

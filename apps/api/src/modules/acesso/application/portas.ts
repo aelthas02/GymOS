@@ -36,6 +36,14 @@ export interface Acesso {
 
 export type NovoAcesso = Omit<Acesso, 'id'>;
 
+/** Posição de um acesso na lista do mais novo ao mais antigo. */
+export interface PosicaoDoAcesso {
+  registradoEm: Date;
+  id: string;
+}
+
+export type PassagemDoAluno = PassagemLiberada & { alunoId: string };
+
 export interface EntradaPorDia {
   alunoId: string;
   dia: DataCivil;
@@ -61,6 +69,15 @@ export abstract class RepositorioDeAcessos {
   /** Último dia com entrada liberada de cada aluno (de todos os tempos). */
   abstract ultimoDiaComEntrada(): Promise<Map<string, DataCivil>>;
   abstract contarDoDia(dia: DataCivil): Promise<{ liberados: number; negados: number }>;
+  /** Todos os acessos do dia, do mais novo ao mais antigo, depois da posição `antes`. */
+  abstract recentesDoDia(
+    dia: DataCivil,
+    pagina: { limite: number; antes?: PosicaoDoAcesso },
+  ): Promise<Acesso[]>;
+  /** Entradas e saídas liberadas de alunos no dia, até o instante, em ordem de horário. */
+  abstract passagensDoDia(dia: DataCivil, ate: Date): Promise<PassagemDoAluno[]>;
+  /** Acessos negados do dia, do mais novo ao mais antigo. */
+  abstract negadosDoDia(dia: DataCivil): Promise<Acesso[]>;
   /** Exclusão do titular (LGPD): apaga os acessos do aluno. */
   abstract excluirDoAluno(alunoId: string): Promise<number>;
   abstract doAluno(alunoId: string): Promise<Acesso[]>;
@@ -70,6 +87,9 @@ export abstract class RepositorioDeConfiguracaoDeAcesso {
   /** Cria a linha com os padrões na primeira leitura. */
   abstract obter(): Promise<ConfiguracaoDeAcesso>;
   abstract salvar(config: ConfiguracaoDeAcesso): Promise<void>;
+  /** Pessoas que cabem ao mesmo tempo; `null` quando não foi informada. */
+  abstract capacidade(): Promise<number | null>;
+  abstract salvarCapacidade(capacidade: number | null): Promise<void>;
 }
 
 export abstract class RepositorioDeConfiguracaoDeAlertas {
@@ -142,6 +162,8 @@ export abstract class AlunosParaAcesso {
   /** `null` quando o aluno não existe. */
   abstract contexto(alunoId: string): Promise<ContextoDoAluno | null>;
   abstract todosOsIds(): Promise<string[]>;
+  /** Plano do contrato vigente de cada aluno que tem um (filtro por plano). */
+  abstract planosDosAlunos(): Promise<Map<string, string>>;
   abstract resumos(
     ids: readonly string[],
   ): Promise<Map<string, { nome: string; professorId: string | null }>>;

@@ -67,7 +67,8 @@ model ChaveDeQr {
 }
 
 /// Regras de acesso da academia (tela Acesso e catraca): uma linha por tenant, criada com os padrões
-/// na primeira leitura. `bloqueioPorAtrasoDias` nulo não bloqueia por atraso.
+/// na primeira leitura. `bloqueioPorAtrasoDias` nulo não bloqueia por atraso. `capacidade` (pessoas ao
+/// mesmo tempo) é só informativa: nenhuma regra barra por lotação.
 model ConfiguracaoDeAcesso {
   id                    String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   tenantId              String   @map("tenant_id") @db.Uuid
@@ -77,6 +78,7 @@ model ConfiguracaoDeAcesso {
   fechamento            String   @default("23:00")
   limitePorDia          Int?     @default(1) @map("limite_por_dia")
   antiPassback          Boolean  @default(true) @map("anti_passback")
+  capacidade            Int?
 
   @@unique([tenantId])
   @@index([tenantId])

@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/acesso/alertas-do-dia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quem tentou entrar com mensalidade em atraso (e há quantos dias) e os negados por motivo. */
+        get: operations["obterAlertasDeAcessoDoDia"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/acesso/ao-vivo/stream": {
         parameters: {
             query?: never;
@@ -48,6 +65,23 @@ export interface paths {
         /** Face e biometria cadastradas do aluno (só o status, nunca o template). */
         get: operations["listarCadastrosBiometricosDoAluno"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/acesso/capacidade": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Informa quantas pessoas cabem ao mesmo tempo; nulo apaga. Nenhuma regra barra por ela. */
+        put: operations["salvarCapacidadeDaAcademia"];
         post?: never;
         delete?: never;
         options?: never;
@@ -106,6 +140,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/acesso/frequencia/alunos/{alunoId}/whatsapp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Chama o aluno no WhatsApp (finalidade marketing). Sem consentimento ou sem canal, nada é enviado e a resposta traz o motivo. */
+        post: operations["chamarAlunoNoWhatsapp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/acesso/frequencia/checkins-de-hoje": {
         parameters: {
             query?: never;
@@ -132,6 +183,23 @@ export interface paths {
         };
         /** Treinos de cada aluno no mês, de quem mais treina a quem está em risco. */
         get: operations["listarFrequenciaPorAluno"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/acesso/frequencia/por-dia-da-semana": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Média de check-ins em cada dia da semana do mês, só com os dias já encerrados. */
+        get: operations["obterFrequenciaPorDiaDaSemana"];
         put?: never;
         post?: never;
         delete?: never;
@@ -185,6 +253,40 @@ export interface paths {
         put?: never;
         /** Libera a entrada do aluno apesar da regra que negaria. Exige o motivo e é auditada como sensível. */
         post: operations["liberarAcessoManualmente"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/acesso/ocupacao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quantos alunos estão na academia agora e a capacidade informada. */
+        get: operations["obterOcupacaoAgora"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/acesso/recentes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Acessos de hoje, do mais novo ao mais antigo, no formato do SSE: abre "Acessos de agora" e repõe o que o fluxo perdeu. */
+        get: operations["listarAcessosRecentes"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2541,6 +2643,13 @@ export interface components {
             /** Format: date-time */
             voltouEm: string | null;
         };
+        AlertasDoDiaDto: {
+            atrasados: components["schemas"]["TentativaComAtrasoDto"][];
+            /** @example 2026-11-19 */
+            dia: string;
+            negados: number;
+            negadosPorMotivo: components["schemas"]["NegadosPorMotivoDto"][];
+        };
         AlunoAutorizadoDto: {
             acessosPorSemana: number | null;
             /** Format: uuid */
@@ -2760,6 +2869,10 @@ export interface components {
         CancelarInscricaoDto: {
             endpoint: string;
         };
+        CapacidadeDto: {
+            /** @example 120 */
+            capacidade: number | null;
+        };
         CertificadoA1Dto: {
             /** @description Arquivo .pfx em base64; vai ao emissor e não fica guardado aqui. */
             arquivoBase64: string;
@@ -2834,6 +2947,13 @@ export interface components {
             token: string;
             /** Format: uuid */
             unidadeId?: string;
+        };
+        CheckInsDoDiaDaSemanaDto: {
+            checkins: number;
+            /** @description 1 é segunda-feira. */
+            diaDaSemana: number;
+            /** @description Check-ins por dia encerrado, com uma casa decimal. */
+            media: number;
         };
         ChecksInDeHojeDto: {
             /** @example 2026-11-19 */
@@ -3020,6 +3140,12 @@ export interface components {
             em_dia: number;
             /** @example 312 */
             todos: number;
+        };
+        ContatoDeFrequenciaDto: {
+            enviada: boolean;
+            /** @example sem_consentimento */
+            motivo: string | null;
+            motivoTexto: string | null;
         };
         ContratoDto: {
             /** Format: uuid */
@@ -3577,6 +3703,12 @@ export interface components {
             treinos: number;
             ultimoTreino: string | null;
         };
+        FrequenciaPorDiaDaSemanaDto: {
+            dias: components["schemas"]["CheckInsDoDiaDaSemanaDto"][];
+            /** @description Dias do mês já encerrados (hoje fica de fora). */
+            diasEncerrados: number;
+            mes: string;
+        };
         FrequenciaPorHorarioDto: {
             ate: string;
             de: string;
@@ -3812,11 +3944,50 @@ export interface components {
         ListaDeDispositivosDto: {
             itens: components["schemas"]["DispositivoDto"][];
         };
+        MensagemDeAcessoAoVivoDto: {
+            /** Format: uuid */
+            acessoId: string;
+            /** Format: uuid */
+            alunoId: string | null;
+            /** @enum {string} */
+            direcao: "entrada" | "saida";
+            /** Format: uuid */
+            dispositivoId: string | null;
+            /** @enum {string} */
+            metodo: "facial" | "biometria" | "qr_code" | "manual";
+            /** @example mensalidade_em_atraso */
+            motivo: string | null;
+            /** @example Mensalidade em atraso */
+            motivoTexto: string | null;
+            nome: string | null;
+            /** Format: date-time */
+            registradoEm: string;
+            /** @enum {string} */
+            resultado: "liberado" | "tolerancia" | "negado";
+            /** @enum {string} */
+            tipo: "acesso";
+            /** Format: uuid */
+            unidadeId: string;
+        };
         MensagemDeDevDto: {
             idExterno: string;
             /** @description Telefone com DDI; só existe no adapter fake, nunca é gravado. */
             telefone: string;
             texto: string;
+        };
+        MensagemDeDispositivoAoVivoDto: {
+            /** Format: date-time */
+            desde: string;
+            /** Format: uuid */
+            dispositivoId: string;
+            duracaoEmSegundos: number | null;
+            nome: string;
+            online: boolean;
+            texto: string;
+            /** @enum {string} */
+            tipo: "dispositivo";
+            /** Format: date-time */
+            voltouEm: string | null;
         };
         ModeloDto: {
             /** @example 5 */
@@ -3836,6 +4007,12 @@ export interface components {
         };
         /** @enum {string} */
         ModuloExtra: "aulas" | "marketing" | "loja" | "saude";
+        NegadosPorMotivoDto: {
+            /** @enum {string} */
+            motivo: "mensalidade_em_atraso" | "contrato_encerrado" | "plano_trancado" | "sem_contrato" | "fora_do_horario" | "modalidade_fora_do_plano" | "limite_diario" | "anti_passback" | "limite_semanal" | "qr_ja_usado" | "qr_invalido" | "qr_expirado" | "aluno_nao_encontrado";
+            motivoTexto: string;
+            quantidade: number;
+        };
         NotaFiscalDetalheDto: {
             /**
              * @description Botão da linha: Ver, Emitir (pendente) ou Corrigir (rejeitada).
@@ -4016,6 +4193,13 @@ export interface components {
             /** @example Instrutor */
             nome: string;
         };
+        OcupacaoAgoraDto: {
+            capacidade: number | null;
+            /** @example 3 */
+            permanenciaMaximaHoras: number;
+            /** @description Alunos cuja última passagem liberada de hoje é uma entrada dentro da permanência máxima. */
+            presentes: number;
+        };
         OpcaoDeFiltroDto: {
             chave: string;
             rotulo: string;
@@ -4081,6 +4265,10 @@ export interface components {
             /** @example 11900 */
             valorCentavos: number;
         };
+        PaginaDeAcessosRecentesDto: {
+            itens: components["schemas"]["MensagemDeAcessoAoVivoDto"][];
+            proximoCursor: string | null;
+        };
         PaginaDeAlunosDto: {
             /** @description Por situação, com plano e busca aplicados. */
             contadores: components["schemas"]["ContadoresDeAlunosDto"];
@@ -4106,7 +4294,10 @@ export interface components {
             itens: components["schemas"]["FrequenciaDoAlunoDto"][];
             mes: string;
             proximoCursor: string | null;
+            /** @description Alunos que passam pelo filtro. */
             total: number;
+            /** @description Todos os alunos da academia, com ou sem filtro. */
+            totalDeAlunos: number;
         };
         PaginaDeFuncionariosDto: {
             /** @description Chips: respeitam a busca, não o cargo. */
@@ -4716,6 +4907,15 @@ export interface components {
             titulo: string;
             total: number;
         };
+        TentativaComAtrasoDto: {
+            /** Format: uuid */
+            alunoId: string;
+            /** @description Dias de atraso hoje (Cobrança); zero se já regularizou. */
+            diasDeAtraso: number;
+            nome: string;
+            /** Format: date-time */
+            tentativaEm: string;
+        };
         TesteDeConexaoDto: {
             /**
              * Format: uuid
@@ -4819,6 +5019,39 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    obterAlertasDeAcessoDoDia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertasDoDiaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão acesso:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     acompanharAcessosAoVivo: {
         parameters: {
             query?: never;
@@ -4828,12 +5061,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Fluxo text/event-stream. */
+            /** @description Fluxo text/event-stream; o `data` de cada evento é um destes objetos. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "text/event-stream": components["schemas"]["MensagemDeAcessoAoVivoDto"] | components["schemas"]["MensagemDeDispositivoAoVivoDto"];
+                };
             };
             /** @description Sem sessão válida. */
             401: {
@@ -4929,6 +5164,50 @@ export interface operations {
                 content?: never;
             };
             /** @description Exige a permissão acesso:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    salvarCapacidadeDaAcademia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CapacidadeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OcupacaoAgoraDto"];
+                };
+            };
+            /** @description Valor fora dos limites. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão configuracoes.catraca:editar. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5057,6 +5336,48 @@ export interface operations {
             };
         };
     };
+    chamarAlunoNoWhatsapp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alunoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContatoDeFrequenciaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão acesso:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Aluno não encontrado. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     obterCheckinsDeHoje: {
         parameters: {
             query?: never;
@@ -5098,6 +5419,12 @@ export interface operations {
                 limite?: number;
                 /** @description Cursor opaco devolvido pela página anterior. */
                 cursor?: string;
+                /** @description Plano do contrato vigente. */
+                planoId?: string;
+                /** @description Só os alunos deste professor (funcionário). */
+                professorId?: string;
+                /** @description Sem alerta aberto (regular) ou o nível do alerta. */
+                situacao?: "regular" | "comum" | "urgente";
             };
             header?: never;
             path?: never;
@@ -5114,6 +5441,49 @@ export interface operations {
                 };
             };
             /** @description Mês ou cursor inválido. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão acesso:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    obterFrequenciaPorDiaDaSemana: {
+        parameters: {
+            query: {
+                /** @description Mês no formato AAAA-MM. */
+                mes: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FrequenciaPorDiaDaSemanaDto"];
+                };
+            };
+            /** @description Mês inválido. */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -5242,6 +5612,83 @@ export interface operations {
             };
             /** @description Aluno não encontrado. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    obterOcupacaoAgora: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OcupacaoAgoraDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão acesso:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listarAcessosRecentes: {
+        parameters: {
+            query?: {
+                limite?: number;
+                /** @description Cursor opaco devolvido pela página anterior. */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaDeAcessosRecentesDto"];
+                };
+            };
+            /** @description Cursor inválido. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão acesso:ver. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -75,6 +75,10 @@ export class AlunosParaAcessoDosAlunos extends AlunosParaAcesso {
     return this.alunos.todosOsIds();
   }
 
+  planosDosAlunos(): Promise<Map<string, string>> {
+    return this.contratos.planosVigentes();
+  }
+
   resumos(
     ids: readonly string[],
   ): Promise<Map<string, { nome: string; professorId: string | null }>> {

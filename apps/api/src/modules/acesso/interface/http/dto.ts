@@ -24,6 +24,8 @@ import {
   type DestinatarioDoAlerta,
   type NivelDoAlerta,
 } from '../../domain/alerta';
+import { CAPACIDADE_MAXIMA } from '../../application/painel';
+import { SITUACOES_DE_FREQUENCIA, type SituacaoDeFrequencia } from '../../application/frequencia';
 
 const DIRECOES = ['entrada', 'saida'] as const;
 const METODOS = ['facial', 'biometria', 'qr_code', 'manual'] as const;
@@ -284,6 +286,58 @@ export class ConsultaPorAlunoDto extends ConsultaDeMesDto {
   @IsString()
   @MaxLength(300)
   cursor?: string;
+
+  @ApiPropertyOptional({ format: 'uuid', description: 'Plano do contrato vigente.' })
+  @IsOptional()
+  @IsUUID('4')
+  planoId?: string;
+
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description: 'Só os alunos deste professor (funcionário).',
+  })
+  @IsOptional()
+  @IsUUID('4')
+  professorId?: string;
+
+  @ApiPropertyOptional({
+    enum: SITUACOES_DE_FREQUENCIA,
+    description: 'Sem alerta aberto (regular) ou o nível do alerta.',
+  })
+  @IsOptional()
+  @IsIn(SITUACOES_DE_FREQUENCIA)
+  situacao?: SituacaoDeFrequencia;
+}
+
+export class ConsultaDeRecentesDto {
+  @ApiPropertyOptional({ minimum: 1, maximum: 100, default: 50 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  limite?: number;
+
+  @ApiPropertyOptional({ description: 'Cursor opaco devolvido pela página anterior.' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  cursor?: string;
+}
+
+export class CapacidadeDto {
+  @ApiProperty({
+    nullable: true,
+    type: Number,
+    minimum: 1,
+    maximum: CAPACIDADE_MAXIMA,
+    example: 120,
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(CAPACIDADE_MAXIMA)
+  capacidade!: number | null;
 }
 
 export class ConsultaDeRiscoDto {
@@ -393,7 +447,9 @@ export class FrequenciaDoAlunoDto {
 export class PaginaDeFrequenciaPorAlunoDto {
   @ApiProperty() mes!: string;
   @ApiProperty({ type: [FrequenciaDoAlunoDto] }) itens!: FrequenciaDoAlunoDto[];
-  @ApiProperty() total!: number;
+  @ApiProperty({ description: 'Alunos que passam pelo filtro.' }) total!: number;
+  @ApiProperty({ description: 'Todos os alunos da academia, com ou sem filtro.' })
+  totalDeAlunos!: number;
   @ApiProperty({ nullable: true, type: String }) proximoCursor!: string | null;
 }
 
@@ -435,4 +491,82 @@ export class PreviaDosAlertasDto {
   total!: number;
   @ApiProperty({ description: 'Em nível urgente.' }) urgentes!: number;
   @ApiProperty({ description: 'Em nível comum.' }) comuns!: number;
+}
+
+// ---------- Telas de Acesso e frequência (T23c) ----------
+
+/** Um acesso como o SSE o manda e como a lista de recentes o devolve. */
+export class MensagemDeAcessoAoVivoDto {
+  @ApiProperty({ enum: ['acesso'] }) tipo!: 'acesso';
+  @ApiProperty({ format: 'uuid' }) acessoId!: string;
+  @ApiProperty({ format: 'uuid', nullable: true, type: String }) alunoId!: string | null;
+  @ApiProperty({ nullable: true, type: String }) nome!: string | null;
+  @ApiProperty({ format: 'uuid' }) unidadeId!: string;
+  @ApiProperty({ format: 'uuid', nullable: true, type: String }) dispositivoId!: string | null;
+  @ApiProperty({ enum: METODOS }) metodo!: string;
+  @ApiProperty({ enum: DIRECOES }) direcao!: string;
+  @ApiProperty({ enum: RESULTADOS }) resultado!: string;
+  @ApiProperty({ nullable: true, type: String, example: 'mensalidade_em_atraso' })
+  motivo!: string | null;
+  @ApiProperty({ nullable: true, type: String, example: 'Mensalidade em atraso' })
+  motivoTexto!: string | null;
+  @ApiProperty({ type: String, format: 'date-time' }) registradoEm!: string;
+}
+
+export class PaginaDeAcessosRecentesDto {
+  @ApiProperty({ type: [MensagemDeAcessoAoVivoDto] }) itens!: MensagemDeAcessoAoVivoDto[];
+  @ApiProperty({ nullable: true, type: String }) proximoCursor!: string | null;
+}
+
+export class OcupacaoAgoraDto {
+  @ApiProperty({
+    description:
+      'Alunos cuja última passagem liberada de hoje é uma entrada dentro da permanência máxima.',
+  })
+  presentes!: number;
+  @ApiProperty({ nullable: true, type: Number }) capacidade!: number | null;
+  @ApiProperty({ example: 3 }) permanenciaMaximaHoras!: number;
+}
+
+export class TentativaComAtrasoDto {
+  @ApiProperty({ format: 'uuid' }) alunoId!: string;
+  @ApiProperty() nome!: string;
+  @ApiProperty({ description: 'Dias de atraso hoje (Cobrança); zero se já regularizou.' })
+  diasDeAtraso!: number;
+  @ApiProperty({ type: String, format: 'date-time' }) tentativaEm!: string;
+}
+
+export class NegadosPorMotivoDto {
+  @ApiProperty({ enum: MOTIVOS }) motivo!: string;
+  @ApiProperty() motivoTexto!: string;
+  @ApiProperty() quantidade!: number;
+}
+
+export class AlertasDoDiaDto {
+  @ApiProperty({ example: '2026-11-19' }) dia!: string;
+  @ApiProperty({ type: [TentativaComAtrasoDto] }) atrasados!: TentativaComAtrasoDto[];
+  @ApiProperty() negados!: number;
+  @ApiProperty({ type: [NegadosPorMotivoDto] }) negadosPorMotivo!: NegadosPorMotivoDto[];
+}
+
+export class CheckInsDoDiaDaSemanaDto {
+  @ApiProperty({ minimum: 1, maximum: 7, description: '1 é segunda-feira.' })
+  diaDaSemana!: number;
+  @ApiProperty() checkins!: number;
+  @ApiProperty({ description: 'Check-ins por dia encerrado, com uma casa decimal.' })
+  media!: number;
+}
+
+export class FrequenciaPorDiaDaSemanaDto {
+  @ApiProperty() mes!: string;
+  @ApiProperty({ description: 'Dias do mês já encerrados (hoje fica de fora).' })
+  diasEncerrados!: number;
+  @ApiProperty({ type: [CheckInsDoDiaDaSemanaDto] }) dias!: CheckInsDoDiaDaSemanaDto[];
+}
+
+export class ContatoDeFrequenciaDto {
+  @ApiProperty() enviada!: boolean;
+  @ApiProperty({ nullable: true, type: String, example: 'sem_consentimento' })
+  motivo!: string | null;
+  @ApiProperty({ nullable: true, type: String }) motivoTexto!: string | null;
 }

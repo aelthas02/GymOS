@@ -15,6 +15,7 @@ import {
 import {
   ApiBadRequestResponse,
   ApiCreatedResponse,
+  ApiExtraModels,
   ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -23,8 +24,10 @@ import {
   ApiResponse,
   ApiTags,
   ApiUnprocessableEntityResponse,
+  getSchemaPath,
 } from '@nestjs/swagger';
 import { Observable, Subject, finalize, interval, map, merge } from 'rxjs';
+import { MensagemDeAcessoAoVivoDto } from '../../../acesso/interface/http/dto';
 import { ErrosDoAcessoFilter } from '../../../acesso/interface/http/erros.filter';
 import type { ReivindicacoesDoAcesso } from '../../../autenticacao/application/portas';
 import { RequirePermission, SessaoAtual } from '../../../autenticacao/interface/http/decoradores';
@@ -51,6 +54,7 @@ import {
   ListaDeAlertasDeDispositivoDto,
   ListaDeCadastrosBiometricosDto,
   ListaDeDispositivosDto,
+  MensagemDeDispositivoAoVivoDto,
   ResultadoDoTesteDto,
   TesteDeConexaoDto,
 } from './dto';
@@ -362,7 +366,20 @@ export class AoVivoController {
     summary:
       'SSE do tenant: cada acesso registrado (`tipo: acesso`) e cada queda ou volta de dispositivo (`tipo: dispositivo`). Autentica com o Bearer, então o cliente usa fetch com stream, não EventSource. Um evento `ping` a cada 25 s mantém a conexão.',
   })
-  @ApiOkResponse({ description: 'Fluxo text/event-stream.' })
+  @ApiExtraModels(MensagemDeAcessoAoVivoDto, MensagemDeDispositivoAoVivoDto)
+  @ApiOkResponse({
+    description: 'Fluxo text/event-stream; o `data` de cada evento é um destes objetos.',
+    content: {
+      'text/event-stream': {
+        schema: {
+          oneOf: [
+            { $ref: getSchemaPath(MensagemDeAcessoAoVivoDto) },
+            { $ref: getSchemaPath(MensagemDeDispositivoAoVivoDto) },
+          ],
+        },
+      },
+    },
+  })
   async stream(): Promise<Observable<MessageEvent>> {
     const mensagens = new Subject<MessageEvent>();
     const cancelar = await this.aoVivo.assinar((mensagem) => mensagens.next({ data: mensagem }));

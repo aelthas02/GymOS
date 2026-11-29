@@ -122,6 +122,8 @@ export abstract class RepositorioDeContratos {
   abstract atualizar(id: string, campos: CamposDoContrato): Promise<Contrato>;
   /** Vigentes ainda não encerrados, para a rotina diária. */
   abstract vigentesEmAndamento(): Promise<Contrato[]>;
+  /** `alunoId → planoId` dos contratos vigentes (encerrados inclusive). */
+  abstract planosDosVigentes(): Promise<Map<string, string>>;
 }
 
 export abstract class RepositorioDeConfiguracao {

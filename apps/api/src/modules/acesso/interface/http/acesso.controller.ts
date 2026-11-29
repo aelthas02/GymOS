@@ -166,10 +166,15 @@ export class AcessoController {
   frequenciaPorAluno(
     @Query() consulta: ConsultaPorAlunoDto,
   ): Promise<PaginaDeFrequenciaPorAlunoDto> {
-    return this.frequencia.frequenciaPorAluno(consulta.mes, {
-      limite: consulta.limite ?? LIMITE_PADRAO,
-      cursor: consulta.cursor,
-    });
+    return this.frequencia.frequenciaPorAluno(
+      consulta.mes,
+      { limite: consulta.limite ?? LIMITE_PADRAO, cursor: consulta.cursor },
+      {
+        planoId: consulta.planoId,
+        professorId: consulta.professorId,
+        situacao: consulta.situacao,
+      },
+    );
   }
 
   @Get('frequencia/presencas-do-mes')
