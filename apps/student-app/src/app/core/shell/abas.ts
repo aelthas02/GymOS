@@ -10,6 +10,6 @@ export const ABAS: readonly (BottomTab & { modulo?: string })[] = [
     label: 'Mais',
     link: '/mais',
     icon: 'menu',
-    tambem: ['/plano', '/desempenho', '/avisos', '/meus-dados', '/ajuda', '/saude'],
+    tambem: ['/plano', '/desempenho', '/avisos', '/meus-dados', '/ajuda', '/saude', '/personal'],
   },
 ];
