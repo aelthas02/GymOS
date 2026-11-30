@@ -150,6 +150,14 @@ export const ACOES_DA_AUDITORIA = {
     sensivel: false,
   },
   'alterou-regras-de-saude': { texto: 'Alterou regras da Saúde', modulo: 'saude', sensivel: false },
+  'agendou-consulta': { texto: 'Agendou consulta', modulo: 'saude', sensivel: false },
+  'alterou-consulta': { texto: 'Alterou consulta', modulo: 'saude', sensivel: false },
+  'criou-plano-alimentar': { texto: 'Criou plano alimentar', modulo: 'saude', sensivel: false },
+  'alterou-plano-alimentar': {
+    texto: 'Alterou plano alimentar',
+    modulo: 'saude',
+    sensivel: false,
+  },
   /** O 403 do guard (gancho aoNegarPermissao do T12); o módulo é o da permissão negada. */
   'tentativa-negada': { texto: 'Tentativa negada', modulo: 'permissoes', sensivel: true },
 } as const satisfies Record<string, AcaoDaAuditoria>;

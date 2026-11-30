@@ -1,4 +1,4 @@
-// Modelos do domínio saude (T30a): avaliações físicas e a configuração do módulo. Tabelas criadas por
+// Modelos do domínio saude (T30a e T30b): avaliações físicas, nutrição e a configuração do módulo. Tabelas criadas por
 // `nx g @gymos/api:tabela`; campos na migração `campos_da_saude`. T30b e T30c acrescentam colunas à
 // configuração (um bloco JSON por assunto).
 
@@ -36,8 +36,55 @@ model ConfiguracaoDaSaude {
   tenantId   String   @map("tenant_id") @db.Uuid
   criadoEm   DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
   avaliacoes Json?
+  nutricao   Json?
 
   @@unique([tenantId])
   @@index([tenantId])
   @@map("configuracao_da_saude")
+}
+
+/// Consulta de nutrição (T30b). Não guarda dado clínico: quem, quando, com quem e a situação.
+model ConsultaDeNutricao {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId            String    @map("tenant_id") @db.Uuid
+  criadoEm            DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  alunoId             String    @map("aluno_id") @db.Uuid
+  profissionalId      String    @map("profissional_id") @db.Uuid
+  tipo                String
+  situacao            String
+  inicio              DateTime  @db.Timestamptz(3)
+  fim                 DateTime  @db.Timestamptz(3)
+  origem              String
+  checkInEm           DateTime? @map("check_in_em") @db.Timestamptz(3)
+  canceladaEm         DateTime? @map("cancelada_em") @db.Timestamptz(3)
+  canceladaPor        String?   @map("cancelada_por")
+  faltaNoCancelamento Boolean   @default(false) @map("falta_no_cancelamento")
+  pagamentoId         String?   @map("pagamento_id") @db.Uuid
+
+  @@index([tenantId])
+  @@index([tenantId, inicio])
+  @@index([tenantId, alunoId, inicio])
+  @@index([tenantId, profissionalId, inicio])
+  @@map("consulta_de_nutricao")
+}
+
+/// Plano alimentar (T30b). Objetivo, calorias e orientações são dado de saúde (T13c): cifrados (o
+/// número vai como texto antes da cifra), e cada leitura grava o log de acesso.
+model PlanoAlimentar {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String    @map("tenant_id") @db.Uuid
+  criadoEm        DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  alunoId         String    @map("aluno_id") @db.Uuid
+  profissionalId  String    @map("profissional_id") @db.Uuid
+  objetivo        String
+  kcal            String
+  orientacoes     String?
+  situacao        String
+  enviadoEm       DateTime? @map("enviado_em") @db.Timestamptz(3)
+  registradoPorId String?   @map("registrado_por_id") @db.Uuid
+
+  @@index([tenantId])
+  @@index([tenantId, alunoId, criadoEm])
+  @@index([tenantId, profissionalId])
+  @@map("plano_alimentar")
 }

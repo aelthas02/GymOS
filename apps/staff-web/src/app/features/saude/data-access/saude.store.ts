@@ -27,6 +27,7 @@ import type {
   ResumoDasAvaliacoes,
   TipoQueVe,
 } from '../models/saude';
+import type { ConfiguracaoDaAgenda, ConfiguracaoDeNutricao } from '../models/nutricao';
 import { estadoDoErro } from '../utils/apresentacao';
 
 export const ESPERA_DA_DIGITACAO_MS = 300;
@@ -174,7 +175,7 @@ export class AvaliacoesStore {
   }
 }
 
-/** Aba Configurações: blocos "Avaliações físicas" e "Privacidade". */
+/** Aba Configurações: blocos "Avaliações físicas", "Privacidade" e "Nutrição". */
 @Injectable()
 export class ConfiguracaoDaSaudeStore {
   private readonly api = inject(CLIENTE_DA_API);
@@ -182,6 +183,7 @@ export class ConfiguracaoDaSaudeStore {
   readonly estado = signal<EstadoDaTela>('carregando');
   readonly configuracao = signal<ConfiguracaoDeAvaliacoes | null>(null);
   readonly quemVe = signal<readonly TipoQueVe[]>([]);
+  readonly nutricao = signal<ConfiguracaoDaAgenda | null>(null);
   readonly salvando = signal(false);
 
   carregar(): void {
@@ -189,10 +191,12 @@ export class ConfiguracaoDaSaudeStore {
     forkJoin({
       configuracao: this.api.get('/api/saude/configuracoes/avaliacoes'),
       quemVe: this.api.get('/api/saude/configuracoes/quem-pode-ver'),
+      nutricao: this.api.get('/api/saude/configuracoes/nutricao'),
     })
       .pipe(
-        tap(({ configuracao, quemVe }) => {
+        tap(({ configuracao, quemVe, nutricao }) => {
           this.configuracao.set(configuracao);
+          this.nutricao.set(nutricao);
           this.quemVe.set(quemVe);
           this.estado.set('pronto');
         }),
@@ -204,10 +208,11 @@ export class ConfiguracaoDaSaudeStore {
       .subscribe();
   }
 
-  /** Grava o que veio: as regras, quem pode ver, ou os dois (cada um com a sua permissão). */
+  /** Grava o que veio: as regras, a agenda e quem pode ver (cada um com a sua permissão). */
   salvar(
     configuracao: ConfiguracaoDeAvaliacoes | null,
     tipoDeAcessoIds: string[] | null,
+    nutricao: ConfiguracaoDeNutricao | null,
   ): Observable<unknown> {
     this.salvando.set(true);
     const regras: Observable<unknown> = configuracao
@@ -215,7 +220,13 @@ export class ConfiguracaoDaSaudeStore {
           .put('/api/saude/configuracoes/avaliacoes', configuracao)
           .pipe(tap((salva) => this.configuracao.set(salva)))
       : of(null);
+    const agenda: Observable<unknown> = nutricao
+      ? this.api
+          .put('/api/saude/configuracoes/nutricao', nutricao)
+          .pipe(tap((salva) => this.nutricao.set(salva)))
+      : of(null);
     return regras.pipe(
+      switchMap(() => agenda),
       switchMap(() =>
         tipoDeAcessoIds
           ? this.api

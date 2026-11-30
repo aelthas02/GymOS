@@ -77,6 +77,8 @@ model Pagamento {
   provedor          String?
   idEventoExterno   String?   @map("id_evento_externo")
   confirmadoEm      DateTime  @map("confirmado_em") @db.Timestamptz(3)
+  /// Quem atendeu (nutrição T30b, personal T30c): a receita é atribuída a ele no Financeiro.
+  profissionalId    String?   @map("profissional_id") @db.Uuid
 
   @@unique([tenantId, id])
   @@unique([tenantId, provedor, idEventoExterno])

@@ -68,9 +68,13 @@ export interface AgendaSelecao {
       border-spacing: 8px 6px;
       table-layout: fixed;
     }
+    /* A coluna das horas: com a tabela fixa, a largura vem da primeira linha. */
+    thead td {
+      width: 56px;
+    }
     th.ui-agenda__hora {
       width: 56px;
-      padding-top: 10px;
+      padding: 10px 0 0;
       color: var(--muted);
       font-size: 12px;
       font-weight: var(--font-weight-regular);
@@ -84,6 +88,14 @@ export interface AgendaSelecao {
       color: var(--ink);
       font-size: 13px;
       font-weight: var(--font-weight-bold);
+      vertical-align: top;
+    }
+    /* Entre o cabeçalho e a primeira linha são 8 px (6 do espaçamento da tabela e mais 2). */
+    tbody tr:first-child > * {
+      padding-top: 2px;
+    }
+    tbody tr:first-child > th {
+      padding-top: 12px;
     }
     thead th.ui-agenda__hoje {
       background: var(--ink);
@@ -96,6 +108,8 @@ export interface AgendaSelecao {
       font-weight: var(--font-weight-semibold);
     }
     td {
+      /* A altura mínima faz o "height: 100%" da célula esticar até a da linha. */
+      height: 1px;
       padding: 0;
       vertical-align: top;
     }
@@ -105,6 +119,7 @@ export interface AgendaSelecao {
       justify-content: center;
       box-sizing: border-box;
       width: 100%;
+      height: 100%;
       min-height: 40px;
       padding: 7px 10px;
       border: 0;
@@ -132,6 +147,7 @@ export interface AgendaSelecao {
       font-size: 12px;
     }
     .ui-agenda__celula--livre {
+      min-height: 42px;
       border: 1px dashed var(--border-dashed);
       background: var(--surface);
       color: var(--muted);

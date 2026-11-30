@@ -85,6 +85,8 @@ export interface NovoPagamento {
   canal: Canal;
   origem: Origem;
   setor: Setor;
+  /** Quem atendeu (nutrição, personal): a receita é atribuída a ele no Financeiro. */
+  profissionalId?: string | null;
   emDuplicidade: boolean;
   provedor: string | null;
   idEventoExterno: string | null;

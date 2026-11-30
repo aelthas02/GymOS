@@ -7,20 +7,50 @@ import {
   RequirePermission,
   SessaoAtual,
 } from '../../../autenticacao/interface/http/decoradores';
+import { AgendaDaNutricao } from '../../application/agenda-da-nutricao';
 import { ConfiguracaoDasAvaliacoes } from '../../application/configuracao';
+import { ConfiguracaoDaAgendaDeNutricaoDto, ConfiguracaoDeNutricaoDto } from './dto-da-nutricao';
 import { ConfiguracaoDeAvaliacoesDto, QuemPodeVerDto, TipoQueVeAvaliacoesDto } from './dto';
 import { ErrosDaSaudeFilter } from './erros.filter';
 
 /**
- * Aba Configurações da Saúde: os blocos "Avaliações físicas" e "Privacidade" (T30a). Os blocos de
- * Nutrição e Personal entram com o T30b e o T30c, em rotas próprias.
+ * Aba Configurações da Saúde: os blocos "Avaliações físicas" e "Privacidade" (T30a) e "Nutrição"
+ * (T30b). O bloco do Personal entra com o T30c, em rota própria.
  */
 @ApiTags('saude')
 @UseFilters(ErrosDaSaudeFilter, ConcessaoNegadaFilter)
 @RequireModule('saude')
 @Controller('saude/configuracoes')
 export class ConfiguracoesDaSaudeController {
-  constructor(private readonly configuracao: ConfiguracaoDasAvaliacoes) {}
+  constructor(
+    private readonly configuracao: ConfiguracaoDasAvaliacoes,
+    private readonly agenda: AgendaDaNutricao,
+  ) {}
+
+  @Get('nutricao')
+  @RequirePermission('saude:ver')
+  @ApiOperation({
+    operationId: 'configuracaoDaNutricao',
+    summary: 'Agenda da nutricionista: atendimento, duração, almoço, cancelamento e falta.',
+  })
+  @ApiOkResponse({ type: ConfiguracaoDaAgendaDeNutricaoDto })
+  nutricao(): Promise<ConfiguracaoDaAgendaDeNutricaoDto> {
+    return this.agenda.obter();
+  }
+
+  @Put('nutricao')
+  @RequirePermission('saude:editar')
+  @ApiOperation({
+    operationId: 'salvarConfiguracaoDaNutricao',
+    summary: 'Salva a agenda da nutricionista.',
+  })
+  @ApiOkResponse({ type: ConfiguracaoDaAgendaDeNutricaoDto })
+  salvarNutricao(
+    @SessaoAtual() sessao: ReivindicacoesDoAcesso,
+    @Body() corpo: ConfiguracaoDeNutricaoDto,
+  ): Promise<ConfiguracaoDaAgendaDeNutricaoDto> {
+    return this.agenda.salvar({ usuarioId: sessao.sujeitoId }, { ...corpo });
+  }
 
   @Get('avaliacoes')
   @RequirePermission('saude:ver')

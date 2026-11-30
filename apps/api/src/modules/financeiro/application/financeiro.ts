@@ -19,6 +19,7 @@ import {
   porcentagensInteiras,
   folhaDoPeriodo,
   ROTULO_DO_SETOR,
+  acumularDoProfessor,
   acumularPartes,
   ratearReceitaDoAluno,
   receitaLiquida,
@@ -315,6 +316,9 @@ export class Financeiro {
       const plano = total.contratoId ? planos.get(total.contratoId) : undefined;
       if (!ehReceitaDePlano(total.origem)) {
         apuracao.rateio.porSetor[setorDaReceitaDireta(total.origem)] += total.brutoCentavos;
+        if (total.profissionalId) {
+          acumularDoProfessor(apuracao.rateio, total.profissionalId, total.brutoCentavos);
+        }
         continue;
       }
       const setor = setorPrincipalDoPlano(plano?.modalidades ?? []);

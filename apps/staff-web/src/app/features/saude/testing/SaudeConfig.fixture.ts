@@ -22,6 +22,24 @@ const tipo = (
   pode,
 });
 
+const renata = { id: idDaSaude(900), nome: 'Renata Alves' };
+
+/** O bloco "Nutrição" de `SaudeConfig.html`. */
+const nutricao: Schemas['ConfiguracaoDaAgendaDeNutricaoDto'] = {
+  profissionalId: null,
+  diasDeAtendimento: [1, 2, 3, 4, 5],
+  inicio: '08:00',
+  fim: '17:00',
+  duracaoMinutos: 50,
+  almocoInicio: '12:00',
+  almocoFim: '13:00',
+  cancelamentoSemPenalidadeHoras: 24,
+  faltaAutomatica: true,
+  lembreteHorasAntes: 24,
+  profissional: renata,
+  profissionais: [renata],
+};
+
 /** Os blocos "Avaliações físicas" e "Privacidade" de `SaudeConfig.html`. */
 const quemVe: Schemas['TipoQueVeAvaliacoesDto'][] = [
   tipo(1, 'Gerente', 'gerente', true),
@@ -35,6 +53,7 @@ const fixture: FixtureDeTela = {
     ...respostasDaSessao,
     { caminho: '/saude/configuracoes/avaliacoes', corpo: configuracao },
     { caminho: '/saude/configuracoes/quem-pode-ver', corpo: quemVe },
+    { caminho: '/saude/configuracoes/nutricao', corpo: nutricao },
   ],
 };
 
