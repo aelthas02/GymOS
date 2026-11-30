@@ -47,6 +47,8 @@ export interface TotalDePagamentos {
   contratoId: string | null;
   origem: string;
   forma: string;
+  /** Quem atendeu, quando o pagamento guarda (nutrição, personal). */
+  profissionalId: string | null;
   brutoCentavos: number;
   taxasCentavos: number;
   quantidade: number;

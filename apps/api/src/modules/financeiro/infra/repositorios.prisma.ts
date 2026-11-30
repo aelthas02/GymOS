@@ -165,7 +165,7 @@ export class LeituraFinanceiraPrisma extends LeituraFinanceira {
       where.forma = { in: [...brutas] };
     }
     const grupos = await this.contexto.cliente().pagamento.groupBy({
-      by: ['alunoId', 'contratoId', 'origem', 'forma'],
+      by: ['alunoId', 'contratoId', 'origem', 'forma', 'profissionalId'],
       where,
       _sum: { valorCentavos: true, estornadoCentavos: true, taxaCentavos: true },
       _count: { _all: true },
@@ -175,6 +175,7 @@ export class LeituraFinanceiraPrisma extends LeituraFinanceira {
       contratoId: grupo.contratoId,
       origem: grupo.origem,
       forma: grupo.forma,
+      profissionalId: grupo.profissionalId,
       brutoCentavos: (grupo._sum.valorCentavos ?? 0) - (grupo._sum.estornadoCentavos ?? 0),
       taxasCentavos: grupo._sum.taxaCentavos ?? 0,
       quantidade: grupo._count._all,

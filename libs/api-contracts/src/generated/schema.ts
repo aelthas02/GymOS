@@ -1098,6 +1098,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/app/saude/consultas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Agenda uma consulta; fica "Aguardando" a confirmação da equipe. */
+        post: operations["agendarConsultaNoApp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/app/saude/consultas/horarios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Os horários livres do dia. */
+        get: operations["horariosDeConsultaNoApp"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/app/saude/consultas/proxima": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A próxima consulta, ou nulo. */
+        get: operations["proximaConsultaNoApp"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/app/saude/consultas/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Remarca dentro do prazo. */
+        put: operations["remarcarConsultaNoApp"];
+        post?: never;
+        /** Cancela; fora do prazo, devolve `geraFalta`. */
+        delete: operations["cancelarConsultaNoApp"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/app/saude/plano-alimentar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** O último plano enviado, ou nulo. */
+        get: operations["planoAlimentarNoApp"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/app/treino": {
         parameters: {
             query?: never;
@@ -3217,6 +3303,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saude/configuracoes/nutricao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Agenda da nutricionista: atendimento, duração, almoço, cancelamento e falta. */
+        get: operations["configuracaoDaNutricao"];
+        /** Salva a agenda da nutricionista. */
+        put: operations["salvarConfiguracaoDaNutricao"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saude/configuracoes/quem-pode-ver": {
         parameters: {
             query?: never;
@@ -3228,6 +3332,246 @@ export interface paths {
         get: operations["quemPodeVerAvaliacoes"];
         /** Define os tipos de acesso que veem as avaliações (como na tela Permissões). */
         put: operations["definirQuemPodeVerAvaliacoes"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/nutricao/agenda": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A grade de uma semana. */
+        get: operations["agendaDaNutricionista"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/nutricao/consultas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** As próximas consultas em aberto. */
+        get: operations["consultasAgendadas"];
+        put?: never;
+        /** Agenda uma consulta (confirmada). */
+        post: operations["agendarConsulta"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/nutricao/consultas/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** "Abrir": a consulta. */
+        get: operations["abrirConsultaDeNutricao"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/nutricao/consultas/{id}/cancelamento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancela pela equipe (não gera falta). */
+        post: operations["cancelarConsulta"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/nutricao/consultas/{id}/confirmacao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** "Aguardando" vira "Confirmada". */
+        post: operations["confirmarConsulta"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/nutricao/consultas/{id}/horario": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Muda o dia e o horário. */
+        put: operations["remarcarConsulta"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/nutricao/consultas/{id}/pagamento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pagamento no balcão, de origem `nutricao`, atribuído à nutricionista. */
+        post: operations["receberConsulta"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/nutricao/consultas/{id}/presenca": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check-in: "Realizada". */
+        post: operations["registrarPresencaNaConsulta"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/nutricao/horarios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Os horários livres do dia. */
+        get: operations["horariosLivresDaNutricao"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/nutricao/planos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** O plano atual de cada aluno; cada aluno exibido vai para o log de acesso. */
+        get: operations["listarPlanosAlimentares"];
+        put?: never;
+        /** Cria o plano (arquiva o anterior); exige a autorização do aluno. */
+        post: operations["criarPlanoAlimentar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/nutricao/planos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** O plano inteiro (vai ao log). */
+        get: operations["abrirPlanoAlimentar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/nutricao/planos/{id}/envio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Envia o plano ao app. */
+        post: operations["enviarPlanoAlimentar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/nutricao/planos/{id}/situacao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** "Ativo" ou "Revisar". */
+        put: operations["definirSituacaoDoPlano"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/nutricao/resumo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Os indicadores da tela Nutrição. */
+        get: operations["resumoDaNutricao"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -4089,6 +4433,10 @@ export interface components {
         };
         /** @enum {string} */
         CampoDeMedida: "peso" | "altura" | "gordura" | "massaMagra" | "cintura" | "quadril" | "braco";
+        CancelamentoDaConsultaDto: {
+            /** @description O cancelamento fora do prazo conta como falta. */
+            geraFalta: boolean;
+        };
         CancelamentoDaNotaDto: {
             /** @example Emitida em duplicidade */
             motivo: string;
@@ -4362,6 +4710,28 @@ export interface components {
             /** Format: date-time */
             expiraEm: string | null;
         };
+        ConfiguracaoDaAgendaDeNutricaoDto: {
+            almocoFim: string | null;
+            almocoInicio: string | null;
+            cancelamentoSemPenalidadeHoras: number;
+            /** @description 1 é segunda-feira e 7 é domingo. */
+            diasDeAtendimento: number[];
+            duracaoMinutos: number;
+            faltaAutomatica: boolean;
+            /**
+             * @description Último horário de início.
+             * @example 17:00
+             */
+            fim: string;
+            /** @example 09:00 */
+            inicio: string;
+            /** @description 0 desliga o lembrete. */
+            lembreteHorasAntes: number;
+            profissionais: components["schemas"]["NutricionistaDto"][];
+            profissional: components["schemas"]["NutricionistaDto"] | null;
+            /** Format: uuid */
+            profissionalId: string | null;
+        };
         ConfiguracaoDaLojaDto: {
             avisarEstoqueBaixo: boolean;
             bloquearVendaSemEstoque: boolean;
@@ -4440,6 +4810,26 @@ export interface components {
             /** @example 90 */
             trancamentoMaximoDias: number;
         };
+        ConfiguracaoDeNutricaoDto: {
+            almocoFim: string | null;
+            almocoInicio: string | null;
+            cancelamentoSemPenalidadeHoras: number;
+            /** @description 1 é segunda-feira e 7 é domingo. */
+            diasDeAtendimento: number[];
+            duracaoMinutos: number;
+            faltaAutomatica: boolean;
+            /**
+             * @description Último horário de início.
+             * @example 17:00
+             */
+            fim: string;
+            /** @example 09:00 */
+            inicio: string;
+            /** @description 0 desliga o lembrete. */
+            lembreteHorasAntes: number;
+            /** Format: uuid */
+            profissionalId: string | null;
+        };
         ConfiguracaoDosAlertasDto: {
             destinatarios: ("professor" | "recepcao" | "gerencia")[];
             /** @example 7 */
@@ -4459,6 +4849,76 @@ export interface components {
             decisao: "aceite" | "revogacao";
             /** @enum {string} */
             finalidade: "transacional" | "marketing" | "dados_de_saude" | "biometria";
+        };
+        ConsultaDaGradeDeNutricaoDto: {
+            /** Format: uuid */
+            consultaId: string | null;
+            estado: components["schemas"]["EstadoDaCelulaDaAgenda"];
+            nome: string | null;
+            /** @description Outras consultas na mesma hora. */
+            outras: number;
+        };
+        ConsultaDeNutricaoAbertaDto: {
+            /** Format: uuid */
+            alunoId: string;
+            alunoNome: string;
+            /** Format: date-time */
+            checkInEm: string | null;
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            data: string;
+            dia: components["schemas"]["DiaRelativo"];
+            faltaNoCancelamento: boolean;
+            /** @example 09:00 */
+            horario: string;
+            /** Format: uuid */
+            id: string;
+            pagamento: components["schemas"]["PagamentoDaConsultaDto"] | null;
+            podeCancelar: boolean;
+            podeCobrar: boolean;
+            podeConfirmar: boolean;
+            podeRegistrarPresenca: boolean;
+            podeRemarcar: boolean;
+            profissionalNome: string;
+            situacao: components["schemas"]["SituacaoDaConsulta"];
+            tipo: components["schemas"]["TipoDeConsulta"];
+        };
+        ConsultaDeNutricaoDto: {
+            /** Format: uuid */
+            alunoId: string;
+            alunoNome: string;
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            data: string;
+            dia: components["schemas"]["DiaRelativo"];
+            /** @example 09:00 */
+            horario: string;
+            /** Format: uuid */
+            id: string;
+            situacao: components["schemas"]["SituacaoDaConsulta"];
+            tipo: components["schemas"]["TipoDeConsulta"];
+        };
+        ConsultaNoAppDto: {
+            /** @description Cancelar agora gera falta. */
+            cancelamentoGeraFalta: boolean;
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            data: string;
+            duracaoMinutos: number;
+            /** @example 09:00 */
+            horario: string;
+            /** Format: uuid */
+            id: string;
+            podeRemarcar: boolean;
+            profissionalNome: string;
+            situacao: components["schemas"]["SituacaoDaConsulta"];
+            tipo: components["schemas"]["TipoDeConsulta"];
         };
         ContadorDeAvisosDto: {
             naoLidos: number;
@@ -4595,6 +5055,10 @@ export interface components {
             agenteId?: string;
             /** @description Mostrada uma vez: guarde de forma protegida pelo sistema. */
             credencial: string;
+        };
+        CriadoDto: {
+            /** Format: uuid */
+            id: string;
         };
         CustoDaEquipeDto: {
             /** @description Só funcionários ativos. */
@@ -4863,6 +5327,8 @@ export interface components {
             data: string;
             diaDaSemana: number;
         };
+        /** @enum {string} */
+        DiaRelativo: "hoje" | "amanha" | "outro";
         DispositivoDoAgenteDto: {
             /** Format: uuid */
             id: string;
@@ -5034,6 +5500,8 @@ export interface components {
             /** @example carla@ritmo.com.br */
             email: string;
         };
+        /** @enum {string} */
+        EstadoDaCelulaDaAgenda: "livre" | "almoco" | "aguardando" | "confirmada" | "realizada" | "cancelada" | "nao_compareceu";
         EstadoDosPrimeirosPassosDto: {
             /** @description A academia está configurada. */
             concluido: boolean;
@@ -5329,6 +5797,28 @@ export interface components {
              */
             proxima: string;
         };
+        GradeDeNutricaoDto: {
+            dias: string[];
+            /** @description 1 é segunda-feira. */
+            diasDeAtendimento: number[];
+            /** @example 09:00 */
+            fim: string;
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            hoje: string;
+            /** @example 09:00 */
+            inicio: string;
+            linhas: components["schemas"]["LinhaDaGradeDeNutricaoDto"][];
+            profissional: components["schemas"]["NutricionistaDto"] | null;
+            /**
+             * Format: date
+             * @description A segunda-feira da semana.
+             */
+            semana: string;
+            totais: components["schemas"]["TotaisDaSemanaDeNutricaoDto"];
+        };
         GraficoDaVisaoDto: {
             barras: components["schemas"]["BarraDoGraficoDto"][];
             subtitulo: string;
@@ -5347,6 +5837,24 @@ export interface components {
             listas: components["schemas"]["ListaDoDiaDto"][];
             /** @example Unidade Centro */
             unidadeNome: string | null;
+        };
+        HorarioDaConsultaDto: {
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            data: string;
+            /** @example 09:00 */
+            horario: string;
+        };
+        HorariosLivresDto: {
+            /**
+             * @example [
+             *       "08:00",
+             *       "09:00"
+             *     ]
+             */
+            horarios: string[];
         };
         IconeDoManifestoDto: {
             /** @enum {string} */
@@ -5557,6 +6065,10 @@ export interface components {
             motivo: string;
             /** Format: uuid */
             unidadeId?: string;
+        };
+        LinhaDaGradeDeNutricaoDto: {
+            celulas: components["schemas"]["ConsultaDaGradeDeNutricaoDto"][];
+            hora: number;
         };
         LinhaDaPlanilhaDto: {
             cpf: string;
@@ -5947,6 +6459,19 @@ export interface components {
             /** @description Lesões ou restrições. */
             restricoes?: string | null;
         };
+        NovaConsultaDto: {
+            /** Format: uuid */
+            alunoId: string;
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            data: string;
+            /** @example 09:00 */
+            horario: string;
+            /** @description Sem valor: "primeira" para quem nunca teve consulta realizada. */
+            tipo?: components["schemas"]["TipoDeConsulta"];
+        };
         NovaDataDto: {
             motivo?: string;
             /**
@@ -5979,6 +6504,17 @@ export interface components {
              */
             valorCentavos: number;
         };
+        NovoPlanoAlimentarDto: {
+            /** @description O aluno autorizou o registro de dado de saúde. */
+            alunoAutorizou: boolean;
+            /** Format: uuid */
+            alunoId: string;
+            enviarAoApp: boolean;
+            kcal: number;
+            /** @example Emagrecimento */
+            objetivo: string;
+            orientacoes?: string | null;
+        };
         NovoProdutoDto: {
             apareceNoApp: boolean;
             ativo: boolean;
@@ -6003,6 +6539,11 @@ export interface components {
         };
         NovoTipoDeAcessoDto: {
             /** @example Instrutor */
+            nome: string;
+        };
+        NutricionistaDto: {
+            /** Format: uuid */
+            id: string;
             nome: string;
         };
         OcupacaoAgoraDto: {
@@ -6043,6 +6584,21 @@ export interface components {
             assinatura: string;
             /** @description JSON do manifesto, exatamente como foi assinado. */
             manifesto: string;
+        };
+        PagamentoDaConsultaDto: {
+            estornado: boolean;
+            forma: string;
+            /** Format: uuid */
+            id: string;
+            valorCentavos: number;
+        };
+        PagamentoDeConsultaDto: {
+            /** @enum {string} */
+            forma: "dinheiro" | "pix" | "cartao_credito" | "cartao_debito";
+            /** @description Taxa da maquininha. */
+            taxaCentavos?: number;
+            /** @example 15000 */
+            valorCentavos: number;
         };
         PagamentoDto: {
             /** @enum {string} */
@@ -6097,6 +6653,10 @@ export interface components {
             taxaCentavos?: number;
             /** @example 11900 */
             valorCentavos: number;
+        };
+        PagamentoRegistradoDaConsultaDto: {
+            /** Format: uuid */
+            pagamentoId: string;
         };
         PaginaDeAcessosRecentesDto: {
             itens: components["schemas"]["MensagemDeAcessoAoVivoDto"][];
@@ -6156,6 +6716,11 @@ export interface components {
         };
         PaginaDePedidosDto: {
             itens: components["schemas"]["PedidoDoPainelDto"][];
+            proximoCursor: string | null;
+        };
+        PaginaDePlanosAlimentaresDto: {
+            itens: components["schemas"]["PlanoAlimentarNaListaDto"][];
+            /** Format: uuid */
             proximoCursor: string | null;
         };
         PaginaDeProdutosDto: {
@@ -6433,6 +6998,43 @@ export interface components {
             expiraEm: string;
             qrCode: string;
         };
+        PlanoAlimentarAbertoDto: {
+            /** Format: uuid */
+            alunoId: string;
+            alunoNome: string;
+            /** Format: date-time */
+            criadoEm: string;
+            /** Format: date-time */
+            enviadoEm: string | null;
+            /** Format: uuid */
+            id: string;
+            kcal: number;
+            objetivo: string;
+            orientacoes: string | null;
+            profissionalNome: string;
+            situacao: components["schemas"]["SituacaoDoPlano"];
+        };
+        PlanoAlimentarNaListaDto: {
+            /** Format: uuid */
+            alunoId: string;
+            alunoNome: string;
+            /** @description Já foi enviado ao app. */
+            enviado: boolean;
+            /** Format: uuid */
+            id: string;
+            kcal: number | null;
+            /** @description Nulo sem a autorização do aluno. */
+            objetivo: string | null;
+            situacao: components["schemas"]["SituacaoDoPlano"];
+        };
+        PlanoAlimentarNoAppDto: {
+            /** Format: date-time */
+            enviadoEm: string;
+            kcal: number;
+            objetivo: string;
+            orientacoes: string | null;
+            profissionalNome: string;
+        };
         PlanoDoAssistenteDto: {
             /** @example mensal */
             chave: string;
@@ -6656,6 +7258,10 @@ export interface components {
             planos: components["schemas"]["PlanoDoAssistenteDto"][];
             situacoes: components["schemas"]["PassoRegistradoDto"][];
         };
+        ProximaConsultaNoAppDto: {
+            cancelamentoSemPenalidadeHoras: number;
+            consulta: components["schemas"]["ConsultaNoAppDto"] | null;
+        };
         QrDeCheckinDto: {
             /** Format: date-time */
             expiraEm: string;
@@ -6844,6 +7450,20 @@ export interface components {
             estoque: components["schemas"]["EstoqueDoProdutoDto"][];
             kpis: components["schemas"]["KpisDaLojaDto"];
         };
+        ResumoDaNutricaoDto: {
+            canceladasOuFaltas: number;
+            /** @description Realizadas e a realizar nesta semana. */
+            consultasNaSemana: number;
+            diasParaORetorno: number;
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            mes: string;
+            planosAtivos: number;
+            receitaNoMesCentavos: number;
+            retornosPendentes: number;
+        };
         ResumoDasAvaliacoesDto: {
             /** @description Alunos com a última avaliação vencida. */
             aRefazer: number;
@@ -6974,6 +7594,8 @@ export interface components {
             /** Format: uuid */
             unidadeId?: string;
         };
+        /** @enum {string} */
+        SituacaoDaConsulta: "aguardando" | "confirmada" | "realizada" | "cancelada" | "nao_compareceu";
         SituacaoDoAlunoDto: {
             /** Format: uuid */
             alunoId: string;
@@ -6985,6 +7607,12 @@ export interface components {
              * @enum {string}
              */
             situacaoDeVencimento: "em_dia" | "a_vencer" | "em_atraso";
+        };
+        /** @enum {string} */
+        SituacaoDoPlano: "ativo" | "revisar" | "arquivado";
+        SituacaoDoPlanoAlimentarDto: {
+            /** @enum {string} */
+            situacao: "ativo" | "revisar";
         };
         SugestaoDeNotaDto: {
             cliente: components["schemas"]["ClienteDaSugestaoDto"];
@@ -7053,12 +7681,20 @@ export interface components {
             /** @example Gerente */
             nome: string;
         };
+        /** @enum {string} */
+        TipoDeConsulta: "primeira" | "retorno";
         TipoQueVeAvaliacoesDto: {
             chave: string | null;
             nome: string;
             pode: boolean;
             /** Format: uuid */
             tipoDeAcessoId: string;
+        };
+        TotaisDaSemanaDeNutricaoDto: {
+            aRealizar: number;
+            canceladas: number;
+            naoCompareceu: number;
+            realizadas: number;
         };
         TrancarDto: {
             /**
@@ -7087,6 +7723,9 @@ export interface components {
         };
         UltimaAvaliacaoDto: {
             avaliacao: components["schemas"]["AvaliacaoNoAppDto"] | null;
+        };
+        UltimoPlanoAlimentarDto: {
+            plano: components["schemas"]["PlanoAlimentarNoAppDto"] | null;
         };
         UnidadeOuPlanoDto: {
             /** Format: uuid */
@@ -9603,6 +10242,206 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UltimaAvaliacaoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    agendarConsultaNoApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HorarioDaConsultaDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CriadoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Horário ocupado ou fora da agenda (`motivo`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    horariosDeConsultaNoApp: {
+        parameters: {
+            query: {
+                data: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HorariosLivresDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    proximaConsultaNoApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProximaConsultaNoAppDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    remarcarConsultaNoApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HorarioDaConsultaDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Fora do prazo, horário ocupado ou fora da agenda. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cancelarConsultaNoApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancelamentoDaConsultaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    planoAlimentarNoApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UltimoPlanoAlimentarDto"];
                 };
             };
             /** @description Sem sessão válida. */
@@ -15457,6 +16296,76 @@ export interface operations {
             };
         };
     };
+    configuracaoDaNutricao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfiguracaoDaAgendaDeNutricaoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    salvarConfiguracaoDaNutricao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfiguracaoDeNutricaoDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfiguracaoDaAgendaDeNutricaoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     quemPodeVerAvaliacoes: {
         parameters: {
             query?: never;
@@ -15519,6 +16428,633 @@ export interface operations {
                 content?: never;
             };
             /** @description Exige a permissão permissoes:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    agendaDaNutricionista: {
+        parameters: {
+            query?: {
+                /** @description Qualquer dia da semana. */
+                semana?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeDeNutricaoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    consultasAgendadas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsultaDeNutricaoDto"][];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    agendarConsulta: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NovaConsultaDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CriadoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Horário ocupado ou fora da agenda (`motivo`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    abrirConsultaDeNutricao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsultaDeNutricaoAbertaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cancelarConsulta: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    confirmarConsulta: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    remarcarConsulta: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HorarioDaConsultaDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Horário ocupado ou fora da agenda (`motivo`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    receberConsulta: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PagamentoDeConsultaDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagamentoRegistradoDaConsultaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão financeiro:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Já paga ou cancelada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    registrarPresencaNaConsulta: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    horariosLivresDaNutricao: {
+        parameters: {
+            query: {
+                data: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HorariosLivresDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listarPlanosAlimentares: {
+        parameters: {
+            query?: {
+                limite?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaDePlanosAlimentaresDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:avaliacoes:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    criarPlanoAlimentar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NovoPlanoAlimentarDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CriadoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem a autorização do aluno. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    abrirPlanoAlimentar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanoAlimentarAbertoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:avaliacoes:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description O aluno retirou a autorização. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    enviarPlanoAlimentar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    definirSituacaoDoPlano: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SituacaoDoPlanoAlimentarDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    resumoDaNutricao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumoDaNutricaoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:ver. */
             403: {
                 headers: {
                     [name: string]: unknown;

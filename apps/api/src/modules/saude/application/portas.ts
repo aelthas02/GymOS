@@ -1,5 +1,6 @@
 import type { DataCivil } from '../../platform/domain/relogio';
 import type { Medidas } from '../domain/avaliacao';
+import type { ConfiguracaoDeNutricao } from '../domain/agenda';
 import type { ConfiguracaoDeAvaliacoes } from '../domain/configuracao';
 
 // Portas da Saúde. Os repositórios rodam no contexto do tenant (RLS). Tudo o que é medida ou
@@ -59,4 +60,6 @@ export abstract class RepositorioDeConfiguracaoDaSaude {
   /** Sem linha gravada, os padrões. */
   abstract avaliacoes(): Promise<ConfiguracaoDeAvaliacoes>;
   abstract salvarAvaliacoes(config: ConfiguracaoDeAvaliacoes): Promise<void>;
+  abstract nutricao(): Promise<ConfiguracaoDeNutricao>;
+  abstract salvarNutricao(config: ConfiguracaoDeNutricao): Promise<void>;
 }

@@ -67,6 +67,7 @@ describe('runner de seed', () => {
       'aulas',
       'loja',
       'saude',
+      'nutricao',
       'sonda',
     ]);
     await executarSeed(app, modulos);
@@ -95,6 +96,6 @@ describe('runner de seed', () => {
       );
       return contagens.map((contagem) => contagem.rows[0]?.n);
     });
-    expect(total).toEqual(['1', '4', '6', '8', '8', '8', '25', '22', '5', '7']);
+    expect(total).toEqual(['1', '4', '6', '8', '8', '8', '25', '30', '5', '7']);
   });
 });

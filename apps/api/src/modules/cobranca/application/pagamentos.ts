@@ -49,6 +49,8 @@ export interface PagamentoNoBalcao {
   /** Taxa da maquininha; dinheiro e PIX no balcão não têm taxa. */
   taxaCentavos?: number;
   origem?: Origem;
+  /** Quem atendeu, no pagamento avulso (consulta de nutrição, sessão de personal). */
+  profissionalId?: string;
 }
 
 export interface NovaFormaDePagamento {
@@ -366,6 +368,7 @@ export class Pagamentos {
         forma: pedido.forma,
         canal: 'balcao',
         origem: parcela ? 'mensalidade' : (pedido.origem as Origem),
+        profissionalId: parcela ? null : (pedido.profissionalId ?? null),
         provedor: null,
         idEventoExterno: null,
         confirmadoEm: this.relogio.agora(),

@@ -1629,6 +1629,18 @@
         ],
         "type": "string"
       },
+      "CancelamentoDaConsultaDto": {
+        "properties": {
+          "geraFalta": {
+            "description": "O cancelamento fora do prazo conta como falta.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "geraFalta"
+        ],
+        "type": "object"
+      },
       "CancelamentoDaNotaDto": {
         "properties": {
           "motivo": {
@@ -2375,6 +2387,82 @@
         ],
         "type": "object"
       },
+      "ConfiguracaoDaAgendaDeNutricaoDto": {
+        "properties": {
+          "almocoFim": {
+            "nullable": true,
+            "type": "string"
+          },
+          "almocoInicio": {
+            "nullable": true,
+            "type": "string"
+          },
+          "cancelamentoSemPenalidadeHoras": {
+            "type": "integer"
+          },
+          "diasDeAtendimento": {
+            "description": "1 é segunda-feira e 7 é domingo.",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "duracaoMinutos": {
+            "type": "integer"
+          },
+          "faltaAutomatica": {
+            "type": "boolean"
+          },
+          "fim": {
+            "description": "Último horário de início.",
+            "example": "17:00",
+            "type": "string"
+          },
+          "inicio": {
+            "example": "09:00",
+            "type": "string"
+          },
+          "lembreteHorasAntes": {
+            "description": "0 desliga o lembrete.",
+            "type": "integer"
+          },
+          "profissionais": {
+            "items": {
+              "$ref": "#/components/schemas/NutricionistaDto"
+            },
+            "type": "array"
+          },
+          "profissional": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NutricionistaDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "profissionalId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "profissionalId",
+          "diasDeAtendimento",
+          "inicio",
+          "fim",
+          "duracaoMinutos",
+          "almocoInicio",
+          "almocoFim",
+          "cancelamentoSemPenalidadeHoras",
+          "faltaAutomatica",
+          "lembreteHorasAntes",
+          "profissional",
+          "profissionais"
+        ],
+        "type": "object"
+      },
       "ConfiguracaoDaLojaDto": {
         "properties": {
           "avisarEstoqueBaixo": {
@@ -2656,6 +2744,65 @@
         ],
         "type": "object"
       },
+      "ConfiguracaoDeNutricaoDto": {
+        "properties": {
+          "almocoFim": {
+            "nullable": true,
+            "type": "string"
+          },
+          "almocoInicio": {
+            "nullable": true,
+            "type": "string"
+          },
+          "cancelamentoSemPenalidadeHoras": {
+            "type": "integer"
+          },
+          "diasDeAtendimento": {
+            "description": "1 é segunda-feira e 7 é domingo.",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "duracaoMinutos": {
+            "type": "integer"
+          },
+          "faltaAutomatica": {
+            "type": "boolean"
+          },
+          "fim": {
+            "description": "Último horário de início.",
+            "example": "17:00",
+            "type": "string"
+          },
+          "inicio": {
+            "example": "09:00",
+            "type": "string"
+          },
+          "lembreteHorasAntes": {
+            "description": "0 desliga o lembrete.",
+            "type": "integer"
+          },
+          "profissionalId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "profissionalId",
+          "diasDeAtendimento",
+          "inicio",
+          "fim",
+          "duracaoMinutos",
+          "almocoInicio",
+          "almocoFim",
+          "cancelamentoSemPenalidadeHoras",
+          "faltaAutomatica",
+          "lembreteHorasAntes"
+        ],
+        "type": "object"
+      },
       "ConfiguracaoDosAlertasDto": {
         "properties": {
           "destinatarios": {
@@ -2732,6 +2879,249 @@
         "required": [
           "finalidade",
           "decisao"
+        ],
+        "type": "object"
+      },
+      "ConsultaDaGradeDeNutricaoDto": {
+        "properties": {
+          "consultaId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "estado": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EstadoDaCelulaDaAgenda"
+              }
+            ]
+          },
+          "nome": {
+            "nullable": true,
+            "type": "string"
+          },
+          "outras": {
+            "description": "Outras consultas na mesma hora.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "estado",
+          "consultaId",
+          "nome",
+          "outras"
+        ],
+        "type": "object"
+      },
+      "ConsultaDeNutricaoAbertaDto": {
+        "properties": {
+          "alunoId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "alunoNome": {
+            "type": "string"
+          },
+          "checkInEm": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "data": {
+            "example": "2026-11-19",
+            "format": "date",
+            "type": "string"
+          },
+          "dia": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DiaRelativo"
+              }
+            ]
+          },
+          "faltaNoCancelamento": {
+            "type": "boolean"
+          },
+          "horario": {
+            "example": "09:00",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "pagamento": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PagamentoDaConsultaDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "podeCancelar": {
+            "type": "boolean"
+          },
+          "podeCobrar": {
+            "type": "boolean"
+          },
+          "podeConfirmar": {
+            "type": "boolean"
+          },
+          "podeRegistrarPresenca": {
+            "type": "boolean"
+          },
+          "podeRemarcar": {
+            "type": "boolean"
+          },
+          "profissionalNome": {
+            "type": "string"
+          },
+          "situacao": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituacaoDaConsulta"
+              }
+            ]
+          },
+          "tipo": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TipoDeConsulta"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "alunoId",
+          "alunoNome",
+          "tipo",
+          "situacao",
+          "data",
+          "horario",
+          "dia",
+          "profissionalNome",
+          "checkInEm",
+          "faltaNoCancelamento",
+          "pagamento",
+          "podeConfirmar",
+          "podeRegistrarPresenca",
+          "podeRemarcar",
+          "podeCancelar",
+          "podeCobrar"
+        ],
+        "type": "object"
+      },
+      "ConsultaDeNutricaoDto": {
+        "properties": {
+          "alunoId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "alunoNome": {
+            "type": "string"
+          },
+          "data": {
+            "example": "2026-11-19",
+            "format": "date",
+            "type": "string"
+          },
+          "dia": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DiaRelativo"
+              }
+            ]
+          },
+          "horario": {
+            "example": "09:00",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "situacao": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituacaoDaConsulta"
+              }
+            ]
+          },
+          "tipo": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TipoDeConsulta"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "alunoId",
+          "alunoNome",
+          "tipo",
+          "situacao",
+          "data",
+          "horario",
+          "dia"
+        ],
+        "type": "object"
+      },
+      "ConsultaNoAppDto": {
+        "properties": {
+          "cancelamentoGeraFalta": {
+            "description": "Cancelar agora gera falta.",
+            "type": "boolean"
+          },
+          "data": {
+            "example": "2026-11-19",
+            "format": "date",
+            "type": "string"
+          },
+          "duracaoMinutos": {
+            "type": "integer"
+          },
+          "horario": {
+            "example": "09:00",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "podeRemarcar": {
+            "type": "boolean"
+          },
+          "profissionalNome": {
+            "type": "string"
+          },
+          "situacao": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituacaoDaConsulta"
+              }
+            ]
+          },
+          "tipo": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TipoDeConsulta"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "tipo",
+          "situacao",
+          "data",
+          "horario",
+          "duracaoMinutos",
+          "profissionalNome",
+          "cancelamentoGeraFalta",
+          "podeRemarcar"
         ],
         "type": "object"
       },
@@ -3133,6 +3523,18 @@
         },
         "required": [
           "credencial"
+        ],
+        "type": "object"
+      },
+      "CriadoDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
         ],
         "type": "object"
       },
@@ -3885,6 +4287,14 @@
         ],
         "type": "object"
       },
+      "DiaRelativo": {
+        "enum": [
+          "hoje",
+          "amanha",
+          "outro"
+        ],
+        "type": "string"
+      },
       "DispositivoDoAgenteDto": {
         "properties": {
           "id": {
@@ -4379,6 +4789,18 @@
           "email"
         ],
         "type": "object"
+      },
+      "EstadoDaCelulaDaAgenda": {
+        "enum": [
+          "livre",
+          "almoco",
+          "aguardando",
+          "confirmada",
+          "realizada",
+          "cancelada",
+          "nao_compareceu"
+        ],
+        "type": "string"
       },
       "EstadoDosPrimeirosPassosDto": {
         "properties": {
@@ -5382,6 +5804,72 @@
         ],
         "type": "object"
       },
+      "GradeDeNutricaoDto": {
+        "properties": {
+          "dias": {
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "diasDeAtendimento": {
+            "description": "1 é segunda-feira.",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "fim": {
+            "example": "09:00",
+            "type": "string"
+          },
+          "hoje": {
+            "example": "2026-11-19",
+            "format": "date",
+            "type": "string"
+          },
+          "inicio": {
+            "example": "09:00",
+            "type": "string"
+          },
+          "linhas": {
+            "items": {
+              "$ref": "#/components/schemas/LinhaDaGradeDeNutricaoDto"
+            },
+            "type": "array"
+          },
+          "profissional": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NutricionistaDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "semana": {
+            "description": "A segunda-feira da semana.",
+            "format": "date",
+            "type": "string"
+          },
+          "totais": {
+            "$ref": "#/components/schemas/TotaisDaSemanaDeNutricaoDto"
+          }
+        },
+        "required": [
+          "profissional",
+          "diasDeAtendimento",
+          "inicio",
+          "fim",
+          "semana",
+          "hoje",
+          "dias",
+          "linhas",
+          "totais"
+        ],
+        "type": "object"
+      },
       "GraficoDaVisaoDto": {
         "properties": {
           "barras": {
@@ -5452,6 +5940,42 @@
           "listas",
           "etiquetas",
           "frequenciaPorHorario"
+        ],
+        "type": "object"
+      },
+      "HorarioDaConsultaDto": {
+        "properties": {
+          "data": {
+            "example": "2026-11-19",
+            "format": "date",
+            "type": "string"
+          },
+          "horario": {
+            "example": "09:00",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "horario"
+        ],
+        "type": "object"
+      },
+      "HorariosLivresDto": {
+        "properties": {
+          "horarios": {
+            "example": [
+              "08:00",
+              "09:00"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "horarios"
         ],
         "type": "object"
       },
@@ -6085,6 +6609,24 @@
         "required": [
           "alunoId",
           "motivo"
+        ],
+        "type": "object"
+      },
+      "LinhaDaGradeDeNutricaoDto": {
+        "properties": {
+          "celulas": {
+            "items": {
+              "$ref": "#/components/schemas/ConsultaDaGradeDeNutricaoDto"
+            },
+            "type": "array"
+          },
+          "hora": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "hora",
+          "celulas"
         ],
         "type": "object"
       },
@@ -7272,6 +7814,37 @@
         ],
         "type": "object"
       },
+      "NovaConsultaDto": {
+        "properties": {
+          "alunoId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "data": {
+            "example": "2026-11-19",
+            "format": "date",
+            "type": "string"
+          },
+          "horario": {
+            "example": "09:00",
+            "type": "string"
+          },
+          "tipo": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TipoDeConsulta"
+              }
+            ],
+            "description": "Sem valor: \"primeira\" para quem nunca teve consulta realizada."
+          }
+        },
+        "required": [
+          "data",
+          "horario",
+          "alunoId"
+        ],
+        "type": "object"
+      },
       "NovaDataDto": {
         "properties": {
           "motivo": {
@@ -7344,6 +7917,44 @@
           "categoria",
           "valorCentavos",
           "data"
+        ],
+        "type": "object"
+      },
+      "NovoPlanoAlimentarDto": {
+        "properties": {
+          "alunoAutorizou": {
+            "description": "O aluno autorizou o registro de dado de saúde.",
+            "type": "boolean"
+          },
+          "alunoId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "enviarAoApp": {
+            "type": "boolean"
+          },
+          "kcal": {
+            "maximum": 8000,
+            "minimum": 500,
+            "type": "integer"
+          },
+          "objetivo": {
+            "example": "Emagrecimento",
+            "maxLength": 60,
+            "type": "string"
+          },
+          "orientacoes": {
+            "maxLength": 4000,
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "alunoId",
+          "objetivo",
+          "kcal",
+          "alunoAutorizou",
+          "enviarAoApp"
         ],
         "type": "object"
       },
@@ -7423,6 +8034,22 @@
           }
         },
         "required": [
+          "nome"
+        ],
+        "type": "object"
+      },
+      "NutricionistaDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
           "nome"
         ],
         "type": "object"
@@ -7560,6 +8187,58 @@
         "required": [
           "manifesto",
           "assinatura"
+        ],
+        "type": "object"
+      },
+      "PagamentoDaConsultaDto": {
+        "properties": {
+          "estornado": {
+            "type": "boolean"
+          },
+          "forma": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "valorCentavos": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "valorCentavos",
+          "forma",
+          "estornado"
+        ],
+        "type": "object"
+      },
+      "PagamentoDeConsultaDto": {
+        "properties": {
+          "forma": {
+            "enum": [
+              "dinheiro",
+              "pix",
+              "cartao_credito",
+              "cartao_debito"
+            ],
+            "type": "string"
+          },
+          "taxaCentavos": {
+            "description": "Taxa da maquininha.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "valorCentavos": {
+            "example": 15000,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "valorCentavos",
+          "forma"
         ],
         "type": "object"
       },
@@ -7704,6 +8383,18 @@
           "alunoId",
           "valorCentavos",
           "forma"
+        ],
+        "type": "object"
+      },
+      "PagamentoRegistradoDaConsultaDto": {
+        "properties": {
+          "pagamentoId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pagamentoId"
         ],
         "type": "object"
       },
@@ -7961,6 +8652,26 @@
             "type": "array"
           },
           "proximoCursor": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "itens",
+          "proximoCursor"
+        ],
+        "type": "object"
+      },
+      "PaginaDePlanosAlimentaresDto": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/PlanoAlimentarNaListaDto"
+            },
+            "type": "array"
+          },
+          "proximoCursor": {
+            "format": "uuid",
             "nullable": true,
             "type": "string"
           }
@@ -8787,6 +9498,137 @@
         ],
         "type": "object"
       },
+      "PlanoAlimentarAbertoDto": {
+        "properties": {
+          "alunoId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "alunoNome": {
+            "type": "string"
+          },
+          "criadoEm": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "enviadoEm": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kcal": {
+            "type": "integer"
+          },
+          "objetivo": {
+            "type": "string"
+          },
+          "orientacoes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "profissionalNome": {
+            "type": "string"
+          },
+          "situacao": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituacaoDoPlano"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "alunoId",
+          "alunoNome",
+          "profissionalNome",
+          "situacao",
+          "objetivo",
+          "kcal",
+          "orientacoes",
+          "criadoEm",
+          "enviadoEm"
+        ],
+        "type": "object"
+      },
+      "PlanoAlimentarNaListaDto": {
+        "properties": {
+          "alunoId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "alunoNome": {
+            "type": "string"
+          },
+          "enviado": {
+            "description": "Já foi enviado ao app.",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kcal": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "objetivo": {
+            "description": "Nulo sem a autorização do aluno.",
+            "nullable": true,
+            "type": "string"
+          },
+          "situacao": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituacaoDoPlano"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "alunoId",
+          "alunoNome",
+          "situacao",
+          "enviado",
+          "objetivo",
+          "kcal"
+        ],
+        "type": "object"
+      },
+      "PlanoAlimentarNoAppDto": {
+        "properties": {
+          "enviadoEm": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "kcal": {
+            "type": "integer"
+          },
+          "objetivo": {
+            "type": "string"
+          },
+          "orientacoes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "profissionalNome": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "objetivo",
+          "kcal",
+          "orientacoes",
+          "profissionalNome",
+          "enviadoEm"
+        ],
+        "type": "object"
+      },
       "PlanoDoAssistenteDto": {
         "properties": {
           "chave": {
@@ -9422,6 +10264,27 @@
         ],
         "type": "object"
       },
+      "ProximaConsultaNoAppDto": {
+        "properties": {
+          "cancelamentoSemPenalidadeHoras": {
+            "type": "integer"
+          },
+          "consulta": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConsultaNoAppDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "consulta",
+          "cancelamentoSemPenalidadeHoras"
+        ],
+        "type": "object"
+      },
       "QrDeCheckinDto": {
         "properties": {
           "expiraEm": {
@@ -10026,6 +10889,44 @@
         ],
         "type": "object"
       },
+      "ResumoDaNutricaoDto": {
+        "properties": {
+          "canceladasOuFaltas": {
+            "type": "integer"
+          },
+          "consultasNaSemana": {
+            "description": "Realizadas e a realizar nesta semana.",
+            "type": "integer"
+          },
+          "diasParaORetorno": {
+            "type": "integer"
+          },
+          "mes": {
+            "example": "2026-11-19",
+            "format": "date",
+            "type": "string"
+          },
+          "planosAtivos": {
+            "type": "integer"
+          },
+          "receitaNoMesCentavos": {
+            "type": "integer"
+          },
+          "retornosPendentes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "consultasNaSemana",
+          "canceladasOuFaltas",
+          "planosAtivos",
+          "receitaNoMesCentavos",
+          "mes",
+          "retornosPendentes",
+          "diasParaORetorno"
+        ],
+        "type": "object"
+      },
       "ResumoDasAvaliacoesDto": {
         "properties": {
           "aRefazer": {
@@ -10369,6 +11270,16 @@
         ],
         "type": "object"
       },
+      "SituacaoDaConsulta": {
+        "enum": [
+          "aguardando",
+          "confirmada",
+          "realizada",
+          "cancelada",
+          "nao_compareceu"
+        ],
+        "type": "string"
+      },
       "SituacaoDoAlunoDto": {
         "properties": {
           "alunoId": {
@@ -10409,6 +11320,29 @@
           "situacaoDeVencimento",
           "avaliacao",
           "contrato"
+        ],
+        "type": "object"
+      },
+      "SituacaoDoPlano": {
+        "enum": [
+          "ativo",
+          "revisar",
+          "arquivado"
+        ],
+        "type": "string"
+      },
+      "SituacaoDoPlanoAlimentarDto": {
+        "properties": {
+          "situacao": {
+            "enum": [
+              "ativo",
+              "revisar"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "situacao"
         ],
         "type": "object"
       },
@@ -10589,6 +11523,13 @@
         ],
         "type": "object"
       },
+      "TipoDeConsulta": {
+        "enum": [
+          "primeira",
+          "retorno"
+        ],
+        "type": "string"
+      },
       "TipoQueVeAvaliacoesDto": {
         "properties": {
           "chave": {
@@ -10611,6 +11552,29 @@
           "nome",
           "chave",
           "pode"
+        ],
+        "type": "object"
+      },
+      "TotaisDaSemanaDeNutricaoDto": {
+        "properties": {
+          "aRealizar": {
+            "type": "integer"
+          },
+          "canceladas": {
+            "type": "integer"
+          },
+          "naoCompareceu": {
+            "type": "integer"
+          },
+          "realizadas": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "realizadas",
+          "aRealizar",
+          "canceladas",
+          "naoCompareceu"
         ],
         "type": "object"
       },
@@ -10691,6 +11655,23 @@
         },
         "required": [
           "avaliacao"
+        ],
+        "type": "object"
+      },
+      "UltimoPlanoAlimentarDto": {
+        "properties": {
+          "plano": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanoAlimentarNoAppDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "plano"
         ],
         "type": "object"
       },
@@ -13757,6 +14738,241 @@
           }
         ],
         "summary": "A última avaliação marcada \"mostrar no app\", com as variações; senão, nulo.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/app/saude/consultas": {
+      "post": {
+        "operationId": "agendarConsultaNoApp",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HorarioDaConsultaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CriadoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "409": {
+            "description": "Horário ocupado ou fora da agenda (`motivo`)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Agenda uma consulta; fica \"Aguardando\" a confirmação da equipe.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/app/saude/consultas/horarios": {
+      "get": {
+        "operationId": "horariosDeConsultaNoApp",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "data",
+            "required": true,
+            "schema": {
+              "example": "2026-11-19",
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HorariosLivresDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Os horários livres do dia.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/app/saude/consultas/proxima": {
+      "get": {
+        "operationId": "proximaConsultaNoApp",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProximaConsultaNoAppDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A próxima consulta, ou nulo.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/app/saude/consultas/{id}": {
+      "delete": {
+        "operationId": "cancelarConsultaNoApp",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelamentoDaConsultaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "404": {
+            "description": ""
+          },
+          "409": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancela; fora do prazo, devolve `geraFalta`.",
+        "tags": [
+          "saude"
+        ]
+      },
+      "put": {
+        "operationId": "remarcarConsultaNoApp",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HorarioDaConsultaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "404": {
+            "description": ""
+          },
+          "409": {
+            "description": "Fora do prazo, horário ocupado ou fora da agenda."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remarca dentro do prazo.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/app/saude/plano-alimentar": {
+      "get": {
+        "operationId": "planoAlimentarNoApp",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UltimoPlanoAlimentarDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "O último plano enviado, ou nulo.",
         "tags": [
           "saude"
         ]
@@ -20599,6 +21815,80 @@
         ]
       }
     },
+    "/api/saude/configuracoes/nutricao": {
+      "get": {
+        "operationId": "configuracaoDaNutricao",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfiguracaoDaAgendaDeNutricaoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Agenda da nutricionista: atendimento, duração, almoço, cancelamento e falta.",
+        "tags": [
+          "saude"
+        ]
+      },
+      "put": {
+        "operationId": "salvarConfiguracaoDaNutricao",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfiguracaoDeNutricaoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfiguracaoDaAgendaDeNutricaoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:editar."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Salva a agenda da nutricionista.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
     "/api/saude/configuracoes/quem-pode-ver": {
       "get": {
         "operationId": "quemPodeVerAvaliacoes",
@@ -20674,6 +21964,695 @@
           }
         ],
         "summary": "Define os tipos de acesso que veem as avaliações (como na tela Permissões).",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/nutricao/agenda": {
+      "get": {
+        "operationId": "agendaDaNutricionista",
+        "parameters": [
+          {
+            "description": "Qualquer dia da semana.",
+            "in": "query",
+            "name": "semana",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GradeDeNutricaoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A grade de uma semana.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/nutricao/consultas": {
+      "get": {
+        "operationId": "consultasAgendadas",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ConsultaDeNutricaoDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "As próximas consultas em aberto.",
+        "tags": [
+          "saude"
+        ]
+      },
+      "post": {
+        "operationId": "agendarConsulta",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaConsultaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CriadoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:criar."
+          },
+          "409": {
+            "description": "Horário ocupado ou fora da agenda (`motivo`)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Agenda uma consulta (confirmada).",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/nutricao/consultas/{id}": {
+      "get": {
+        "operationId": "abrirConsultaDeNutricao",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultaDeNutricaoAbertaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:ver."
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "\"Abrir\": a consulta.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/nutricao/consultas/{id}/cancelamento": {
+      "post": {
+        "operationId": "cancelarConsulta",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:editar."
+          },
+          "409": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancela pela equipe (não gera falta).",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/nutricao/consultas/{id}/confirmacao": {
+      "post": {
+        "operationId": "confirmarConsulta",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:editar."
+          },
+          "409": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "\"Aguardando\" vira \"Confirmada\".",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/nutricao/consultas/{id}/horario": {
+      "put": {
+        "operationId": "remarcarConsulta",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HorarioDaConsultaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:editar."
+          },
+          "409": {
+            "description": "Horário ocupado ou fora da agenda (`motivo`)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Muda o dia e o horário.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/nutricao/consultas/{id}/pagamento": {
+      "post": {
+        "operationId": "receberConsulta",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PagamentoDeConsultaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagamentoRegistradoDaConsultaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão financeiro:criar."
+          },
+          "409": {
+            "description": "Já paga ou cancelada."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Pagamento no balcão, de origem `nutricao`, atribuído à nutricionista.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/nutricao/consultas/{id}/presenca": {
+      "post": {
+        "operationId": "registrarPresencaNaConsulta",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:editar."
+          },
+          "409": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Check-in: \"Realizada\".",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/nutricao/horarios": {
+      "get": {
+        "operationId": "horariosLivresDaNutricao",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "data",
+            "required": true,
+            "schema": {
+              "example": "2026-11-19",
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HorariosLivresDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Os horários livres do dia.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/nutricao/planos": {
+      "get": {
+        "operationId": "listarPlanosAlimentares",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "default": 4,
+              "maximum": 50,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaDePlanosAlimentaresDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:avaliacoes:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "O plano atual de cada aluno; cada aluno exibido vai para o log de acesso.",
+        "tags": [
+          "saude"
+        ]
+      },
+      "post": {
+        "operationId": "criarPlanoAlimentar",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoPlanoAlimentarDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CriadoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:criar."
+          },
+          "422": {
+            "description": "Sem a autorização do aluno."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cria o plano (arquiva o anterior); exige a autorização do aluno.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/nutricao/planos/{id}": {
+      "get": {
+        "operationId": "abrirPlanoAlimentar",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanoAlimentarAbertoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:avaliacoes:ver."
+          },
+          "404": {
+            "description": ""
+          },
+          "422": {
+            "description": "O aluno retirou a autorização."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "O plano inteiro (vai ao log).",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/nutricao/planos/{id}/envio": {
+      "post": {
+        "operationId": "enviarPlanoAlimentar",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:editar."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Envia o plano ao app.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/nutricao/planos/{id}/situacao": {
+      "put": {
+        "operationId": "definirSituacaoDoPlano",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SituacaoDoPlanoAlimentarDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:editar."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "\"Ativo\" ou \"Revisar\".",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/nutricao/resumo": {
+      "get": {
+        "operationId": "resumoDaNutricao",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumoDaNutricaoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Os indicadores da tela Nutrição.",
         "tags": [
           "saude"
         ]

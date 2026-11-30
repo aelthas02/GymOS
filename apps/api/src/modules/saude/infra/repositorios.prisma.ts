@@ -16,6 +16,7 @@ import {
   RepositorioDeConfiguracaoDaSaude,
   type ResumoDaAvaliacao,
 } from '../application/portas';
+import { CONFIGURACAO_PADRAO_DE_NUTRICAO, type ConfiguracaoDeNutricao } from '../domain/agenda';
 import { CONFIGURACAO_PADRAO, type ConfiguracaoDeAvaliacoes } from '../domain/configuracao';
 
 // Repositórios da Saúde: usam o cliente da transação do tenant (RLS). Medidas e restrições são dado
@@ -216,6 +217,22 @@ export class RepositorioDeConfiguracaoDaSaudePrisma extends RepositorioDeConfigu
       where: { tenantId },
       create: { tenantId, avaliacoes },
       update: { avaliacoes },
+    });
+  }
+
+  async nutricao(): Promise<ConfiguracaoDeNutricao> {
+    const linha = await this.contexto.cliente().configuracaoDaSaude.findFirst();
+    const gravada = (linha?.nutricao ?? {}) as Partial<ConfiguracaoDeNutricao>;
+    return { ...CONFIGURACAO_PADRAO_DE_NUTRICAO, ...gravada };
+  }
+
+  async salvarNutricao(config: ConfiguracaoDeNutricao): Promise<void> {
+    const tenantId = this.contexto.tenant().id;
+    const nutricao = config as unknown as Prisma.InputJsonValue;
+    await this.contexto.cliente().configuracaoDaSaude.upsert({
+      where: { tenantId },
+      create: { tenantId, nutricao },
+      update: { nutricao },
     });
   }
 }
