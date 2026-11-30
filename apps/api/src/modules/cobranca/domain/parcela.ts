@@ -60,6 +60,28 @@ export function diasDeAtrasoDaParcela(
     : 0;
 }
 
+/**
+ * A parcela estava em atraso no dia? Vencida antes dele (`diasDeAtraso`) e ainda não coberta pelos
+ * pagamentos confirmados até o fim do dia. Paga sem pagamento registrado conta como paga em dia. É a
+ * leitura retroativa da inadimplência dos Relatórios (T22).
+ */
+export function emAtrasoNoDia(
+  parcela: Pick<Parcela, 'situacao' | 'vencimento' | 'valorCentavos'>,
+  pagamentos: readonly { valorCentavos: number; estornadoCentavos: number; dia: DataCivil }[],
+  dia: DataCivil,
+): boolean {
+  if (diasDeAtraso(parcela.vencimento, dia) === 0) {
+    return false;
+  }
+  if (parcela.situacao === 'paga' && pagamentos.length === 0) {
+    return false;
+  }
+  const pago = pagamentos
+    .filter((pagamento) => pagamento.dia <= dia)
+    .reduce((soma, p) => soma + p.valorCentavos - p.estornadoCentavos, 0);
+  return pago < parcela.valorCentavos;
+}
+
 export function saldo(parcela: Pick<Parcela, 'valorCentavos' | 'pagoCentavos'>): number {
   return Math.max(0, parcela.valorCentavos - parcela.pagoCentavos);
 }

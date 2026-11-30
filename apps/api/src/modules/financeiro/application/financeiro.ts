@@ -47,6 +47,7 @@ import {
   type JanelaDeInstantes,
   LeituraFinanceira,
   OcupacaoDasAulas,
+  type PagamentoDoPeriodo,
   PresencasParaORateio,
   RepositorioDeLancamentos,
 } from './portas';
@@ -94,6 +95,18 @@ const ROTULO_CURTO_DO_SETOR: Readonly<Record<Setor, string>> = {
   ...ROTULO_DO_SETOR,
   musculacao: 'Musculação',
 };
+
+export interface ResultadoDoMes {
+  mes: MesCivil;
+  /** O trecho do mês que está no intervalo pedido. */
+  de: DataCivil;
+  ate: DataCivil;
+  brutaCentavos: number;
+  taxasCentavos: number;
+  despesasCentavos: number;
+  folhaCentavos: number;
+  liquidaCentavos: number;
+}
 
 /** Pedido de uma consulta: o período e os filtros da tela. */
 export interface PedidoDoFinanceiro {
@@ -160,8 +173,11 @@ export class Financeiro {
 
   // --- cache ---------------------------------------------------------------------------------
 
-  /** Chave da geração atual do cache do tenant; `invalidarCache` troca-a. */
-  private geracao(): Promise<string> {
+  /**
+   * Chave da geração atual do cache do tenant; `invalidarCache` troca-a. Os Relatórios a põem na
+   * própria chave, para um lançamento novo valer também neles.
+   */
+  geracaoDoCache(): Promise<string> {
     return this.cache.obter(['financeiro-geracao'], async () => randomUUID(), {
       ttlSegundos: TTL_DA_GERACAO_SEGUNDOS,
     });
@@ -173,7 +189,7 @@ export class Financeiro {
 
   private async emCache<T>(consulta: unknown, carregar: () => Promise<T>): Promise<T> {
     const impressao = createHash('sha1').update(JSON.stringify(consulta)).digest('hex');
-    return this.cache.obter(['financeiro', await this.geracao(), impressao], carregar, {
+    return this.cache.obter(['financeiro', await this.geracaoDoCache(), impressao], carregar, {
       ttlSegundos: TTL_DO_CACHE_SEGUNDOS,
     });
   }
@@ -415,7 +431,7 @@ export class Financeiro {
     return { situacao: 'em_dia', texto: 'Em dia' };
   }
 
-  private async baseDeAlunos(filtro: FiltroDoFinanceiro): Promise<{
+  async baseDeAlunos(filtro: FiltroDoFinanceiro): Promise<{
     ativos: number;
     emAtraso: number;
     aVencer: number;
@@ -439,6 +455,60 @@ export class Financeiro {
       aVencer: situacoes.filter((s) => s === 'a_vencer').length,
       contratos,
     };
+  }
+
+  // --- leituras dos Relatórios (T22), que têm o próprio cache ---------------------------------
+
+  /** Receita, taxas, despesas (com a folha proporcional) e líquida de cada mês do intervalo. */
+  async porMes(
+    periodo: { de: DataCivil; ate: DataCivil },
+    filtro: FiltroDoFinanceiro,
+  ): Promise<ResultadoDoMes[]> {
+    const meses: ResultadoDoMes[] = [];
+    for (const mes of mesesDoPeriodo(periodo)) {
+      const recorte = recortarNoMes(periodo, mes);
+      if (!recorte) {
+        continue;
+      }
+      const apuracao = await this.apurarPeriodo(recorte, filtro, false);
+      meses.push({
+        mes,
+        ...recorte,
+        brutaCentavos: apuracao.brutaCentavos,
+        taxasCentavos: apuracao.taxasCentavos,
+        despesasCentavos: apuracao.despesasCentavos,
+        folhaCentavos: apuracao.folhaCentavos,
+        liquidaCentavos: receitaLiquida(
+          apuracao.brutaCentavos as Centavos,
+          apuracao.taxasCentavos as Centavos,
+          apuracao.despesasCentavos as Centavos,
+        ),
+      });
+    }
+    return meses;
+  }
+
+  /** Receita de pagamentos do intervalo por origem (mensalidade, loja, personal...). */
+  async receitaPorOrigem(
+    periodo: { de: DataCivil; ate: DataCivil },
+    filtro: FiltroDoFinanceiro,
+  ): Promise<{ origem: string; centavos: number }[]> {
+    const somas = new Map<string, number>();
+    for (const total of await this.leitura.pagamentos(
+      janelaDoRecorte(periodo.de, periodo.ate),
+      filtro,
+    )) {
+      somas.set(total.origem, (somas.get(total.origem) ?? 0) + total.brutoCentavos);
+    }
+    return [...somas].map(([origem, centavos]) => ({ origem, centavos }));
+  }
+
+  /** Pagamentos um a um, para o "Detalhar" do relatório financeiro. */
+  pagamentosDetalhados(
+    periodo: { de: DataCivil; ate: DataCivil },
+    filtro: FiltroDoFinanceiro,
+  ): Promise<PagamentoDoPeriodo[]> {
+    return this.leitura.pagamentosDetalhados(janelaDoRecorte(periodo.de, periodo.ate), filtro);
   }
 
   // --- visão geral ---------------------------------------------------------------------------

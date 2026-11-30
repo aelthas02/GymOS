@@ -18,6 +18,7 @@ import { executarSeed } from './runner';
 import { AulasModule } from '../modules/aulas/aulas.module';
 import { LojaModule } from '../modules/loja/loja.module';
 import { SaudeModule } from '../modules/saude/saude.module';
+import { LeadsModule } from '../modules/leads/leads.module';
 
 describe('runner de seed', () => {
   const banco = usarBancoDeTeste();
@@ -37,6 +38,7 @@ describe('runner de seed', () => {
       FinanceiroModule,
       LojaModule,
       SaudeModule,
+      LeadsModule,
     ]);
   });
 
@@ -68,6 +70,7 @@ describe('runner de seed', () => {
       'loja',
       'saude',
       'nutricao',
+      'leads',
       'sonda',
     ]);
     await executarSeed(app, modulos);

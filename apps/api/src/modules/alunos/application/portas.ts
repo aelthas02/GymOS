@@ -87,6 +87,10 @@ export abstract class RepositorioDeAlunos {
   abstract aniversariantes(diasDoAno: readonly string[]): Promise<{ id: string; nome: string }[]>;
   /** Ids de todos os alunos da academia (comunicados do T13e). */
   abstract todosOsIds(): Promise<string[]>;
+  /** Lead informado no cadastro (`/alunos/novo?lead=`), para a conversão do lead (T22). */
+  abstract leadDeOrigem(id: string): Promise<string | null>;
+  /** Quem faz aniversário no mês (`MM`), por dia e nome (relatório de aniversariantes, T22). */
+  abstract aniversariantesDoMes(mes: string): Promise<{ id: string; nome: string; dia: number }[]>;
   abstract idPorCpf(cpf: string): Promise<string | null>;
   abstract idPorEmail(email: string): Promise<string | null>;
   /** Pelo índice cego do telefone; aceita o número com ou sem o DDI 55 (resposta do WhatsApp). */
@@ -128,6 +132,35 @@ export abstract class RepositorioDeContratos {
   abstract planosDosVigentes(): Promise<Map<string, string>>;
   /** `alunoId → nome do plano` do contrato vigente, só dos alunos pedidos. */
   abstract nomesDosPlanosVigentes(alunoIds: readonly string[]): Promise<Map<string, string>>;
+  /** Todos os contratos, vigentes ou não, para as séries dos Relatórios (T22). */
+  abstract historico(filtro: FiltroDoHistorico): Promise<ContratoNoHistorico[]>;
+  /** A renovação troca o `fim` do contrato: o anterior fica guardado para a taxa de renovação. */
+  abstract registrarRenovacao(renovacao: Renovacao): Promise<void>;
+  /** Renovações de contratos cujo término anterior cai no intervalo (inclusive). */
+  abstract renovacoesComFimEntre(de: DataCivil, ate: DataCivil): Promise<Renovacao[]>;
+}
+
+export interface FiltroDoHistorico {
+  planoId?: string;
+  unidadeId?: string;
+}
+
+export interface ContratoNoHistorico {
+  contratoId: string;
+  alunoId: string;
+  planoId: string;
+  planoNome: string;
+  inicio: DataCivil;
+  fim: DataCivil;
+  encerradoEm: DataCivil | null;
+}
+
+export interface Renovacao {
+  contratoId: string;
+  alunoId: string;
+  fimAnterior: DataCivil;
+  novoFim: DataCivil;
+  renovadoEm: DataCivil;
 }
 
 export abstract class RepositorioDeConfiguracao {

@@ -200,7 +200,7 @@ registro.registrar({
 - Consumidor registrado depois de o evento ser despachado não o recebe.
 
 **Filas e jobs.** `Filas.enfileirar(fila, nome, { tenantId, ... })` nas filas `eventos`, `cobranca`,
-`notas`, `mensagens`, `importacao` e `notificacoes`; job sem `tenantId` é recusado. O trabalho é
+`notas`, `mensagens`, `importacao`, `notificacoes` e `relatorios`; job sem `tenantId` é recusado. O trabalho é
 registrado com `ProcessadorDeFilas.registrarTrabalho(fila, nome, fn)` e roda em `runAsTenant`. Com
 `FILAS_PROCESSAR=true`, o processo sobe os workers e o despachante; em dev e staging, o painel fica em
 `/interno/filas` (chave de operação no cabeçalho `x-chave-de-operacao` ou como senha do navegador).
@@ -381,6 +381,62 @@ Quem grava cada ação do `Log.html` (o dono chama `registrarAtividade` no caso 
 | `alterou-consulta`                | Alterou consulta                | Saúde         | não      | confirmar, check-in, remarcar, cancelar (T30b) |
 | `criou-plano-alimentar`           | Criou plano alimentar           | Saúde         | não      | novo plano alimentar (T30b)                    |
 | `alterou-plano-alimentar`         | Alterou plano alimentar         | Saúde         | não      | situação ou envio do plano (T30b)              |
+| `tentativa-negada`                | Tentativa negada                | da permissão  | sim      | gancho `aoNegarPermissao` (T13b)               |
+| Ação (chave)                      | Texto                           | Módulo        | Sensível | Caso de uso dono                               |
+| --------------------------------- | ------------------------------- | ------------- | -------- | ---------------------------------------------  |
+| `alterou-valor`                   | Alterou valor                   | Planos        | sim      | alterar valor do plano (T15a)                  |
+| `alterou-permissao`               | Alterou permissão               | Permissões    | sim      | editar tipo de acesso (T26b)                   |
+| `cadastrou-aluno`                 | Cadastrou aluno                 | Alunos        | não      | cadastrar aluno (T15a)                         |
+| `enviou-cobranca-em-lote`         | Enviou cobrança em lote         | Alunos        | não      | cobrança em lote (T19)                         |
+| `registrou-pagamento`             | Registrou pagamento             | Financeiro    | não      | baixa no balcão (T19)                          |
+| `estornou-pagamento`              | Estornou pagamento              | Financeiro    | sim      | estornar (T19)                                 |
+| `combinou-nova-data`              | Combinou nova data              | Financeiro    | não      | combinar nova data (T19)                       |
+| `trocou-forma-de-pagamento`       | Trocou forma de pagamento       | Financeiro    | não      | troca da forma de pagamento (T19)              |
+| `alterou-configuracao-financeira` | Alterou configuração financeira | Configurações | sim      | tolerância e contratos (T26c)                  |
+| `editou-ficha-de-treino`          | Editou ficha de treino          | Treinos       | não      | editar ficha (T25)                             |
+| `excluiu-aluno`                   | Excluiu aluno                   | Alunos        | sim      | excluir aluno (T15a)                           |
+| `trocou-cor-do-app`               | Trocou a cor do app             | Configurações | não      | `PUT /tenant/identidade` (T12, T26c)           |
+| `cadastrou-funcionario`           | Cadastrou funcionário           | Equipe        | não      | cadastrar funcionário (T26a)                   |
+| `editou-funcionario`              | Editou funcionário              | Equipe        | não      | editar ou inativar funcionário (T26a)          |
+| `alterou-custo-de-funcionario`    | Alterou custo de funcionário    | Equipe        | sim      | alterar o custo mensal (T26a)                  |
+| `alterou-acesso-de-funcionario`   | Alterou acesso de funcionário   | Equipe        | sim      | dar, trocar ou tirar o acesso (T26a)           |
+| `excluiu-funcionario`             | Excluiu funcionário             | Equipe        | sim      | excluir funcionário (T26a)                     |
+| `enviou-comunicado`               | Enviou comunicado               | Alunos        | não      | comunicado manual (T13e)                       |
+| `conectou-integracao`             | Conectou integração             | Configurações | sim      | conectar Instagram, Facebook, WhatsApp (T13d)  |
+| `desconectou-integracao`          | Desconectou integração          | Configurações | sim      | desconectar um canal da Meta (T13d)            |
+| `liberou-acesso-manual`           | Liberou acesso manual           | Acesso        | sim      | liberação manual da Recepção (T23a)            |
+| `registrou-check-in`              | Registrou check-in              | Acesso        | não      | check-in da Recepção (T23a)                    |
+| `alterou-regras-de-acesso`        | Alterou regras de acesso        | Configurações | sim      | regras de acesso da catraca (T23a)             |
+| `alterou-alertas-de-frequencia`   | Alterou alertas de frequência   | Configurações | não      | alertas de frequência (T23a)                   |
+| `gerou-codigo-de-pareamento`      | Gerou código de pareamento      | Configurações | não      | código do agente da catraca (T23b)             |
+| `revogou-agente-da-catraca`       | Revogou agente da catraca       | Configurações | sim      | revogar a credencial do agente (T23b)          |
+| `alterou-dispositivo`             | Alterou dispositivo             | Configurações | não      | cadastro de catraca ou leitor (T23b)           |
+| `cadastrou-biometria`             | Cadastrou biometria             | Acesso        | sim      | cadastro de face ou digital (T23b)             |
+| `emitiu-nota-fiscal`              | Emitiu nota fiscal              | Financeiro    | não      | emitir, emitir pendente e reenviar (T20)       |
+| `registrou-lancamento`            | Registrou lançamento            | Financeiro    | não      | cadastrar despesa ou receita avulsa (T21)      |
+| `corrigiu-nota-fiscal`            | Corrigiu nota fiscal            | Financeiro    | não      | corrigir a rejeitada e reenviar (T20)          |
+| `cancelou-nota-fiscal`            | Cancelou nota fiscal            | Financeiro    | sim      | cancelar nota no painel (T20)                  |
+| `alterou-dados-fiscais`           | Alterou dados fiscais           | Configurações | sim      | dados fiscais e certificado A1 (T20)           |
+| `cadastrou-aula`                  | Cadastrou aula                  | Aulas         | não      | nova aula na grade (T28)                       |
+| `editou-aula`                     | Editou aula                     | Aulas         | não      | editar aula ou professor do dia (T28)          |
+| `excluiu-aula`                    | Excluiu aula                    | Aulas         | sim      | tirar aula da grade (T28)                      |
+| `reservou-aula-para-aluno`        | Reservou aula para aluno        | Aulas         | não      | reserva pela recepção (T28)                    |
+| `marcou-presenca-em-aula`         | Marcou presença em aula         | Aulas         | não      | presença pela equipe (T28)                     |
+| `alterou-regras-das-aulas`        | Alterou regras das aulas        | Aulas         | não      | regras de Aulas (T28)                          |
+| `cadastrou-produto`               | Cadastrou produto               | Loja          | não      | novo produto (T29)                             |
+| `editou-produto`                  | Editou produto                  | Loja          | não      | editar produto e ajustar estoque (T29)         |
+| `cadastrou-categoria-da-loja`     | Cadastrou categoria             | Loja          | não      | nova categoria (T29)                           |
+| `editou-categoria-da-loja`        | Editou categoria                | Loja          | não      | editar categoria (T29)                         |
+| `excluiu-categoria-da-loja`       | Excluiu categoria               | Loja          | sim      | excluir categoria (T29)                        |
+| `entregou-pedido`                 | Entregou pedido                 | Loja          | não      | entrega no balcão (T29)                        |
+| `cancelou-pedido`                 | Cancelou pedido                 | Loja          | sim      | cancelar pedido pela equipe (T29)              |
+| `alterou-regras-da-loja`          | Alterou regras da loja          | Loja          | não      | regras da Loja (T29)                           |
+| `cadastrou-lead`                  | Cadastrou lead                  | CRM e vendas  | não      | formulário de lead (T22)                       |
+| `respondeu-lead`                  | Respondeu lead                  | CRM e vendas  | não      | responder o lead (T22)                         |
+| `encerrou-lead`                   | Marcou lead como perdido        | CRM e vendas  | não      | encerrar o lead (T22)                          |
+| `salvou-relatorio`                | Salvou relatório                | Relatórios    | não      | salvar filtros (T22)                           |
+| `excluiu-relatorio-salvo`         | Excluiu relatório salvo         | Relatórios    | não      | excluir filtros salvos (T22)                   |
+| `exportou-relatorio`              | Exportou relatório              | Relatórios    | sim      | pedir PDF ou Excel (T22)                       |
 | `tentativa-negada`                | Tentativa negada                | da permissão  | sim      | gancho `aoNegarPermissao` (T13b)               |
 
 ### Alunos, planos e contratos
@@ -675,6 +731,51 @@ receber (balcão) ─ trava a consulta ─▶ pagamento origem nutricao + profis
   `geraFalta`) e `GET /app/saude/plano-alimentar`.
 - **LGPD**: o provedor `nutricao` exporta e apaga consultas e planos (o pagamento segue a retenção da Cobrança). Quem
   atendeu não pode ser excluído da equipe.
+
+### Relatórios e leads
+
+`modules/relatorios` (T22) não guarda dado de outro domínio: lê pelos casos de uso dos donos (Financeiro, Alunos,
+Cobrança, Acesso, Aulas, Loja e Leads). Fórmulas em `domain/formulas.ts`; catálogo de tipos, blocos e tabelas em
+`domain/catalogo.ts`.
+
+```
+taxa de renovação = contratos renovados ÷ contratos com término no período
+saldo de adesões  = novas adesões − encerramentos (reativação não conta, ADR-018)
+inadimplência     = alunos em atraso ÷ alunos ativos (no fim de cada grupo; no corrente, a conta do Financeiro)
+POST /relatorios/exportacoes ─▶ exportacao_de_relatorio na_fila ─▶ fila relatorios ─▶ arquivo no Armazenamento ─▶ URL assinada
+```
+
+- **Quem vê o quê:** além de `relatorios:ver`, cada bloco e tabela exige a permissão do dono do dado
+  (`financeiro:ver`, `alunos:ver`, `acesso:ver`, `aulas:ver`, `loja:ver`, `crm:ver`, `saude:ver`) e o módulo ligado; o
+  que não passa some das opções. Salvar filtros exige `relatorios:criar`. Só quem pediu baixa a exportação.
+- **Renovação:** renovar troca o `fim` do contrato, então o término anterior fica em `renovacao_de_contrato`
+  (gravado por `Contratos`). Renovações anteriores à migração não existem no histórico.
+- **Inadimplência retroativa:** `Parcelas.alunosEmAtrasoNosDias` (Cobrança): vencida antes do dia (`diasDeAtraso`) e não
+  coberta pelos pagamentos confirmados até ele.
+- **Filtros:** plano e unidade recortam alunos, frequência e receita; a forma de pagamento, só valores de pagamentos. A
+  folha não é restrita pela unidade (regra do Financeiro). "Agrupar por": mês, trimestre ou ano; período de até 2 anos.
+- **Cache:** `CacheComTenant` com a geração `relatorios-geracao`, trocada por pagamento, estorno, acesso, cadastro de
+  aluno e contrato criado, renovado ou encerrado; um lançamento novo também vale (a geração do Financeiro entra na chave).
+  Tabelas de leads não têm cache. 5 min.
+- **Exportação:** um trecho (aba) por bloco visível e a tabela do tipo; de um relatório pronto, só a tabela. Excel pelo
+  `write-excel-file`; PDF de texto em `infra/pdf.ts` (sem dependência). Precisa de `FILAS_PROCESSAR=true`.
+- **Sem fonte de dados:** "Comissões" e "Avaliações" respondem vazias, com o motivo.
+- **Front:** blocos abaixo da primeira linha em `@defer (on viewport)`; "Imprimir" força todos, espera as respostas e
+  chama `window.print()` (CSS em `apps/staff-web/src/styles.css`).
+
+`modules/leads` (T22): nome, telefone (cifrado com índice cego), origem (`marketing`, `balcao`, `site`, `indicacao`),
+interesse, situação (`novo`, `respondido`, `convertido`, `perdido`) e datas.
+
+- **Criar:** `Leads.criar(executor | null, ...)`; o Marketing (T31a) chama sem executor, com origem `marketing`.
+- **Conversão:** consumidor `leads.converter-ao-cadastrar` de `AlunoCadastrado`. Com `leadId` no cadastro
+  (`/alunos/novo?lead=`) vale o vínculo; sem ele, o mesmo telefone converte o lead aberto mais recente criado há até 90
+  dias.
+- **Pendência** "Lead aguardando retorno": `novo` há mais de 24 h; leva a `/crm?lead=<id>`.
+- **Responder:** envia pelo WhatsApp da academia por `Mensageria.enviarAContato` (finalidade `transacional`; só quem
+  falou primeiro) e marca `respondido`; sem texto, só marca. WhatsApp desconectado é 409.
+- **Endpoints:** `GET|POST /leads`, `GET /leads/:id`, `POST /leads/:id/resposta|perda` (`crm:ver|criar|editar`). Tela
+  simples em `/crm` (sem referência; o CRM com funil não existe).
+- **LGPD:** o provedor `leads` exporta e apaga o lead convertido; o que nunca virou aluno não tem titular no sistema.
 
 ### Avisos e notificações
 

@@ -12,6 +12,7 @@ import {
   LeituraFinanceira,
   type Lancamento,
   type NovoLancamento,
+  type PagamentoDoPeriodo,
   type PlanoDoContrato,
   type PlanoParaFiltro,
   RepositorioDeLancamentos,
@@ -152,10 +153,10 @@ export class LeituraFinanceiraPrisma extends LeituraFinanceira {
     return restricoes;
   }
 
-  async pagamentos(
+  private async ondeOsPagamentos(
     janela: JanelaDeInstantes,
     filtro: FiltroDoFinanceiro,
-  ): Promise<TotalDePagamentos[]> {
+  ): Promise<Prisma.PagamentoWhereInput> {
     const where: Prisma.PagamentoWhereInput = {
       confirmadoEm: { gte: janela.inicio, lt: janela.fim },
       ...(await this.restricoes(filtro)),
@@ -164,6 +165,14 @@ export class LeituraFinanceiraPrisma extends LeituraFinanceira {
       const brutas = FORMAS.find((forma) => forma.chave === filtro.forma)?.brutas ?? [filtro.forma];
       where.forma = { in: [...brutas] };
     }
+    return where;
+  }
+
+  async pagamentos(
+    janela: JanelaDeInstantes,
+    filtro: FiltroDoFinanceiro,
+  ): Promise<TotalDePagamentos[]> {
+    const where = await this.ondeOsPagamentos(janela, filtro);
     const grupos = await this.contexto.cliente().pagamento.groupBy({
       by: ['alunoId', 'contratoId', 'origem', 'forma', 'profissionalId'],
       where,
@@ -179,6 +188,33 @@ export class LeituraFinanceiraPrisma extends LeituraFinanceira {
       brutoCentavos: (grupo._sum.valorCentavos ?? 0) - (grupo._sum.estornadoCentavos ?? 0),
       taxasCentavos: grupo._sum.taxaCentavos ?? 0,
       quantidade: grupo._count._all,
+    }));
+  }
+
+  async pagamentosDetalhados(
+    janela: JanelaDeInstantes,
+    filtro: FiltroDoFinanceiro,
+  ): Promise<PagamentoDoPeriodo[]> {
+    const linhas = await this.contexto.cliente().pagamento.findMany({
+      where: await this.ondeOsPagamentos(janela, filtro),
+      orderBy: [{ confirmadoEm: 'asc' }, { id: 'asc' }],
+      select: {
+        confirmadoEm: true,
+        alunoId: true,
+        origem: true,
+        forma: true,
+        valorCentavos: true,
+        estornadoCentavos: true,
+        taxaCentavos: true,
+      },
+    });
+    return linhas.map((linha) => ({
+      confirmadoEm: linha.confirmadoEm,
+      alunoId: linha.alunoId,
+      origem: linha.origem,
+      forma: linha.forma,
+      valorCentavos: linha.valorCentavos - linha.estornadoCentavos,
+      taxaCentavos: linha.taxaCentavos,
     }));
   }
 

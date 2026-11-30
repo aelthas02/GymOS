@@ -3,7 +3,12 @@ import { diaEmSaoPaulo, minutoDoDiaEmSaoPaulo } from '@gymos/shared-acesso';
 import { diasEntre, somarDias } from '../../alunos/domain/datas';
 import { type DataCivil, FUSO_PADRAO, Relogio } from '../../platform/domain/relogio';
 import { RegistroDeAcessoInvalidoError } from './erros';
-import { AlunosParaAcesso, RepositorioDeAcessos, RepositorioDeAlertas } from './portas';
+import {
+  AlunosParaAcesso,
+  type PassagemNoPeriodo,
+  RepositorioDeAcessos,
+  RepositorioDeAlertas,
+} from './portas';
 
 /** Janela da frequência por horário (tela Histórico de frequência: média dos últimos 30 dias). */
 export const DIAS_DA_FREQUENCIA_POR_HORARIO = 30;
@@ -198,6 +203,16 @@ export class Frequencia {
         };
       }),
     };
+  }
+
+  /** Passagens do período, liberadas e negadas (Relatórios, T22). */
+  passagensNoPeriodo(de: DataCivil, ate: DataCivil): Promise<PassagemNoPeriodo[]> {
+    return this.acessos.noPeriodo(de, ate);
+  }
+
+  /** `alunoId → último dia com entrada liberada`, de todos os tempos. */
+  ultimosTreinos(): Promise<Map<string, DataCivil>> {
+    return this.acessos.ultimoDiaComEntrada();
   }
 
   /** Último dia com entrada liberada do aluno ("Última presença" na Recepção, T18). */

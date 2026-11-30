@@ -35,6 +35,8 @@ export abstract class RepositorioDeParcelas {
   abstract vencidasEmAberto(hoje: DataCivil): Promise<Parcela[]>;
   /** LGPD: tira o aluno e cancela o que ainda estava a receber. */
   abstract anonimizarDoAluno(alunoId: string): Promise<number>;
+  /** Vencidas antes do dia, sem as canceladas, suspensas ou anonimizadas (Relatórios, T22). */
+  abstract vencidasAntesDe(dia: DataCivil): Promise<Parcela[]>;
 }
 
 export interface DadosDaCobranca {
@@ -98,6 +100,7 @@ export abstract class RepositorioDePagamentos {
   abstract porId(id: string): Promise<Pagamento | null>;
   abstract porEventoExterno(provedor: string, idEvento: string): Promise<Pagamento | null>;
   abstract daCobranca(cobrancaId: string): Promise<Pagamento[]>;
+  abstract dasParcelas(parcelaIds: readonly string[]): Promise<Pagamento[]>;
   /** Mais recentes primeiro. */
   abstract doAluno(alunoId: string): Promise<Pagamento[]>;
   abstract atualizarEstorno(

@@ -73,6 +73,7 @@ import {
     ConfiguracaoDosContratos,
     Planos,
     RepositorioDeAlunos,
+    RepositorioDeContratos,
   ],
 })
 export class AlunosModule implements OnModuleInit {

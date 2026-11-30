@@ -1,1 +1,50 @@
 /* You can add global styles to this file, and also import other style files */
+
+/* Impressão (Relatórios, T22): só o conteúdo, sem o menu, os filtros e os botões. */
+@media print {
+  .ui-shell__side,
+  .ui-shell__topbar,
+  .ui-shell__skip,
+  .ui-page-header__help,
+  .nao-imprimir,
+  ui-toast-outlet {
+    display: none !important;
+  }
+  ui-app-shell {
+    display: block !important;
+    min-height: 0 !important;
+    background: none !important;
+  }
+  ui-app-shell main {
+    padding: 0 !important;
+  }
+  /* Cores dos gráficos como na tela. */
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  app-cartao-de-bloco,
+  app-relatorios-page .tabela [role='row'] {
+    break-inside: avoid;
+  }
+
+  /* Só a gaveta aberta (relatório pronto ou detalhe). */
+  body.imprimindo-gaveta app-relatorios-page > :not(app-gaveta-do-relatorio) {
+    display: none !important;
+  }
+  body.imprimindo-gaveta .ui-modal__backdrop {
+    position: static !important;
+    display: block !important;
+    background: none !important;
+  }
+  body.imprimindo-gaveta .ui-modal__panel {
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  body.imprimindo-gaveta .ui-modal__footer,
+  body.imprimindo-gaveta .ui-modal__header ui-icon-button {
+    display: none !important;
+  }
+}

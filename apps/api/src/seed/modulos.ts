@@ -6,6 +6,7 @@ import { seedDosLancamentos } from './lancamentos';
 import { seedDaLoja } from './loja';
 import { seedDaNutricao } from './nutricao';
 import { seedDaSaude } from './saude';
+import { seedDosLeads } from './leads';
 import { seedDosFuncionarios } from './funcionarios';
 import { seedDaAutenticacao } from './autenticacao';
 import type { ModuloDeSeed } from './modulo-de-seed';
@@ -19,7 +20,7 @@ import { seedDaPlataforma } from './plataforma';
  * Módulos de seed registrados (T35). O dono de cada domínio acrescenta o seu aqui, ao criar
  * `seed/<dominio>.ts`, declarando `dependeDe`. O runner ordena (`pnpm seed`).
  *
- * O módulo `alunos` (T15a) cria também os planos e os contratos; `parcelas` e `pagamentos` são da cobrança (T19); `funcionarios` é do T26a; `notas` é do fiscal (T20); `treinos` é do T25; `lancamentos` é do financeiro (T21); `aulas` é do T28; `loja`, do T29; `saude`, do T30a, e `nutricao`, do T30b.
+ * O módulo `alunos` (T15a) cria também os planos e os contratos; `parcelas` e `pagamentos` são da cobrança (T19); `funcionarios` é do T26a; `notas` é do fiscal (T20); `treinos` é do T25; `lancamentos` é do financeiro (T21); `aulas` é do T28; `loja`, do T29; `saude`, do T30a; `nutricao`, do T30b; `leads`, do T22.
  */
 export const MODULOS_DE_SEED: readonly ModuloDeSeed[] = [
   seedDaPlataforma,
@@ -37,4 +38,5 @@ export const MODULOS_DE_SEED: readonly ModuloDeSeed[] = [
   seedDaLoja,
   seedDaSaude,
   seedDaNutricao,
+  seedDosLeads,
 ];

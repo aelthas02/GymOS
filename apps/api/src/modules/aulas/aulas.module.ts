@@ -79,6 +79,7 @@ import { AulasController } from './interface/http/aulas.controller';
   ],
   exports: [
     Aulas,
+    AgendaDasAulas,
     Reservas,
     ManutencaoDasAulas,
     OcupacaoDasAulasNoPeriodo,

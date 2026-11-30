@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CLIENTE_DA_API } from '@gymos/api-contracts';
-import { catchError, debounce, map, of, Subject, switchMap, timer } from 'rxjs';
+import { PERMISSION_CHECKER } from '@gymos/shared-forms';
+import { catchError, debounce, forkJoin, map, of, Subject, switchMap, timer } from 'rxjs';
 
 const ESPERA_DA_BUSCA_MS = 300;
 const SUGESTOES = 6;
@@ -9,13 +10,16 @@ const SUGESTOES = 6;
 export interface AlunoEncontrado {
   id: string;
   nome: string;
+  /** Contato que ainda não é aluno (só com `comLeads`). */
+  lead?: boolean;
 }
 
 let proximo = 0;
 
 /**
  * Busca de aluno das telas de balcão (Início e Recepção): a API procura por nome, CPF ou telefone
- * (`alunos:ver`) e a escolha na lista leva à tela do aluno.
+ * (`alunos:ver`) e a escolha na lista leva à tela do aluno. Com `comLeads` (Início), quem tem
+ * `crm:ver` também acha os leads ainda não convertidos, por nome ou telefone.
  */
 @Component({
   selector: 'app-busca-rapida',
@@ -81,6 +85,11 @@ let proximo = 0;
     li button:hover {
       background: var(--page);
     }
+    .tipo {
+      margin-left: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
     p.resultado {
       padding: 12px 14px;
       color: var(--muted);
@@ -106,7 +115,12 @@ let proximo = 0;
       <ul class="resultado" aria-label="Alunos encontrados">
         @for (aluno of sugestoes(); track aluno.id) {
           <li>
-            <button type="button" (click)="escolher(aluno)">{{ aluno.nome }}</button>
+            <button type="button" (click)="escolher(aluno)">
+              {{ aluno.nome }}
+              @if (aluno.lead) {
+                <span class="tipo">Lead</span>
+              }
+            </button>
           </li>
         }
       </ul>
@@ -117,9 +131,12 @@ let proximo = 0;
 })
 export class BuscaRapida {
   private readonly api = inject(CLIENTE_DA_API);
+  private readonly permissoes = inject(PERMISSION_CHECKER);
   private readonly termos = new Subject<string>();
 
   readonly rotulo = input.required<string>();
+  /** Procura também os leads (a busca "aluno ou lead" do Início). */
+  readonly comLeads = input(false);
   /** O campo grande do balcão (`Recepcao.html`). */
   readonly grande = input(false);
   readonly escolhido = output<AlunoEncontrado>();
@@ -138,16 +155,24 @@ export class BuscaRapida {
           if (termo.length < 2) {
             return of(vazio);
           }
-          return this.api
-            .get('/api/alunos', { consulta: { busca: termo, limite: SUGESTOES } })
-            .pipe(
-              map(({ itens }) => ({
+          const incluirLeads = this.comLeads() && this.permissoes.pode('crm:ver');
+          return forkJoin({
+            alunos: this.api
+              .get('/api/alunos', { consulta: { busca: termo, limite: SUGESTOES } })
+              .pipe(map(({ itens }) => itens.map(({ id, nome }) => ({ id, nome })))),
+            leads: incluirLeads ? this.buscarLeads(termo) : of<AlunoEncontrado[]>([]),
+          }).pipe(
+            map(({ alunos, leads }) => {
+              const achados = [...alunos, ...leads];
+              const quem = incluirLeads ? 'aluno ou lead' : 'aluno';
+              return {
                 termo,
-                alunos: itens.map(({ id, nome }) => ({ id, nome })),
-                aviso: itens.length === 0 ? 'Nenhum aluno encontrado.' : '',
-              })),
-              catchError(() => of({ ...vazio, aviso: 'Não foi possível buscar os alunos.' })),
-            );
+                alunos: achados,
+                aviso: achados.length === 0 ? `Nenhum ${quem} encontrado.` : '',
+              };
+            }),
+            catchError(() => of({ ...vazio, aviso: 'Não foi possível buscar os alunos.' })),
+          );
         }),
         takeUntilDestroyed(),
       )
@@ -158,6 +183,20 @@ export class BuscaRapida {
           this.aviso.set(aviso);
         }
       });
+  }
+
+  /** Convertido já aparece como aluno; falha na busca de leads não esconde os alunos. */
+  private buscarLeads(termo: string) {
+    return this.api
+      .get('/api/leads', { consulta: { busca: termo, limite: SUGESTOES } as never })
+      .pipe(
+        map(({ itens }) =>
+          itens
+            .filter((lead) => lead.situacao !== 'convertido')
+            .map(({ id, nome }): AlunoEncontrado => ({ id, nome, lead: true })),
+        ),
+        catchError(() => of<AlunoEncontrado[]>([])),
+      );
   }
 
   protected digitar(evento: Event): void {
