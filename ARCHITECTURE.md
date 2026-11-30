@@ -200,7 +200,7 @@ registro.registrar({
 - Consumidor registrado depois de o evento ser despachado não o recebe.
 
 **Filas e jobs.** `Filas.enfileirar(fila, nome, { tenantId, ... })` nas filas `eventos`, `cobranca`,
-`notas`, `mensagens`, `importacao` e `notificacoes`; job sem `tenantId` é recusado. O trabalho é
+`notas`, `mensagens`, `importacao`, `notificacoes` e `relatorios`; job sem `tenantId` é recusado. O trabalho é
 registrado com `ProcessadorDeFilas.registrarTrabalho(fila, nome, fn)` e roda em `runAsTenant`. Com
 `FILAS_PROCESSAR=true`, o processo sobe os workers e o despachante; em dev e staging, o painel fica em
 `/interno/filas` (chave de operação no cabeçalho `x-chave-de-operacao` ou como senha do navegador).
@@ -375,6 +375,12 @@ Quem grava cada ação do `Log.html` (o dono chama `registrarAtividade` no caso 
 | `entregou-pedido`                 | Entregou pedido                 | Loja          | não      | entrega no balcão (T29)                       |
 | `cancelou-pedido`                 | Cancelou pedido                 | Loja          | sim      | cancelar pedido pela equipe (T29)             |
 | `alterou-regras-da-loja`          | Alterou regras da loja          | Loja          | não      | regras da Loja (T29)                          |
+| `cadastrou-lead`                  | Cadastrou lead                  | CRM e vendas  | não      | formulário de lead (T22)                      |
+| `respondeu-lead`                  | Respondeu lead                  | CRM e vendas  | não      | responder o lead (T22)                        |
+| `encerrou-lead`                   | Marcou lead como perdido        | CRM e vendas  | não      | encerrar o lead (T22)                         |
+| `salvou-relatorio`                | Salvou relatório                | Relatórios    | não      | salvar filtros (T22)                          |
+| `excluiu-relatorio-salvo`         | Excluiu relatório salvo         | Relatórios    | não      | excluir filtros salvos (T22)                  |
+| `exportou-relatorio`              | Exportou relatório              | Relatórios    | sim      | pedir PDF ou Excel (T22)                      |
 | `tentativa-negada`                | Tentativa negada                | da permissão  | sim      | gancho `aoNegarPermissao` (T13b)              |
 
 ### Alunos, planos e contratos
@@ -611,6 +617,51 @@ prazo de retirada vencido ou cancelamento ─▶ estoque volta, estorno (T19) �
   regras), `loja:excluir` (excluir categoria e cancelar pedido, com estorno).
 - **LGPD**: guarda fiscal de 5 anos: a exclusão cancela o que não foi pago e anonimiza os pedidos.
 - **Seed** `loja`: liga o módulo na Ritmo e cria o catálogo e os pedidos das telas (pagamentos sem evento).
+
+### Relatórios e leads
+
+`modules/relatorios` (T22) não guarda dado de outro domínio: lê pelos casos de uso dos donos (Financeiro, Alunos,
+Cobrança, Acesso, Aulas, Loja e Leads). Fórmulas em `domain/formulas.ts`; catálogo de tipos, blocos e tabelas em
+`domain/catalogo.ts`.
+
+```
+taxa de renovação = contratos renovados ÷ contratos com término no período
+saldo de adesões  = novas adesões − encerramentos (reativação não conta, ADR-018)
+inadimplência     = alunos em atraso ÷ alunos ativos (no fim de cada grupo; no corrente, a conta do Financeiro)
+POST /relatorios/exportacoes ─▶ exportacao_de_relatorio na_fila ─▶ fila relatorios ─▶ arquivo no Armazenamento ─▶ URL assinada
+```
+
+- **Quem vê o quê:** além de `relatorios:ver`, cada bloco e tabela exige a permissão do dono do dado
+  (`financeiro:ver`, `alunos:ver`, `acesso:ver`, `aulas:ver`, `loja:ver`, `crm:ver`, `saude:ver`) e o módulo ligado; o
+  que não passa some das opções. Salvar filtros exige `relatorios:criar`. Só quem pediu baixa a exportação.
+- **Renovação:** renovar troca o `fim` do contrato, então o término anterior fica em `renovacao_de_contrato`
+  (gravado por `Contratos`). Renovações anteriores à migração não existem no histórico.
+- **Inadimplência retroativa:** `Parcelas.alunosEmAtrasoNosDias` (Cobrança): vencida antes do dia (`diasDeAtraso`) e não
+  coberta pelos pagamentos confirmados até ele.
+- **Filtros:** plano e unidade recortam alunos, frequência e receita; a forma de pagamento, só valores de pagamentos. A
+  folha não é restrita pela unidade (regra do Financeiro). "Agrupar por": mês, trimestre ou ano; período de até 2 anos.
+- **Cache:** `CacheComTenant` com a geração `relatorios-geracao`, trocada por pagamento, estorno, acesso, cadastro de
+  aluno e contrato criado, renovado ou encerrado; um lançamento novo também vale (a geração do Financeiro entra na chave).
+  Tabelas de leads não têm cache. 5 min.
+- **Exportação:** um trecho (aba) por bloco visível e a tabela do tipo; de um relatório pronto, só a tabela. Excel pelo
+  `write-excel-file`; PDF de texto em `infra/pdf.ts` (sem dependência). Precisa de `FILAS_PROCESSAR=true`.
+- **Sem fonte de dados:** "Comissões" e "Avaliações" respondem vazias, com o motivo.
+- **Front:** blocos abaixo da primeira linha em `@defer (on viewport)`; "Imprimir" força todos, espera as respostas e
+  chama `window.print()` (CSS em `apps/staff-web/src/styles.css`).
+
+`modules/leads` (T22): nome, telefone (cifrado com índice cego), origem (`marketing`, `balcao`, `site`, `indicacao`),
+interesse, situação (`novo`, `respondido`, `convertido`, `perdido`) e datas.
+
+- **Criar:** `Leads.criar(executor | null, ...)`; o Marketing (T31a) chama sem executor, com origem `marketing`.
+- **Conversão:** consumidor `leads.converter-ao-cadastrar` de `AlunoCadastrado`. Com `leadId` no cadastro
+  (`/alunos/novo?lead=`) vale o vínculo; sem ele, o mesmo telefone converte o lead aberto mais recente criado há até 90
+  dias.
+- **Pendência** "Lead aguardando retorno": `novo` há mais de 24 h; leva a `/crm?lead=<id>`.
+- **Responder:** envia pelo WhatsApp da academia por `Mensageria.enviarAContato` (finalidade `transacional`; só quem
+  falou primeiro) e marca `respondido`; sem texto, só marca. WhatsApp desconectado é 409.
+- **Endpoints:** `GET|POST /leads`, `GET /leads/:id`, `POST /leads/:id/resposta|perda` (`crm:ver|criar|editar`). Tela
+  simples em `/crm` (sem referência; o CRM com funil não existe).
+- **LGPD:** o provedor `leads` exporta e apaga o lead convertido; o que nunca virou aluno não tem titular no sistema.
 
 ### Avisos e notificações
 
