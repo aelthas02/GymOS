@@ -93,6 +93,32 @@ import { TenantStore } from '../../../core/tenant/tenant.store';
       font-size: 14px;
       line-height: 1.5;
     }
+    /* Tablet e desktop: a coluna do celular vira um cartão no meio da tela. */
+    @media (min-width: 700px) {
+      header {
+        flex: none;
+        max-width: none;
+        padding-right: 32px;
+      }
+      main {
+        flex: none;
+        max-width: 480px;
+        margin: auto;
+        padding: 32px;
+        border: 1px solid var(--border);
+        border-radius: 24px;
+      }
+      .centro {
+        flex: none;
+        padding-top: 0;
+      }
+      .rodape {
+        margin-top: 12px;
+        padding-top: 20px;
+        padding-bottom: 0;
+        border-top: 1px solid var(--border);
+      }
+    }
   `,
   template: `
     <header>

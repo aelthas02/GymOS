@@ -47,6 +47,10 @@
           "outputHashing": "all",
           "fileReplacements": [
             {
+              "replace": "apps/staff-web/src/app/features/entrada/components/acesso-de-teste/perfis.ts",
+              "with": "apps/staff-web/src/app/features/entrada/components/acesso-de-teste/perfis.vazio.ts"
+            },
+            {
               "replace": "apps/staff-web/src/environments/environment.ts",
               "with": "apps/staff-web/src/environments/environment.prod.ts"
             }
@@ -67,6 +71,10 @@
           ],
           "outputHashing": "all",
           "fileReplacements": [
+            {
+              "replace": "apps/staff-web/src/app/features/entrada/components/acesso-de-teste/perfis.ts",
+              "with": "apps/staff-web/src/app/features/entrada/components/acesso-de-teste/perfis.vazio.ts"
+            },
             {
               "replace": "apps/staff-web/src/environments/environment.ts",
               "with": "apps/staff-web/src/environments/environment.staging.ts"
@@ -95,6 +103,10 @@
           "outputHashing": "all",
           "fileReplacements": [
             {
+              "replace": "apps/staff-web/src/app/features/entrada/components/acesso-de-teste/perfis.ts",
+              "with": "apps/staff-web/src/app/features/entrada/components/acesso-de-teste/perfis.vazio.ts"
+            },
+            {
               "replace": "apps/staff-web/src/environments/environment.ts",
               "with": "apps/staff-web/src/environments/environment.prod.ts"
             }
@@ -122,7 +134,7 @@
       },
       "dependsOn": ["api:serve"],
       "options": {
-        "proxyConfig": "apps/staff-web/proxy.conf.json"
+        "proxyConfig": "tools/scripts/proxy-dev.mjs"
       }
     },
     "test": {

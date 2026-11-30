@@ -54,6 +54,9 @@ export const ALUNO_DO_APP = {
   email: 'pedro.almeida@email.com',
 } as const;
 
+/** Segundo acesso ao app, no cenário em atraso (Rafael Souza). Sem e-mail: entra pelo CPF. */
+export const CPF_DO_ALUNO_EM_ATRASO = '52998224725';
+
 interface AlunoDoSeed {
   nome: string;
   cpf: string;
@@ -72,7 +75,7 @@ interface AlunoDoSeed {
 export const ALUNOS_DO_SEED: readonly AlunoDoSeed[] = [
   {
     nome: 'Rafael Souza',
-    cpf: '52998224725',
+    cpf: CPF_DO_ALUNO_EM_ATRASO,
     plano: 'Mensal',
     inicio: '2026-11-13',
     vencimentoEmAtraso: '2026-11-13',
@@ -131,7 +134,7 @@ export const ALUNOS_DO_SEED: readonly AlunoDoSeed[] = [
 const comoDia = (valor: string | undefined): DataCivil | null =>
   valor ? (valor as DataCivil) : null;
 
-/** Planos, alunos com contrato e o acesso ao app do Pedro. Idempotente: pelo nome do plano e pelo CPF. */
+/** Planos, alunos com contrato e os acessos ao app. Idempotente: pelo nome do plano e pelo CPF. */
 export const seedDosAlunos: ModuloDeSeed = {
   nome: 'alunos',
   dependeDe: ['autenticacao'],
@@ -185,6 +188,14 @@ export const seedDosAlunos: ModuloDeSeed = {
             senhaHash: await cifra.cifrar(SENHA_DO_SEED),
           });
         }
+      }
+      // Fora do laço: também vale para o banco que já tinha o Rafael sem acesso.
+      const emAtraso = await repositorio.idPorCpf(CPF_DO_ALUNO_EM_ATRASO);
+      if (emAtraso && !(await credenciais.porAluno(emAtraso))) {
+        await credenciais.salvar({
+          alunoId: emAtraso,
+          senhaHash: await cifra.cifrar(SENHA_DO_SEED),
+        });
       }
     });
   },

@@ -98,6 +98,50 @@ import { TenantStore } from '../../../core/tenant/tenant.store';
       font-size: 26px;
       font-weight: var(--font-weight-bold);
     }
+    /* Maior que o quadro da referência (1280×800): ocupa a janela toda. */
+    @media (min-width: 1281px), (min-height: 801px) {
+      :host {
+        max-width: none;
+        min-height: max(760px, 100dvh);
+      }
+    }
+    /* Sem espaço para as duas colunas: marca compacta em cima, formulário logo abaixo. */
+    @media (max-width: 899px) {
+      :host {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        min-height: 100dvh;
+      }
+      .ajuda {
+        top: 20px;
+        right: 20px;
+      }
+      .marca {
+        flex: none;
+        min-height: 0;
+        gap: 20px;
+        padding: 20px 20px 24px;
+      }
+      .marca__nome {
+        min-height: 44px;
+      }
+      h1 {
+        font-size: 26px;
+      }
+      .marca p {
+        margin-top: 8px;
+        font-size: 14px;
+      }
+      .marca__rodape {
+        display: none;
+      }
+      .painel {
+        flex: 1 0 auto;
+        min-height: 0;
+        align-items: flex-start;
+        padding: 32px 20px;
+      }
+    }
   `,
   template: `
     <button type="button" class="ajuda" aria-label="Ajuda">?</button>

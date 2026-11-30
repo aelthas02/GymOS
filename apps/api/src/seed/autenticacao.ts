@@ -25,6 +25,8 @@ export const EQUIPE_DO_SEED: ReadonlyArray<{
   { nome: 'Carla Menezes', email: 'carla@academiaritmo.com', tipo: 'gerente' },
   { nome: 'João Batista', email: 'joao@academiaritmo.com', tipo: 'recepcao' },
   { nome: 'Diego Martins', email: 'diego@academiaritmo.com', tipo: 'professor' },
+  // Sem vínculo com Funcionário: existe para entrar com o papel de nutricionista.
+  { nome: 'Nutricionista', email: 'nutricionista@academiaritmo.com', tipo: 'nutricionista' },
 ];
 
 /** Tipos de acesso padrão e a equipe da Academia Ritmo. Idempotente: não duplica nem troca senha. */

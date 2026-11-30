@@ -12,6 +12,11 @@ import {
 import { Button, Field, FieldControl } from '@gymos/ui';
 import { AuthStore } from '../../../core/sessao/auth.store';
 import { PosLogin } from '../../../core/sessao/pos-login';
+import { environment } from '../../../../environments/environment';
+import {
+  AcessoDeTeste,
+  type CredencialDeTeste,
+} from '../components/acesso-de-teste/acesso-de-teste';
 import { ESTILOS_DA_ENTRADA } from '../components/estilos-da-entrada';
 import { LayoutDeEntrada } from '../components/layout-de-entrada';
 import { mensagemDoErro } from '../utils/erro-da-api';
@@ -30,6 +35,7 @@ import { mensagemDoErro } from '../utils/erro-da-api';
     CampoDeEmail,
     CampoDeSenha,
     KeyboardSafe,
+    AcessoDeTeste,
   ],
   styles: ESTILOS_DA_ENTRADA,
   template: `
@@ -52,6 +58,11 @@ import { mensagemDoErro } from '../utils/erro-da-api';
           Primeiro acesso? Use o link do convite enviado ao seu e-mail pelo administrador.
         </div>
       </form>
+      @if (acessoDeTeste) {
+        @defer (on immediate) {
+          <app-acesso-de-teste [ocupado]="entrando()" (escolhido)="entrarDeTeste($event)" />
+        }
+      }
     </app-layout-de-entrada>
   `,
 })
@@ -80,6 +91,14 @@ export class EntrarPage {
     this.eventos();
     return mensagemVisivel(this.form.controls.senha, this.enviado());
   });
+
+  /** TEMPORÁRIO (docs/acesso-de-teste.md). */
+  protected readonly acessoDeTeste = environment.acessoDeTeste === true;
+
+  protected entrarDeTeste({ identificador, senha }: CredencialDeTeste): void {
+    this.form.setValue({ email: identificador, senha });
+    this.entrar();
+  }
 
   protected entrar(): void {
     this.enviado.set(true);
