@@ -12,6 +12,14 @@ export interface Executor {
 export class RegistroDeAtividade {
   constructor(private readonly auditoria: Auditoria) {}
 
+  /** Direito exercido pelo próprio titular no app (LGPD). */
+  async registrarDoAluno(
+    aluno: { id: string; nome: string },
+    atividade: Omit<NovaAtividade, 'quem' | 'papel'>,
+  ): Promise<void> {
+    await this.auditoria.registrarAtividade({ ...atividade, quem: aluno, papel: 'Aluno' });
+  }
+
   async registrar(
     executor: Executor,
     atividade: Omit<NovaAtividade, 'quem' | 'papel'>,

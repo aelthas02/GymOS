@@ -331,6 +331,8 @@ export const seedDosTreinos: ModuloDeSeed = {
             exercicio: 'Supino reto',
             cargaKg,
             esforco: 6 + (indice % 3),
+            chave: null,
+            treino: null,
             realizadoEm: new Date(`${dia}T12:00:00Z`),
           });
         }

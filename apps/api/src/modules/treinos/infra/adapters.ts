@@ -1,6 +1,25 @@
 import { Injectable } from '@nestjs/common';
+import { RepositorioDeAcessos } from '../../acesso/application/portas';
 import type { ProvedorDeDadosDoTitular } from '../../platform/application/direitos-do-titular';
-import { RepositorioDeExecucoes, RepositorioDeFichas } from '../application/portas';
+import { type DataCivil, dataCivilEm, FUSO_PADRAO } from '../../platform/domain/relogio';
+import {
+  EntradasDoAluno,
+  RepositorioDeExecucoes,
+  RepositorioDeFichas,
+} from '../application/portas';
+
+@Injectable()
+export class EntradasDoAlunoDoAcesso extends EntradasDoAluno {
+  constructor(private readonly acessos: RepositorioDeAcessos) {
+    super();
+  }
+
+  async diasComEntrada(alunoId: string): Promise<DataCivil[]> {
+    return (await this.acessos.doAluno(alunoId))
+      .filter((acesso) => acesso.direcao === 'entrada' && acesso.resultado === 'liberado')
+      .map((acesso) => dataCivilEm(acesso.registradoEm, FUSO_PADRAO));
+  }
+}
 
 /**
  * LGPD (T13c): exporta as fichas (restrições reveladas, com log de acesso) e as execuções do aluno.

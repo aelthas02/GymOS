@@ -627,6 +627,40 @@ export class Pagamentos {
     alunoId: string,
     nova: NovaFormaDePagamento,
   ): Promise<FormaDePagamentoDoAluno> {
+    const salva = await this.salvarForma(alunoId, nova);
+    await this.atividade.registrar(executor, await this.atividadeDaTroca(salva));
+    return salva;
+  }
+
+  /** O "Trocar" do app: o autor registrado é o próprio aluno. */
+  async trocarMinhaFormaDePagamento(
+    alunoId: string,
+    nova: NovaFormaDePagamento,
+  ): Promise<FormaDePagamentoDoAluno> {
+    const salva = await this.salvarForma(alunoId, nova);
+    await this.atividade.registrarDoAluno(
+      { id: alunoId, nome: await this.nomeDoPagador(alunoId) },
+      await this.atividadeDaTroca(salva),
+    );
+    return salva;
+  }
+
+  private async nomeDoPagador(alunoId: string): Promise<string> {
+    return (await this.alunos.nomes([alunoId])).get(alunoId) ?? 'aluno';
+  }
+
+  private async atividadeDaTroca(salva: FormaDePagamentoDoAluno) {
+    const final = salva.finalDoCartao ? ` final ${salva.finalDoCartao}` : '';
+    return {
+      acao: 'trocou-forma-de-pagamento' as const,
+      detalhe: `${await this.nomeDoPagador(salva.alunoId)}: ${salva.forma}${final}`,
+    };
+  }
+
+  private async salvarForma(
+    alunoId: string,
+    nova: NovaFormaDePagamento,
+  ): Promise<FormaDePagamentoDoAluno> {
     const cartao = nova.forma === 'cartao';
     if (cartao && !nova.tokenDoCartao) {
       throw new OperacaoDePagamentoInvalidaError('Cartão precisa do token do provedor.');
@@ -637,11 +671,6 @@ export class Pagamentos {
       tokenDoCartao: cartao ? (nova.tokenDoCartao ?? null) : null,
       finalDoCartao: cartao ? (nova.finalDoCartao ?? null) : null,
       atualizadoEm: this.relogio.agora(),
-    });
-    const nome = (await this.alunos.nomes([alunoId])).get(alunoId) ?? 'aluno';
-    await this.atividade.registrar(executor, {
-      acao: 'trocou-forma-de-pagamento',
-      detalhe: `${nome}: ${nova.forma}${salva.finalDoCartao ? ` final ${salva.finalDoCartao}` : ''}`,
     });
     return salva;
   }

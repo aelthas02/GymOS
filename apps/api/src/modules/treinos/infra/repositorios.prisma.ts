@@ -347,9 +347,21 @@ const execucao = (linha: {
   fichaId: string | null;
   exercicio: string;
   cargaKg: number | null;
-  esforco: number;
+  esforco: number | null;
   realizadoEm: Date;
-}): ExecucaoDeTreino => ({ ...linha });
+  chave: string | null;
+  treino: string | null;
+}): ExecucaoDeTreino => ({
+  id: linha.id,
+  alunoId: linha.alunoId,
+  fichaId: linha.fichaId,
+  exercicio: linha.exercicio,
+  cargaKg: linha.cargaKg,
+  esforco: linha.esforco,
+  realizadoEm: linha.realizadoEm,
+  chave: linha.chave,
+  treino: linha.treino,
+});
 
 @Injectable()
 export class RepositorioDeExecucoesPrisma extends RepositorioDeExecucoes {
@@ -361,6 +373,20 @@ export class RepositorioDeExecucoesPrisma extends RepositorioDeExecucoes {
     const linha = await this.contexto
       .cliente()
       .execucaoDeTreino.create({ data: { ...dados, tenantId: this.contexto.tenant().id } });
+    return execucao(linha);
+  }
+
+  async porChave(alunoId: string, chave: string): Promise<ExecucaoDeTreino | null> {
+    const linha = await this.contexto
+      .cliente()
+      .execucaoDeTreino.findFirst({ where: { alunoId, chave } });
+    return linha ? execucao(linha) : null;
+  }
+
+  async definirEsforco(id: string, esforco: number): Promise<ExecucaoDeTreino> {
+    const linha = await this.contexto
+      .cliente()
+      .execucaoDeTreino.update({ where: { id }, data: { esforco } });
     return execucao(linha);
   }
 

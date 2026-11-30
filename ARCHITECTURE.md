@@ -335,6 +335,8 @@ Quem grava cada ação do `Log.html` (o dono chama `registrarAtividade` no caso 
 | `registrou-pagamento`             | Registrou pagamento             | Financeiro    | não      | baixa no balcão (T19)                          |
 | `estornou-pagamento`              | Estornou pagamento              | Financeiro    | sim      | estornar (T19)                                 |
 | `combinou-nova-data`              | Combinou nova data              | Financeiro    | não      | combinar nova data (T19)                       |
+| `exportou-os-proprios-dados`      | Exportou os próprios dados      | Alunos        | sim      | exportação pelo app (T33)                      |
+| `pediu-exclusao-de-dados`         | Pediu a exclusão dos dados      | Alunos        | sim      | pedido de exclusão pelo app (T33)              |
 | `trocou-forma-de-pagamento`       | Trocou forma de pagamento       | Financeiro    | não      | troca da forma de pagamento (T19)              |
 | `alterou-configuracao-financeira` | Alterou configuração financeira | Configurações | sim      | tolerância e contratos (T26c)                  |
 | `editou-ficha-de-treino`          | Editou ficha de treino          | Treinos       | não      | editar ficha (T25)                             |

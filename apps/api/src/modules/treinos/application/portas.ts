@@ -85,8 +85,16 @@ export interface ExecucaoDeTreino {
   exercicio: string;
   /** Nulo é peso do corpo. */
   cargaKg: number | null;
-  esforco: number;
+  /** Nulo até o aluno concluir o treino. */
+  esforco: number | null;
   realizadoEm: Date;
+  chave: string | null;
+  treino: string | null;
+}
+
+/** Os dias em que o aluno entrou na academia (domínio acesso), para o Desempenho. */
+export abstract class EntradasDoAluno {
+  abstract diasComEntrada(alunoId: string): Promise<DataCivil[]>;
 }
 
 export type NovaExecucao = Omit<ExecucaoDeTreino, 'id'>;
@@ -134,6 +142,8 @@ export abstract class RepositorioDeFichas {
 
 export abstract class RepositorioDeExecucoes {
   abstract registrar(dados: NovaExecucao): Promise<ExecucaoDeTreino>;
+  abstract porChave(alunoId: string, chave: string): Promise<ExecucaoDeTreino | null>;
+  abstract definirEsforco(id: string, esforco: number): Promise<ExecucaoDeTreino>;
   /** Do mais antigo ao mais recente. */
   abstract doAluno(alunoId: string): Promise<ExecucaoDeTreino[]>;
   abstract excluirDoAluno(alunoId: string): Promise<number>;

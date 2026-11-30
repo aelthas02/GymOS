@@ -28,6 +28,14 @@ import {
   SessaoAtual,
 } from '../../../autenticacao/interface/http/decoradores';
 import { Alunos } from '../../application/alunos';
+import { AreaDoAluno } from '../../application/area-do-aluno';
+import {
+  DecidirConsentimentoDto,
+  ExportacaoDosMeusDadosDto,
+  MeuContratoDto,
+  MeusDadosDto,
+  PedidoDeExclusaoDto,
+} from './dto-do-app';
 import { ConfiguracaoDosContratos, Contratos } from '../../application/contratos';
 import { ImportarAlunos } from '../../application/importacao';
 import {
@@ -272,17 +280,30 @@ export class AlunosController {
 @UseFilters(ErrosDosAlunosFilter)
 @Controller('app/contrato')
 export class ContratoDoAppController {
-  constructor(private readonly contratos: Contratos) {}
+  constructor(
+    private readonly contratos: Contratos,
+    private readonly area: AreaDoAluno,
+  ) {}
 
   @Get()
   @Autenticado('aluno')
   @ApiOperation({
     operationId: 'obterMeuContrato',
-    summary: 'Situação e contrato vigente do aluno da sessão.',
+    summary: 'Situação, plano e contrato vigente do aluno da sessão, com o aviso de renovação.',
   })
-  @ApiOkResponse({ type: SituacaoDoAlunoDto })
-  async obter(@SessaoAtual() sessao: ReivindicacoesDoAcesso): Promise<SituacaoDoAlunoDto> {
-    return situacaoDto(await this.contratos.situacao(sessao.sujeitoId));
+  @ApiOkResponse({ type: MeuContratoDto })
+  async obter(@SessaoAtual() sessao: ReivindicacoesDoAcesso): Promise<MeuContratoDto> {
+    const meu = await this.area.meuContrato(sessao.sujeitoId);
+    return {
+      ...situacaoDto(meu),
+      nome: meu.nome,
+      alunoDesde: meu.alunoDesde,
+      plano: meu.plano,
+      diasParaOFim: meu.diasParaOFim,
+      avisarRenovacao: meu.avisarRenovacao,
+      podeTrancar: meu.podeTrancar,
+      trancamentoMaximoDias: meu.trancamentoMaximoDias,
+    };
   }
 
   @Post('renovar')
@@ -293,5 +314,77 @@ export class ContratoDoAppController {
   @ApiConflictResponse({ description: 'Contrato encerrado por atraso ou trancado.' })
   async renovar(@SessaoAtual() sessao: ReivindicacoesDoAcesso): Promise<ContratoDto> {
     return contratoDto(await this.contratos.renovar(sessao.sujeitoId));
+  }
+
+  @Post('trancar')
+  @HttpCode(200)
+  @Autenticado('aluno')
+  @ApiOperation({
+    operationId: 'trancarMeuContrato',
+    summary: '"Trancar plano" do app, pelas mesmas regras do painel.',
+  })
+  @ApiOkResponse({ type: ContratoDto })
+  @ApiConflictResponse({ description: 'Prazo acima do máximo ou contrato encerrado.' })
+  async trancar(
+    @SessaoAtual() sessao: ReivindicacoesDoAcesso,
+    @Body() corpo: TrancarDto,
+  ): Promise<ContratoDto> {
+    return contratoDto(await this.contratos.trancar(sessao.sujeitoId, corpo.dias));
+  }
+}
+
+/** "Meus dados" no app: dados pessoais, consentimentos e direitos do titular (LGPD, T13c). */
+@ApiTags('app')
+@UseFilters(ErrosDosAlunosFilter)
+@Controller('app/meus-dados')
+export class MeusDadosDoAppController {
+  constructor(private readonly area: AreaDoAluno) {}
+
+  @Get()
+  @Autenticado('aluno')
+  @ApiOperation({ operationId: 'obterMeusDados', summary: 'Dados pessoais e consentimentos.' })
+  @ApiOkResponse({ type: MeusDadosDto })
+  async obter(@SessaoAtual() sessao: ReivindicacoesDoAcesso): Promise<MeusDadosDto> {
+    const dados = await this.area.meusDados(sessao.sujeitoId);
+    return { ...dados, exclusaoSolicitadaEm: dados.exclusaoSolicitadaEm?.toISOString() ?? null };
+  }
+
+  @Put('consentimentos')
+  @HttpCode(204)
+  @Autenticado('aluno')
+  @ApiOperation({
+    operationId: 'decidirMeuConsentimento',
+    summary: 'Aceita ou revoga o consentimento de uma finalidade.',
+  })
+  @ApiNoContentResponse()
+  async decidir(
+    @SessaoAtual() sessao: ReivindicacoesDoAcesso,
+    @Body() corpo: DecidirConsentimentoDto,
+  ): Promise<void> {
+    await this.area.decidirConsentimento(sessao.sujeitoId, corpo.finalidade, corpo.decisao);
+  }
+
+  @Get('exportacao')
+  @Autenticado('aluno')
+  @ApiOperation({
+    operationId: 'exportarMeusDados',
+    summary: 'Tudo o que os domínios guardam do aluno da sessão.',
+  })
+  @ApiOkResponse({ type: ExportacaoDosMeusDadosDto })
+  exportar(@SessaoAtual() sessao: ReivindicacoesDoAcesso): Promise<ExportacaoDosMeusDadosDto> {
+    return this.area.exportar(sessao.sujeitoId);
+  }
+
+  @Post('exclusao')
+  @HttpCode(200)
+  @Autenticado('aluno')
+  @ApiOperation({
+    operationId: 'pedirExclusaoDosMeusDados',
+    summary: 'Cria o pedido de exclusão dos dados; repetir devolve o mesmo pedido.',
+  })
+  @ApiOkResponse({ type: PedidoDeExclusaoDto })
+  async pedirExclusao(@SessaoAtual() sessao: ReivindicacoesDoAcesso): Promise<PedidoDeExclusaoDto> {
+    const quando = await this.area.pedirExclusao(sessao.sujeitoId);
+    return { solicitadaEm: quando.toISOString() };
   }
 }

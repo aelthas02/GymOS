@@ -15,6 +15,7 @@ import {
   MaxLength,
   Min,
   ValidateNested,
+  IsISO8601,
 } from 'class-validator';
 import {
   DIVISOES,
@@ -450,11 +451,41 @@ export class RegistrarExecucaoDto {
   @Max(1000)
   cargaKg!: number | null;
 
-  @ApiProperty({ minimum: 0, maximum: 10, example: 7 })
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    minimum: 0,
+    maximum: 10,
+    example: 7,
+    description: 'Nulo até o aluno concluir o treino.',
+  })
+  @IsOptional()
   @IsInt()
   @Min(0)
   @Max(10)
-  esforco!: number;
+  esforco!: number | null;
+
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description: 'Chave de idempotência: o reenvio não duplica, só completa a nota de esforço.',
+  })
+  @IsOptional()
+  @IsUUID()
+  chave?: string;
+
+  @ApiPropertyOptional({
+    format: 'date-time',
+    description: 'Quando o aluno fez (fila offline). Sem ele, ou fora de 30 dias, vale o envio.',
+  })
+  @IsOptional()
+  @IsISO8601()
+  realizadoEm?: string;
+
+  @ApiPropertyOptional({ example: 'A', maxLength: 30, description: 'Treino da ficha.' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  treino?: string;
 }
 
 export class ExecucaoDto {
@@ -464,8 +495,8 @@ export class ExecucaoDto {
   exercicio!: string;
   @ApiProperty({ type: Number, nullable: true })
   cargaKg!: number | null;
-  @ApiProperty()
-  esforco!: number;
+  @ApiProperty({ type: Number, nullable: true })
+  esforco!: number | null;
   @ApiProperty({ type: String, format: 'date-time' })
   realizadoEm!: string;
 }
@@ -519,7 +550,54 @@ export class AcompanhamentoDeTreinoDto {
   esforcoPorTreino!: EsforcoDoDiaDto[];
 }
 
+export class TreinoDoAppDto extends TreinoDaFichaDto {
+  @ApiProperty({ example: 55, description: 'Duração estimada em minutos.' })
+  duracaoEstimadaMin!: number;
+}
+
+export class FeitoHojeDto {
+  @ApiProperty({ type: String, nullable: true, example: 'A' })
+  treino!: string | null;
+  @ApiProperty({ example: 'Supino reto' })
+  exercicio!: string;
+  @ApiProperty({ type: Number, nullable: true })
+  esforco!: number | null;
+}
+
+export class DiaDaSemanaDoAlunoDto {
+  @ApiProperty({ type: String, format: 'date' })
+  dia!: string;
+  @ApiProperty()
+  treinou!: boolean;
+}
+
+export class TreinosNoMesDto {
+  @ApiProperty({ example: 14 })
+  feitos!: number;
+  @ApiProperty({ type: Number, nullable: true, example: 16, description: 'Nula sem ficha ativa.' })
+  meta!: number | null;
+  @ApiProperty({ example: 88 })
+  percentual!: number;
+}
+
+export class DesempenhoDoAlunoDto {
+  @ApiProperty({ type: TreinosNoMesDto })
+  mes!: TreinosNoMesDto;
+  @ApiProperty({ type: [DiaDaSemanaDoAlunoDto], description: 'Segunda a domingo.' })
+  semana!: DiaDaSemanaDoAlunoDto[];
+  @ApiProperty({ example: 4 })
+  sequenciaDeSemanas!: number;
+  @ApiProperty({ type: EvolucaoDeCargaDto, nullable: true })
+  carga!: EvolucaoDeCargaDto | null;
+}
+
 export class FichaDoAppDto {
+  @ApiProperty({ type: String, format: 'date' })
+  hoje!: string;
+  @ApiProperty({ type: String, nullable: true, example: 'A' })
+  treinoDeHoje!: string | null;
+  @ApiProperty({ type: [FeitoHojeDto] })
+  feitosHoje!: FeitoHojeDto[];
   @ApiProperty({ format: 'uuid' })
   id!: string;
   @ApiProperty()
@@ -534,6 +612,6 @@ export class FichaDoAppDto {
   divisao!: Divisao;
   @ApiProperty({ type: String, format: 'date', nullable: true })
   validaAte!: string | null;
-  @ApiProperty({ type: [TreinoDaFichaDto] })
-  treinos!: TreinoDaFichaDto[];
+  @ApiProperty({ type: [TreinoDoAppDto] })
+  treinos!: TreinoDoAppDto[];
 }

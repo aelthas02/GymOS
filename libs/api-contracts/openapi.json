@@ -4537,6 +4537,30 @@
         ],
         "type": "object"
       },
+      "DecidirConsentimentoDto": {
+        "properties": {
+          "decisao": {
+            "enum": [
+              "aceite",
+              "revogacao"
+            ],
+            "type": "string"
+          },
+          "finalidade": {
+            "enum": [
+              "marketing",
+              "dados_de_saude",
+              "biometria"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "finalidade",
+          "decisao"
+        ],
+        "type": "object"
+      },
       "DefinirPreferenciaDto": {
         "properties": {
           "push": {
@@ -4579,6 +4603,40 @@
         "required": [
           "tipo",
           "pontosBase"
+        ],
+        "type": "object"
+      },
+      "DesempenhoDoAlunoDto": {
+        "properties": {
+          "carga": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EvolucaoDeCargaDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "mes": {
+            "$ref": "#/components/schemas/TreinosNoMesDto"
+          },
+          "semana": {
+            "description": "Segunda a domingo.",
+            "items": {
+              "$ref": "#/components/schemas/DiaDaSemanaDoAlunoDto"
+            },
+            "type": "array"
+          },
+          "sequenciaDeSemanas": {
+            "example": 4,
+            "type": "number"
+          }
+        },
+        "required": [
+          "mes",
+          "semana",
+          "sequenciaDeSemanas",
+          "carga"
         ],
         "type": "object"
       },
@@ -4795,6 +4853,22 @@
           "data",
           "diaDaSemana",
           "aulas"
+        ],
+        "type": "object"
+      },
+      "DiaDaSemanaDoAlunoDto": {
+        "properties": {
+          "dia": {
+            "format": "date",
+            "type": "string"
+          },
+          "treinou": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "dia",
+          "treinou"
         ],
         "type": "object"
       },
@@ -5632,6 +5706,7 @@
             "type": "number"
           },
           "esforco": {
+            "nullable": true,
             "type": "number"
           },
           "exercicio": {
@@ -5795,6 +5870,28 @@
         ],
         "type": "object"
       },
+      "ExportacaoDosMeusDadosDto": {
+        "properties": {
+          "alunoId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "dominios": {
+            "description": "O que cada domínio guarda do aluno.",
+            "type": "object"
+          },
+          "geradaEm": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "alunoId",
+          "geradaEm",
+          "dominios"
+        ],
+        "type": "object"
+      },
       "FaixaDeHorarioDto": {
         "properties": {
           "entradas": {
@@ -5835,6 +5932,29 @@
         ],
         "type": "object"
       },
+      "FeitoHojeDto": {
+        "properties": {
+          "esforco": {
+            "nullable": true,
+            "type": "number"
+          },
+          "exercicio": {
+            "example": "Supino reto",
+            "type": "string"
+          },
+          "treino": {
+            "example": "A",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "treino",
+          "exercicio",
+          "esforco"
+        ],
+        "type": "object"
+      },
       "FichaDoAppDto": {
         "properties": {
           "divisao": {
@@ -5846,8 +5966,18 @@
             ],
             "type": "string"
           },
+          "feitosHoje": {
+            "items": {
+              "$ref": "#/components/schemas/FeitoHojeDto"
+            },
+            "type": "array"
+          },
           "frequenciaSemanal": {
             "type": "number"
+          },
+          "hoje": {
+            "format": "date",
+            "type": "string"
           },
           "id": {
             "format": "uuid",
@@ -5867,9 +5997,14 @@
           "objetivo": {
             "type": "string"
           },
+          "treinoDeHoje": {
+            "example": "A",
+            "nullable": true,
+            "type": "string"
+          },
           "treinos": {
             "items": {
-              "$ref": "#/components/schemas/TreinoDaFichaDto"
+              "$ref": "#/components/schemas/TreinoDoAppDto"
             },
             "type": "array"
           },
@@ -5880,6 +6015,9 @@
           }
         },
         "required": [
+          "hoje",
+          "treinoDeHoje",
+          "feitosHoje",
           "id",
           "nome",
           "objetivo",
@@ -8428,6 +8566,200 @@
         ],
         "type": "object"
       },
+      "MeuConsentimentoDto": {
+        "properties": {
+          "aceito": {
+            "type": "boolean"
+          },
+          "finalidade": {
+            "enum": [
+              "transacional",
+              "marketing",
+              "dados_de_saude",
+              "biometria"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "finalidade",
+          "aceito"
+        ],
+        "type": "object"
+      },
+      "MeuContratoDto": {
+        "properties": {
+          "alunoDesde": {
+            "format": "date",
+            "type": "string"
+          },
+          "alunoId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "avaliacao": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AvaliacaoDoContratoDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "avisarRenovacao": {
+            "description": "Contrato em curso a 30 dias ou menos do fim da vigência.",
+            "type": "boolean"
+          },
+          "contrato": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContratoDto"
+              }
+            ],
+            "description": "null quando não há contrato.",
+            "nullable": true,
+            "type": "object"
+          },
+          "diasParaOFim": {
+            "example": 25,
+            "nullable": true,
+            "type": "number"
+          },
+          "nome": {
+            "example": "Pedro Almeida",
+            "type": "string"
+          },
+          "plano": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MeuPlanoDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "podeTrancar": {
+            "type": "boolean"
+          },
+          "situacaoDeVencimento": {
+            "description": "A vencer: até 7 dias, inclusive.",
+            "enum": [
+              "em_dia",
+              "a_vencer",
+              "em_atraso"
+            ],
+            "type": "string"
+          },
+          "trancamentoMaximoDias": {
+            "example": 90,
+            "type": "number"
+          }
+        },
+        "required": [
+          "alunoId",
+          "situacaoDeVencimento",
+          "avaliacao",
+          "contrato",
+          "nome",
+          "alunoDesde",
+          "plano",
+          "diasParaOFim",
+          "avisarRenovacao",
+          "podeTrancar",
+          "trancamentoMaximoDias"
+        ],
+        "type": "object"
+      },
+      "MeuPlanoDto": {
+        "properties": {
+          "modalidades": {
+            "example": [
+              "Musculação",
+              "Aulas"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "nome": {
+            "example": "Mensal",
+            "type": "string"
+          },
+          "valorDaParcelaCentavos": {
+            "example": 11900,
+            "type": "number"
+          }
+        },
+        "required": [
+          "nome",
+          "modalidades",
+          "valorDaParcelaCentavos"
+        ],
+        "type": "object"
+      },
+      "MeusDadosDto": {
+        "properties": {
+          "consentimentos": {
+            "items": {
+              "$ref": "#/components/schemas/MeuConsentimentoDto"
+            },
+            "type": "array"
+          },
+          "cpf": {
+            "description": "Só dígitos.",
+            "type": "string"
+          },
+          "dataNascimento": {
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "email": {
+            "nullable": true,
+            "type": "string"
+          },
+          "exclusaoSolicitadaEm": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "telefone": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "email",
+          "telefone",
+          "cpf",
+          "dataNascimento",
+          "consentimentos",
+          "exclusaoSolicitadaEm"
+        ],
+        "type": "object"
+      },
+      "MinhaFormaDePagamentoDto": {
+        "properties": {
+          "atual": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FormaDePagamentoDoAlunoDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "atual"
+        ],
+        "type": "object"
+      },
       "MinhaReservaDto": {
         "properties": {
           "confirmarAte": {
@@ -10508,6 +10840,18 @@
         ],
         "type": "object"
       },
+      "PedidoDeExclusaoDto": {
+        "properties": {
+          "solicitadaEm": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "solicitadaEm"
+        ],
+        "type": "object"
+      },
       "PedidoDeImcDto": {
         "properties": {
           "alturaCm": {
@@ -12181,15 +12525,33 @@
             "nullable": true,
             "type": "number"
           },
+          "chave": {
+            "description": "Chave de idempotência: o reenvio não duplica, só completa a nota de esforço.",
+            "format": "uuid",
+            "type": "string"
+          },
           "esforco": {
+            "description": "Nulo até o aluno concluir o treino.",
             "example": 7,
             "maximum": 10,
             "minimum": 0,
+            "nullable": true,
             "type": "number"
           },
           "exercicio": {
             "example": "Supino reto",
             "maxLength": 120,
+            "type": "string"
+          },
+          "realizadoEm": {
+            "description": "Quando o aluno fez (fila offline). Sem ele, ou fora de 30 dias, vale o envio.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "treino": {
+            "description": "Treino da ficha.",
+            "example": "A",
+            "maxLength": 30,
             "type": "string"
           }
         },
@@ -13769,6 +14131,62 @@
         ],
         "type": "object"
       },
+      "TreinoDoAppDto": {
+        "properties": {
+          "duracaoEstimadaMin": {
+            "description": "Duração estimada em minutos.",
+            "example": 55,
+            "type": "number"
+          },
+          "exercicios": {
+            "items": {
+              "$ref": "#/components/schemas/ExercicioDaFichaDto"
+            },
+            "type": "array"
+          },
+          "foco": {
+            "example": "Peito e tríceps",
+            "maxLength": 80,
+            "type": "string"
+          },
+          "nome": {
+            "example": "A",
+            "maxLength": 30,
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "foco",
+          "exercicios",
+          "duracaoEstimadaMin"
+        ],
+        "type": "object"
+      },
+      "TreinosNoMesDto": {
+        "properties": {
+          "feitos": {
+            "example": 14,
+            "type": "number"
+          },
+          "meta": {
+            "description": "Nula sem ficha ativa.",
+            "example": 16,
+            "nullable": true,
+            "type": "number"
+          },
+          "percentual": {
+            "example": 88,
+            "type": "number"
+          }
+        },
+        "required": [
+          "feitos",
+          "meta",
+          "percentual"
+        ],
+        "type": "object"
+      },
       "TrocaDeCodigoDto": {
         "properties": {
           "codigo": {
@@ -13789,6 +14207,21 @@
         },
         "required": [
           "codigo"
+        ],
+        "type": "object"
+      },
+      "TrocarMinhaFormaDto": {
+        "properties": {
+          "forma": {
+            "enum": [
+              "pix",
+              "boleto"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "forma"
         ],
         "type": "object"
       },
@@ -16427,6 +16860,74 @@
         ]
       }
     },
+    "/api/app/cobranca/forma-de-pagamento": {
+      "get": {
+        "operationId": "obterMinhaFormaDePagamento",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MinhaFormaDePagamentoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A forma de pagamento preferida do aluno da sessão; nula sem escolha.",
+        "tags": [
+          "app"
+        ]
+      },
+      "put": {
+        "operationId": "trocarMinhaFormaDePagamento",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrocarMinhaFormaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormaDePagamentoDoAlunoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Troca para PIX ou boleto; o cartão depende do provedor e é cadastrado na recepção.",
+        "tags": [
+          "app"
+        ]
+      }
+    },
     "/api/app/cobranca/pagamentos": {
       "get": {
         "operationId": "listarMeusPagamentos",
@@ -16557,7 +17058,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SituacaoDoAlunoDto"
+                  "$ref": "#/components/schemas/MeuContratoDto"
                 }
               }
             },
@@ -16572,7 +17073,7 @@
             "bearer": []
           }
         ],
-        "summary": "Situação e contrato vigente do aluno da sessão.",
+        "summary": "Situação, plano e contrato vigente do aluno da sessão, com o aviso de renovação.",
         "tags": [
           "app"
         ]
@@ -16606,6 +17107,49 @@
           }
         ],
         "summary": "\"Renovar com 1 toque\" do app.",
+        "tags": [
+          "app"
+        ]
+      }
+    },
+    "/api/app/contrato/trancar": {
+      "post": {
+        "operationId": "trancarMeuContrato",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrancarDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContratoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "409": {
+            "description": "Prazo acima do máximo ou contrato encerrado."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "\"Trancar plano\" do app, pelas mesmas regras do painel.",
         "tags": [
           "app"
         ]
@@ -16764,6 +17308,129 @@
         "summary": "Produtos por categoria, com o preço do aluno e as formas aceitas.",
         "tags": [
           "loja"
+        ]
+      }
+    },
+    "/api/app/meus-dados": {
+      "get": {
+        "operationId": "obterMeusDados",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeusDadosDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Dados pessoais e consentimentos.",
+        "tags": [
+          "app"
+        ]
+      }
+    },
+    "/api/app/meus-dados/consentimentos": {
+      "put": {
+        "operationId": "decidirMeuConsentimento",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecidirConsentimentoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Aceita ou revoga o consentimento de uma finalidade.",
+        "tags": [
+          "app"
+        ]
+      }
+    },
+    "/api/app/meus-dados/exclusao": {
+      "post": {
+        "operationId": "pedirExclusaoDosMeusDados",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoDeExclusaoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cria o pedido de exclusão dos dados; repetir devolve o mesmo pedido.",
+        "tags": [
+          "app"
+        ]
+      }
+    },
+    "/api/app/meus-dados/exportacao": {
+      "get": {
+        "operationId": "exportarMeusDados",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportacaoDosMeusDadosDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tudo o que os domínios guardam do aluno da sessão.",
+        "tags": [
+          "app"
         ]
       }
     },
@@ -17157,6 +17824,36 @@
           }
         ],
         "summary": "A ficha ativa do aluno da sessão. Rascunho e ficha aguardando aprovação não aparecem.",
+        "tags": [
+          "app"
+        ]
+      }
+    },
+    "/api/app/treino/desempenho": {
+      "get": {
+        "operationId": "meuDesempenho",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DesempenhoDoAlunoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Treinos no mês contra a meta, a semana, a sequência de semanas e a carga em destaque.",
         "tags": [
           "app"
         ]

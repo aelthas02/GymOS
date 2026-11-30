@@ -1,17 +1,19 @@
 import { Module, type OnModuleInit } from '@nestjs/common';
+import { AcessoModule } from '../acesso/acesso.module';
 import { AlunosModule } from '../alunos/alunos.module';
 import { FuncionariosModule } from '../funcionarios/funcionarios.module';
 import { IntegracoesModule } from '../integracoes/integracoes.module';
 import { RegistroDeProvedoresDoTitular } from '../platform/application/direitos-do-titular';
 import { AutoriaDosTreinos } from './application/autoria';
 import {
+  EntradasDoAluno,
   RepositorioDeExecucoes,
   RepositorioDeExercicios,
   RepositorioDeFichas,
   RepositorioDeModelos,
 } from './application/portas';
 import { Treinos } from './application/treinos';
-import { DadosDoTitularDosTreinos } from './infra/adapters';
+import { DadosDoTitularDosTreinos, EntradasDoAlunoDoAcesso } from './infra/adapters';
 import { FichasParaAprovarNoInicio } from './infra/inicio';
 import { RegistroDoInicio } from '../platform/application/inicio';
 import {
@@ -27,13 +29,14 @@ import { TreinoDoAppController, TreinosController } from './interface/http/trein
  * `GeradorIA` e a aprovação do professor) e o registro de execução do aluno.
  */
 @Module({
-  imports: [AlunosModule, FuncionariosModule, IntegracoesModule],
+  imports: [AcessoModule, AlunosModule, FuncionariosModule, IntegracoesModule],
   controllers: [TreinosController, TreinoDoAppController],
   providers: [
     { provide: RepositorioDeExercicios, useClass: RepositorioDeExerciciosPrisma },
     { provide: RepositorioDeModelos, useClass: RepositorioDeModelosPrisma },
     { provide: RepositorioDeFichas, useClass: RepositorioDeFichasPrisma },
     { provide: RepositorioDeExecucoes, useClass: RepositorioDeExecucoesPrisma },
+    { provide: EntradasDoAluno, useClass: EntradasDoAlunoDoAcesso },
     AutoriaDosTreinos,
     DadosDoTitularDosTreinos,
     Treinos,

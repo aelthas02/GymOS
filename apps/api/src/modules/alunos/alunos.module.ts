@@ -3,6 +3,8 @@ import { RegistroDeProvedoresDoTitular } from '../platform/application/direitos-
 import { dataCivilEm, FUSO_PADRAO } from '../platform/domain/relogio';
 import { RegistroDeConsumidores } from '../platform/infra/eventos/registro-de-consumidores';
 import { Alunos } from './application/alunos';
+import { AreaDoAluno } from './application/area-do-aluno';
+import { RepositorioDeSolicitacoesDeExclusao } from './application/portas';
 import { RegistroDeAtividade } from './application/autoria';
 import { ConfiguracaoDosContratos, Contratos } from './application/contratos';
 import { ImportarAlunos } from './application/importacao';
@@ -27,8 +29,13 @@ import {
   RepositorioDeConfiguracaoPrisma,
   RepositorioDeContratosPrisma,
   RepositorioDePlanosPrisma,
+  RepositorioDeSolicitacoesDeExclusaoPrisma,
 } from './infra/repositorios.prisma';
-import { AlunosController, ContratoDoAppController } from './interface/http/alunos.controller';
+import {
+  AlunosController,
+  ContratoDoAppController,
+  MeusDadosDoAppController,
+} from './interface/http/alunos.controller';
 import {
   ConfiguracaoDeContratosController,
   PlanosController,
@@ -44,6 +51,7 @@ import {
   controllers: [
     AlunosController,
     ContratoDoAppController,
+    MeusDadosDoAppController,
     PlanosController,
     ConfiguracaoDeContratosController,
   ],
@@ -53,6 +61,11 @@ import {
     { provide: RepositorioDeContratos, useClass: RepositorioDeContratosPrisma },
     { provide: RepositorioDeConfiguracao, useClass: RepositorioDeConfiguracaoPrisma },
     { provide: ParcelasDoContrato, useClass: ParcelasDaCobranca },
+    {
+      provide: RepositorioDeSolicitacoesDeExclusao,
+      useClass: RepositorioDeSolicitacoesDeExclusaoPrisma,
+    },
+    AreaDoAluno,
     RegistroDeAtividade,
     Contratos,
     ConfiguracaoDosContratos,

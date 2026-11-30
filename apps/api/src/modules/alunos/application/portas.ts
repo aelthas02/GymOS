@@ -25,6 +25,13 @@ export abstract class RepositorioDePlanos {
   abstract alunosAtivos(id: string): Promise<number>;
 }
 
+/** Pedidos de exclusão de dados feitos pelo titular no app (LGPD, T33). Um por aluno. */
+export abstract class RepositorioDeSolicitacoesDeExclusao {
+  /** Quando o aluno pediu; nulo sem pedido. */
+  abstract doAluno(alunoId: string): Promise<Date | null>;
+  abstract criar(alunoId: string, quando: Date): Promise<void>;
+}
+
 export interface DadosPessoaisDoAluno {
   nome: string;
   /** Só dígitos. */
