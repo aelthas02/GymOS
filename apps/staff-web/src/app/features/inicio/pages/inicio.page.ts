@@ -84,7 +84,11 @@ import { TUTORIAL_DO_INICIO } from '../utils/tutorial';
       >
         <div actions class="atalhos">
           @if (podeBuscar) {
-            <app-busca-rapida rotulo="Buscar aluno ou lead" (escolhido)="abrirAluno($event)" />
+            <app-busca-rapida
+              rotulo="Buscar aluno ou lead"
+              [comLeads]="true"
+              (escolhido)="abrirAluno($event)"
+            />
           }
           <ui-button *appPermission="'alunos:criar'" (click)="novoAluno()">Novo aluno</ui-button>
         </div>
@@ -168,6 +172,10 @@ export class InicioPage {
   }
 
   protected abrirAluno(aluno: AlunoEncontrado): void {
+    if (aluno.lead) {
+      void this.router.navigate(['/crm'], { queryParams: { lead: aluno.id } });
+      return;
+    }
     void this.router.navigate(['/alunos', aluno.id, 'acompanhamento']);
   }
 

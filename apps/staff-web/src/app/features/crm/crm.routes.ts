@@ -1,12 +1,14 @@
 import type { Routes } from '@angular/router';
 
-/** Rotas da feature; o dono troca a página provisória pelas telas reais. */
+/**
+ * CRM e vendas: por ora só os leads (T22), numa tela simples sem referência visual. O funil e a tela
+ * de CRM esperam o desenho.
+ */
 export default [
   {
     path: '',
-    title: 'CRM e vendas',
-    data: { titulo: 'CRM e vendas' },
-    loadComponent: () =>
-      import('../../core/paginas/em-construcao.page').then((m) => m.EmConstrucaoPage),
+    title: 'Leads',
+    data: { semReferencia: true },
+    loadComponent: () => import('./pages/leads.page').then((m) => m.LeadsPage),
   },
 ] satisfies Routes;
