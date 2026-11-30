@@ -1270,6 +1270,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/app/saude/personal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sessões restantes, pacotes, próximas sessões e professores. */
+        get: operations["personalNoApp"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/app/saude/personal/sessoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Agenda uma sessão; fica "Aguardando" a confirmação da equipe. */
+        post: operations["agendarSessaoNoApp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/app/saude/personal/sessoes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancela; fora do prazo, a sessão é consumida (`sessaoDevolvida` falso). */
+        delete: operations["cancelarSessaoNoApp"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/app/saude/plano-alimentar": {
         parameters: {
             query?: never;
@@ -4084,6 +4135,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saude/configuracoes/personal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sessões de personal: duração, validade dos pacotes, cancelamento e lembrete. */
+        get: operations["configuracaoDoPersonal"];
+        /** Salva as regras do personal e reagenda os lembretes. */
+        put: operations["salvarConfiguracaoDoPersonal"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saude/configuracoes/quem-pode-ver": {
         parameters: {
             query?: never;
@@ -4336,6 +4405,161 @@ export interface paths {
         get: operations["resumoDaNutricao"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/personal/pacotes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Os pacotes na validade, do que vence primeiro, por cursor. */
+        get: operations["pacotesDeSessoes"];
+        put?: never;
+        /** Cria a cobrança (origem `personal`); o pacote vale depois do pagamento. */
+        post: operations["venderPacoteDeSessoes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/personal/pacotes/{id}/cancelamento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Desiste de um pacote ainda não pago e cancela a cobrança. */
+        post: operations["cancelarVendaDePacote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/personal/professores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Os professores ativos. */
+        get: operations["professoresDoPersonal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/personal/resumo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Os quatro indicadores da aba. */
+        get: operations["resumoDoPersonal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/personal/sessoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** As próximas sessões em aberto. */
+        get: operations["sessoesDePersonal"];
+        put?: never;
+        /** Agenda a sessão e a tira do pacote do aluno. */
+        post: operations["agendarSessaoDePersonal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/personal/sessoes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A sessão e o pacote dela. */
+        get: operations["abrirSessaoDePersonal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/personal/sessoes/{id}/cancelamento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancela; pela equipe, a sessão sempre volta ao pacote. */
+        post: operations["cancelarSessaoDePersonal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/personal/sessoes/{id}/confirmacao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirma o pedido. */
+        post: operations["confirmarSessaoDePersonal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/personal/sessoes/{id}/presenca": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A sessão passa a "Realizada". */
+        post: operations["registrarPresencaNaSessao"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5261,6 +5485,10 @@ export interface components {
             /** @example Emitida em duplicidade */
             motivo: string;
         };
+        CancelamentoDaSessaoDto: {
+            /** @description A sessão voltou ao pacote. */
+            sessaoDevolvida: boolean;
+        };
         CancelamentoDeReservaDto: {
             /** @description O cancelamento fora do prazo contou como falta. */
             geraFalta: boolean;
@@ -5499,6 +5727,10 @@ export interface components {
             /** @enum {string} */
             tipo: "ping" | "cadastrar_biometria" | "remover_biometria";
         };
+        ComoPagarOPacoteDto: {
+            pixCopiaECola: string | null;
+            url: string | null;
+        };
         CompraDto: {
             /** @enum {string} */
             entrega: "retirada" | "entrega";
@@ -5655,6 +5887,12 @@ export interface components {
             lembreteHorasAntes: number;
             /** Format: uuid */
             profissionalId: string | null;
+        };
+        ConfiguracaoDePersonalDto: {
+            cancelamentoSemPerderHoras: number;
+            duracaoMinutos: number;
+            lembreteHorasAntes: number;
+            validadeDias: number;
         };
         ConfiguracaoDoMarketingDto: {
             identidade: components["schemas"]["IdentidadeDasArtesDto"];
@@ -6258,6 +6496,8 @@ export interface components {
         };
         /** @enum {string} */
         DiaRelativo: "hoje" | "amanha" | "outro";
+        /** @enum {string} */
+        DiaRelativoDaSessao: "hoje" | "amanha" | "outro";
         DispositivoDoAgenteDto: {
             /** Format: uuid */
             id: string;
@@ -6695,6 +6935,8 @@ export interface components {
             serieMensal: components["schemas"]["PontoDaSerieDto"][];
             taxasCentavos: number;
         };
+        /** @enum {string} */
+        FormaDaVendaDePacote: "pix" | "boleto" | "link";
         FormaDePagamentoDoAlunoDto: {
             /** Format: date-time */
             atualizadoEm: string;
@@ -6894,6 +7136,17 @@ export interface components {
             data: string;
             /** @example 09:00 */
             horario: string;
+        };
+        HorarioDaSessaoDto: {
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            data: string;
+            /** @example 17:00 */
+            horario: string;
+            /** Format: uuid */
+            professorId: string;
         };
         HorariosLivresDto: {
             /**
@@ -7721,6 +7974,19 @@ export interface components {
              */
             tabela?: "financeiro-por-mes" | "lancamentos" | "receita-e-despesas" | "fluxo-de-caixa" | "inadimplencia" | "comissoes" | "adesoes-e-cancelamentos" | "retencao-e-renovacao" | "alunos-em-risco" | "aniversariantes" | "checkins-por-horario" | "mapa-de-calor" | "ausencias" | "uso-da-catraca" | "aulas-por-professor" | "ocupacao-por-aula" | "lista-de-espera" | "avaliacoes" | "funil-de-leads" | "aulas-experimentais" | "vendas-da-loja" | "receita-por-origem";
         };
+        NovaSessaoDto: {
+            /** Format: uuid */
+            alunoId: string;
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            data: string;
+            /** @example 17:00 */
+            horario: string;
+            /** Format: uuid */
+            professorId: string;
+        };
         NovoContatoDto: {
             /** @enum {string} */
             canal?: "instagram" | "facebook" | "whatsapp";
@@ -7878,6 +8144,41 @@ export interface components {
             /** @description JSON do manifesto, exatamente como foi assinado. */
             manifesto: string;
         };
+        PacoteDeSessoesDto: {
+            aguardandoPagamento: boolean;
+            /** Format: uuid */
+            alunoId: string;
+            alunoNome: string;
+            /** Format: uuid */
+            id: string;
+            restantes: number;
+            sessoes: number;
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            venceEm: string;
+        };
+        PacoteNoAppDto: {
+            aguardandoPagamento: boolean;
+            /** Format: uuid */
+            id: string;
+            pagamento: components["schemas"]["ComoPagarOPacoteDto"] | null;
+            restantes: number;
+            sessoes: number;
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            venceEm: string;
+            vencidas: number;
+        };
+        PacoteVendidoDto: {
+            /** Format: uuid */
+            id: string;
+            pixCopiaECola: string | null;
+            url: string | null;
+        };
         PagamentoDaConsultaDto: {
             estornado: boolean;
             forma: string;
@@ -8013,6 +8314,10 @@ export interface components {
         };
         PaginaDeNotasDto: {
             itens: components["schemas"]["NotaFiscalDto"][];
+            proximoCursor: string | null;
+        };
+        PaginaDePacotesDto: {
+            itens: components["schemas"]["PacoteDeSessoesDto"][];
             proximoCursor: string | null;
         };
         PaginaDePedidosDto: {
@@ -8317,6 +8622,14 @@ export interface components {
              */
             permissoes: string[];
         };
+        PersonalNoAppDto: {
+            cancelamentoSemPerderHoras: number;
+            duracaoMinutos: number;
+            pacotes: components["schemas"]["PacoteNoAppDto"][];
+            professores: components["schemas"]["ProfessorDoPersonalDto"][];
+            proximas: components["schemas"]["SessaoNoAppDto"][];
+            sessoesRestantes: number;
+        };
         PixDoPedidoDto: {
             copiaECola: string;
             /** Format: date-time */
@@ -8568,6 +8881,11 @@ export interface components {
             professorId?: string;
             /** @enum {string} */
             tipo: "padrao" | "substituto" | "sem_professor";
+        };
+        ProfessorDoPersonalDto: {
+            /** Format: uuid */
+            id: string;
+            nome: string;
         };
         ProfissionalDto: {
             /** @enum {string} */
@@ -8924,6 +9242,19 @@ export interface components {
             /** @example 5490000 */
             valorFaturadoCentavos: number;
         };
+        ResumoDoPersonalDto: {
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            mes: string;
+            pacotesAcabando: number;
+            pacotesAtivos: number;
+            receitaNoMesCentavos: number;
+            sessoesDoPacoteAcabando: number;
+            sessoesHoje: number;
+            sessoesNaSemana: number;
+        };
         RetornoDaMetaDto: {
             /** @description Código devolvido pela Meta no fim do fluxo. */
             codigo: string;
@@ -9020,11 +9351,71 @@ export interface components {
             /** @example 11900 */
             valorCentavos: number;
         };
+        SessaoDePersonalAbertaDto: {
+            /** Format: uuid */
+            alunoId: string;
+            alunoNome: string;
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            data: string;
+            dia: components["schemas"]["DiaRelativoDaSessao"];
+            duracaoMinutos: number;
+            /** @example 17:00 */
+            horario: string;
+            /** Format: uuid */
+            id: string;
+            pacoteRestantes: number;
+            pacoteSessoes: number;
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            pacoteVenceEm: string;
+            podeCancelar: boolean;
+            podeConfirmar: boolean;
+            podeRegistrarPresenca: boolean;
+            professorNome: string;
+            situacao: components["schemas"]["SituacaoDaSessaoDePersonal"];
+        };
+        SessaoDePersonalDto: {
+            /** Format: uuid */
+            alunoId: string;
+            alunoNome: string;
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            data: string;
+            dia: components["schemas"]["DiaRelativoDaSessao"];
+            /** @example 17:00 */
+            horario: string;
+            /** Format: uuid */
+            id: string;
+            professorNome: string;
+            situacao: components["schemas"]["SituacaoDaSessaoDePersonal"];
+        };
         SessaoDto: {
             /** @description JWT de acesso, válido por 10 minutos (Authorization: Bearer). */
             accessToken: string;
             /** Format: date-time */
             expiraEm: string;
+        };
+        SessaoNoAppDto: {
+            cancelamentoDevolveASessao: boolean;
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            data: string;
+            duracaoMinutos: number;
+            /** @example 17:00 */
+            horario: string;
+            /** Format: uuid */
+            id: string;
+            professorNome: string;
+            situacao: components["schemas"]["SituacaoDaSessaoNoApp"];
         };
         SincronizarAcessosDto: {
             registros: components["schemas"]["RegistroOfflineDto"][];
@@ -9033,6 +9424,10 @@ export interface components {
         };
         /** @enum {string} */
         SituacaoDaConsulta: "aguardando" | "confirmada" | "realizada" | "cancelada" | "nao_compareceu";
+        /** @enum {string} */
+        SituacaoDaSessaoDePersonal: "aguardando" | "confirmada" | "realizada" | "cancelada";
+        /** @enum {string} */
+        SituacaoDaSessaoNoApp: "aguardando" | "confirmada";
         SituacaoDoAlunoDto: {
             /** Format: uuid */
             alunoId: string;
@@ -9245,6 +9640,15 @@ export interface components {
             gorduraDecimos: number | null;
             massaMagraDecimos: number | null;
             pesoDecimos: number | null;
+        };
+        VendaDePacoteDto: {
+            /** Format: uuid */
+            alunoId: string;
+            forma: components["schemas"]["FormaDaVendaDePacote"];
+            /** Format: uuid */
+            professorId: string;
+            sessoes: number;
+            valorCentavos: number;
         };
         VisaoFinanceiraDto: {
             grafico: components["schemas"]["GraficoDaVisaoDto"];
@@ -12096,6 +12500,109 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CancelamentoDaConsultaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    personalNoApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonalNoAppDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    agendarSessaoNoApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HorarioDaSessaoDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CriadoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem pacote pago, professor ocupado ou horário (`motivo`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cancelarSessaoNoApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancelamentoDaSessaoDto"];
                 };
             };
             /** @description Sem sessão válida. */
@@ -20129,6 +20636,76 @@ export interface operations {
             };
         };
     };
+    configuracaoDoPersonal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfiguracaoDePersonalDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    salvarConfiguracaoDoPersonal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfiguracaoDePersonalDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfiguracaoDePersonalDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     quemPodeVerAvaliacoes: {
         parameters: {
             query?: never;
@@ -20819,6 +21396,420 @@ export interface operations {
             };
             /** @description Exige a permissão saude:ver. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    pacotesDeSessoes: {
+        parameters: {
+            query?: {
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaDePacotesDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    venderPacoteDeSessoes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendaDePacoteDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PacoteVendidoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão financeiro:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cancelarVendaDePacote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão financeiro:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    professoresDoPersonal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfessorDoPersonalDto"][];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    resumoDoPersonal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumoDoPersonalDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    sessoesDePersonal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessaoDePersonalDto"][];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    agendarSessaoDePersonal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NovaSessaoDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CriadoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem pacote pago, professor ocupado ou horário (`motivo`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    abrirSessaoDePersonal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessaoDePersonalAbertaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cancelarSessaoDePersonal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancelamentoDaSessaoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    confirmarSessaoDePersonal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    registrarPresencaNaSessao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

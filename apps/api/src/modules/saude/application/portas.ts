@@ -1,3 +1,4 @@
+import type { ConfiguracaoDePersonal } from '../domain/personal';
 import type { DataCivil } from '../../platform/domain/relogio';
 import type { Medidas } from '../domain/avaliacao';
 import type { ConfiguracaoDeNutricao } from '../domain/agenda';
@@ -62,4 +63,6 @@ export abstract class RepositorioDeConfiguracaoDaSaude {
   abstract salvarAvaliacoes(config: ConfiguracaoDeAvaliacoes): Promise<void>;
   abstract nutricao(): Promise<ConfiguracaoDeNutricao>;
   abstract salvarNutricao(config: ConfiguracaoDeNutricao): Promise<void>;
+  abstract personal(): Promise<ConfiguracaoDePersonal>;
+  abstract salvarPersonal(config: ConfiguracaoDePersonal): Promise<void>;
 }

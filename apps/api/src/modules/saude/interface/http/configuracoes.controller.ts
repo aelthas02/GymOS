@@ -9,13 +9,15 @@ import {
 } from '../../../autenticacao/interface/http/decoradores';
 import { AgendaDaNutricao } from '../../application/agenda-da-nutricao';
 import { ConfiguracaoDasAvaliacoes } from '../../application/configuracao';
+import { ConfiguracaoDoPersonal } from '../../application/configuracao-do-personal';
+import { ConfiguracaoDePersonalDto } from './dto-do-personal';
 import { ConfiguracaoDaAgendaDeNutricaoDto, ConfiguracaoDeNutricaoDto } from './dto-da-nutricao';
 import { ConfiguracaoDeAvaliacoesDto, QuemPodeVerDto, TipoQueVeAvaliacoesDto } from './dto';
 import { ErrosDaSaudeFilter } from './erros.filter';
 
 /**
- * Aba Configurações da Saúde: os blocos "Avaliações físicas" e "Privacidade" (T30a) e "Nutrição"
- * (T30b). O bloco do Personal entra com o T30c, em rota própria.
+ * Aba Configurações da Saúde: os blocos "Avaliações físicas" e "Privacidade" (T30a), "Nutrição"
+ * (T30b) e "Personal trainer" (T30c), cada domínio na sua rota.
  */
 @ApiTags('saude')
 @UseFilters(ErrosDaSaudeFilter, ConcessaoNegadaFilter)
@@ -25,7 +27,33 @@ export class ConfiguracoesDaSaudeController {
   constructor(
     private readonly configuracao: ConfiguracaoDasAvaliacoes,
     private readonly agenda: AgendaDaNutricao,
+    private readonly doPersonal: ConfiguracaoDoPersonal,
   ) {}
+
+  @Get('personal')
+  @RequirePermission('saude:ver')
+  @ApiOperation({
+    operationId: 'configuracaoDoPersonal',
+    summary: 'Sessões de personal: duração, validade dos pacotes, cancelamento e lembrete.',
+  })
+  @ApiOkResponse({ type: ConfiguracaoDePersonalDto })
+  personal(): Promise<ConfiguracaoDePersonalDto> {
+    return this.doPersonal.obter();
+  }
+
+  @Put('personal')
+  @RequirePermission('saude:editar')
+  @ApiOperation({
+    operationId: 'salvarConfiguracaoDoPersonal',
+    summary: 'Salva as regras do personal e reagenda os lembretes.',
+  })
+  @ApiOkResponse({ type: ConfiguracaoDePersonalDto })
+  salvarPersonal(
+    @SessaoAtual() sessao: ReivindicacoesDoAcesso,
+    @Body() corpo: ConfiguracaoDePersonalDto,
+  ): Promise<ConfiguracaoDePersonalDto> {
+    return this.doPersonal.salvar({ usuarioId: sessao.sujeitoId }, { ...corpo });
+  }
 
   @Get('nutricao')
   @RequirePermission('saude:ver')

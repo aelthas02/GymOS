@@ -17,8 +17,10 @@ import {
 import { mensagemDaApi } from '../../../core/mensagem-da-api';
 import { AbasDaSaude } from '../components/abas-da-saude';
 import { BlocoDeNutricao, type CampoNumericoDaNutricao } from '../components/bloco-de-nutricao';
+import { BlocoDoPersonal, type CampoDoPersonal } from '../components/bloco-do-personal';
 import { ConfiguracaoDaSaudeStore } from '../data-access/saude.store';
 import type { ConfiguracaoDaAgenda, ConfiguracaoDeNutricao } from '../models/nutricao';
+import type { ConfiguracaoDePersonal } from '../models/personal';
 import type { CampoDeMedida, ConfiguracaoDeAvaliacoes } from '../models/saude';
 import { textoDeQuemVe, textoDosCampos } from '../utils/apresentacao';
 import {
@@ -56,9 +58,9 @@ const mesmoConjunto = (a: ReadonlySet<string>, b: ReadonlySet<string>): boolean 
   a.size === b.size && [...a].every((item) => b.has(item));
 
 /**
- * Configurações da Saúde (`/saude/configuracoes`): os blocos "Avaliações físicas", "Privacidade"
- * (T30a) e "Nutrição" (T30b) de `SaudeConfig.html`. O do Personal trainer (T30c) entra na segunda
- * coluna.
+ * Configurações da Saúde (`/saude/configuracoes`, `SaudeConfig.html`): os blocos "Avaliações
+ * físicas", "Privacidade" (T30a), "Nutrição" (T30b) e "Personal trainer" (T30c). "Descartar" volta
+ * todos ao que está salvo.
  */
 @Component({
   selector: 'app-configuracoes-da-saude-page',
@@ -78,6 +80,7 @@ const mesmoConjunto = (a: ReadonlySet<string>, b: ReadonlySet<string>): boolean 
     TutorialOverlay,
     AbasDaSaude,
     BlocoDeNutricao,
+    BlocoDoPersonal,
   ],
   styles: [
     ESTILOS_DA_SAUDE,
@@ -104,10 +107,19 @@ const mesmoConjunto = (a: ReadonlySet<string>, b: ReadonlySet<string>): boolean 
       }
       :host ::ng-deep .linha ui-select {
         flex: none;
-        width: 220px;
+        width: 190px;
       }
       :host ::ng-deep .linha ui-select select {
         height: 38px;
+      }
+      /* "Quem pode ver" de SaudeConfig.html: 200 px, com o texto quebrando em duas linhas. */
+      .escolher--quem-ve {
+        display: flex;
+        width: 200px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        text-align: left;
       }
       .tipos {
         display: flex;
@@ -224,7 +236,11 @@ const mesmoConjunto = (a: ReadonlySet<string>, b: ReadonlySet<string>): boolean 
                   <div class="linha__titulo">Quem pode ver</div>
                   <div class="linha__descricao">Em Permissões, por tipo de acesso</div>
                 </div>
-                <button type="button" class="escolher" (click)="escolhendo.set(true)">
+                <button
+                  type="button"
+                  class="escolher escolher--quem-ve"
+                  (click)="escolhendo.set(true)"
+                >
                   {{ quemVe() }} <span aria-hidden="true">▾</span>
                 </button>
               </div>
@@ -264,6 +280,11 @@ const mesmoConjunto = (a: ReadonlySet<string>, b: ReadonlySet<string>): boolean 
               [desligado]="!podeEditar"
               (mudar)="definirNutricao($event)"
               (digitou)="digitarNaNutricao($event)"
+            />
+            <app-bloco-do-personal
+              [textos]="textosDoPersonal()"
+              [desligado]="!podeEditar"
+              (digitou)="digitarNoPersonal($event)"
             />
           </div>
         </div>
@@ -318,6 +339,18 @@ export class ConfiguracoesDaSaudePage {
   private readonly digitadosDaNutricao = signal<Partial<Record<CampoNumericoDaNutricao, string>>>(
     {},
   );
+
+  private readonly digitadosDoPersonal = signal<Partial<Record<CampoDoPersonal, string>>>({});
+  protected readonly textosDoPersonal = computed<Record<CampoDoPersonal, string>>(() => {
+    const salva = this.store.personal();
+    return {
+      duracaoMinutos: String(salva?.duracaoMinutos ?? ''),
+      validadeDias: String(salva?.validadeDias ?? ''),
+      cancelamentoSemPerderHoras: String(salva?.cancelamentoSemPerderHoras ?? ''),
+      lembreteHorasAntes: String(salva?.lembreteHorasAntes ?? ''),
+      ...this.digitadosDoPersonal(),
+    };
+  });
 
   protected readonly nutricao = computed<ConfiguracaoDaAgenda | null>(() => {
     const salva = this.store.nutricao();
@@ -395,7 +428,29 @@ export class ConfiguracoesDaSaudePage {
     this.marcados.set(null);
     this.mudancasDaNutricao.set({});
     this.digitadosDaNutricao.set({});
+    this.digitadosDoPersonal.set({});
     this.erro.set(null);
+  }
+
+  protected digitarNoPersonal(digitado: { campo: CampoDoPersonal; valor: string }): void {
+    this.digitadosDoPersonal.update((atuais) => ({ ...atuais, [digitado.campo]: digitado.valor }));
+  }
+
+  /** O corpo do bloco Personal, se algo mudou; `undefined` quando falta preencher um número. */
+  private personalAGravar(): ConfiguracaoDePersonal | null | undefined {
+    if (Object.keys(this.digitadosDoPersonal()).length === 0 || !this.podeEditar) {
+      return null;
+    }
+    const textos = this.textosDoPersonal();
+    if (Object.values(textos).includes('')) {
+      return undefined;
+    }
+    return {
+      duracaoMinutos: Number(textos.duracaoMinutos),
+      validadeDias: Number(textos.validadeDias),
+      cancelamentoSemPerderHoras: Number(textos.cancelamentoSemPerderHoras),
+      lembreteHorasAntes: Number(textos.lembreteHorasAntes),
+    };
   }
 
   protected definirNutricao(mudanca: Partial<ConfiguracaoDeNutricao>): void {
@@ -479,6 +534,11 @@ export class ConfiguracoesDaSaudePage {
       this.erro.set('Informe a duração da consulta e o prazo para cancelar.');
       return;
     }
+    const personal = this.personalAGravar();
+    if (personal === undefined) {
+      this.erro.set('Preencha os quatro números do personal.');
+      return;
+    }
     const quemVeMudou = !mesmoConjunto(this.escolhidos(), this.salvosQueVeem());
     this.erro.set(null);
     this.store
@@ -486,6 +546,7 @@ export class ConfiguracoesDaSaudePage {
         this.podeEditar ? { ...rascunho, periodicidadeDias, avisoAntesDias } : null,
         quemVeMudou ? [...this.escolhidos()] : null,
         nutricao,
+        personal,
       )
       .subscribe({
         next: () => {

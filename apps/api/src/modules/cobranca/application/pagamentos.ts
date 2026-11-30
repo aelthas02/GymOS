@@ -66,6 +66,8 @@ export interface CobrancaAvulsa {
   forma: FormaDeCobranca;
   valorCentavos: number;
   descricao: string;
+  /** Quem atende, na cobrança de um serviço: o pagamento herda e o Financeiro lhe atribui. */
+  profissionalId?: string;
 }
 
 export type ResultadoDoProvedor = 'processado' | 'recurso-nao-encontrado';
@@ -208,6 +210,7 @@ export class Pagamentos {
       situacao: 'pendente',
       dados: noProvedor.dados,
       origem: pedido.origem,
+      profissionalId: pedido.profissionalId ?? null,
     });
     await this.referencias.registrar(this.gateway.provedor, noProvedor.idExterno, cobranca.id);
     await this.publicador.publicar({
@@ -420,6 +423,7 @@ export class Pagamentos {
         forma: evento.forma,
         canal: 'provedor',
         origem: cobranca.origem,
+        profissionalId: cobranca.profissionalId ?? null,
         provedor,
         idEventoExterno: evento.idEvento,
         confirmadoEm: evento.ocorridoEm,

@@ -13,13 +13,14 @@ import { NaoEncontradoError, SemConsentimentoError } from '../../application/err
 import { AvaliacaoInvalidaError } from '../../domain/avaliacao';
 import { ConfiguracaoDaSaudeInvalidaError } from '../../domain/configuracao';
 import { ConsultaRecusadaError } from '../../domain/consulta';
+import { PacoteInvalidoError, SessaoRecusadaError } from '../../domain/personal';
 import { PlanoAlimentarInvalidoError } from '../../domain/plano-alimentar';
 
 function paraHttp(erro: Error): HttpException {
   if (erro instanceof NaoEncontradoError) {
     return new NotFoundException(erro.message);
   }
-  if (erro instanceof ConsultaRecusadaError) {
+  if (erro instanceof ConsultaRecusadaError || erro instanceof SessaoRecusadaError) {
     return new ConflictException({
       statusCode: 409,
       error: 'Conflict',
@@ -41,6 +42,8 @@ function paraHttp(erro: Error): HttpException {
   ConfiguracaoDaSaudeInvalidaError,
   ConsultaRecusadaError,
   PlanoAlimentarInvalidoError,
+  SessaoRecusadaError,
+  PacoteInvalidoError,
 )
 export class ErrosDaSaudeFilter implements ExceptionFilter {
   catch(erro: Error, host: ArgumentsHost): void {

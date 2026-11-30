@@ -198,6 +198,7 @@ interface LinhaDaCobranca {
   situacao: string;
   dados: Prisma.JsonValue;
   origem: string;
+  profissionalId: string | null;
   criadoEm: Date;
 }
 
@@ -214,6 +215,7 @@ function cobrancaDaLinha(linha: LinhaDaCobranca): Cobranca {
     situacao: linha.situacao as SituacaoDaCobranca,
     dados: (linha.dados ?? {}) as DadosDaCobranca,
     origem: linha.origem as Origem,
+    profissionalId: linha.profissionalId,
     criadoEm: linha.criadoEm,
   };
 }

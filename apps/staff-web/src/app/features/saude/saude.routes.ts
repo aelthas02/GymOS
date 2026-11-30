@@ -1,10 +1,7 @@
 import type { Routes } from '@angular/router';
 
-const emBreve = () => import('./pages/em-breve.page').then((m) => m.SaudeEmBrevePage);
-
 /**
- * Módulo Saúde: chunk próprio, atrás da flag `saude` (guarda na rota raiz). Shell com quatro abas;
- * Personal trainer (T30c) troca a página provisória.
+ * Módulo Saúde: chunk próprio, atrás da flag `saude` (guarda na rota raiz). Shell com quatro abas.
  */
 export default [
   { path: '', pathMatch: 'full', redirectTo: 'nutricao' },
@@ -20,9 +17,8 @@ export default [
   },
   {
     path: 'personal',
-    title: 'Personal trainer',
-    data: { aba: 'Personal trainer', semReferencia: true },
-    loadComponent: emBreve,
+    title: 'Saúde',
+    loadComponent: () => import('./pages/personal.page').then((m) => m.PersonalPage),
   },
   {
     path: 'configuracoes',

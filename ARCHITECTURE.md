@@ -383,6 +383,10 @@ Quem grava cada ação do `Log.html` (o dono chama `registrarAtividade` no caso 
 | `alterou-consulta`                | Alterou consulta                | Saúde         | não      | confirmar, check-in, remarcar, cancelar (T30b) |
 | `criou-plano-alimentar`           | Criou plano alimentar           | Saúde         | não      | novo plano alimentar (T30b)                    |
 | `alterou-plano-alimentar`         | Alterou plano alimentar         | Saúde         | não      | situação ou envio do plano (T30b)              |
+| `agendou-sessao`                  | Agendou sessão                  | Saúde         | não      | agendar sessão pela equipe (T30c)              |
+| `alterou-sessao`                  | Alterou sessão                  | Saúde         | não      | confirmar, presença ou cancelar (T30c)         |
+| `vendeu-pacote`                   | Vendeu pacote de sessões        | Saúde         | não      | venda de pacote de personal (T30c)             |
+| `cancelou-venda-de-pacote`        | Cancelou venda de pacote        | Saúde         | não      | desistência de pacote não pago (T30c)          |
 | `criou-publicacao`                | Criou publicação                | Marketing     | não      | nova publicação (T31a)                         |
 | `editou-publicacao`               | Editou publicação               | Marketing     | não      | editar publicação (T31a)                       |
 | `excluiu-publicacao`              | Excluiu publicação              | Marketing     | sim      | excluir publicação (T31a)                      |
@@ -699,6 +703,31 @@ receber (balcão) ─ trava a consulta ─▶ pagamento origem nutricao + profis
   `geraFalta`) e `GET /app/saude/plano-alimentar`.
 - **LGPD**: o provedor `nutricao` exporta e apaga consultas e planos (o pagamento segue a retenção da Cobrança). Quem
   atendeu não pode ser excluído da equipe.
+
+### Saúde (personal trainer)
+
+No mesmo `modules/saude` (T30c). Regras puras em `domain/personal.ts`; casos de uso em `SessoesDePersonal`,
+`PacotesDePersonal`, `PainelDoPersonal` e `ConfiguracaoDoPersonal`.
+
+```
+vender ─▶ cobrança avulsa (origem personal, profissional_id) ─▶ pacote "aguardando pagamento" (não agenda)
+PagamentoConfirmado ─ consumidor ─▶ "ativo" · PagamentoEstornado total ─▶ "cancelado" + sessões marcadas canceladas
+agendar ─ trava a agenda do professor ─▶ UPDATE ... SET restantes = restantes - 1 WHERE restantes > 0 ─▶ sessão + lembrete
+cancelar pelo aluno com N h ou mais (às exatas N sim) ─▶ devolve · com menos ─▶ consome · pela equipe ─▶ sempre devolve
+```
+
+- **Saldo**: a sessão sai do pacote no agendamento ("restantes" são as que ainda dá para marcar). A validade conta da
+  venda; no dia do vencimento ainda vale, e a sessão precisa acontecer até ele. "Esgotado" e "vencidas" são derivados,
+  sem rotina. Usa-se primeiro o pacote que vence antes.
+- **Receita**: a cobrança leva `profissional_id` e o pagamento o herda; o Financeiro atribui ao professor do pacote.
+- **Configuração**: bloco `personal` de `configuracao_da_saude`. A validade vale para as vendas novas; o lembrete
+  (tipo `saude`), também para as sessões já marcadas.
+- **Endpoints** (tag `saude`): `/saude/personal/{resumo,professores,sessoes,pacotes}` e
+  `/saude/configuracoes/personal`. Ver é `saude:ver`; agendar, `saude:criar`; mudar, `saude:editar`; vender e desistir,
+  `financeiro:criar`. App (T34): `GET /app/saude/personal`, `POST .../sessoes` e `DELETE .../sessoes/:id` (devolve
+  `sessaoDevolvida`).
+- **LGPD**: o provedor `personal` exporta e apaga pacotes e sessões e cancela a cobrança pendente. Quem atendeu ou
+  vendeu não pode ser excluído da equipe.
 
 ### Relatórios e leads
 

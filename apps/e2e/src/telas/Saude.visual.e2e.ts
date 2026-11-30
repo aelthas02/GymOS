@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import avaliacoes from '../../../staff-web/src/app/features/saude/testing/SaudeAvaliacoes.fixture';
 import configuracao from '../../../staff-web/src/app/features/saude/testing/SaudeConfig.fixture';
 import nutricao from '../../../staff-web/src/app/features/saude/testing/SaudeNutricao.fixture';
+import personal from '../../../staff-web/src/app/features/saude/testing/SaudePersonal.fixture';
 import { respostasComSaudeDesligada } from '../../../staff-web/src/app/features/saude/testing/sessao.fixture';
 import { servirFixture } from '../fixture-de-tela';
 import { expect, test } from '../teste';
@@ -134,22 +135,59 @@ test('"Ver" abre a avaliação com os dados e o aviso do log de acesso', async (
   expect(naoServidas).toEqual([]);
 });
 
-// SaudeConfig.html tem também o Personal (T30c): a comparação com a referência é dele. Aqui, os
-// blocos de avaliações, privacidade (T30a) e nutrição (T30b).
-test('Saúde (configurações) mostra avaliações, privacidade e nutrição', async ({ page }, info) => {
+test('Saúde (personal trainer) bate com a referência', async ({
+  page,
+  expectScreenMatchesReference,
+}, info) => {
   const largura = larguraDoProjeto(info.project.name);
-  const naoServidas = await abrir(page, configuracao, '/saude/configuracoes', largura, 1020);
+  const naoServidas = await abrir(page, personal, '/saude/personal', largura, 907);
+  await expect(page.getByText('Camila')).toBeVisible();
+  await expect(page.getByText('1 restante')).toBeVisible();
+  await tirarFoco(page);
+
+  await expectScreenMatchesReference('SaudePersonal', { largura });
+  expect(naoServidas).toEqual([]);
+});
+
+// TutSaude.html é desenhado sobre a aba Nutrição: o overlay do personal tem snapshot próprio.
+test('Tutorial do personal mantém o snapshot aprovado', async ({ page }, info) => {
+  const largura = larguraDoProjeto(info.project.name);
+  const naoServidas = await abrir(page, personal, '/saude/personal', largura, 907);
+  await expect(page.getByText('1 restante')).toBeVisible();
+  await tirarFoco(page);
+
+  const foto = await fotografarTutorial(page, 'Sessões que restam em cada pacote');
+
+  expect(foto).toMatchSnapshot('Saude-personal-tutorial.png', { maxDiffPixelRatio: 0.005 });
+  expect(naoServidas).toEqual([]);
+});
+
+test('Saúde (configurações) bate com a referência e "Descartar" volta aos três blocos salvos', async ({
+  page,
+  expectScreenMatchesReference,
+}, info) => {
+  const largura = larguraDoProjeto(info.project.name);
+  const naoServidas = await abrir(page, configuracao, '/saude/configuracoes', largura, 1022);
 
   await expect(page.getByRole('button', { name: /Nutri, professor, gerência/ })).toBeVisible();
-  await expect(page.getByLabel('Refazer avaliação a cada (dias)')).toHaveValue('90');
-  await expect(page.getByRole('button', { name: 'Seg a Sex, 08h às 17h' })).toBeVisible();
-  await expect(page.getByRole('button', { name: '12h às 13h' })).toBeVisible();
-  await expect(page.getByLabel('Duração da consulta (min)')).toHaveValue('50');
+  const campos = [
+    ['Refazer avaliação a cada (dias)', '90'],
+    ['Duração da consulta (min)', '50'],
+    ['Duração da sessão (min)', '60'],
+  ] as const;
+  for (const [rotulo, salvo] of campos) {
+    await expect(page.getByLabel(rotulo)).toHaveValue(salvo);
+  }
   await tirarFoco(page);
-  expect(await page.screenshot({ animations: 'disabled' })).toMatchSnapshot(
-    'SaudeConfig-avaliacoes.png',
-    { maxDiffPixelRatio: 0.005 },
-  );
+  await expectScreenMatchesReference('SaudeConfig', { largura });
+
+  for (const [rotulo] of campos) {
+    await page.getByLabel(rotulo).fill('33');
+  }
+  await page.getByRole('button', { name: 'Descartar' }).click();
+  for (const [rotulo, salvo] of campos) {
+    await expect(page.getByLabel(rotulo)).toHaveValue(salvo);
+  }
   expect(naoServidas).toEqual([]);
 });
 
