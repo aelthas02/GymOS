@@ -326,58 +326,62 @@ await auditoria.registrarAtividade({
 
 Quem grava cada ação do `Log.html` (o dono chama `registrarAtividade` no caso de uso):
 
-| Ação (chave)                      | Texto                           | Módulo        | Sensível | Caso de uso dono                              |
-| --------------------------------- | ------------------------------- | ------------- | -------- | --------------------------------------------- |
-| `alterou-valor`                   | Alterou valor                   | Planos        | sim      | alterar valor do plano (T15a)                 |
-| `alterou-permissao`               | Alterou permissão               | Permissões    | sim      | editar tipo de acesso (T26b)                  |
-| `cadastrou-aluno`                 | Cadastrou aluno                 | Alunos        | não      | cadastrar aluno (T15a)                        |
-| `enviou-cobranca-em-lote`         | Enviou cobrança em lote         | Alunos        | não      | cobrança em lote (T19)                        |
-| `registrou-pagamento`             | Registrou pagamento             | Financeiro    | não      | baixa no balcão (T19)                         |
-| `estornou-pagamento`              | Estornou pagamento              | Financeiro    | sim      | estornar (T19)                                |
-| `combinou-nova-data`              | Combinou nova data              | Financeiro    | não      | combinar nova data (T19)                      |
-| `trocou-forma-de-pagamento`       | Trocou forma de pagamento       | Financeiro    | não      | troca da forma de pagamento (T19)             |
-| `alterou-configuracao-financeira` | Alterou configuração financeira | Configurações | sim      | tolerância e contratos (T26c)                 |
-| `editou-ficha-de-treino`          | Editou ficha de treino          | Treinos       | não      | editar ficha (T25)                            |
-| `excluiu-aluno`                   | Excluiu aluno                   | Alunos        | sim      | excluir aluno (T15a)                          |
-| `trocou-cor-do-app`               | Trocou a cor do app             | Configurações | não      | `PUT /tenant/identidade` (T12, T26c)          |
-| `cadastrou-funcionario`           | Cadastrou funcionário           | Equipe        | não      | cadastrar funcionário (T26a)                  |
-| `editou-funcionario`              | Editou funcionário              | Equipe        | não      | editar ou inativar funcionário (T26a)         |
-| `alterou-custo-de-funcionario`    | Alterou custo de funcionário    | Equipe        | sim      | alterar o custo mensal (T26a)                 |
-| `alterou-acesso-de-funcionario`   | Alterou acesso de funcionário   | Equipe        | sim      | dar, trocar ou tirar o acesso (T26a)          |
-| `excluiu-funcionario`             | Excluiu funcionário             | Equipe        | sim      | excluir funcionário (T26a)                    |
-| `enviou-comunicado`               | Enviou comunicado               | Alunos        | não      | comunicado manual (T13e)                      |
-| `conectou-integracao`             | Conectou integração             | Configurações | sim      | conectar Instagram, Facebook, WhatsApp (T13d) |
-| `desconectou-integracao`          | Desconectou integração          | Configurações | sim      | desconectar um canal da Meta (T13d)           |
-| `liberou-acesso-manual`           | Liberou acesso manual           | Acesso        | sim      | liberação manual da Recepção (T23a)           |
-| `registrou-check-in`              | Registrou check-in              | Acesso        | não      | check-in da Recepção (T23a)                   |
-| `alterou-regras-de-acesso`        | Alterou regras de acesso        | Configurações | sim      | regras de acesso da catraca (T23a)            |
-| `alterou-alertas-de-frequencia`   | Alterou alertas de frequência   | Configurações | não      | alertas de frequência (T23a)                  |
-| `gerou-codigo-de-pareamento`      | Gerou código de pareamento      | Configurações | não      | código do agente da catraca (T23b)            |
-| `revogou-agente-da-catraca`       | Revogou agente da catraca       | Configurações | sim      | revogar a credencial do agente (T23b)         |
-| `alterou-dispositivo`             | Alterou dispositivo             | Configurações | não      | cadastro de catraca ou leitor (T23b)          |
-| `cadastrou-biometria`             | Cadastrou biometria             | Acesso        | sim      | cadastro de face ou digital (T23b)            |
-| `emitiu-nota-fiscal`              | Emitiu nota fiscal              | Financeiro    | não      | emitir, emitir pendente e reenviar (T20)      |
-| `registrou-lancamento`            | Registrou lançamento            | Financeiro    | não      | cadastrar despesa ou receita avulsa (T21)     |
-| `corrigiu-nota-fiscal`            | Corrigiu nota fiscal            | Financeiro    | não      | corrigir a rejeitada e reenviar (T20)         |
-| `cancelou-nota-fiscal`            | Cancelou nota fiscal            | Financeiro    | sim      | cancelar nota no painel (T20)                 |
-| `alterou-dados-fiscais`           | Alterou dados fiscais           | Configurações | sim      | dados fiscais e certificado A1 (T20)          |
-| `cadastrou-aula`                  | Cadastrou aula                  | Aulas         | não      | nova aula na grade (T28)                      |
-| `editou-aula`                     | Editou aula                     | Aulas         | não      | editar aula ou professor do dia (T28)         |
-| `excluiu-aula`                    | Excluiu aula                    | Aulas         | sim      | tirar aula da grade (T28)                     |
-| `reservou-aula-para-aluno`        | Reservou aula para aluno        | Aulas         | não      | reserva pela recepção (T28)                   |
-| `marcou-presenca-em-aula`         | Marcou presença em aula         | Aulas         | não      | presença pela equipe (T28)                    |
-| `alterou-regras-das-aulas`        | Alterou regras das aulas        | Aulas         | não      | regras de Aulas (T28)                         |
-| `cadastrou-produto`               | Cadastrou produto               | Loja          | não      | novo produto (T29)                            |
-| `editou-produto`                  | Editou produto                  | Loja          | não      | editar produto e ajustar estoque (T29)        |
-| `cadastrou-categoria-da-loja`     | Cadastrou categoria             | Loja          | não      | nova categoria (T29)                          |
-| `editou-categoria-da-loja`        | Editou categoria                | Loja          | não      | editar categoria (T29)                        |
-| `excluiu-categoria-da-loja`       | Excluiu categoria               | Loja          | sim      | excluir categoria (T29)                       |
-| `entregou-pedido`                 | Entregou pedido                 | Loja          | não      | entrega no balcão (T29)                       |
-| `cancelou-pedido`                 | Cancelou pedido                 | Loja          | sim      | cancelar pedido pela equipe (T29)             |
-| `alterou-regras-da-loja`          | Alterou regras da loja          | Loja          | não      | regras da Loja (T29)                          |
-| `registrou-avaliacao-fisica`      | Registrou avaliação física      | Saúde         | não      | nova avaliação (T30a)                         |
-| `alterou-regras-de-saude`         | Alterou regras da Saúde         | Saúde         | não      | configurações das avaliações (T30a)           |
-| `tentativa-negada`                | Tentativa negada                | da permissão  | sim      | gancho `aoNegarPermissao` (T13b)              |
+| Ação (chave)                      | Texto                           | Módulo        | Sensível | Caso de uso dono                               |
+| --------------------------------- | ------------------------------- | ------------- | -------- | ---------------------------------------------- |
+| `alterou-valor`                   | Alterou valor                   | Planos        | sim      | alterar valor do plano (T15a)                  |
+| `alterou-permissao`               | Alterou permissão               | Permissões    | sim      | editar tipo de acesso (T26b)                   |
+| `cadastrou-aluno`                 | Cadastrou aluno                 | Alunos        | não      | cadastrar aluno (T15a)                         |
+| `enviou-cobranca-em-lote`         | Enviou cobrança em lote         | Alunos        | não      | cobrança em lote (T19)                         |
+| `registrou-pagamento`             | Registrou pagamento             | Financeiro    | não      | baixa no balcão (T19)                          |
+| `estornou-pagamento`              | Estornou pagamento              | Financeiro    | sim      | estornar (T19)                                 |
+| `combinou-nova-data`              | Combinou nova data              | Financeiro    | não      | combinar nova data (T19)                       |
+| `trocou-forma-de-pagamento`       | Trocou forma de pagamento       | Financeiro    | não      | troca da forma de pagamento (T19)              |
+| `alterou-configuracao-financeira` | Alterou configuração financeira | Configurações | sim      | tolerância e contratos (T26c)                  |
+| `editou-ficha-de-treino`          | Editou ficha de treino          | Treinos       | não      | editar ficha (T25)                             |
+| `excluiu-aluno`                   | Excluiu aluno                   | Alunos        | sim      | excluir aluno (T15a)                           |
+| `trocou-cor-do-app`               | Trocou a cor do app             | Configurações | não      | `PUT /tenant/identidade` (T12, T26c)           |
+| `cadastrou-funcionario`           | Cadastrou funcionário           | Equipe        | não      | cadastrar funcionário (T26a)                   |
+| `editou-funcionario`              | Editou funcionário              | Equipe        | não      | editar ou inativar funcionário (T26a)          |
+| `alterou-custo-de-funcionario`    | Alterou custo de funcionário    | Equipe        | sim      | alterar o custo mensal (T26a)                  |
+| `alterou-acesso-de-funcionario`   | Alterou acesso de funcionário   | Equipe        | sim      | dar, trocar ou tirar o acesso (T26a)           |
+| `excluiu-funcionario`             | Excluiu funcionário             | Equipe        | sim      | excluir funcionário (T26a)                     |
+| `enviou-comunicado`               | Enviou comunicado               | Alunos        | não      | comunicado manual (T13e)                       |
+| `conectou-integracao`             | Conectou integração             | Configurações | sim      | conectar Instagram, Facebook, WhatsApp (T13d)  |
+| `desconectou-integracao`          | Desconectou integração          | Configurações | sim      | desconectar um canal da Meta (T13d)            |
+| `liberou-acesso-manual`           | Liberou acesso manual           | Acesso        | sim      | liberação manual da Recepção (T23a)            |
+| `registrou-check-in`              | Registrou check-in              | Acesso        | não      | check-in da Recepção (T23a)                    |
+| `alterou-regras-de-acesso`        | Alterou regras de acesso        | Configurações | sim      | regras de acesso da catraca (T23a)             |
+| `alterou-alertas-de-frequencia`   | Alterou alertas de frequência   | Configurações | não      | alertas de frequência (T23a)                   |
+| `gerou-codigo-de-pareamento`      | Gerou código de pareamento      | Configurações | não      | código do agente da catraca (T23b)             |
+| `revogou-agente-da-catraca`       | Revogou agente da catraca       | Configurações | sim      | revogar a credencial do agente (T23b)          |
+| `alterou-dispositivo`             | Alterou dispositivo             | Configurações | não      | cadastro de catraca ou leitor (T23b)           |
+| `cadastrou-biometria`             | Cadastrou biometria             | Acesso        | sim      | cadastro de face ou digital (T23b)             |
+| `emitiu-nota-fiscal`              | Emitiu nota fiscal              | Financeiro    | não      | emitir, emitir pendente e reenviar (T20)       |
+| `registrou-lancamento`            | Registrou lançamento            | Financeiro    | não      | cadastrar despesa ou receita avulsa (T21)      |
+| `corrigiu-nota-fiscal`            | Corrigiu nota fiscal            | Financeiro    | não      | corrigir a rejeitada e reenviar (T20)          |
+| `cancelou-nota-fiscal`            | Cancelou nota fiscal            | Financeiro    | sim      | cancelar nota no painel (T20)                  |
+| `alterou-dados-fiscais`           | Alterou dados fiscais           | Configurações | sim      | dados fiscais e certificado A1 (T20)           |
+| `cadastrou-aula`                  | Cadastrou aula                  | Aulas         | não      | nova aula na grade (T28)                       |
+| `editou-aula`                     | Editou aula                     | Aulas         | não      | editar aula ou professor do dia (T28)          |
+| `excluiu-aula`                    | Excluiu aula                    | Aulas         | sim      | tirar aula da grade (T28)                      |
+| `reservou-aula-para-aluno`        | Reservou aula para aluno        | Aulas         | não      | reserva pela recepção (T28)                    |
+| `marcou-presenca-em-aula`         | Marcou presença em aula         | Aulas         | não      | presença pela equipe (T28)                     |
+| `alterou-regras-das-aulas`        | Alterou regras das aulas        | Aulas         | não      | regras de Aulas (T28)                          |
+| `cadastrou-produto`               | Cadastrou produto               | Loja          | não      | novo produto (T29)                             |
+| `editou-produto`                  | Editou produto                  | Loja          | não      | editar produto e ajustar estoque (T29)         |
+| `cadastrou-categoria-da-loja`     | Cadastrou categoria             | Loja          | não      | nova categoria (T29)                           |
+| `editou-categoria-da-loja`        | Editou categoria                | Loja          | não      | editar categoria (T29)                         |
+| `excluiu-categoria-da-loja`       | Excluiu categoria               | Loja          | sim      | excluir categoria (T29)                        |
+| `entregou-pedido`                 | Entregou pedido                 | Loja          | não      | entrega no balcão (T29)                        |
+| `cancelou-pedido`                 | Cancelou pedido                 | Loja          | sim      | cancelar pedido pela equipe (T29)              |
+| `alterou-regras-da-loja`          | Alterou regras da loja          | Loja          | não      | regras da Loja (T29)                           |
+| `registrou-avaliacao-fisica`      | Registrou avaliação física      | Saúde         | não      | nova avaliação (T30a)                          |
+| `alterou-regras-de-saude`         | Alterou regras da Saúde         | Saúde         | não      | regras de avaliações e nutrição (T30a, T30b)   |
+| `agendou-consulta`                | Agendou consulta                | Saúde         | não      | agendar consulta pela equipe (T30b)            |
+| `alterou-consulta`                | Alterou consulta                | Saúde         | não      | confirmar, check-in, remarcar, cancelar (T30b) |
+| `criou-plano-alimentar`           | Criou plano alimentar           | Saúde         | não      | novo plano alimentar (T30b)                    |
+| `alterou-plano-alimentar`         | Alterou plano alimentar         | Saúde         | não      | situação ou envio do plano (T30b)              |
+| `tentativa-negada`                | Tentativa negada                | da permissão  | sim      | gancho `aoNegarPermissao` (T13b)               |
 
 ### Alunos, planos e contratos
 
@@ -638,9 +642,39 @@ consentimento retirado ─▶ a lista esconde as medidas, "Ver" responde 422 e o
 - **Endpoints** (tag `saude`): `/saude/avaliacoes` (lista por cursor, `resumo`, `opcoes`, `imc` por POST para o peso não ir
   na URL, `alunos/:id/autorizacao`, `:id`), `/saude/configuracoes/{avaliacoes,quem-pode-ver}` e, no app (T34),
   `GET /app/saude/avaliacao` (a mais recente marcada "mostrar no app", com as variações).
-- **Painel**: shell com as abas Nutrição (T30b), Avaliações físicas, Personal trainer (T30c) e Configurações.
+- **Painel**: shell com as abas Nutrição (a primeira, T30b), Avaliações físicas, Personal trainer (T30c) e Configurações.
 - **LGPD**: o provedor `avaliacoes-fisicas` exporta e apaga tudo (sem guarda legal) e cancela o lembrete. Quem avaliou não
   pode ser excluído da equipe.
+
+### Saúde (nutrição)
+
+No mesmo `modules/saude` (T30b). Regras puras em `domain/agenda.ts`, `domain/consulta.ts` e `domain/plano-alimentar.ts`;
+casos de uso em `AgendaDaNutricao`, `Consultas`, `PainelDaNutricao` e `PlanosAlimentares`.
+
+```
+agendar ─ dia, horário e almoço ─▶ trava a agenda (advisory lock) ─▶ há consulta cruzando? 409 : grava ─▶ lembrete (notificarEm)
+app: agenda "aguardando" ─ equipe confirma ─▶ "confirmada" ─ check-in ─▶ "realizada" · terminou sem check-in ─ rotina ─▶ "não compareceu"
+cancelar pelo aluno a menos de N h (às exatas N não) ─▶ falta · pela equipe, nunca
+receber (balcão) ─ trava a consulta ─▶ pagamento origem nutricao + profissionalId ─▶ NFS-e (T20) e receita da nutricionista (T21)
+```
+
+- **Agenda**: bloco `nutricao` de `configuracao_da_saude` (dias, primeiro e **último horário de início**, duração, almoço,
+  cancelamento, falta automática, lembrete e a nutricionista; sem escolha, a primeira ativa). Os horários oferecidos são de
+  hora em hora; agenda-se com até 90 dias. A consulta não guarda dado clínico e não é cifrada.
+- **Plano alimentar**: objetivo, calorias e orientações são dado de saúde, com as três regras acima. Ler exige
+  `saude:avaliacoes:ver` ("Quem pode ver"). Um plano atual por aluno (o novo arquiva o anterior); "Revisar" é marcado pela
+  equipe. O aviso do envio não leva dado de saúde.
+- **Retornos pendentes**: última consulta realizada há mais de 30 dias e nenhuma marcada.
+- **Pagamento com quem atendeu**: `pagamento.profissional_id`. O Financeiro atribui a receita direta a esse profissional
+  (o T30c usa o mesmo campo no Personal).
+- **Rotina** (`RotinaDaSaude`, a cada minuto com `FILAS_PROCESSAR`, por academia com o módulo ligado): falta automática.
+- **Endpoints** (tag `saude`): `/saude/nutricao/{resumo,agenda,horarios,consultas,planos}` e
+  `/saude/configuracoes/nutricao`. Ver a agenda é `saude:ver`; agendar e criar plano, `saude:criar`; mudar, `saude:editar`;
+  receber, `financeiro:criar`. App (T34): `GET /app/saude/consultas/proxima`, `GET .../consultas/horarios?data=`,
+  `POST .../consultas`, `PUT|DELETE .../consultas/:id` (remarcar só fora do prazo de penalidade; cancelar devolve
+  `geraFalta`) e `GET /app/saude/plano-alimentar`.
+- **LGPD**: o provedor `nutricao` exporta e apaga consultas e planos (o pagamento segue a retenção da Cobrança). Quem
+  atendeu não pode ser excluído da equipe.
 
 ### Avisos e notificações
 
