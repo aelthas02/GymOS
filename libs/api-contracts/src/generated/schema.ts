@@ -2338,6 +2338,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Leads, do mais novo ao mais antigo. */
+        get: operations["listarLeads"];
+        put?: never;
+        /** Cadastra um lead (formulário simples). */
+        post: operations["criarLead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/leads/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Um lead. */
+        get: operations["obterLead"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/leads/{id}/perda": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marca o lead como perdido. */
+        post: operations["perderLead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/leads/{id}/resposta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Responde pelo WhatsApp (finalidade transacional) e marca como respondido. Sem texto, só marca. */
+        post: operations["responderLead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/loja/carrinho/cotacao": {
         parameters: {
             query?: never;
@@ -3079,6 +3148,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/relatorios/blocos/{bloco}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Um bloco de gráfico. Renovação = renovados ÷ com término; saldo = adesões − encerramentos; inadimplência = em atraso ÷ ativos. */
+        get: operations["blocoDoRelatorio"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/relatorios/exportacoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Põe a exportação em PDF ou Excel na fila. */
+        post: operations["exportarRelatorio"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/relatorios/exportacoes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Situação da exportação e, quando pronta, a URL assinada (só para quem pediu). */
+        get: operations["obterExportacaoDeRelatorio"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/relatorios/opcoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Período inicial, filtros, tipos, blocos e relatórios prontos que a pessoa vê. */
+        get: operations["opcoesDosRelatorios"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/relatorios/salvos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Filtros salvos por quem pede. */
+        get: operations["listarRelatoriosSalvos"];
+        put?: never;
+        /** Salva os filtros com um nome; o mesmo nome substitui. */
+        post: operations["salvarRelatorio"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/relatorios/salvos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Exclui um relatório salvo. */
+        delete: operations["excluirRelatorioSalvo"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/relatorios/tabelas/{tabela}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A tabela do tipo, o detalhe de lançamentos ou um relatório pronto (até 500 linhas). */
+        get: operations["tabelaDoRelatorio"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tenant/identidade": {
         parameters: {
             query?: never;
@@ -3462,6 +3651,11 @@ export interface components {
             ultimoBatimentoEm: string | null;
             versaoDoAgente: string | null;
         };
+        AgrupamentoDoRelatorioDto: {
+            /** @enum {string} */
+            chave: "mes" | "trimestre" | "ano";
+            rotulo: string;
+        };
         AlertaDeDispositivoDto: {
             /** @description Queda ainda em aberto. */
             aberto: boolean;
@@ -3797,6 +3991,26 @@ export interface components {
             dispositivos?: components["schemas"]["DispositivoVistoDto"][];
             versao?: string;
         };
+        BlocoDisponivelDto: {
+            /** @enum {string} */
+            chave: "receita-liquida" | "frequencia-por-dia" | "alunos-por-plano" | "adesoes-e-cancelamentos" | "taxa-de-renovacao" | "inadimplencia" | "ocupacao-das-aulas" | "mapa-de-calor" | "receita-por-origem";
+            titulo: string;
+        };
+        BlocoDoRelatorioDto: {
+            categorias: string[];
+            /** @enum {string} */
+            chave: "receita-liquida" | "frequencia-por-dia" | "alunos-por-plano" | "adesoes-e-cancelamentos" | "taxa-de-renovacao" | "inadimplencia" | "ocupacao-das-aulas" | "mapa-de-calor" | "receita-por-origem";
+            destaque: number | null;
+            destaqueTexto: string | null;
+            /** @enum {string} */
+            formato: "brl" | "inteiro" | "pontos-base" | "porcento";
+            /** @enum {string} */
+            grafico: "barras" | "barras-duplas" | "rosca" | "linha" | "barras-horizontais" | "mapa-de-calor";
+            series: components["schemas"]["SerieDoBlocoDto"][];
+            subtitulo: string;
+            titulo: string;
+            vazio: boolean;
+        };
         CadastrarAlunoDto: {
             consentimentos?: components["schemas"]["ConsentimentoDto"][];
             /**
@@ -4085,6 +4299,12 @@ export interface components {
             tipo: "texto" | "brl" | "inteiro" | "percentual" | "situacao";
             /** @description Texto da célula nula. */
             vazio: string | null;
+        };
+        ColunaDoRelatorioDto: {
+            chave: string;
+            rotulo: string;
+            /** @enum {string} */
+            tipo: "texto" | "inteiro" | "decimal" | "brl" | "reais" | "pontos-base" | "data";
         };
         ComandoParaOAgenteDto: {
             dados: {
@@ -4894,6 +5114,19 @@ export interface components {
             nome: string;
             videoUrl: string | null;
         };
+        ExportacaoDoRelatorioDto: {
+            /** Format: date-time */
+            expiraEm: string | null;
+            /** @enum {string} */
+            formato: "pdf" | "xlsx";
+            /** Format: uuid */
+            id: string;
+            nomeDoArquivo: string;
+            /** @enum {string} */
+            situacao: "na_fila" | "pronta" | "falhou";
+            /** @description URL assinada, quando pronta. */
+            url: string | null;
+        };
         FaixaDeHorarioDto: {
             entradas: number;
             hora: number;
@@ -4957,6 +5190,25 @@ export interface components {
             /** @example Força A/B, 4 dias, sem restrição */
             resumo: string;
         };
+        FiltrosSalvosDto: {
+            /** @enum {string} */
+            agrupar: "mes" | "trimestre" | "ano";
+            /** @example 2026-11-30 */
+            ate: string;
+            /** @example 2026-06-01 */
+            de: string;
+            /**
+             * @description pix, cartao, boleto, dinheiro ou link.
+             * @example pix
+             */
+            forma?: string;
+            /** Format: uuid */
+            planoId?: string;
+            /** @enum {string} */
+            tipo: "financeiro" | "alunos" | "frequencia" | "professores" | "aulas" | "vendas" | "inadimplencia" | "retencao" | "loja" | "comissoes";
+            /** Format: uuid */
+            unidadeId?: string;
+        };
         FinanceiroGeralDto: {
             adesoesAtivas: number;
             brutaCentavos: number;
@@ -4987,6 +5239,10 @@ export interface components {
             forma: "pix" | "cartao" | "boleto";
             /** @description Token do cartão gerado pelo SDK do provedor (só cartão). */
             tokenDoCartao?: string;
+        };
+        FormaDoFiltroDoRelatorioDto: {
+            chave: string;
+            rotulo: string;
         };
         FormasAceitasDto: {
             cartao: boolean;
@@ -5096,6 +5352,10 @@ export interface components {
             subtitulo: string;
             titulo: string;
         };
+        GrupoDeProntosDto: {
+            itens: components["schemas"]["RelatorioProntoDto"][];
+            titulo: string;
+        };
         HojeNaAcademiaDto: {
             /**
              * Format: date
@@ -5201,6 +5461,10 @@ export interface components {
             /** @example 0.2.0 */
             versao: string | null;
         };
+        ItemComIdDoRelatorioDto: {
+            id: string;
+            nome: string;
+        };
         ItemCotadoDto: {
             nome: string;
             precoComDescontoCentavos: number;
@@ -5303,6 +5567,30 @@ export interface components {
             unidadeId: string;
             valorCentavos: number;
         };
+        LeadDto: {
+            /** Format: uuid */
+            alunoId: string | null;
+            /** Format: date-time */
+            convertidoEm: string | null;
+            /** Format: date-time */
+            criadoEm: string;
+            /** Format: uuid */
+            id: string;
+            interesse: string | null;
+            nome: string;
+            /** @enum {string} */
+            origem: "marketing" | "balcao" | "site" | "indicacao";
+            origemRotulo: string;
+            /** Format: date-time */
+            perdidoEm: string | null;
+            /** Format: date-time */
+            respondidoEm: string | null;
+            /** @enum {string} */
+            situacao: "novo" | "respondido" | "convertido" | "perdido";
+            situacaoRotulo: string;
+            /** @description Só dígitos. */
+            telefone: string;
+        };
         LiberacaoManualDto: {
             /** Format: uuid */
             alunoId: string;
@@ -5324,6 +5612,15 @@ export interface components {
             /** @description Nome do plano cadastrado. */
             plano?: string | null;
             telefone?: string | null;
+        };
+        LinhaDaTabelaDeRelatorioDto: {
+            /** @description Valor por `chave` de coluna. */
+            celulas: {
+                [key: string]: (string | number) | null;
+            };
+            /** @description Intervalo do "Detalhar" (tabela lancamentos). */
+            detalhe: components["schemas"]["PeriodoDoRelatorioDto"] | null;
+            id: string;
         };
         LinhaDaTabelaDto: {
             /** @description Valor por `chave` de coluna. */
@@ -5676,6 +5973,16 @@ export interface components {
              */
             vencimento: string;
         };
+        NovaExportacaoDto: {
+            filtros: components["schemas"]["FiltrosSalvosDto"];
+            /** @enum {string} */
+            formato: "pdf" | "xlsx";
+            /**
+             * @description Só esta tabela. Sem ela, o relatório inteiro: um bloco por aba e a tabela do tipo.
+             * @enum {string}
+             */
+            tabela?: "financeiro-por-mes" | "lancamentos" | "receita-e-despesas" | "fluxo-de-caixa" | "inadimplencia" | "comissoes" | "adesoes-e-cancelamentos" | "retencao-e-renovacao" | "alunos-em-risco" | "aniversariantes" | "checkins-por-horario" | "mapa-de-calor" | "ausencias" | "uso-da-catraca" | "aulas-por-professor" | "ocupacao-por-aula" | "lista-de-espera" | "avaliacoes" | "funil-de-leads" | "aulas-experimentais" | "vendas-da-loja" | "receita-por-origem";
+        };
         NovoLancamentoDto: {
             /** @enum {string} */
             categoria: "aluguel" | "contas" | "outros";
@@ -5700,6 +6007,16 @@ export interface components {
              */
             valorCentavos: number;
         };
+        NovoLeadDto: {
+            /** @example Aula experimental */
+            interesse?: string;
+            /** @example Marina Alves */
+            nome: string;
+            /** @enum {string} */
+            origem: "marketing" | "balcao" | "site" | "indicacao";
+            /** @example (11) 98765-4321 */
+            telefone: string;
+        };
         NovoProdutoDto: {
             apareceNoApp: boolean;
             ativo: boolean;
@@ -5722,6 +6039,11 @@ export interface components {
             /** @example WH-900 */
             sku: string;
         };
+        NovoRelatorioSalvoDto: {
+            filtros: components["schemas"]["FiltrosSalvosDto"];
+            /** @example Semestre no Centro */
+            nome: string;
+        };
         NovoTipoDeAcessoDto: {
             /** @example Instrutor */
             nome: string;
@@ -5743,6 +6065,17 @@ export interface components {
             modalidades: string[];
             planos: components["schemas"]["UnidadeOuPlanoDto"][];
             unidades: components["schemas"]["UnidadeOuPlanoDto"][];
+        };
+        OpcoesDosRelatoriosDto: {
+            agrupamentos: components["schemas"]["AgrupamentoDoRelatorioDto"][];
+            /** @description Sem os de módulo desligado nem os sem permissão do dono do dado. */
+            blocos: components["schemas"]["BlocoDisponivelDto"][];
+            formas: components["schemas"]["FormaDoFiltroDoRelatorioDto"][];
+            periodo: components["schemas"]["PeriodoDoRelatorioDto"];
+            planos: components["schemas"]["ItemComIdDoRelatorioDto"][];
+            prontos: components["schemas"]["GrupoDeProntosDto"][];
+            tipos: components["schemas"]["TipoDeRelatorioDto"][];
+            unidades: components["schemas"]["ItemComIdDoRelatorioDto"][];
         };
         PacoteAssinadoDto: {
             /** @description Assinatura Ed25519 do manifesto, em base64. */
@@ -5851,6 +6184,10 @@ export interface components {
             pagina: number;
             /** @description Funcionários que passam pelo filtro, em todas as páginas. */
             total: number;
+        };
+        PaginaDeLeadsDto: {
+            itens: components["schemas"]["LeadDto"][];
+            proximoCursor: string | null;
         };
         PaginaDeNotasDto: {
             itens: components["schemas"]["NotaFiscalDto"][];
@@ -6113,6 +6450,10 @@ export interface components {
             escopo: string;
             /** @example Novembro 2026 */
             rotulo: string;
+        };
+        PeriodoDoRelatorioDto: {
+            ate: string;
+            de: string;
         };
         PermissoesDoTipoDto: {
             /**
@@ -6432,6 +6773,19 @@ export interface components {
             /** @example 3 */
             semContrato: number;
         };
+        RelatorioProntoDto: {
+            /** @enum {string} */
+            chave: "financeiro-por-mes" | "lancamentos" | "receita-e-despesas" | "fluxo-de-caixa" | "inadimplencia" | "comissoes" | "adesoes-e-cancelamentos" | "retencao-e-renovacao" | "alunos-em-risco" | "aniversariantes" | "checkins-por-horario" | "mapa-de-calor" | "ausencias" | "uso-da-catraca" | "aulas-por-professor" | "ocupacao-por-aula" | "lista-de-espera" | "avaliacoes" | "funil-de-leads" | "aulas-experimentais" | "vendas-da-loja" | "receita-por-origem";
+            titulo: string;
+        };
+        RelatorioSalvoDto: {
+            /** Format: date-time */
+            criadoEm: string;
+            filtros: components["schemas"]["FiltrosSalvosDto"];
+            /** Format: uuid */
+            id: string;
+            nome: string;
+        };
         ReservaDaListaDto: {
             /** Format: uuid */
             alunoId: string;
@@ -6468,6 +6822,10 @@ export interface components {
         ReservarParaAlunoDto: {
             /** Format: uuid */
             alunoId: string;
+        };
+        RespostaAoLeadDto: {
+            /** @description Texto enviado pelo WhatsApp. Sem texto, só marca o lead como respondido. */
+            mensagem?: string;
         };
         RespostaDeComandoDto: {
             erro?: string | null;
@@ -6631,6 +6989,10 @@ export interface components {
              */
             forma: "pix" | "cartao" | "boleto" | "link";
         };
+        SerieDoBlocoDto: {
+            nome: string;
+            valores: number[];
+        };
         ServicoDaSugestaoDto: {
             /** @example 06.04 - Academia e ginástica */
             codigoDoServico: string;
@@ -6688,6 +7050,18 @@ export interface components {
             titulo: string;
             total: number;
         };
+        TabelaDoRelatorioDto: {
+            aviso: string | null;
+            /** @enum {string} */
+            chave: "financeiro-por-mes" | "lancamentos" | "receita-e-despesas" | "fluxo-de-caixa" | "inadimplencia" | "comissoes" | "adesoes-e-cancelamentos" | "retencao-e-renovacao" | "alunos-em-risco" | "aniversariantes" | "checkins-por-horario" | "mapa-de-calor" | "ausencias" | "uso-da-catraca" | "aulas-por-professor" | "ocupacao-por-aula" | "lista-de-espera" | "avaliacoes" | "funil-de-leads" | "aulas-experimentais" | "vendas-da-loja" | "receita-por-origem";
+            colunas: components["schemas"]["ColunaDoRelatorioDto"][];
+            linhas: components["schemas"]["LinhaDaTabelaDeRelatorioDto"][];
+            subtitulo: string;
+            titulo: string;
+            total: {
+                [key: string]: (string | number) | null;
+            } | null;
+        };
         TentativaComAtrasoDto: {
             /** Format: uuid */
             alunoId: string;
@@ -6736,6 +7110,16 @@ export interface components {
             id: string;
             /** @example Gerente */
             nome: string;
+        };
+        TipoDeRelatorioDto: {
+            /** @enum {string} */
+            chave: "financeiro" | "alunos" | "frequencia" | "professores" | "aulas" | "vendas" | "inadimplencia" | "retencao" | "loja" | "comissoes";
+            rotulo: string;
+            /**
+             * @description Tabela detalhada do tipo.
+             * @enum {string}
+             */
+            tabela: "financeiro-por-mes" | "lancamentos" | "receita-e-despesas" | "fluxo-de-caixa" | "inadimplencia" | "comissoes" | "adesoes-e-cancelamentos" | "retencao-e-renovacao" | "alunos-em-risco" | "aniversariantes" | "checkins-por-horario" | "mapa-de-calor" | "ausencias" | "uso-da-catraca" | "aulas-por-professor" | "ocupacao-por-aula" | "lista-de-espera" | "avaliacoes" | "funil-de-leads" | "aulas-experimentais" | "vendas-da-loja" | "receita-por-origem";
         };
         TrancarDto: {
             /**
@@ -12729,6 +13113,212 @@ export interface operations {
             };
         };
     };
+    listarLeads: {
+        parameters: {
+            query?: {
+                situacao?: "novo" | "respondido" | "convertido" | "perdido";
+                /** @description Parte do nome ou o telefone completo. */
+                busca?: string;
+                limite?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaDeLeadsDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão crm:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    criarLead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NovoLeadDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão crm:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    obterLead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão crm:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Lead não encontrado. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    perderLead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão crm:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Lead já encerrado. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    responderLead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RespostaAoLeadDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão crm:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Lead encerrado ou WhatsApp indisponível. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     cotarCarrinhoDaLoja: {
         parameters: {
             query?: never;
@@ -14751,6 +15341,326 @@ export interface operations {
             };
             /** @description Exige a permissão recepcao:ver. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    blocoDoRelatorio: {
+        parameters: {
+            query: {
+                de: string;
+                ate: string;
+                unidadeId?: string;
+                planoId?: string;
+                /** @description pix, cartao, boleto, dinheiro ou link. */
+                forma?: string;
+                agrupar: "mes" | "trimestre" | "ano";
+            };
+            header?: never;
+            path: {
+                bloco: "receita-liquida" | "frequencia-por-dia" | "alunos-por-plano" | "adesoes-e-cancelamentos" | "taxa-de-renovacao" | "inadimplencia" | "ocupacao-das-aulas" | "mapa-de-calor" | "receita-por-origem";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlocoDoRelatorioDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão relatorios:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bloco inexistente ou de módulo desligado. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    exportarRelatorio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NovaExportacaoDto"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportacaoDoRelatorioDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão relatorios:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    obterExportacaoDeRelatorio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportacaoDoRelatorioDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão relatorios:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exportação inexistente ou de outra pessoa. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    opcoesDosRelatorios: {
+        parameters: {
+            query?: {
+                /** @description Atalho de período do Financeiro. */
+                periodo?: "hoje" | "7-dias" | "este-mes" | "trimestre" | "ano" | "personalizado";
+                de?: string;
+                ate?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpcoesDosRelatoriosDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão relatorios:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listarRelatoriosSalvos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RelatorioSalvoDto"][];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão relatorios:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    salvarRelatorio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NovoRelatorioSalvoDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RelatorioSalvoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão relatorios:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    excluirRelatorioSalvo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão relatorios:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tabelaDoRelatorio: {
+        parameters: {
+            query: {
+                de: string;
+                ate: string;
+                unidadeId?: string;
+                planoId?: string;
+                /** @description pix, cartao, boleto, dinheiro ou link. */
+                forma?: string;
+                agrupar: "mes" | "trimestre" | "ano";
+            };
+            header?: never;
+            path: {
+                tabela: "financeiro-por-mes" | "lancamentos" | "receita-e-despesas" | "fluxo-de-caixa" | "inadimplencia" | "comissoes" | "adesoes-e-cancelamentos" | "retencao-e-renovacao" | "alunos-em-risco" | "aniversariantes" | "checkins-por-horario" | "mapa-de-calor" | "ausencias" | "uso-da-catraca" | "aulas-por-professor" | "ocupacao-por-aula" | "lista-de-espera" | "avaliacoes" | "funil-de-leads" | "aulas-experimentais" | "vendas-da-loja" | "receita-por-origem";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TabelaDoRelatorioDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão relatorios:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Tabela inexistente ou de módulo desligado. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -235,6 +235,26 @@
         ],
         "type": "object"
       },
+      "AgrupamentoDoRelatorioDto": {
+        "properties": {
+          "chave": {
+            "enum": [
+              "mes",
+              "trimestre",
+              "ano"
+            ],
+            "type": "string"
+          },
+          "rotulo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "chave",
+          "rotulo"
+        ],
+        "type": "object"
+      },
       "AlertaDeDispositivoDto": {
         "properties": {
           "aberto": {
@@ -1240,6 +1260,112 @@
         },
         "type": "object"
       },
+      "BlocoDisponivelDto": {
+        "properties": {
+          "chave": {
+            "enum": [
+              "receita-liquida",
+              "frequencia-por-dia",
+              "alunos-por-plano",
+              "adesoes-e-cancelamentos",
+              "taxa-de-renovacao",
+              "inadimplencia",
+              "ocupacao-das-aulas",
+              "mapa-de-calor",
+              "receita-por-origem"
+            ],
+            "type": "string"
+          },
+          "titulo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "chave",
+          "titulo"
+        ],
+        "type": "object"
+      },
+      "BlocoDoRelatorioDto": {
+        "properties": {
+          "categorias": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "chave": {
+            "enum": [
+              "receita-liquida",
+              "frequencia-por-dia",
+              "alunos-por-plano",
+              "adesoes-e-cancelamentos",
+              "taxa-de-renovacao",
+              "inadimplencia",
+              "ocupacao-das-aulas",
+              "mapa-de-calor",
+              "receita-por-origem"
+            ],
+            "type": "string"
+          },
+          "destaque": {
+            "nullable": true,
+            "type": "number"
+          },
+          "destaqueTexto": {
+            "nullable": true,
+            "type": "string"
+          },
+          "formato": {
+            "enum": [
+              "brl",
+              "inteiro",
+              "pontos-base",
+              "porcento"
+            ],
+            "type": "string"
+          },
+          "grafico": {
+            "enum": [
+              "barras",
+              "barras-duplas",
+              "rosca",
+              "linha",
+              "barras-horizontais",
+              "mapa-de-calor"
+            ],
+            "type": "string"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/SerieDoBlocoDto"
+            },
+            "type": "array"
+          },
+          "subtitulo": {
+            "type": "string"
+          },
+          "titulo": {
+            "type": "string"
+          },
+          "vazio": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "chave",
+          "titulo",
+          "subtitulo",
+          "grafico",
+          "formato",
+          "categorias",
+          "series",
+          "destaque",
+          "destaqueTexto",
+          "vazio"
+        ],
+        "type": "object"
+      },
       "CadastrarAlunoDto": {
         "properties": {
           "consentimentos": {
@@ -1982,6 +2108,34 @@
           "rotulo",
           "tipo",
           "vazio"
+        ],
+        "type": "object"
+      },
+      "ColunaDoRelatorioDto": {
+        "properties": {
+          "chave": {
+            "type": "string"
+          },
+          "rotulo": {
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "texto",
+              "inteiro",
+              "decimal",
+              "brl",
+              "reais",
+              "pontos-base",
+              "data"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "chave",
+          "rotulo",
+          "tipo"
         ],
         "type": "object"
       },
@@ -4417,6 +4571,51 @@
         ],
         "type": "object"
       },
+      "ExportacaoDoRelatorioDto": {
+        "properties": {
+          "expiraEm": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "formato": {
+            "enum": [
+              "pdf",
+              "xlsx"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "nomeDoArquivo": {
+            "type": "string"
+          },
+          "situacao": {
+            "enum": [
+              "na_fila",
+              "pronta",
+              "falhou"
+            ],
+            "type": "string"
+          },
+          "url": {
+            "description": "URL assinada, quando pronta.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "formato",
+          "situacao",
+          "nomeDoArquivo",
+          "url",
+          "expiraEm"
+        ],
+        "type": "object"
+      },
       "FaixaDeHorarioDto": {
         "properties": {
           "entradas": {
@@ -4653,6 +4852,61 @@
         ],
         "type": "object"
       },
+      "FiltrosSalvosDto": {
+        "properties": {
+          "agrupar": {
+            "enum": [
+              "mes",
+              "trimestre",
+              "ano"
+            ],
+            "type": "string"
+          },
+          "ate": {
+            "example": "2026-11-30",
+            "type": "string"
+          },
+          "de": {
+            "example": "2026-06-01",
+            "type": "string"
+          },
+          "forma": {
+            "description": "pix, cartao, boleto, dinheiro ou link.",
+            "example": "pix",
+            "type": "string"
+          },
+          "planoId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "financeiro",
+              "alunos",
+              "frequencia",
+              "professores",
+              "aulas",
+              "vendas",
+              "inadimplencia",
+              "retencao",
+              "loja",
+              "comissoes"
+            ],
+            "type": "string"
+          },
+          "unidadeId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "de",
+          "ate",
+          "agrupar",
+          "tipo"
+        ],
+        "type": "object"
+      },
       "FinanceiroGeralDto": {
         "properties": {
           "adesoesAtivas": {
@@ -4766,6 +5020,21 @@
         },
         "required": [
           "forma"
+        ],
+        "type": "object"
+      },
+      "FormaDoFiltroDoRelatorioDto": {
+        "properties": {
+          "chave": {
+            "type": "string"
+          },
+          "rotulo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "chave",
+          "rotulo"
         ],
         "type": "object"
       },
@@ -5125,6 +5394,24 @@
         ],
         "type": "object"
       },
+      "GrupoDeProntosDto": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/RelatorioProntoDto"
+            },
+            "type": "array"
+          },
+          "titulo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "titulo",
+          "itens"
+        ],
+        "type": "object"
+      },
       "HojeNaAcademiaDto": {
         "properties": {
           "dia": {
@@ -5436,6 +5723,21 @@
         "required": [
           "disponivel",
           "versao"
+        ],
+        "type": "object"
+      },
+      "ItemComIdDoRelatorioDto": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
         ],
         "type": "object"
       },
@@ -5769,6 +6071,89 @@
         ],
         "type": "object"
       },
+      "LeadDto": {
+        "properties": {
+          "alunoId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "convertidoEm": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "criadoEm": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "interesse": {
+            "nullable": true,
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "origem": {
+            "enum": [
+              "marketing",
+              "balcao",
+              "site",
+              "indicacao"
+            ],
+            "type": "string"
+          },
+          "origemRotulo": {
+            "type": "string"
+          },
+          "perdidoEm": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "respondidoEm": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "situacao": {
+            "enum": [
+              "novo",
+              "respondido",
+              "convertido",
+              "perdido"
+            ],
+            "type": "string"
+          },
+          "situacaoRotulo": {
+            "type": "string"
+          },
+          "telefone": {
+            "description": "Só dígitos.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "telefone",
+          "origem",
+          "origemRotulo",
+          "interesse",
+          "situacao",
+          "situacaoRotulo",
+          "criadoEm",
+          "respondidoEm",
+          "convertidoEm",
+          "perdidoEm",
+          "alunoId"
+        ],
+        "type": "object"
+      },
       "LiberacaoManualDto": {
         "properties": {
           "alunoId": {
@@ -5833,6 +6218,44 @@
         "required": [
           "nome",
           "cpf"
+        ],
+        "type": "object"
+      },
+      "LinhaDaTabelaDeRelatorioDto": {
+        "properties": {
+          "celulas": {
+            "additionalProperties": {
+              "nullable": true,
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "description": "Valor por `chave` de coluna.",
+            "type": "object"
+          },
+          "detalhe": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PeriodoDoRelatorioDto"
+              }
+            ],
+            "description": "Intervalo do \"Detalhar\" (tabela lancamentos).",
+            "nullable": true,
+            "type": "object"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "celulas",
+          "detalhe"
         ],
         "type": "object"
       },
@@ -6911,6 +7334,53 @@
         ],
         "type": "object"
       },
+      "NovaExportacaoDto": {
+        "properties": {
+          "filtros": {
+            "$ref": "#/components/schemas/FiltrosSalvosDto"
+          },
+          "formato": {
+            "enum": [
+              "pdf",
+              "xlsx"
+            ],
+            "type": "string"
+          },
+          "tabela": {
+            "description": "Só esta tabela. Sem ela, o relatório inteiro: um bloco por aba e a tabela do tipo.",
+            "enum": [
+              "financeiro-por-mes",
+              "lancamentos",
+              "receita-e-despesas",
+              "fluxo-de-caixa",
+              "inadimplencia",
+              "comissoes",
+              "adesoes-e-cancelamentos",
+              "retencao-e-renovacao",
+              "alunos-em-risco",
+              "aniversariantes",
+              "checkins-por-horario",
+              "mapa-de-calor",
+              "ausencias",
+              "uso-da-catraca",
+              "aulas-por-professor",
+              "ocupacao-por-aula",
+              "lista-de-espera",
+              "avaliacoes",
+              "funil-de-leads",
+              "aulas-experimentais",
+              "vendas-da-loja",
+              "receita-por-origem"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "formato",
+          "filtros"
+        ],
+        "type": "object"
+      },
       "NovoLancamentoDto": {
         "properties": {
           "categoria": {
@@ -6966,6 +7436,39 @@
           "categoria",
           "valorCentavos",
           "data"
+        ],
+        "type": "object"
+      },
+      "NovoLeadDto": {
+        "properties": {
+          "interesse": {
+            "example": "Aula experimental",
+            "maxLength": 120,
+            "type": "string"
+          },
+          "nome": {
+            "example": "Marina Alves",
+            "maxLength": 120,
+            "type": "string"
+          },
+          "origem": {
+            "enum": [
+              "marketing",
+              "balcao",
+              "site",
+              "indicacao"
+            ],
+            "type": "string"
+          },
+          "telefone": {
+            "example": "(11) 98765-4321",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "telefone",
+          "origem"
         ],
         "type": "object"
       },
@@ -7033,6 +7536,23 @@
           "apareceNoApp",
           "avisarEstoqueBaixo",
           "ativo"
+        ],
+        "type": "object"
+      },
+      "NovoRelatorioSalvoDto": {
+        "properties": {
+          "filtros": {
+            "$ref": "#/components/schemas/FiltrosSalvosDto"
+          },
+          "nome": {
+            "example": "Semestre no Centro",
+            "maxLength": 60,
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "filtros"
         ],
         "type": "object"
       },
@@ -7125,6 +7645,67 @@
           "modalidades",
           "formas",
           "categorias"
+        ],
+        "type": "object"
+      },
+      "OpcoesDosRelatoriosDto": {
+        "properties": {
+          "agrupamentos": {
+            "items": {
+              "$ref": "#/components/schemas/AgrupamentoDoRelatorioDto"
+            },
+            "type": "array"
+          },
+          "blocos": {
+            "description": "Sem os de módulo desligado nem os sem permissão do dono do dado.",
+            "items": {
+              "$ref": "#/components/schemas/BlocoDisponivelDto"
+            },
+            "type": "array"
+          },
+          "formas": {
+            "items": {
+              "$ref": "#/components/schemas/FormaDoFiltroDoRelatorioDto"
+            },
+            "type": "array"
+          },
+          "periodo": {
+            "$ref": "#/components/schemas/PeriodoDoRelatorioDto"
+          },
+          "planos": {
+            "items": {
+              "$ref": "#/components/schemas/ItemComIdDoRelatorioDto"
+            },
+            "type": "array"
+          },
+          "prontos": {
+            "items": {
+              "$ref": "#/components/schemas/GrupoDeProntosDto"
+            },
+            "type": "array"
+          },
+          "tipos": {
+            "items": {
+              "$ref": "#/components/schemas/TipoDeRelatorioDto"
+            },
+            "type": "array"
+          },
+          "unidades": {
+            "items": {
+              "$ref": "#/components/schemas/ItemComIdDoRelatorioDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "periodo",
+          "unidades",
+          "planos",
+          "formas",
+          "agrupamentos",
+          "tipos",
+          "blocos",
+          "prontos"
         ],
         "type": "object"
       },
@@ -7493,6 +8074,25 @@
           "pagina",
           "limite",
           "contadores"
+        ],
+        "type": "object"
+      },
+      "PaginaDeLeadsDto": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/LeadDto"
+            },
+            "type": "array"
+          },
+          "proximoCursor": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "itens",
+          "proximoCursor"
         ],
         "type": "object"
       },
@@ -8292,6 +8892,21 @@
           "rotulo",
           "anterior",
           "escopo"
+        ],
+        "type": "object"
+      },
+      "PeriodoDoRelatorioDto": {
+        "properties": {
+          "ate": {
+            "type": "string"
+          },
+          "de": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "de",
+          "ate"
         ],
         "type": "object"
       },
@@ -9206,6 +9821,70 @@
         ],
         "type": "object"
       },
+      "RelatorioProntoDto": {
+        "properties": {
+          "chave": {
+            "enum": [
+              "financeiro-por-mes",
+              "lancamentos",
+              "receita-e-despesas",
+              "fluxo-de-caixa",
+              "inadimplencia",
+              "comissoes",
+              "adesoes-e-cancelamentos",
+              "retencao-e-renovacao",
+              "alunos-em-risco",
+              "aniversariantes",
+              "checkins-por-horario",
+              "mapa-de-calor",
+              "ausencias",
+              "uso-da-catraca",
+              "aulas-por-professor",
+              "ocupacao-por-aula",
+              "lista-de-espera",
+              "avaliacoes",
+              "funil-de-leads",
+              "aulas-experimentais",
+              "vendas-da-loja",
+              "receita-por-origem"
+            ],
+            "type": "string"
+          },
+          "titulo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "chave",
+          "titulo"
+        ],
+        "type": "object"
+      },
+      "RelatorioSalvoDto": {
+        "properties": {
+          "criadoEm": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "filtros": {
+            "$ref": "#/components/schemas/FiltrosSalvosDto"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "filtros",
+          "criadoEm"
+        ],
+        "type": "object"
+      },
       "ReservaDaListaDto": {
         "properties": {
           "alunoId": {
@@ -9317,6 +9996,16 @@
         "required": [
           "alunoId"
         ],
+        "type": "object"
+      },
+      "RespostaAoLeadDto": {
+        "properties": {
+          "mensagem": {
+            "description": "Texto enviado pelo WhatsApp. Sem texto, só marca o lead como respondido.",
+            "maxLength": 500,
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "RespostaDeComandoDto": {
@@ -9788,6 +10477,24 @@
         ],
         "type": "object"
       },
+      "SerieDoBlocoDto": {
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "valores": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "nome",
+          "valores"
+        ],
+        "type": "object"
+      },
       "ServicoDaSugestaoDto": {
         "properties": {
           "codigoDoServico": {
@@ -9974,6 +10681,84 @@
         ],
         "type": "object"
       },
+      "TabelaDoRelatorioDto": {
+        "properties": {
+          "aviso": {
+            "nullable": true,
+            "type": "string"
+          },
+          "chave": {
+            "enum": [
+              "financeiro-por-mes",
+              "lancamentos",
+              "receita-e-despesas",
+              "fluxo-de-caixa",
+              "inadimplencia",
+              "comissoes",
+              "adesoes-e-cancelamentos",
+              "retencao-e-renovacao",
+              "alunos-em-risco",
+              "aniversariantes",
+              "checkins-por-horario",
+              "mapa-de-calor",
+              "ausencias",
+              "uso-da-catraca",
+              "aulas-por-professor",
+              "ocupacao-por-aula",
+              "lista-de-espera",
+              "avaliacoes",
+              "funil-de-leads",
+              "aulas-experimentais",
+              "vendas-da-loja",
+              "receita-por-origem"
+            ],
+            "type": "string"
+          },
+          "colunas": {
+            "items": {
+              "$ref": "#/components/schemas/ColunaDoRelatorioDto"
+            },
+            "type": "array"
+          },
+          "linhas": {
+            "items": {
+              "$ref": "#/components/schemas/LinhaDaTabelaDeRelatorioDto"
+            },
+            "type": "array"
+          },
+          "subtitulo": {
+            "type": "string"
+          },
+          "titulo": {
+            "type": "string"
+          },
+          "total": {
+            "additionalProperties": {
+              "nullable": true,
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "chave",
+          "titulo",
+          "subtitulo",
+          "colunas",
+          "linhas",
+          "total",
+          "aviso"
+        ],
+        "type": "object"
+      },
       "TentativaComAtrasoDto": {
         "properties": {
           "alunoId": {
@@ -10085,6 +10870,62 @@
         "required": [
           "id",
           "nome"
+        ],
+        "type": "object"
+      },
+      "TipoDeRelatorioDto": {
+        "properties": {
+          "chave": {
+            "enum": [
+              "financeiro",
+              "alunos",
+              "frequencia",
+              "professores",
+              "aulas",
+              "vendas",
+              "inadimplencia",
+              "retencao",
+              "loja",
+              "comissoes"
+            ],
+            "type": "string"
+          },
+          "rotulo": {
+            "type": "string"
+          },
+          "tabela": {
+            "description": "Tabela detalhada do tipo.",
+            "enum": [
+              "financeiro-por-mes",
+              "lancamentos",
+              "receita-e-despesas",
+              "fluxo-de-caixa",
+              "inadimplencia",
+              "comissoes",
+              "adesoes-e-cancelamentos",
+              "retencao-e-renovacao",
+              "alunos-em-risco",
+              "aniversariantes",
+              "checkins-por-horario",
+              "mapa-de-calor",
+              "ausencias",
+              "uso-da-catraca",
+              "aulas-por-professor",
+              "ocupacao-por-aula",
+              "lista-de-espera",
+              "avaliacoes",
+              "funil-de-leads",
+              "aulas-experimentais",
+              "vendas-da-loja",
+              "receita-por-origem"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "chave",
+          "rotulo",
+          "tabela"
         ],
         "type": "object"
       },
@@ -17262,6 +18103,267 @@
         ]
       }
     },
+    "/api/leads": {
+      "get": {
+        "operationId": "listarLeads",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "situacao",
+            "required": false,
+            "schema": {
+              "enum": [
+                "novo",
+                "respondido",
+                "convertido",
+                "perdido"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Parte do nome ou o telefone completo.",
+            "in": "query",
+            "name": "busca",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaDeLeadsDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão crm:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Leads, do mais novo ao mais antigo.",
+        "tags": [
+          "leads"
+        ]
+      },
+      "post": {
+        "operationId": "criarLead",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoLeadDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão crm:criar."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cadastra um lead (formulário simples).",
+        "tags": [
+          "leads"
+        ]
+      }
+    },
+    "/api/leads/{id}": {
+      "get": {
+        "operationId": "obterLead",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão crm:ver."
+          },
+          "404": {
+            "description": "Lead não encontrado."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Um lead.",
+        "tags": [
+          "leads"
+        ]
+      }
+    },
+    "/api/leads/{id}/perda": {
+      "post": {
+        "operationId": "perderLead",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão crm:editar."
+          },
+          "409": {
+            "description": "Lead já encerrado."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Marca o lead como perdido.",
+        "tags": [
+          "leads"
+        ]
+      }
+    },
+    "/api/leads/{id}/resposta": {
+      "post": {
+        "operationId": "responderLead",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RespostaAoLeadDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão crm:editar."
+          },
+          "409": {
+            "description": "Lead encerrado ou WhatsApp indisponível."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Responde pelo WhatsApp (finalidade transacional) e marca como respondido. Sem texto, só marca.",
+        "tags": [
+          "leads"
+        ]
+      }
+    },
     "/api/loja/carrinho/cotacao": {
       "post": {
         "operationId": "cotarCarrinhoDaLoja",
@@ -19627,6 +20729,518 @@
         "summary": "SSE do tenant: um evento por resposta de aluno (só os ids). Autentica com o Bearer (fetch com stream). Um `ping` a cada 25 s mantém a conexão.",
         "tags": [
           "recepcao"
+        ]
+      }
+    },
+    "/api/relatorios/blocos/{bloco}": {
+      "get": {
+        "operationId": "blocoDoRelatorio",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "de",
+            "required": true,
+            "schema": {
+              "example": "2026-06-01",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ate",
+            "required": true,
+            "schema": {
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unidadeId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "planoId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "pix, cartao, boleto, dinheiro ou link.",
+            "in": "query",
+            "name": "forma",
+            "required": false,
+            "schema": {
+              "example": "pix",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "agrupar",
+            "required": true,
+            "schema": {
+              "enum": [
+                "mes",
+                "trimestre",
+                "ano"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "bloco",
+            "required": true,
+            "schema": {
+              "enum": [
+                "receita-liquida",
+                "frequencia-por-dia",
+                "alunos-por-plano",
+                "adesoes-e-cancelamentos",
+                "taxa-de-renovacao",
+                "inadimplencia",
+                "ocupacao-das-aulas",
+                "mapa-de-calor",
+                "receita-por-origem"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlocoDoRelatorioDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão relatorios:ver."
+          },
+          "404": {
+            "description": "Bloco inexistente ou de módulo desligado."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Um bloco de gráfico. Renovação = renovados ÷ com término; saldo = adesões − encerramentos; inadimplência = em atraso ÷ ativos.",
+        "tags": [
+          "relatorios"
+        ]
+      }
+    },
+    "/api/relatorios/exportacoes": {
+      "post": {
+        "operationId": "exportarRelatorio",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaExportacaoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportacaoDoRelatorioDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão relatorios:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Põe a exportação em PDF ou Excel na fila.",
+        "tags": [
+          "relatorios"
+        ]
+      }
+    },
+    "/api/relatorios/exportacoes/{id}": {
+      "get": {
+        "operationId": "obterExportacaoDeRelatorio",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportacaoDoRelatorioDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão relatorios:ver."
+          },
+          "404": {
+            "description": "Exportação inexistente ou de outra pessoa."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Situação da exportação e, quando pronta, a URL assinada (só para quem pediu).",
+        "tags": [
+          "relatorios"
+        ]
+      }
+    },
+    "/api/relatorios/opcoes": {
+      "get": {
+        "operationId": "opcoesDosRelatorios",
+        "parameters": [
+          {
+            "description": "Atalho de período do Financeiro.",
+            "in": "query",
+            "name": "periodo",
+            "required": false,
+            "schema": {
+              "enum": [
+                "hoje",
+                "7-dias",
+                "este-mes",
+                "trimestre",
+                "ano",
+                "personalizado"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "de",
+            "required": false,
+            "schema": {
+              "example": "2026-06-01",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ate",
+            "required": false,
+            "schema": {
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpcoesDosRelatoriosDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão relatorios:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Período inicial, filtros, tipos, blocos e relatórios prontos que a pessoa vê.",
+        "tags": [
+          "relatorios"
+        ]
+      }
+    },
+    "/api/relatorios/salvos": {
+      "get": {
+        "operationId": "listarRelatoriosSalvos",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RelatorioSalvoDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão relatorios:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Filtros salvos por quem pede.",
+        "tags": [
+          "relatorios"
+        ]
+      },
+      "post": {
+        "operationId": "salvarRelatorio",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoRelatorioSalvoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RelatorioSalvoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão relatorios:criar."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Salva os filtros com um nome; o mesmo nome substitui.",
+        "tags": [
+          "relatorios"
+        ]
+      }
+    },
+    "/api/relatorios/salvos/{id}": {
+      "delete": {
+        "operationId": "excluirRelatorioSalvo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão relatorios:criar."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Exclui um relatório salvo.",
+        "tags": [
+          "relatorios"
+        ]
+      }
+    },
+    "/api/relatorios/tabelas/{tabela}": {
+      "get": {
+        "operationId": "tabelaDoRelatorio",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "de",
+            "required": true,
+            "schema": {
+              "example": "2026-06-01",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ate",
+            "required": true,
+            "schema": {
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unidadeId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "planoId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "pix, cartao, boleto, dinheiro ou link.",
+            "in": "query",
+            "name": "forma",
+            "required": false,
+            "schema": {
+              "example": "pix",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "agrupar",
+            "required": true,
+            "schema": {
+              "enum": [
+                "mes",
+                "trimestre",
+                "ano"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "tabela",
+            "required": true,
+            "schema": {
+              "enum": [
+                "financeiro-por-mes",
+                "lancamentos",
+                "receita-e-despesas",
+                "fluxo-de-caixa",
+                "inadimplencia",
+                "comissoes",
+                "adesoes-e-cancelamentos",
+                "retencao-e-renovacao",
+                "alunos-em-risco",
+                "aniversariantes",
+                "checkins-por-horario",
+                "mapa-de-calor",
+                "ausencias",
+                "uso-da-catraca",
+                "aulas-por-professor",
+                "ocupacao-por-aula",
+                "lista-de-espera",
+                "avaliacoes",
+                "funil-de-leads",
+                "aulas-experimentais",
+                "vendas-da-loja",
+                "receita-por-origem"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TabelaDoRelatorioDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão relatorios:ver."
+          },
+          "404": {
+            "description": "Tabela inexistente ou de módulo desligado."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A tabela do tipo, o detalhe de lançamentos ou um relatório pronto (até 500 linhas).",
+        "tags": [
+          "relatorios"
         ]
       }
     },
