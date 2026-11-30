@@ -17,3 +17,14 @@ export function mensagemDoErro(
   }
   return porStatus[erro.status] ?? (erro.status === 429 ? MENSAGEM_DE_LIMITE : MENSAGEM_PADRAO);
 }
+
+/** No 409 a API explica a recusa em português; esse texto vale mais que o genérico. */
+export function mensagemDaRecusa(erro: unknown): string {
+  if (erro instanceof HttpErrorResponse && erro.status === 409) {
+    const texto = (erro.error as { message?: unknown } | null)?.message;
+    if (typeof texto === 'string') {
+      return texto;
+    }
+  }
+  return mensagemDoErro(erro);
+}

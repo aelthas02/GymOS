@@ -81,6 +81,14 @@ export const appRoutes: Route[] = [
         canActivate: [featureFlagGuard('saude')],
         loadChildren: () => import('./features/saude/saude.routes'),
       },
+      {
+        path: 'personal',
+        title: 'Personal trainer',
+        canActivate: [featureFlagGuard('saude')],
+        data: { semReferencia: true },
+        loadComponent: () =>
+          import('./features/saude/pages/personal.page').then((m) => m.PersonalPage),
+      },
       { path: '**', redirectTo: '' },
     ],
   },

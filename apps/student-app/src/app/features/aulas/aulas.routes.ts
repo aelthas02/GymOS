@@ -4,8 +4,6 @@ export default [
   {
     path: '',
     title: 'Aulas',
-    data: { titulo: 'Aulas' },
-    loadComponent: () =>
-      import('../../core/paginas/em-construcao.page').then((m) => m.EmConstrucaoPage),
+    loadComponent: () => import('./pages/aulas.page').then((m) => m.AulasPage),
   },
 ] satisfies Routes;
