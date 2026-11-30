@@ -137,3 +137,43 @@ app-root:has(app-aviso-sem-conexao div) > router-outlet ~ * {
 .recado--erro {
   color: var(--state-error-fg);
 }
+
+/* Faixa de filtros que rola na horizontal (T34). */
+.chips {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chip {
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--ink);
+  font: var(--font-weight-semibold) 13px var(--font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.campo {
+  width: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 16px var(--font);
+}

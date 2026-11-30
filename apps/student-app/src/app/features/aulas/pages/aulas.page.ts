@@ -1,0 +1,288 @@
+import { ChangeDetectionStrategy, Component, inject, type OnInit, signal } from '@angular/core';
+import { EmptyState, Modal } from '@gymos/ui';
+import { Tela } from '../../../core/componentes/tela';
+import { diaCompleto, diaEmSaoPaulo } from '../../../core/datas';
+import { type Aula, AulasStore } from '../data-access/aulas.store';
+
+type Selo = 'reservado' | 'fila' | 'vagas' | 'neutro';
+type Acao = 'reservar' | 'confirmar' | 'cancelar' | null;
+
+interface Cartao {
+  texto: string;
+  detalhe: string;
+  selo: Selo;
+  acao: Acao;
+}
+
+const horaDe = (instante: string): string =>
+  new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'America/Sao_Paulo',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+    .format(new Date(instante))
+    .replace(':', 'h');
+
+/** O que o cartão mostra e o que o toque faz. Vagas, prazos e situação vêm da API. */
+function cartaoDa(aula: Aula): Cartao {
+  const professor = aula.professorNome ? `Prof. ${aula.professorNome}` : '';
+  const minha = aula.minhaReserva;
+  const cartao = (
+    texto: string,
+    selo: Selo = 'neutro',
+    acao: Acao = null,
+    detalhe = professor,
+  ): Cartao => ({ texto, selo, acao, detalhe });
+
+  switch (minha?.situacao) {
+    case 'reservada':
+      return cartao('Reservado', 'reservado', 'cancelar', 'Sua vaga está reservada');
+    case 'na_fila':
+      return cartao(
+        'Na fila',
+        'fila',
+        'cancelar',
+        minha.posicaoNaFila ? `Posição ${minha.posicaoNaFila} na fila` : professor,
+      );
+    case 'aguardando_confirmacao':
+      return cartao(
+        'Confirmar',
+        'reservado',
+        'confirmar',
+        minha.confirmarAte
+          ? `Vaga liberada, confirme até ${horaDe(minha.confirmarAte)}`
+          : 'Vaga liberada para você',
+      );
+    case 'falta':
+      return cartao('Falta');
+    case 'presente':
+      return cartao('Presente');
+  }
+  if (!aula.exigeReserva) {
+    return cartao('Sem reserva');
+  }
+  if (!aula.incluidaNoPlano) {
+    return cartao('Indisponível', 'neutro', null, 'Fora do seu plano');
+  }
+  const vagas = `${aula.vagasLivres} ${aula.vagasLivres === 1 ? 'vaga' : 'vagas'}`;
+  if (!aula.reservaAberta) {
+    return cartao(aula.vagasLivres > 0 ? vagas : 'Lotada');
+  }
+  if (aula.vagasLivres > 0) {
+    return cartao(vagas, 'vagas', 'reservar');
+  }
+  return aula.listaDeEspera ? cartao('Entrar na fila', 'vagas', 'reservar') : cartao('Lotada');
+}
+
+@Component({
+  selector: 'app-aulas-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [EmptyState, Modal, Tela],
+  providers: [AulasStore],
+  styles: `
+    .dia {
+      flex: none;
+      min-width: 48px;
+      min-height: 36px;
+      padding: 8px 0;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      color: var(--ink);
+      font: var(--font-weight-bold) 13px var(--font);
+      cursor: pointer;
+    }
+    .dia[aria-pressed='true'] {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--accent-contrast);
+    }
+    .dia:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+    .aula {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+    }
+    .hora {
+      min-width: 62px;
+      font-size: 18px;
+      font-weight: var(--font-weight-bold);
+    }
+    .meio {
+      flex: 1;
+      min-width: 0;
+    }
+    .nome {
+      font-size: 16px;
+      font-weight: var(--font-weight-bold);
+    }
+    .selo {
+      min-height: 32px;
+      padding: 7px 12px;
+      border: 1px solid transparent;
+      border-radius: 16px;
+      background: none;
+      color: var(--ink);
+      font: var(--font-weight-bold) 12px var(--font);
+    }
+    button.selo {
+      cursor: pointer;
+    }
+    .selo--vagas {
+      border-color: var(--ink);
+    }
+    .selo--reservado {
+      background: var(--accent);
+      color: var(--accent-contrast);
+    }
+    .selo--fila {
+      background: var(--aula-laranja);
+      color: var(--badge-soon-fg);
+    }
+    .selo--neutro {
+      background: var(--badge-off-bg);
+      color: var(--badge-off-fg);
+    }
+    .rodape {
+      text-align: center;
+    }
+  `,
+  template: `
+    <app-tela
+      titulo="Aulas"
+      sobretitulo="Reserve sua vaga em segundos"
+      [estado]="store.recurso.estado()"
+      (tentar)="store.recurso.carregar()"
+    >
+      <div class="chips" role="group" aria-label="Dia">
+        @for (dia of store.dias; track dia.data) {
+          <button
+            type="button"
+            class="dia"
+            [disabled]="dia.data < store.hoje"
+            [attr.aria-pressed]="dia.data === store.dia()"
+            [attr.aria-label]="dia.nome + ', dia ' + dia.numero"
+            (click)="store.escolherDia(dia.data)"
+          >
+            {{ dia.nome }}
+          </button>
+        }
+      </div>
+      <div class="chips" role="group" aria-label="Modalidade">
+        @for (filtro of store.filtros(); track filtro) {
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="filtro === store.filtro()"
+            (click)="store.filtrar(filtro)"
+          >
+            {{ filtro }}
+          </button>
+        }
+      </div>
+
+      @if (store.recado(); as recado) {
+        <p class="cartao recado" [class.recado--erro]="recado.erro" role="status">
+          {{ recado.texto }}
+        </p>
+      }
+      @if (store.bloqueadoAte(); as ate) {
+        <p class="cartao recado recado--erro">
+          Reservas bloqueadas por faltas até {{ dataDe(ate) }}.
+        </p>
+      }
+
+      @for (aula of store.aulas(); track aula.aulaId + aula.horario) {
+        @let cartao = cartaoDa(aula);
+        <section class="cartao aula" [attr.aria-label]="aula.nome + ', ' + aula.horario">
+          <div class="hora">{{ aula.horario.replace(':', 'h') }}</div>
+          <div class="meio">
+            <div class="nome">{{ aula.nome }}</div>
+            <div class="apagado">{{ cartao.detalhe }}</div>
+          </div>
+          @if (cartao.acao) {
+            <button
+              type="button"
+              class="selo selo--{{ cartao.selo }}"
+              [disabled]="store.ocupado()"
+              (click)="tocar(aula, cartao.acao)"
+            >
+              {{ cartao.texto }}
+            </button>
+          } @else {
+            <span class="selo selo--{{ cartao.selo }}">{{ cartao.texto }}</span>
+          }
+        </section>
+      } @empty {
+        @if (store.carregandoODia()) {
+          @if (!store.recado()?.erro) {
+            <p class="recado apagado" role="status">Carregando as aulas…</p>
+          }
+        } @else {
+          <section class="cartao">
+            <ui-empty-state heading="Nenhuma aula neste dia" description="Escolha outro dia." />
+          </section>
+        }
+      }
+
+      <div class="apagado rodape">
+        {{ store.proximasReservas() }}
+        {{ store.proximasReservas() === 1 ? 'próxima reserva' : 'próximas reservas' }}.
+      </div>
+    </app-tela>
+
+    @if (cancelando(); as aula) {
+      @let naFila = aula.minhaReserva?.situacao === 'na_fila';
+      <ui-modal
+        [open]="true"
+        (openChange)="cancelando.set(null)"
+        [heading]="naFila ? 'Sair da fila' : 'Cancelar reserva'"
+      >
+        <div class="pilha">
+          <p class="recado">{{ aula.nome }}, {{ aula.horario.replace(':', 'h') }}.</p>
+          @if (!naFila) {
+            <p class="recado">Cancelar depois do prazo da academia conta como falta.</p>
+          }
+          <button type="button" class="botao botao--escuro" (click)="confirmarCancelamento(aula)">
+            {{ naFila ? 'Sair da fila' : 'Confirmar cancelamento' }}
+          </button>
+          <button type="button" class="botao" (click)="cancelando.set(null)">Voltar</button>
+        </div>
+      </ui-modal>
+    }
+  `,
+})
+export class AulasPage implements OnInit {
+  protected readonly store = inject(AulasStore);
+  protected readonly cancelando = signal<Aula | null>(null);
+  protected readonly cartaoDa = cartaoDa;
+
+  ngOnInit(): void {
+    void this.store.recurso.carregar();
+  }
+
+  protected dataDe(instante: string): string {
+    return diaCompleto(diaEmSaoPaulo(new Date(instante)));
+  }
+
+  protected tocar(aula: Aula, acao: Acao): void {
+    if (acao === 'reservar') {
+      void this.store.reservar(aula);
+    } else if (acao === 'confirmar' && aula.minhaReserva) {
+      void this.store.confirmar(aula.minhaReserva.id);
+    } else if (acao === 'cancelar') {
+      this.cancelando.set(aula);
+    }
+  }
+
+  protected confirmarCancelamento(aula: Aula): void {
+    this.cancelando.set(null);
+    if (aula.minhaReserva) {
+      void this.store.cancelar(aula.minhaReserva.id);
+    }
+  }
+}
