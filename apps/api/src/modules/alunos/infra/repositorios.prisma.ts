@@ -1,3 +1,4 @@
+import { RepositorioDeSolicitacoesDeExclusao } from '../application/portas';
 import { Injectable } from '@nestjs/common';
 import { somenteDigitos, validarCpf } from '@gymos/shared-validation';
 import type { Prisma } from '../../../generated/prisma/client';
@@ -697,5 +698,25 @@ export class RepositorioDeAlunosPrisma extends RepositorioDeAlunos {
       meta: string | null;
       leadId: string | null;
     };
+  }
+}
+
+@Injectable()
+export class RepositorioDeSolicitacoesDeExclusaoPrisma extends RepositorioDeSolicitacoesDeExclusao {
+  constructor(private readonly contexto: ContextoDoTenant) {
+    super();
+  }
+
+  async doAluno(alunoId: string): Promise<Date | null> {
+    const linha = await this.contexto
+      .cliente()
+      .solicitacaoDeExclusao.findFirst({ where: { alunoId } });
+    return linha?.solicitadaEm ?? null;
+  }
+
+  async criar(alunoId: string, quando: Date): Promise<void> {
+    await this.contexto.cliente().solicitacaoDeExclusao.create({
+      data: { alunoId, solicitadaEm: quando, tenantId: this.contexto.tenant().id },
+    });
   }
 }

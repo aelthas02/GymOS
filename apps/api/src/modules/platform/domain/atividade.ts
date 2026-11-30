@@ -24,6 +24,16 @@ export const ACOES_DA_AUDITORIA = {
   'registrou-pagamento': { texto: 'Registrou pagamento', modulo: 'financeiro', sensivel: false },
   'estornou-pagamento': { texto: 'Estornou pagamento', modulo: 'financeiro', sensivel: true },
   'combinou-nova-data': { texto: 'Combinou nova data', modulo: 'financeiro', sensivel: false },
+  'exportou-os-proprios-dados': {
+    texto: 'Exportou os próprios dados',
+    modulo: 'alunos',
+    sensivel: true,
+  },
+  'pediu-exclusao-de-dados': {
+    texto: 'Pediu a exclusão dos dados',
+    modulo: 'alunos',
+    sensivel: true,
+  },
   'trocou-forma-de-pagamento': {
     texto: 'Trocou forma de pagamento',
     modulo: 'financeiro',

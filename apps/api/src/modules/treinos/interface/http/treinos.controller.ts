@@ -1,3 +1,4 @@
+import { duracaoEstimadaEmMinutos } from '../../domain/desempenho';
 import {
   Body,
   Controller,
@@ -37,6 +38,7 @@ import {
   DadosDoModeloDto,
   ExecucaoDto,
   ExercicioDto,
+  DesempenhoDoAlunoDto,
   FichaDoAppDto,
   FichaDto,
   GerarFichaDto,
@@ -334,7 +336,12 @@ export class TreinoDoAppController {
     if (!ficha) {
       throw new NaoEncontradoError('Ficha de treino');
     }
+    const deHoje = await this.treinos.treinoDeHojeDoAluno(
+      sessao.sujeitoId,
+      ficha.treinos.map((treino) => treino.nome),
+    );
     return {
+      ...deHoje,
       id: ficha.id,
       nome: ficha.nome,
       objetivo: ficha.objetivo,
@@ -342,7 +349,11 @@ export class TreinoDoAppController {
       frequenciaSemanal: ficha.frequenciaSemanal,
       divisao: ficha.divisao,
       validaAte: ficha.validaAte,
-      treinos: ficha.treinos,
+      treinos: ficha.treinos.map((treino) => ({
+        ...treino,
+        exercicios: [...treino.exercicios],
+        duracaoEstimadaMin: duracaoEstimadaEmMinutos(treino.exercicios),
+      })),
     };
   }
 
@@ -357,7 +368,10 @@ export class TreinoDoAppController {
     @SessaoAtual() sessao: ReivindicacoesDoAcesso,
     @Body() corpo: RegistrarExecucaoDto,
   ): Promise<ExecucaoDto> {
-    const execucao = await this.treinos.registrarExecucao(sessao.sujeitoId, corpo);
+    const execucao = await this.treinos.registrarExecucao(sessao.sujeitoId, {
+      ...corpo,
+      realizadoEm: corpo.realizadoEm ? new Date(corpo.realizadoEm) : null,
+    });
     return {
       id: execucao.id,
       exercicio: execucao.exercicio,
@@ -365,6 +379,18 @@ export class TreinoDoAppController {
       esforco: execucao.esforco,
       realizadoEm: execucao.realizadoEm.toISOString(),
     };
+  }
+
+  @Get('desempenho')
+  @Autenticado('aluno')
+  @ApiOperation({
+    operationId: 'meuDesempenho',
+    summary:
+      'Treinos no mês contra a meta, a semana, a sequência de semanas e a carga em destaque.',
+  })
+  @ApiOkResponse({ type: DesempenhoDoAlunoDto })
+  desempenho(@SessaoAtual() sessao: ReivindicacoesDoAcesso): Promise<DesempenhoDoAlunoDto> {
+    return this.treinos.desempenho(sessao.sujeitoId);
   }
 
   @Get('evolucao')

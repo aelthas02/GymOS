@@ -19,12 +19,12 @@ const NOMES = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Dom
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 22px;
-      height: 22px;
+      width: var(--ui-dia-tamanho, 22px);
+      height: var(--ui-dia-tamanho, 22px);
       border-radius: 50%;
       background: var(--divider);
       color: var(--muted);
-      font-size: 10px;
+      font-size: var(--ui-dia-fonte, 10px);
       font-weight: var(--font-weight-bold);
     }
     .ui-dia--ativo {

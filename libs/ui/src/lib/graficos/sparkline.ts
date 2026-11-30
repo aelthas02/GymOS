@@ -22,7 +22,7 @@ const MARGEM = 4;
     graficoStyles,
     `
       svg {
-        height: 40px;
+        height: var(--ui-sparkline-altura, 40px);
       }
       .ui-linha {
         fill: none;
@@ -68,18 +68,23 @@ export class Sparkline {
   readonly mensagemVazia = input('Sem dados');
   readonly colunaRotulo = input('Ponto');
   readonly colunaValor = input('Valor');
+  /** A linha vai de uma borda à outra, como nas telas do app do aluno. */
+  readonly bordaABorda = input(false);
 
   protected readonly largura = LARGURA;
   protected readonly altura = ALTURA;
 
-  private readonly coordenadas = computed(() =>
-    pontosDaLinha(this.valores(), {
+  private readonly coordenadas = computed(() => {
+    const pontos = pontosDaLinha(this.valores(), {
       largura: LARGURA,
       altura: ALTURA,
       margem: MARGEM,
       baseZero: false,
-    }),
-  );
+    });
+    return this.bordaABorda() && pontos.length > 1
+      ? pontos.map(({ y }, i) => ({ x: (i * LARGURA) / (pontos.length - 1), y }))
+      : pontos;
+  });
 
   protected readonly linha = computed(() => pontosSvg(this.coordenadas()));
 

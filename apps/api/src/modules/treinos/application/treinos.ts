@@ -23,12 +23,19 @@ import {
   validarTreinos,
   venceEmBreve,
 } from '../domain/ficha';
+import {
+  semanaDeTreinos,
+  sequenciaDeSemanas,
+  treinoDoDia,
+  treinosNoMes,
+} from '../domain/desempenho';
 import { AutoriaDosTreinos, type Executor } from './autoria';
 import { ConflitoError, NaoEncontradoError } from './erros';
 import {
   type DadosDaFicha,
   type DadosDoExercicio,
   type DadosDoModelo,
+  EntradasDoAluno,
   type ExecucaoDeTreino,
   type Exercicio,
   type Ficha,
@@ -101,8 +108,17 @@ export interface AcompanhamentoDeTreino {
 export interface RegistroDeExecucao {
   exercicio: string;
   cargaKg: number | null;
-  esforco: number;
+  /** Nulo enquanto o treino não foi concluído. */
+  esforco?: number | null;
+  treino?: string | null;
+  chave?: string | null;
+  /** Quando o aluno fez, no relógio do aparelho (fila offline). */
+  realizadoEm?: Date | null;
 }
+
+/** Além disso para trás (ou no futuro) o relógio do aparelho não é confiável: vale o do servidor. */
+const DIAS_ACEITOS_DA_FILA = 30;
+const FOLGA_DO_RELOGIO_EM_MS = 5 * 60 * 1000;
 
 const resumoDaFicha = (ficha: Pick<Ficha, 'nome' | 'frequenciaSemanal' | 'restricoes'>): string =>
   `${ficha.nome}, ${ficha.frequenciaSemanal} dias, ${ficha.restricoes?.trim() || 'sem restrição'}`;
@@ -120,6 +136,7 @@ export class Treinos {
     private readonly fichas: RepositorioDeFichas,
     private readonly execucoes: RepositorioDeExecucoes,
     private readonly alunos: RepositorioDeAlunos,
+    private readonly entradas: EntradasDoAluno,
     private readonly funcionarios: RepositorioDeFuncionarios,
     private readonly gerador: GeradorIA,
     private readonly notificador: Notificador,
@@ -449,7 +466,20 @@ export class Treinos {
     alunoId: string,
     registro: RegistroDeExecucao,
   ): Promise<ExecucaoDeTreino> {
-    validarEsforco(registro.esforco);
+    const esforco = registro.esforco ?? null;
+    if (esforco !== null) {
+      validarEsforco(esforco);
+    }
+    const chave = registro.chave ?? null;
+    if (chave) {
+      const anterior = await this.execucoes.porChave(alunoId, chave);
+      if (anterior) {
+        // Reenvio: não duplica. Só a nota de esforço, dada ao concluir, completa o registro.
+        return anterior.esforco === null && esforco !== null
+          ? this.execucoes.definirEsforco(anterior.id, esforco)
+          : anterior;
+      }
+    }
     if (registro.cargaKg !== null && registro.cargaKg < 0) {
       throw new TreinoInvalidoError('A carga não pode ser negativa.');
     }
@@ -459,9 +489,62 @@ export class Treinos {
       fichaId: ficha?.id ?? null,
       exercicio: registro.exercicio.trim(),
       cargaKg: registro.cargaKg,
-      esforco: registro.esforco,
-      realizadoEm: this.relogio.agora(),
+      esforco,
+      realizadoEm: this.momentoDaExecucao(registro.realizadoEm),
+      chave,
+      treino: registro.treino?.trim() || null,
     });
+  }
+
+  private momentoDaExecucao(informado: Date | null | undefined): Date {
+    const agora = this.relogio.agora();
+    if (!informado) {
+      return agora;
+    }
+    const atraso = agora.getTime() - informado.getTime();
+    return atraso < -FOLGA_DO_RELOGIO_EM_MS || atraso > DIAS_ACEITOS_DA_FILA * 86_400_000
+      ? agora
+      : informado;
+  }
+
+  /** O que o app mostra além da ficha: o treino de hoje e o que já foi feito hoje. */
+  async treinoDeHojeDoAluno(alunoId: string, nomes: readonly string[]) {
+    const hoje = this.hoje();
+    const execucoes = (await this.execucoes.doAluno(alunoId)).map((execucao) => ({
+      ...execucao,
+      dia: dataCivilEm(execucao.realizadoEm, FUSO_PADRAO),
+    }));
+    return {
+      hoje,
+      treinoDeHoje: treinoDoDia(nomes, execucoes, hoje),
+      feitosHoje: execucoes
+        .filter((execucao) => execucao.dia === hoje)
+        .map(({ treino, exercicio, esforco }) => ({ treino, exercicio, esforco })),
+    };
+  }
+
+  /**
+   * Desempenho do aluno: dias com treino (exercício registrado ou entrada na academia) no mês
+   * contra a meta, a semana, a sequência de semanas e a carga em destaque.
+   */
+  async desempenho(alunoId: string) {
+    const hoje = this.hoje();
+    const [execucoes, entradas, ficha, acompanhamento] = await Promise.all([
+      this.execucoes.doAluno(alunoId),
+      this.entradas.diasComEntrada(alunoId),
+      this.fichas.ativaDoAluno(alunoId, hoje),
+      this.acompanhamento(alunoId),
+    ]);
+    const dias = new Set<DataCivil>([
+      ...execucoes.map((execucao) => dataCivilEm(execucao.realizadoEm, FUSO_PADRAO)),
+      ...entradas,
+    ]);
+    return {
+      mes: treinosNoMes(dias, hoje, ficha?.frequenciaSemanal ?? null),
+      semana: semanaDeTreinos(dias, hoje),
+      sequenciaDeSemanas: sequenciaDeSemanas(dias, hoje),
+      carga: acompanhamento.cargas[0] ?? null,
+    };
   }
 
   /** Evolução de carga, esforço e resumo da ficha, para Acompanhamento (T16) e Desempenho (T33). */
@@ -475,7 +558,9 @@ export class Treinos {
     const porDia = new Map<DataCivil, number[]>();
     for (const execucao of execucoes) {
       const dia = dataCivilEm(execucao.realizadoEm, FUSO_PADRAO);
-      porDia.set(dia, [...(porDia.get(dia) ?? []), execucao.esforco]);
+      if (execucao.esforco !== null) {
+        porDia.set(dia, [...(porDia.get(dia) ?? []), execucao.esforco]);
+      }
       if (execucao.cargaKg !== null) {
         porExercicio.set(execucao.exercicio, [
           ...(porExercicio.get(execucao.exercicio) ?? []),
@@ -494,7 +579,7 @@ export class Treinos {
         dia,
         esforco: Math.round((valores.reduce((soma, v) => soma + v, 0) / valores.length) * 10) / 10,
       }));
-    const todosOsEsforcos = execucoes.map((execucao) => execucao.esforco);
+    const todosOsEsforcos = execucoes.flatMap((execucao) => execucao.esforco ?? []);
     return {
       ficha: ficha
         ? {

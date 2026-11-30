@@ -34,6 +34,8 @@ import {
   EnviarCobrancaDto,
   EstornoDto,
   FormaDePagamentoDoAlunoDto,
+  MinhaFormaDePagamentoDto,
+  TrocarMinhaFormaDto,
   FormaDePagamentoDto,
   NovaDataDto,
   PagamentoDto,
@@ -287,6 +289,34 @@ export class CobrancaDoAppController {
   @ApiOkResponse({ type: [PagamentoDto] })
   async pagamentosDoAluno(@SessaoAtual() sessao: ReivindicacoesDoAcesso): Promise<PagamentoDto[]> {
     return (await this.pagamentos.pagamentosDoAluno(sessao.sujeitoId)).map(pagamentoDto);
+  }
+
+  @Get('forma-de-pagamento')
+  @Autenticado('aluno')
+  @ApiOperation({
+    operationId: 'obterMinhaFormaDePagamento',
+    summary: 'A forma de pagamento preferida do aluno da sessão; nula sem escolha.',
+  })
+  @ApiOkResponse({ type: MinhaFormaDePagamentoDto })
+  async minhaForma(
+    @SessaoAtual() sessao: ReivindicacoesDoAcesso,
+  ): Promise<MinhaFormaDePagamentoDto> {
+    const forma = await this.pagamentos.formaDoAluno(sessao.sujeitoId);
+    return { atual: forma ? formaDto(forma) : null };
+  }
+
+  @Put('forma-de-pagamento')
+  @Autenticado('aluno')
+  @ApiOperation({
+    operationId: 'trocarMinhaFormaDePagamento',
+    summary: 'Troca para PIX ou boleto; o cartão depende do provedor e é cadastrado na recepção.',
+  })
+  @ApiOkResponse({ type: FormaDePagamentoDoAlunoDto })
+  async trocarMinhaForma(
+    @SessaoAtual() sessao: ReivindicacoesDoAcesso,
+    @Body() corpo: TrocarMinhaFormaDto,
+  ): Promise<FormaDePagamentoDoAlunoDto> {
+    return formaDto(await this.pagamentos.trocarMinhaFormaDePagamento(sessao.sujeitoId, corpo));
   }
 
   @Post('parcelas/:id/segunda-via')

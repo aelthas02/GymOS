@@ -306,3 +306,16 @@ export class PendenciaDto {
   @ApiPropertyOptional({ example: 6 })
   diasDeAtraso?: number;
 }
+
+export const FORMAS_TROCADAS_NO_APP = ['pix', 'boleto'] as const;
+
+export class TrocarMinhaFormaDto {
+  @ApiProperty({ enum: FORMAS_TROCADAS_NO_APP })
+  @IsIn(FORMAS_TROCADAS_NO_APP)
+  forma!: (typeof FORMAS_TROCADAS_NO_APP)[number];
+}
+
+export class MinhaFormaDePagamentoDto {
+  @ApiProperty({ type: FormaDePagamentoDoAlunoDto, nullable: true })
+  atual!: FormaDePagamentoDoAlunoDto | null;
+}

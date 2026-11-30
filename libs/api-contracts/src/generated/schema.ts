@@ -909,6 +909,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/app/cobranca/forma-de-pagamento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A forma de pagamento preferida do aluno da sessão; nula sem escolha. */
+        get: operations["obterMinhaFormaDePagamento"];
+        /** Troca para PIX ou boleto; o cartão depende do provedor e é cadastrado na recepção. */
+        put: operations["trocarMinhaFormaDePagamento"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/app/cobranca/pagamentos": {
         parameters: {
             query?: never;
@@ -967,7 +985,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Situação e contrato vigente do aluno da sessão. */
+        /** Situação, plano e contrato vigente do aluno da sessão, com o aviso de renovação. */
         get: operations["obterMeuContrato"];
         put?: never;
         post?: never;
@@ -988,6 +1006,23 @@ export interface paths {
         put?: never;
         /** "Renovar com 1 toque" do app. */
         post: operations["renovarMeuContrato"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/app/contrato/trancar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** "Trancar plano" do app, pelas mesmas regras do painel. */
+        post: operations["trancarMeuContrato"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1038,6 +1073,74 @@ export interface paths {
         };
         /** Produtos por categoria, com o preço do aluno e as formas aceitas. */
         get: operations["vitrineDaLoja"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/app/meus-dados": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dados pessoais e consentimentos. */
+        get: operations["obterMeusDados"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/app/meus-dados/consentimentos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Aceita ou revoga o consentimento de uma finalidade. */
+        put: operations["decidirMeuConsentimento"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/app/meus-dados/exclusao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cria o pedido de exclusão dos dados; repetir devolve o mesmo pedido. */
+        post: operations["pedirExclusaoDosMeusDados"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/app/meus-dados/exportacao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tudo o que os domínios guardam do aluno da sessão. */
+        get: operations["exportarMeusDados"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1193,6 +1296,23 @@ export interface paths {
         };
         /** A ficha ativa do aluno da sessão. Rascunho e ficha aguardando aprovação não aparecem. */
         get: operations["minhaFichaDeTreino"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/app/treino/desempenho": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Treinos no mês contra a meta, a semana, a sequência de semanas e a carga em destaque. */
+        get: operations["meuDesempenho"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6041,6 +6161,12 @@ export interface components {
             /** @example Simples Nacional */
             regime: string;
         };
+        DecidirConsentimentoDto: {
+            /** @enum {string} */
+            decisao: "aceite" | "revogacao";
+            /** @enum {string} */
+            finalidade: "marketing" | "dados_de_saude" | "biometria";
+        };
         DefinirPreferenciaDto: {
             /** @description Receber push desse tipo de aviso. */
             push: boolean;
@@ -6054,6 +6180,14 @@ export interface components {
             pontosBase: number;
             /** @enum {string} */
             tipo: "plano_anual" | "primeira_compra";
+        };
+        DesempenhoDoAlunoDto: {
+            carga: components["schemas"]["EvolucaoDeCargaDto"] | null;
+            mes: components["schemas"]["TreinosNoMesDto"];
+            /** @description Segunda a domingo. */
+            semana: components["schemas"]["DiaDaSemanaDoAlunoDto"][];
+            /** @example 4 */
+            sequenciaDeSemanas: number;
         };
         DespesaPorCategoriaDto: {
             /** @example folha */
@@ -6116,6 +6250,11 @@ export interface components {
              */
             data: string;
             diaDaSemana: number;
+        };
+        DiaDaSemanaDoAlunoDto: {
+            /** Format: date */
+            dia: string;
+            treinou: boolean;
         };
         /** @enum {string} */
         DiaRelativo: "hoje" | "amanha" | "outro";
@@ -6388,7 +6527,7 @@ export interface components {
         };
         ExecucaoDto: {
             cargaKg: number | null;
-            esforco: number;
+            esforco: number | null;
             exercicio: string;
             /** Format: uuid */
             id: string;
@@ -6439,6 +6578,14 @@ export interface components {
             /** @description URL assinada, quando pronta. */
             url: string | null;
         };
+        ExportacaoDosMeusDadosDto: {
+            /** Format: uuid */
+            alunoId: string;
+            /** @description O que cada domínio guarda do aluno. */
+            dominios: Record<string, never>;
+            /** Format: date-time */
+            geradaEm: string;
+        };
         FaixaDeHorarioDto: {
             entradas: number;
             hora: number;
@@ -6450,17 +6597,29 @@ export interface components {
             /** @example 112 */
             mediaPorDia: number;
         };
+        FeitoHojeDto: {
+            esforco: number | null;
+            /** @example Supino reto */
+            exercicio: string;
+            /** @example A */
+            treino: string | null;
+        };
         FichaDoAppDto: {
             /** @enum {string} */
             divisao: "AB" | "ABC" | "ABCD" | "full_body";
+            feitosHoje: components["schemas"]["FeitoHojeDto"][];
             frequenciaSemanal: number;
+            /** Format: date */
+            hoje: string;
             /** Format: uuid */
             id: string;
             /** @enum {string} */
             nivel: "iniciante" | "intermediario" | "avancado";
             nome: string;
             objetivo: string;
-            treinos: components["schemas"]["TreinoDaFichaDto"][];
+            /** @example A */
+            treinoDeHoje: string | null;
+            treinos: components["schemas"]["TreinoDoAppDto"][];
             /** Format: date */
             validaAte: string | null;
         };
@@ -7230,6 +7389,63 @@ export interface components {
             /** Format: date-time */
             voltouEm: string | null;
         };
+        MeuConsentimentoDto: {
+            aceito: boolean;
+            /** @enum {string} */
+            finalidade: "transacional" | "marketing" | "dados_de_saude" | "biometria";
+        };
+        MeuContratoDto: {
+            /** Format: date */
+            alunoDesde: string;
+            /** Format: uuid */
+            alunoId: string;
+            avaliacao: components["schemas"]["AvaliacaoDoContratoDto"] | null;
+            /** @description Contrato em curso a 30 dias ou menos do fim da vigência. */
+            avisarRenovacao: boolean;
+            /** @description null quando não há contrato. */
+            contrato: components["schemas"]["ContratoDto"] | null;
+            /** @example 25 */
+            diasParaOFim: number | null;
+            /** @example Pedro Almeida */
+            nome: string;
+            plano: components["schemas"]["MeuPlanoDto"] | null;
+            podeTrancar: boolean;
+            /**
+             * @description A vencer: até 7 dias, inclusive.
+             * @enum {string}
+             */
+            situacaoDeVencimento: "em_dia" | "a_vencer" | "em_atraso";
+            /** @example 90 */
+            trancamentoMaximoDias: number;
+        };
+        MeuPlanoDto: {
+            /**
+             * @example [
+             *       "Musculação",
+             *       "Aulas"
+             *     ]
+             */
+            modalidades: string[];
+            /** @example Mensal */
+            nome: string;
+            /** @example 11900 */
+            valorDaParcelaCentavos: number;
+        };
+        MeusDadosDto: {
+            consentimentos: components["schemas"]["MeuConsentimentoDto"][];
+            /** @description Só dígitos. */
+            cpf: string;
+            /** Format: date */
+            dataNascimento: string | null;
+            email: string | null;
+            /** Format: date-time */
+            exclusaoSolicitadaEm: string | null;
+            nome: string;
+            telefone: string | null;
+        };
+        MinhaFormaDePagamentoDto: {
+            atual: components["schemas"]["FormaDePagamentoDoAlunoDto"] | null;
+        };
         MinhaReservaDto: {
             /** Format: date-time */
             confirmarAte: string | null;
@@ -7899,6 +8115,10 @@ export interface components {
             /** @enum {string} */
             situacao: "concluido" | "pulado";
         };
+        PedidoDeExclusaoDto: {
+            /** Format: date-time */
+            solicitadaEm: string;
+        };
         PedidoDeImcDto: {
             /** @example 178 */
             alturaCm: number;
@@ -8437,10 +8657,28 @@ export interface components {
              * @example 40
              */
             cargaKg: number | null;
-            /** @example 7 */
-            esforco: number;
+            /**
+             * Format: uuid
+             * @description Chave de idempotência: o reenvio não duplica, só completa a nota de esforço.
+             */
+            chave?: string;
+            /**
+             * @description Nulo até o aluno concluir o treino.
+             * @example 7
+             */
+            esforco: number | null;
             /** @example Supino reto */
             exercicio: string;
+            /**
+             * Format: date-time
+             * @description Quando o aluno fez (fila offline). Sem ele, ou fora de 30 dias, vale o envio.
+             */
+            realizadoEm?: string;
+            /**
+             * @description Treino da ficha.
+             * @example A
+             */
+            treino?: string;
         };
         RegistroOfflineDto: {
             /** Format: uuid */
@@ -8938,6 +9176,29 @@ export interface components {
             /** @example A */
             nome: string;
         };
+        TreinoDoAppDto: {
+            /**
+             * @description Duração estimada em minutos.
+             * @example 55
+             */
+            duracaoEstimadaMin: number;
+            exercicios: components["schemas"]["ExercicioDaFichaDto"][];
+            /** @example Peito e tríceps */
+            foco: string;
+            /** @example A */
+            nome: string;
+        };
+        TreinosNoMesDto: {
+            /** @example 14 */
+            feitos: number;
+            /**
+             * @description Nula sem ficha ativa.
+             * @example 16
+             */
+            meta: number | null;
+            /** @example 88 */
+            percentual: number;
+        };
         TrocaDeCodigoDto: {
             /**
              * @description Aceita minúsculas, espaço e hífen.
@@ -8948,6 +9209,10 @@ export interface components {
             nome?: string;
             /** @example 1.0.0 */
             versao?: string;
+        };
+        TrocarMinhaFormaDto: {
+            /** @enum {string} */
+            forma: "pix" | "boleto";
         };
         UltimaAvaliacaoDto: {
             avaliacao: components["schemas"]["AvaliacaoNoAppDto"] | null;
@@ -11084,6 +11349,62 @@ export interface operations {
             };
         };
     };
+    obterMinhaFormaDePagamento: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MinhaFormaDePagamentoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    trocarMinhaFormaDePagamento: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrocarMinhaFormaDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormaDePagamentoDoAlunoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listarMeusPagamentos: {
         parameters: {
             query?: never;
@@ -11196,7 +11517,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SituacaoDoAlunoDto"];
+                    "application/json": components["schemas"]["MeuContratoDto"];
                 };
             };
             /** @description Sem sessão válida. */
@@ -11233,6 +11554,43 @@ export interface operations {
                 content?: never;
             };
             /** @description Contrato encerrado por atraso ou trancado. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    trancarMeuContrato: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrancarDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContratoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Prazo acima do máximo ou contrato encerrado. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -11355,6 +11713,112 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VitrineDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    obterMeusDados: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeusDadosDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    decidirMeuConsentimento: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecidirConsentimentoDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    pedirExclusaoDosMeusDados: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidoDeExclusaoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    exportarMeusDados: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportacaoDosMeusDadosDto"];
                 };
             };
             /** @description Sem sessão válida. */
@@ -11707,6 +12171,32 @@ export interface operations {
             };
             /** @description O aluno não tem ficha ativa. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    meuDesempenho: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DesempenhoDoAlunoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

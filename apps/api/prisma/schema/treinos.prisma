@@ -71,9 +71,15 @@ model ExecucaoDeTreino {
   fichaId     String?  @map("ficha_id") @db.Uuid
   exercicio   String
   cargaKg     Float?   @map("carga_kg")
-  esforco     Int
+  /// Nula até o aluno concluir o treino.
+  esforco     Int?
   realizadoEm DateTime @map("realizado_em") @db.Timestamptz(3)
+  /// Chave de idempotência gerada no app: o reenvio da fila offline não duplica.
+  chave       String?  @db.Uuid
+  /// Nome do treino da ficha ("A"), para "Treino de hoje".
+  treino      String?
 
+  @@unique([tenantId, alunoId, chave])
   @@index([tenantId])
   @@index([tenantId, alunoId, realizadoEm])
   @@map("execucao_de_treino")
