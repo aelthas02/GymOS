@@ -1,0 +1,191 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
+import { CLIENTE_DA_API, type Schemas } from '@gymos/api-contracts';
+import { catchError, of, throwError } from 'rxjs';
+import { armazenamento } from '../../../core/armazenamento';
+import { diaEmSaoPaulo } from '../../../core/datas';
+import { FilaDeExecucoes } from '../../../core/offline/fila-de-execucoes';
+import { criarRecurso } from '../../../core/recurso';
+import { AuthStore } from '../../../core/sessao/auth.store';
+
+/** Um exercício marcado neste aparelho hoje. */
+interface Marca {
+  treino: string;
+  exercicio: string;
+  chave: string;
+  realizadoEm: string;
+  cargaKg: number | null;
+}
+
+interface MarcasDoDia {
+  alunoId: string;
+  dia: string;
+  marcas: Marca[];
+  concluidos: string[];
+}
+
+export interface LinhaDoTreino {
+  numero: number;
+  nome: string;
+  resumo: string;
+  cargaKg: number | null;
+  videoUrl: string | null;
+  feito: boolean;
+}
+
+const CHAVE_DAS_MARCAS = 'gymos.aluno.treino-do-dia';
+
+function resumoDoExercicio(exercicio: Schemas['ExercicioDaFichaDto']): string {
+  const carga =
+    exercicio.cargaKg === null
+      ? 'peso do corpo'
+      : `${exercicio.cargaKg.toLocaleString('pt-BR')} kg`;
+  return `${exercicio.series} x ${exercicio.repeticoes} · ${carga}`;
+}
+
+/**
+ * Treino do aluno. O que foi marcado fica guardado no aparelho (vale sem rede e ao reabrir) e cada
+ * marca vai para a fila do T32. A ficha pode vir do service worker, atrasada: o "feito" é a união do
+ * que a API disse para hoje com o que foi marcado aqui.
+ */
+@Injectable()
+export class TreinoStore {
+  private readonly api = inject(CLIENTE_DA_API);
+  private readonly auth = inject(AuthStore);
+  private readonly fila = inject(FilaDeExecucoes);
+
+  /** Sem ficha ativa a API responde 404: é o estado vazio da tela, não um erro. */
+  readonly recurso = criarRecurso(() =>
+    this.api
+      .get('/api/app/treino')
+      .pipe(
+        catchError((erro: unknown) =>
+          erro instanceof HttpErrorResponse && erro.status === 404
+            ? of(null)
+            : throwError(() => erro),
+        ),
+      ),
+  );
+  readonly pendentes = this.fila.pendentes;
+
+  private readonly guardadas = signal(armazenamento.ler<MarcasDoDia>(CHAVE_DAS_MARCAS));
+  private readonly escolhido = signal<string | null>(null);
+
+  private readonly doDia = computed<MarcasDoDia>(() => {
+    const alunoId = this.auth.alunoId() ?? '';
+    const dia = diaEmSaoPaulo(new Date());
+    const guardadas = this.guardadas();
+    return guardadas?.alunoId === alunoId && guardadas.dia === dia
+      ? guardadas
+      : { alunoId, dia, marcas: [], concluidos: [] };
+  });
+
+  readonly treinos = computed(() => this.recurso.dados()?.treinos ?? []);
+
+  readonly selecionado = computed(() => {
+    const ficha = this.recurso.dados();
+    const nome = this.escolhido() ?? ficha?.treinoDeHoje;
+    return this.treinos().find((treino) => treino.nome === nome) ?? this.treinos()[0] ?? null;
+  });
+
+  readonly ehODeHoje = computed(() => {
+    const deHoje = this.recurso.dados()?.treinoDeHoje ?? this.treinos()[0]?.nome;
+    return this.selecionado()?.nome === deHoje;
+  });
+
+  /** O que a API já tem de hoje (só vale se a ficha guardada for de hoje). */
+  private readonly doServidor = computed(() => {
+    const ficha = this.recurso.dados();
+    return ficha?.hoje === this.doDia().dia ? (ficha.feitosHoje ?? []) : [];
+  });
+
+  readonly linhas = computed<LinhaDoTreino[]>(() => {
+    const treino = this.selecionado();
+    if (!treino) {
+      return [];
+    }
+    const feitos = new Set(
+      [...this.doServidor(), ...this.doDia().marcas]
+        .filter((feito) => feito.treino === treino.nome)
+        .map((feito) => feito.exercicio),
+    );
+    return treino.exercicios.map((exercicio, indice) => ({
+      numero: indice + 1,
+      nome: exercicio.nome,
+      resumo: resumoDoExercicio(exercicio),
+      cargaKg: exercicio.cargaKg,
+      videoUrl: exercicio.videoUrl,
+      feito: feitos.has(exercicio.nome),
+    }));
+  });
+
+  readonly progresso = computed(() => {
+    const total = this.linhas().length;
+    const feitos = this.linhas().filter((linha) => linha.feito).length;
+    return { feitos, total, percentual: total ? Math.round((feitos / total) * 100) : 0 };
+  });
+
+  readonly proximo = computed(() => this.linhas().find((linha) => !linha.feito) ?? null);
+
+  readonly concluido = computed(() => {
+    const nome = this.selecionado()?.nome ?? '';
+    return (
+      this.doDia().concluidos.includes(nome) ||
+      this.doServidor().some((feito) => feito.treino === nome && feito.esforco !== null)
+    );
+  });
+
+  constructor() {
+    // Depois que a fila esvazia, a próxima leitura da ficha já traz o que foi enviado.
+    let anteriores = 0;
+    effect(() => {
+      const pendentes = this.fila.pendentes();
+      if (anteriores > 0 && pendentes === 0) {
+        untracked(() => void this.recurso.carregar());
+      }
+      anteriores = pendentes;
+    });
+  }
+
+  escolher(nome: string): void {
+    this.escolhido.set(nome);
+  }
+
+  async marcar(nome: string): Promise<void> {
+    const treino = this.selecionado();
+    const linha = this.linhas().find((item) => item.nome === nome);
+    if (!treino || !linha || linha.feito) {
+      return;
+    }
+    // Mantém a aba mesmo que a API passe a apontar outro treino.
+    this.escolhido.set(treino.nome);
+    const marca: Marca = {
+      treino: treino.nome,
+      exercicio: nome,
+      chave: crypto.randomUUID(),
+      realizadoEm: new Date().toISOString(),
+      cargaKg: linha.cargaKg,
+    };
+    const doDia = this.doDia();
+    this.guardar({ ...doDia, marcas: [...doDia.marcas, marca] });
+    await this.fila.registrar({ ...marca, esforco: null });
+  }
+
+  /** Concluir: a nota de esforço completa os exercícios marcados (mesma chave, sem duplicar). */
+  async concluir(esforco: number): Promise<void> {
+    const treino = this.selecionado();
+    if (!treino) {
+      return;
+    }
+    const doDia = this.doDia();
+    this.guardar({ ...doDia, concluidos: [...doDia.concluidos, treino.nome] });
+    for (const marca of doDia.marcas.filter((item) => item.treino === treino.nome)) {
+      await this.fila.registrar({ ...marca, esforco });
+    }
+  }
+
+  private guardar(marcas: MarcasDoDia): void {
+    this.guardadas.set(marcas);
+    armazenamento.gravar(CHAVE_DAS_MARCAS, marcas);
+  }
+}

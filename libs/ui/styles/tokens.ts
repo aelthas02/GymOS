@@ -50,6 +50,9 @@ export const tokens = {
   'aula-verde': '#D7F5E8',
   'aula-amarelo': '#FFF3D6',
   'aula-vermelho': '#FDECE8',
+  'aviso-plano-bg': '#FFF1E6',
+  'aviso-plano-border': '#F5C9A6',
+  'trilho-escuro': '#27384A',
 
   // Tema padrão; o ThemeService troca os três pela cor da academia (ADR-014).
   accent: '#22C98A',

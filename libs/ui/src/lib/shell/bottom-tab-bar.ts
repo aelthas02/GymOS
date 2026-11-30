@@ -9,6 +9,8 @@ export interface BottomTab {
   readonly icon: string;
   /** `true` para o Início: só fica ativo na rota exata. */
   readonly exact?: boolean;
+  /** Rotas de páginas internas que também deixam a aba ativa. */
+  readonly tambem?: readonly string[];
 }
 
 /** Barra de baixo do app do aluno: 5 abas, a ativa com a pílula do acento. */
@@ -80,6 +82,11 @@ export class BottomTabBar {
   private readonly ehAtivo = injectIsActive();
 
   protected readonly abas = computed(() =>
-    this.tabs().map((aba) => ({ ...aba, ativa: this.ehAtivo(aba.link, aba.exact ?? false) })),
+    this.tabs().map((aba) => ({
+      ...aba,
+      ativa:
+        this.ehAtivo(aba.link, aba.exact ?? false) ||
+        (aba.tambem ?? []).some((rota) => this.ehAtivo(rota, false)),
+    })),
   );
 }

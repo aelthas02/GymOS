@@ -50,6 +50,10 @@
   --aula-verde: #d7f5e8;
   --aula-amarelo: #fff3d6;
   --aula-vermelho: #fdece8;
+  /* App do aluno (Aluno.html e AlunoTreino.html), T33. */
+  --aviso-plano-bg: #fff1e6;
+  --aviso-plano-border: #f5c9a6;
+  --trilho-escuro: #27384a;
 
   /* Tema padrão; o ThemeService troca os três pela cor da academia (ADR-014). */
   --accent: #22c98a;

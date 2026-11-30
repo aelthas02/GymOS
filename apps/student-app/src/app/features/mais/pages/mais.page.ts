@@ -1,55 +1,120 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  type OnInit,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { CLIENTE_DA_API } from '@gymos/api-contracts';
 import { FeatureFlag } from '@gymos/shared-forms';
-import { Button, Card, PageHeader } from '@gymos/ui';
+import { Tela } from '../../../core/componentes/tela';
+import { criarRecurso } from '../../../core/recurso';
 import { AuthStore } from '../../../core/sessao/auth.store';
+import { nomeDoPlano } from '../../plano/data-access/plano.store';
 
-/**
- * "Mais" provisório: leva às páginas internas e tem a saída, que o app já precisa. O T34 faz a tela
- * de `AlunoMais.html`.
- */
 @Component({
   selector: 'app-mais-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, FeatureFlag, Button, Card, PageHeader],
+  imports: [RouterLink, FeatureFlag, Tela],
   styles: `
-    :host {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      padding: 28px 20px;
-    }
-    a {
+    .perfil {
       display: flex;
       align-items: center;
-      min-height: 48px;
+      gap: 14px;
+    }
+    .inicial {
+      display: flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font-size: 22px;
+      font-weight: var(--font-weight-bold);
+    }
+    nav {
+      overflow: hidden;
+      padding: 0;
+    }
+    nav a {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 52px;
+      padding: 0 16px;
       color: var(--ink);
       font-size: 15px;
       font-weight: var(--font-weight-semibold);
       text-decoration: none;
     }
-    a + a {
+    nav a ~ a {
+      min-height: 53px;
       border-top: 1px solid var(--divider);
+    }
+    nav a span:last-child {
+      color: var(--muted);
     }
   `,
   template: `
-    <ui-page-header heading="Mais" [help]="false" />
-    <ui-card [compact]="true">
-      <nav aria-label="Outras telas">
-        <a routerLink="/avisos">Avisos</a>
-        <a routerLink="/plano">Meu plano</a>
-        <a routerLink="/desempenho">Desempenho</a>
-        <a *appFeatureFlag="'saude'" routerLink="/saude">Saúde</a>
+    <app-tela titulo="Mais">
+      @if (perfil(); as perfil) {
+        <section class="cartao" aria-label="Aluno">
+          <div class="perfil">
+            <span class="inicial" aria-hidden="true">{{ perfil.inicial }}</span>
+            <div>
+              <div class="destaque">{{ perfil.nome }}</div>
+              <div class="apagado">{{ perfil.detalhe }}</div>
+            </div>
+          </div>
+        </section>
+      }
+      <nav class="cartao" aria-label="Outras telas">
+        <a routerLink="/plano"><span>Meu plano</span><span aria-hidden="true">›</span></a>
+        <a routerLink="/desempenho"><span>Desempenho</span><span aria-hidden="true">›</span></a>
+        <a *appFeatureFlag="'saude'" routerLink="/saude">
+          <span>Saúde</span><span aria-hidden="true">›</span>
+        </a>
+        <a routerLink="/avisos"><span>Avisos</span><span aria-hidden="true">›</span></a>
+        <a *appFeatureFlag="'saude'" routerLink="/saude">
+          <span>Personal trainer</span><span aria-hidden="true">›</span>
+        </a>
+        <a routerLink="/meus-dados"><span>Meus dados</span><span aria-hidden="true">›</span></a>
+        <a routerLink="/ajuda"><span>Ajuda</span><span aria-hidden="true">›</span></a>
       </nav>
-    </ui-card>
-    <ui-button variant="outline" size="xl" [block]="true" [loading]="saindo()" (click)="sair()">
-      Sair
-    </ui-button>
+      <button type="button" class="botao botao--largo" [disabled]="saindo()" (click)="sair()">
+        Sair
+      </button>
+    </app-tela>
   `,
 })
-export class MaisPage {
+export class MaisPage implements OnInit {
   private readonly auth = inject(AuthStore);
+  private readonly api = inject(CLIENTE_DA_API);
   protected readonly saindo = signal(false);
+  /** O cartão do aluno é um extra: sem ele (sem rede), os links e o "Sair" continuam. */
+  private readonly recurso = criarRecurso(() => this.api.get('/api/app/contrato'));
+
+  protected readonly perfil = computed(() => {
+    const dados = this.recurso.dados();
+    if (!dados) {
+      return null;
+    }
+    const desde = `aluno desde ${dados.alunoDesde.slice(0, 4)}`;
+    return {
+      nome: dados.nome,
+      inicial: dados.nome.charAt(0).toLocaleUpperCase('pt-BR'),
+      detalhe: dados.plano ? `${nomeDoPlano(dados.plano.nome)}, ${desde}` : `A${desde.slice(1)}`,
+    };
+  });
+
+  ngOnInit(): void {
+    void this.recurso.carregar();
+  }
 
   protected sair(): void {
     this.saindo.set(true);

@@ -44,6 +44,20 @@ export const appRoutes: Route[] = [
         pathMatch: 'full',
         loadChildren: () => import('./features/inicio/inicio.routes'),
       },
+      { path: 'inicio', redirectTo: '' },
+      {
+        path: 'meus-dados',
+        title: 'Meus dados',
+        data: { semReferencia: true },
+        loadComponent: () =>
+          import('./features/mais/pages/meus-dados.page').then((m) => m.MeusDadosPage),
+      },
+      {
+        path: 'ajuda',
+        title: 'Ajuda',
+        data: { semReferencia: true },
+        loadComponent: () => import('./features/mais/pages/ajuda.page').then((m) => m.AjudaPage),
+      },
       { path: 'treino', loadChildren: () => import('./features/treino/treino.routes') },
       {
         path: 'aulas',

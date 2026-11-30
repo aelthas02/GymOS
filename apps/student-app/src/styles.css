@@ -22,3 +22,118 @@ app-root > router-outlet ~ * {
 app-root:has(app-aviso-sem-conexao div) > router-outlet ~ * {
   --safe-top: 0px;
 }
+
+/*
+ * Peças que as telas internas do app repetem (T33), com as medidas das telas `Aluno*.html`. Ficam
+ * globais para não repetir o mesmo CSS em cada componente.
+ */
+.cartao {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.cartao--escuro {
+  border: 0;
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.rotulo {
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cartao--escuro .rotulo {
+  color: var(--nav-muted);
+}
+
+.apagado {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.destaque {
+  font-size: 18px;
+  font-weight: var(--font-weight-bold);
+}
+
+.linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.botao {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: var(--font-weight-bold) 14px var(--font);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.botao--escuro {
+  border: 0;
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.botao--acento {
+  border: 0;
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.botao--largo {
+  width: 100%;
+}
+
+.botao:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.botao:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+/* Itens de lista dentro de um cartão, separados por uma linha. */
+.itens {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.itens > li {
+  border-top: 1px solid var(--divider);
+}
+
+.pilha {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.recado {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.recado--erro {
+  color: var(--state-error-fg);
+}

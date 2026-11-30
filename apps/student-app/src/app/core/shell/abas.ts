@@ -2,9 +2,14 @@ import type { BottomTab } from '@gymos/ui';
 
 /** As 5 abas do app. `modulo`: a aba só existe com o módulo ligado para a academia. */
 export const ABAS: readonly (BottomTab & { modulo?: string })[] = [
-  { label: 'Início', link: '/', icon: 'home', exact: true },
+  { label: 'Início', link: '/', icon: 'inicio', exact: true },
   { label: 'Treino', link: '/treino', icon: 'dumbbell' },
   { label: 'Aulas', link: '/aulas', icon: 'calendar', modulo: 'aulas' },
-  { label: 'Loja', link: '/loja', icon: 'bag', modulo: 'loja' },
-  { label: 'Mais', link: '/mais', icon: 'menu' },
+  { label: 'Loja', link: '/loja', icon: 'sacola', modulo: 'loja' },
+  {
+    label: 'Mais',
+    link: '/mais',
+    icon: 'menu',
+    tambem: ['/plano', '/desempenho', '/avisos', '/meus-dados', '/ajuda', '/saude'],
+  },
 ];

@@ -56,7 +56,13 @@ export class FilaDeExecucoes {
     if (!alunoId) {
       throw new Error('Sem aluno na sessão.');
     }
-    const pendente: ExecucaoPendente = { id: crypto.randomUUID(), alunoId, registro };
+    const id = crypto.randomUUID();
+    // A chave evita duplicar no reenvio, e o instante é o de agora, mesmo que o envio demore.
+    const pendente: ExecucaoPendente = {
+      id,
+      alunoId,
+      registro: { chave: id, realizadoEm: new Date().toISOString(), ...registro },
+    };
     this.guardar([...this.itens(), pendente]);
     await this.sincronizar();
     return this.itens().some((item) => item.id === pendente.id) ? 'na-fila' : 'enviada';
@@ -75,7 +81,9 @@ export class FilaDeExecucoes {
         return;
       }
       try {
-        await firstValueFrom(this.api.post('/api/app/treino/execucoes', proximo.registro));
+        await firstValueFrom(
+          this.api.post('/api/app/treino/execucoes', { chave: proximo.id, ...proximo.registro }),
+        );
       } catch (erro) {
         if (ehFalhaPassageira(erro)) {
           return;
