@@ -160,6 +160,12 @@ export class RepositorioDeMensagensPrisma extends RepositorioDeMensagens {
     const { count } = await this.contexto.cliente().mensagem.deleteMany({ where: { alunoId } });
     return count;
   }
+
+  contarEntregues(ids: readonly string[]): Promise<number> {
+    return this.contexto
+      .cliente()
+      .mensagem.count({ where: { id: { in: [...ids] }, estado: { in: ['entregue', 'lida'] } } });
+  }
 }
 
 @Injectable()

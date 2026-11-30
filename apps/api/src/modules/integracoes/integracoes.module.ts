@@ -123,6 +123,7 @@ import { LogotipoController } from './interface/http/logotipo.controller';
     ResolvedorDeVariaveis,
     RepositorioDeMensagens,
     RepositorioDeUsoDeIA,
+    Logotipo,
   ],
 })
 export class IntegracoesModule implements OnModuleInit {

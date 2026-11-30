@@ -2719,6 +2719,460 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/marketing/agenda": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Publicações e mensagens da semana, de segunda a domingo. */
+        get: operations["agendaDoMarketing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/canais": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Estado das contas na Meta, só leitura (conectar é em Configurações, na `ConexoesMeta`). */
+        get: operations["canaisDoMarketing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/configuracoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Aba Configurações. */
+        get: operations["configuracaoDoMarketing"];
+        /** Identidade das artes, regras de envio, aprovação e padrões. */
+        put: operations["salvarConfiguracaoDoMarketing"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/contatos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Novo contato vindo do marketing: cria o lead no CRM com origem `marketing`. */
+        post: operations["registrarContatoDoMarketing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/envios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Envios em massa por cursor. */
+        get: operations["enviosDoMarketing"];
+        put?: never;
+        /** "Enviar agora" ou "Agendar": entra na fila; fora do horário permitido, na próxima abertura. */
+        post: operations["criarEnvioDeMarketing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/envios/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Um envio, com a contagem. */
+        get: operations["envioDoMarketing"];
+        put?: never;
+        post?: never;
+        /** Cancela o que ainda não saiu. */
+        delete: operations["cancelarEnvioDeMarketing"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/grupos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Grupos com membros, última mensagem e situação. */
+        get: operations["gruposDoMarketing"];
+        put?: never;
+        /** "Criar grupo": convida, de quem aceitou marketing, os alunos do plano ou da aula. */
+        post: operations["criarGrupoDoMarketing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/grupos/opcoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Planos e aulas do "Novo grupo". */
+        get: operations["opcoesDeGrupo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/grupos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Edita o grupo. */
+        put: operations["editarGrupoDoMarketing"];
+        post?: never;
+        /** Exclui o grupo. */
+        delete: operations["excluirGrupoDoMarketing"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/grupos/{id}/avisos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** "Enviar aviso": mensagem individual aos membros, com as regras de marketing. */
+        post: operations["enviarAvisoAoGrupo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/grupos/{id}/membros": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** "Membros", por nome. */
+        get: operations["membrosDoGrupo"];
+        put?: never;
+        /** Convida alunos à mão. */
+        post: operations["adicionarMembrosAoGrupo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/grupos/{id}/membros/{alunoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** O convidado entrou. */
+        put: operations["confirmarMembroDoGrupo"];
+        post?: never;
+        /** Tira do grupo; o convite automático não o traz de volta. */
+        delete: operations["removerMembroDoGrupo"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/legendas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** "Sugerir legenda com IA". */
+        post: operations["sugerirLegenda"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/mensagens/modelos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Modelos salvos, com o uso. */
+        get: operations["modelosDeMensagem"];
+        put?: never;
+        /** "Salvar modelo". */
+        post: operations["criarModeloDeMensagem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/mensagens/modelos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Edita o modelo. */
+        put: operations["editarModeloDeMensagem"];
+        post?: never;
+        /** Exclui o modelo. */
+        delete: operations["excluirModeloDeMensagem"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/mensagens/previa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A mensagem resolvida pelo servidor, com assinatura e opção de sair. */
+        post: operations["previaDaMensagemDeMarketing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/modelos-de-arte": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Os modelos de arte e as cores. */
+        get: operations["modelosDeArte"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/publicacoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Publicações por cursor, da mais nova à mais antiga. */
+        get: operations["publicacoesDoMarketing"];
+        put?: never;
+        /** Cria o rascunho e renderiza a arte no servidor. */
+        post: operations["criarPublicacao"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/publicacoes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Uma publicação. */
+        get: operations["publicacaoDoMarketing"];
+        /** Edita e refaz a arte; volta a rascunho e perde a aprovação. */
+        put: operations["editarPublicacao"];
+        post?: never;
+        /** Exclui o que ainda não saiu. */
+        delete: operations["excluirPublicacao"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/publicacoes/{id}/aprovar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Aprovação do gerente: publica na hora ou mantém o agendamento. */
+        post: operations["aprovarPublicacao"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/publicacoes/{id}/publicar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** "Publicar agora" ou "Agendar". Com aprovação obrigatória, volta `aguardando_aprovacao`. */
+        post: operations["publicar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/publicacoes/{id}/recusar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Devolve a rascunho. */
+        post: operations["recusarPublicacao"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/publicos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Os cinco públicos, com os dias padrão e quantos receberiam agora. */
+        get: operations["publicosDoMarketing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/publicos/contagem": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Um público com os dias escolhidos. */
+        get: operations["contarPublico"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/resultados": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** KPIs e resultados por publicação e canal no mês (MktResultados). */
+        get: operations["resultadosDoMarketing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing/resultados/atualizacao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Relê alcance e cliques das publicações do mês (a rotina relê de hora em hora). */
+        post: operations["atualizarMetricasDoMarketing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me": {
         parameters: {
             query?: never;
@@ -4136,6 +4590,20 @@ export interface components {
             /** Format: uuid */
             planoId: string;
         };
+        AgendaDaSemanaDto: {
+            /** Format: date */
+            ate: string;
+            /** Format: date */
+            de: string;
+            itens: components["schemas"]["ItemDaAgendaDto"][];
+        };
+        AgendamentoDto: {
+            /**
+             * Format: date-time
+             * @description "Agendar"; sem ele, é agora.
+             */
+            agendarPara?: string;
+        };
         AgenteDto: {
             /** Format: uuid */
             id: string;
@@ -4528,6 +4996,14 @@ export interface components {
             /** @description Mudança em relação à avaliação anterior visível no app. */
             variacoes: components["schemas"]["VariacoesDto"];
         };
+        AvisoAoGrupoDto: {
+            /**
+             * Format: date-time
+             * @description "Agendar"; sem ele, é agora.
+             */
+            agendarPara?: string;
+            texto: string;
+        };
         AvisoDeEncerramentoDto: {
             /** @example 1 */
             encerraEmDias: number;
@@ -4647,6 +5123,16 @@ export interface components {
         };
         /** @enum {string} */
         CampoDeMedida: "peso" | "altura" | "gordura" | "massaMagra" | "cintura" | "quadril" | "braco";
+        CanalDoMarketingDto: {
+            /** @enum {string} */
+            canal: "instagram" | "facebook" | "whatsapp";
+            contaNome: string | null;
+            /** @enum {string} */
+            estado: "conectado" | "verificacao_pendente" | "desconectado" | "expirado";
+            formatos: ("feed" | "stories" | "status")[];
+            /** @example Instagram */
+            nome: string;
+        };
         CancelamentoDaConsultaDto: {
             /** @description O cancelamento fora do prazo conta como falta. */
             geraFalta: boolean;
@@ -5050,6 +5536,19 @@ export interface components {
             /** Format: uuid */
             profissionalId: string | null;
         };
+        ConfiguracaoDoMarketingDto: {
+            identidade: components["schemas"]["IdentidadeDasArtesDto"];
+            regras: components["schemas"]["RegrasDoMarketingDto"];
+        };
+        ConfiguracaoDoMarketingLidaDto: {
+            identidade: components["schemas"]["IdentidadeDasArtesDto"];
+            regras: components["schemas"]["RegrasDoMarketingDto"];
+            /**
+             * @description "Enviar só a quem aceitou": sempre ligado, não se desliga (LGPD).
+             * @enum {boolean}
+             */
+            somenteQuemAceitou: true;
+        };
         ConfiguracaoDosAlertasDto: {
             destinatarios: ("professor" | "recepcao" | "gerencia")[];
             /** @example 7 */
@@ -5169,6 +5668,24 @@ export interface components {
             em_atraso: number;
             /** @example 9 */
             sem_treinar: number;
+        };
+        ContagemDoPublicoDto: {
+            /** @description Receberiam agora. */
+            elegiveis: number;
+            /** @description Já no limite da semana. */
+            foraDoLimite: number;
+            /** @example Vencem em 3 dias */
+            nome: string;
+            publico: components["schemas"]["PublicoDto"];
+            /** @description Sem aceite de marketing (nos leads, todos). */
+            semConsentimento: number;
+        };
+        ContatoCriadoDto: {
+            /**
+             * Format: uuid
+             * @description O lead criado no CRM.
+             */
+            leadId: string;
         };
         ContatoDeFrequenciaDto: {
             enviada: boolean;
@@ -5340,6 +5857,22 @@ export interface components {
              */
             posicao: number;
         };
+        DadosDaPublicacaoDto: {
+            canais: ("instagram" | "facebook" | "whatsapp")[];
+            /** @description "Trocar imagem": chave devolvida por `POST /arquivos` com a pasta `marketing` (PNG ou JPEG). */
+            imagemChave?: string | null;
+            legenda: string;
+            /** @description Ajuste da legenda por canal; canal sem ajuste usa `legenda`. */
+            legendas?: components["schemas"]["LegendasPorCanalDto"];
+            /** @enum {string} */
+            modeloDeArte: "promocao_do_mes" | "aula_nova" | "aluno_destaque" | "aviso_de_horario";
+            /** @example Em 9x no cartão */
+            texto: string;
+            /** @example Plano anual com 20% de desconto */
+            titulo: string;
+            /** @description "Usar logo e cores da academia". */
+            usarIdentidade: boolean;
+        };
         DadosDoAlunoDto: {
             /**
              * @description Com ou sem pontuação.
@@ -5403,6 +5936,35 @@ export interface components {
              * @description Tipo de acesso ao painel. Nulo ou o tipo "Sem acesso": só cadastro.
              */
             tipoDeAcessoId?: string | null;
+        };
+        DadosDoGrupoDto: {
+            /** @description Convidar novos alunos automaticamente. */
+            convidarNovos: boolean;
+            /** @example Turma noite (funcional) */
+            nome: string;
+            /**
+             * @description "Adicionar alunos por".
+             * @enum {string}
+             */
+            origem: "manual" | "plano" | "aula";
+            /** Format: uuid */
+            origemId?: string | null;
+            /** @description Só administradores enviam mensagens. */
+            soAdministradores: boolean;
+            /** @enum {string} */
+            tipo: "aviso_geral" | "aula" | "equipe";
+        };
+        DadosDoModeloDeMensagemDto: {
+            /** @example Lembrete de vencimento */
+            nome: string;
+            publico: components["schemas"]["PublicoDto"];
+            /**
+             * @description Variáveis do catálogo `marketing` (sem `{link}`).
+             * @example Oi, {nome}! Seu plano {plano} vence em {vencimento}.
+             */
+            texto: string;
+            /** @enum {string} */
+            tipo: "cobranca" | "relacionamento" | "retencao" | "vendas";
         };
         DadosDoModeloDto: {
             /** @example 5 */
@@ -5499,6 +6061,14 @@ export interface components {
             centavos: number;
             /** @example Folha */
             rotulo: string;
+        };
+        DestinatariosDoEnvioDto: {
+            cancelada: number;
+            enviada: number;
+            falha: number;
+            limite_semanal: number;
+            pendente: number;
+            sem_consentimento: number;
         };
         DetalheDaConversaDto: {
             aluno: components["schemas"]["AlunoDaConversaDto"];
@@ -5684,6 +6254,18 @@ export interface components {
              */
             formaDoPagamento?: "dinheiro" | "pix" | "cartao_credito" | "cartao_debito";
         };
+        EntregaDto: {
+            alcance: number;
+            /** @enum {string} */
+            canal: "instagram" | "facebook" | "whatsapp";
+            cliques: number;
+            erro: string | null;
+            /** @enum {string} */
+            formato: "feed" | "stories" | "status";
+            /** Format: date-time */
+            metricasEm: string | null;
+            publicada: boolean;
+        };
         EnviarCobrancaDto: {
             /**
              * @default link
@@ -5706,6 +6288,30 @@ export interface components {
             enviada: boolean;
             /** @example O aluno não tem telefone nem e-mail cadastrados. */
             motivo: string | null;
+        };
+        EnvioDto: {
+            /**
+             * Format: date-time
+             * @description Fora do horário permitido, é a próxima abertura.
+             */
+            agendadoPara: string;
+            /** @enum {string} */
+            canal: "whatsapp" | "email";
+            /** Format: date-time */
+            concluidoEm: string | null;
+            /** Format: date-time */
+            criadoEm: string;
+            destinatarios: components["schemas"]["DestinatariosDoEnvioDto"];
+            /** Format: uuid */
+            id: string;
+            nome: string;
+            /** @enum {string} */
+            origem: "campanha" | "grupo" | "convite";
+            /** @description Alunos do alvo sem aceite, deixados de fora. */
+            semConsentimento: number;
+            /** @enum {string} */
+            situacao: "agendado" | "enviando" | "enviado" | "cancelado";
+            texto: string;
         };
         EsforcoDoDiaDto: {
             /** Format: date */
@@ -6080,9 +6686,32 @@ export interface components {
             subtitulo: string;
             titulo: string;
         };
+        GrupoCriadoDto: {
+            grupo: components["schemas"]["GrupoDto"];
+            inclusao: components["schemas"]["InclusaoNoGrupoDto"];
+        };
         GrupoDeProntosDto: {
             itens: components["schemas"]["RelatorioProntoDto"][];
             titulo: string;
+        };
+        GrupoDto: {
+            convidarNovos: boolean;
+            /** Format: uuid */
+            id: string;
+            /** @description Membros e convidados. */
+            membros: number;
+            nome: string;
+            /** @enum {string} */
+            origem: "manual" | "plano" | "aula";
+            origemId: string | null;
+            origemNome: string | null;
+            /** @enum {string} */
+            situacao: "ativo" | "quase_cheio" | "cheio";
+            soAdministradores: boolean;
+            /** @enum {string} */
+            tipo: "aviso_geral" | "aula" | "equipe";
+            /** Format: date-time */
+            ultimaMensagemEm: string | null;
         };
         HojeNaAcademiaDto: {
             /**
@@ -6126,6 +6755,14 @@ export interface components {
             /** @enum {string} */
             type: "image/png";
         };
+        IdentidadeDasArtesDto: {
+            /** @enum {string} */
+            fonteDosTitulos: "inter_bold" | "inter_semibold" | "inter_regular";
+            /** @example @academiaritmo */
+            rodape: string;
+            usarCores: boolean;
+            usarLogo: boolean;
+        };
         IdentidadeDoTenantDto: {
             /** @example #22C98A */
             corDestaque: string;
@@ -6163,6 +6800,13 @@ export interface components {
              * @example 385
              */
             pontosBase: number;
+        };
+        InclusaoNoGrupoDto: {
+            convidados: number;
+            /** @description Sem aceite de marketing: ficaram de fora. */
+            semConsentimento: number;
+            /** @description Não couberam no limite do grupo. */
+            semVaga: number;
         };
         IndicadorDoDiaDto: {
             /** @example checkins */
@@ -6227,6 +6871,19 @@ export interface components {
             quantidade: number;
             temEstoque: boolean;
             totalCentavos: number;
+        };
+        ItemDaAgendaDto: {
+            canais: string[];
+            /** Format: uuid */
+            id: string;
+            /** @enum {string|null} */
+            modeloDeArte: "promocao_do_mes" | "aula_nova" | "aluno_destaque" | "aviso_de_horario" | null;
+            /** Format: date-time */
+            quando: string;
+            situacao: string;
+            /** @enum {string} */
+            tipo: "publicacao" | "mensagem";
+            titulo: string;
         };
         ItemDaListaDeAlunosDto: {
             /**
@@ -6344,6 +7001,14 @@ export interface components {
             /** @description Só dígitos. */
             telefone: string;
         };
+        LegendaSugeridaDto: {
+            legenda: string;
+        };
+        LegendasPorCanalDto: {
+            facebook?: string;
+            instagram?: string;
+            whatsapp?: string;
+        };
         LiberacaoManualDto: {
             /** Format: uuid */
             alunoId: string;
@@ -6405,6 +7070,16 @@ export interface components {
             validaAte: string | null;
             /** @description Dias para o chip "Vence em N dias" (até 31); nulo fora da janela. */
             venceEmDias: number | null;
+        };
+        LinhaDeResultadoDto: {
+            alcance: number;
+            /** @enum {string} */
+            canal: "instagram" | "facebook" | "whatsapp";
+            cliques: number;
+            novosContatos: number;
+            publicacao: string;
+            /** Format: uuid */
+            publicacaoId: string;
         };
         LinhaDoRelatorioDto: {
             cpf: string;
@@ -6472,6 +7147,16 @@ export interface components {
             start_url: string;
             /** @example #22C98A */
             theme_color: string;
+        };
+        MembroDoGrupoDto: {
+            /**
+             * Format: uuid
+             * @description Aluno ou, no grupo da equipe, funcionário.
+             */
+            id: string;
+            nome: string;
+            /** @enum {string} */
+            situacao: "convidado" | "membro" | "removido";
         };
         MensagemDaConversaDto: {
             /** @enum {string} */
@@ -6553,6 +7238,26 @@ export interface components {
             posicaoNaFila: number | null;
             /** @enum {string} */
             situacao: "reservada" | "aguardando_confirmacao" | "na_fila" | "cancelada" | "presente" | "falta";
+        };
+        ModeloDeArteDto: {
+            /** @enum {string} */
+            chave: "promocao_do_mes" | "aula_nova" | "aluno_destaque" | "aviso_de_horario";
+            /** @example #22C98A */
+            cor: string;
+            /** @example Promoção do mês */
+            nome: string;
+        };
+        ModeloDeMensagemDto: {
+            /** Format: uuid */
+            id: string;
+            nome: string;
+            publico: components["schemas"]["PublicoDto"];
+            /** @example Vencem em 3 dias */
+            publicoNome: string;
+            texto: string;
+            /** @enum {string} */
+            tipo: "cobranca" | "relacionamento" | "retencao" | "vendas";
+            usos: number;
         };
         ModeloDto: {
             /** @example 5 */
@@ -6756,6 +7461,19 @@ export interface components {
             /** @description Lesões ou restrições. */
             restricoes?: string | null;
         };
+        NovaCampanhaDto: {
+            /**
+             * Format: date-time
+             * @description "Agendar"; sem ele, é agora.
+             */
+            agendarPara?: string;
+            /** @enum {string} */
+            canal: "whatsapp" | "email";
+            /** Format: uuid */
+            modeloId?: string;
+            publico: components["schemas"]["PublicoDto"];
+            texto: string;
+        };
         NovaConsultaDto: {
             /** Format: uuid */
             alunoId: string;
@@ -6786,6 +7504,19 @@ export interface components {
              * @enum {string}
              */
             tabela?: "financeiro-por-mes" | "lancamentos" | "receita-e-despesas" | "fluxo-de-caixa" | "inadimplencia" | "comissoes" | "adesoes-e-cancelamentos" | "retencao-e-renovacao" | "alunos-em-risco" | "aniversariantes" | "checkins-por-horario" | "mapa-de-calor" | "ausencias" | "uso-da-catraca" | "aulas-por-professor" | "ocupacao-por-aula" | "lista-de-espera" | "avaliacoes" | "funil-de-leads" | "aulas-experimentais" | "vendas-da-loja" | "receita-por-origem";
+        };
+        NovoContatoDto: {
+            /** @enum {string} */
+            canal?: "instagram" | "facebook" | "whatsapp";
+            interesse?: string | null;
+            nome: string;
+            /**
+             * Format: uuid
+             * @description Publicação de onde a pessoa veio.
+             */
+            publicacaoId?: string;
+            /** @example (11) 90000-0101 */
+            telefone: string;
         };
         NovoLancamentoDto: {
             /** @enum {string} */
@@ -6863,6 +7594,9 @@ export interface components {
             /** @example Instrutor */
             nome: string;
         };
+        NovosMembrosDto: {
+            alunoIds: string[];
+        };
         NutricionistaDto: {
             /** Format: uuid */
             id: string;
@@ -6879,6 +7613,11 @@ export interface components {
             chave: string;
             rotulo: string;
         };
+        OpcaoDeGrupoDto: {
+            /** Format: uuid */
+            id: string;
+            nome: string;
+        };
         OpcoesDaAvaliacaoDto: {
             /**
              * Format: uuid
@@ -6893,6 +7632,11 @@ export interface components {
             mostrarNoAppPorPadrao: boolean;
             /** @example 90 */
             periodicidadeDias: number;
+        };
+        OpcoesDeGrupoDto: {
+            /** @description Vazia sem o módulo Aulas. */
+            aulas: components["schemas"]["OpcaoDeGrupoDto"][];
+            planos: components["schemas"]["OpcaoDeGrupoDto"][];
         };
         OpcoesDosFiltrosDto: {
             categorias: components["schemas"]["OpcaoDeFiltroDto"][];
@@ -7025,6 +7769,10 @@ export interface components {
             itens: components["schemas"]["ConversaDto"][];
             proximoCursor: string | null;
         };
+        PaginaDeEnviosDto: {
+            itens: components["schemas"]["EnvioDto"][];
+            proximoCursor: string | null;
+        };
         PaginaDeFrequenciaPorAlunoDto: {
             itens: components["schemas"]["FrequenciaDoAlunoDto"][];
             mes: string;
@@ -7065,6 +7813,10 @@ export interface components {
             proximoCursor: string | null;
             /** @description Produtos cadastrados na loja, sem o filtro. */
             total: number;
+        };
+        PaginaDePublicacoesDto: {
+            itens: components["schemas"]["PublicacaoDto"][];
+            proximoCursor: string | null;
         };
         PaginaDoCacheDto: {
             alunos: components["schemas"]["AlunoAutorizadoDto"][];
@@ -7152,6 +7904,18 @@ export interface components {
             alturaCm: number;
             /** @example 824 */
             pesoDecimos: number;
+        };
+        PedidoDeLegendaDto: {
+            /** @enum {string} */
+            modeloDeArte: "promocao_do_mes" | "aula_nova" | "aluno_destaque" | "aviso_de_horario";
+            texto: string;
+            titulo: string;
+        };
+        PedidoDePreviaDto: {
+            /** @enum {string} */
+            canal: "whatsapp" | "email";
+            publico?: components["schemas"]["PublicoDto"];
+            texto: string;
         };
         PedidoDoPainelDto: {
             alunoNome: string;
@@ -7485,6 +8249,11 @@ export interface components {
             /** @description Soma das presenças (aluno-dia): base do rateio de receita (T21). */
             total: number;
         };
+        PreviaDaMensagemDto: {
+            alunoNome: string | null;
+            /** @description Como sai para o aluno. */
+            texto: string;
+        };
         PreviaDaNotaDto: {
             /** @example 250 */
             aliquotaIssPontosBase: number;
@@ -7603,6 +8372,42 @@ export interface components {
             cancelamentoSemPenalidadeHoras: number;
             consulta: components["schemas"]["ConsultaNoAppDto"] | null;
         };
+        PublicacaoDto: {
+            /** Format: date-time */
+            agendadaPara: string | null;
+            /** Format: date-time */
+            aprovadaEm: string | null;
+            /** @description URL assinada de 5 min da arte quadrada (1080×1080). */
+            arteFeedUrl: string;
+            /** @description URL assinada de 5 min da arte vertical (1080×1920). */
+            arteStoriesUrl: string;
+            canais: ("instagram" | "facebook" | "whatsapp")[];
+            /** Format: date-time */
+            criadoEm: string;
+            entregas: components["schemas"]["EntregaDto"][];
+            /** Format: date-time */
+            enviadaParaAprovacaoEm: string | null;
+            /** Format: uuid */
+            id: string;
+            imagemChave: string | null;
+            legenda: string;
+            legendas: components["schemas"]["LegendasPorCanalDto"];
+            /** @enum {string} */
+            modeloDeArte: "promocao_do_mes" | "aula_nova" | "aluno_destaque" | "aviso_de_horario";
+            /** Format: date-time */
+            publicadaEm: string | null;
+            /** @enum {string} */
+            situacao: "rascunho" | "aguardando_aprovacao" | "agendada" | "publicada" | "falhou";
+            texto: string;
+            titulo: string;
+            usarIdentidade: boolean;
+        };
+        PublicoDto: {
+            /** @description Só em `vencem_em` (padrão 3), `novos_alunos` (30) e `sem_vir` (15). */
+            dias?: number | null;
+            /** @enum {string} */
+            tipo: "vencem_em" | "novos_alunos" | "sem_vir" | "aniversariantes" | "leads";
+        };
         QrDeCheckinDto: {
             /** Format: date-time */
             expiraEm: string;
@@ -7667,6 +8472,22 @@ export interface components {
             registradoEm: string;
             /** @enum {string} */
             resultado: "liberado" | "tolerancia" | "negado";
+        };
+        RegrasDoMarketingDto: {
+            /** @example Equipe Ritmo */
+            assinatura: string;
+            /** @example #academiaritmo #treino */
+            hashtags: string;
+            /** @example 20:00 */
+            horarioFim: string;
+            /** @example 08:00 */
+            horarioInicio: string;
+            /** @description Texto "Responda SAIR" ao final. */
+            incluirSair: boolean;
+            /** @example 2 */
+            limitePorSemana: number;
+            /** @description O gerente aprova antes de a publicação sair. */
+            precisaAprovacao: boolean;
         };
         RegrasParaOAgenteDto: {
             /** @example 05:00 */
@@ -7782,6 +8603,22 @@ export interface components {
             estado: "aguardando" | "ok" | "falhou" | "expirou";
             latenciaEmMs?: number;
             motivo?: string | null;
+        };
+        ResultadosDoMesDto: {
+            /** @description Instagram e Facebook. */
+            alcanceTotal: number;
+            canaisUsados: number;
+            /** @description Entregues sobre enviadas, em pontos-base. */
+            entreguesBps: number;
+            linhas: components["schemas"]["LinhaDeResultadoDto"][];
+            mensagensEntregues: number;
+            mensagensEnviadas: number;
+            /** @example 2026-11 */
+            mes: string;
+            /** @description Leads com origem marketing criados no mês. */
+            novosContatos: number;
+            publicacoes: number;
+            viraramAlunos: number;
         };
         ResumoDaConversaDto: {
             /**
@@ -7969,6 +8806,13 @@ export interface components {
              * @enum {string}
              */
             situacaoDeVencimento: "em_dia" | "a_vencer" | "em_atraso";
+        };
+        SituacaoDoMembroDto: {
+            /**
+             * @description Confirma que o convidado entrou.
+             * @enum {string}
+             */
+            situacao: "membro";
         };
         /** @enum {string} */
         SituacaoDoPlano: "ativo" | "revisar" | "arquivado";
@@ -15182,6 +16026,1525 @@ export interface operations {
             };
             /** @description SKU repetido ou o estoque mudou durante a edição. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    agendaDoMarketing: {
+        parameters: {
+            query?: {
+                /** @description Qualquer dia da semana; sem ele, a atual. */
+                semana?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgendaDaSemanaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    canaisDoMarketing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CanalDoMarketingDto"][];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    configuracaoDoMarketing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfiguracaoDoMarketingLidaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    salvarConfiguracaoDoMarketing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfiguracaoDoMarketingDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfiguracaoDoMarketingLidaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    registrarContatoDoMarketing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NovoContatoDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContatoCriadoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    enviosDoMarketing: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limite?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaDeEnviosDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    criarEnvioDeMarketing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NovaCampanhaDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnvioDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description WhatsApp desconectado ou público sem aceite (leads). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    envioDoMarketing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnvioDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cancelarEnvioDeMarketing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnvioDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:excluir. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description O envio já terminou. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    gruposDoMarketing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GrupoDto"][];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    criarGrupoDoMarketing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DadosDoGrupoDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GrupoCriadoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Nome repetido. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    opcoesDeGrupo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpcoesDeGrupoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    editarGrupoDoMarketing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DadosDoGrupoDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GrupoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    excluirGrupoDoMarketing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:excluir. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    enviarAvisoAoGrupo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AvisoAoGrupoDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnvioDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Grupo da equipe ou WhatsApp desconectado. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    membrosDoGrupo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MembroDoGrupoDto"][];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    adicionarMembrosAoGrupo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NovosMembrosDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InclusaoNoGrupoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    confirmarMembroDoGrupo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                alunoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SituacaoDoMembroDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    removerMembroDoGrupo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                alunoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    sugerirLegenda: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeLegendaDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegendaSugeridaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    modelosDeMensagem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModeloDeMensagemDto"][];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    criarModeloDeMensagem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DadosDoModeloDeMensagemDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModeloDeMensagemDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Nome repetido. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    editarModeloDeMensagem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DadosDoModeloDeMensagemDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModeloDeMensagemDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    excluirModeloDeMensagem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:excluir. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    previaDaMensagemDeMarketing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDePreviaDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreviaDaMensagemDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    modelosDeArte: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModeloDeArteDto"][];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    publicacoesDoMarketing: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limite?: number;
+                situacao?: "rascunho" | "aguardando_aprovacao" | "agendada" | "publicada" | "falhou";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaDePublicacoesDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    criarPublicacao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DadosDaPublicacaoDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicacaoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    publicacaoDoMarketing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicacaoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    editarPublicacao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DadosDaPublicacaoDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicacaoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Já publicada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    excluirPublicacao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:excluir. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Já publicada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    aprovarPublicacao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicacaoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Não há aprovação pendente. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    publicar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgendamentoDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicacaoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Canal desconectado ou situação que não permite publicar. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    recusarPublicacao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicacaoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Não há aprovação pendente. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    publicosDoMarketing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContagemDoPublicoDto"][];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    contarPublico: {
+        parameters: {
+            query: {
+                tipo: "vencem_em" | "novos_alunos" | "sem_vir" | "aniversariantes" | "leads";
+                dias?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContagemDoPublicoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    resultadosDoMarketing: {
+        parameters: {
+            query?: {
+                /** @description Sem ele, o mês atual. */
+                mes?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadosDoMesDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    atualizarMetricasDoMarketing: {
+        parameters: {
+            query?: {
+                /** @description Sem ele, o mês atual. */
+                mes?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadosDoMesDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão marketing:editar. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

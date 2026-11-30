@@ -94,6 +94,7 @@ import { PainelDeAcessoController } from './interface/http/painel.controller';
     QrDeCheckin,
     AlunosParaAcesso,
     AutoriaDoAcesso,
+    RepositorioDeAcessos,
   ],
 })
 export class AcessoModule implements OnModuleInit {

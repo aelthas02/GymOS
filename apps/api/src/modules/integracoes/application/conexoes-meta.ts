@@ -48,6 +48,19 @@ export class ConexoesMeta {
     return (await this.repositorio.porCanal(canal)) ?? conexaoVazia(canal);
   }
 
+  /**
+   * Conta e token de um canal conectado, para quem publica nas redes (Marketing, T31a). Uso interno:
+   * o token nunca sai pela API. `null` com o canal em qualquer outro estado.
+   */
+  async credencial(canal: CanalMeta): Promise<{ contaId: string; token: string } | null> {
+    const conexao = await this.estado(canal);
+    if (conexao.estado !== 'conectado' || !conexao.contaId) {
+      return null;
+    }
+    const token = await this.repositorio.token(canal);
+    return token ? { contaId: conexao.contaId, token } : null;
+  }
+
   async whatsappConectado(): Promise<boolean> {
     return (await this.estado('whatsapp')).estado === 'conectado';
   }

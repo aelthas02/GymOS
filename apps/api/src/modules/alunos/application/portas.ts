@@ -85,6 +85,8 @@ export abstract class RepositorioDeAlunos {
   ): Promise<Map<string, { nome: string; professorId: string | null }>>;
   /** Quem faz aniversário em um dos dias `MM-DD`, por nome (Início, T18). */
   abstract aniversariantes(diasDoAno: readonly string[]): Promise<{ id: string; nome: string }[]>;
+  /** `alunoId → instante do cadastro` de todos os alunos, sem dado pessoal (públicos do T31a). */
+  abstract datasDeCadastro(): Promise<Map<string, Date>>;
   /** Ids de todos os alunos da academia (comunicados do T13e). */
   abstract todosOsIds(): Promise<string[]>;
   /** Lead informado no cadastro (`/alunos/novo?lead=`), para a conversão do lead (T22). */

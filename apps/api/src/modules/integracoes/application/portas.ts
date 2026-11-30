@@ -110,6 +110,8 @@ export abstract class RepositorioDeMensagens {
    */
   abstract ultimasPorAluno(direcao?: Mensagem['direcao']): Promise<Mensagem[]>;
   abstract excluirDoAluno(alunoId: string): Promise<number>;
+  /** Quantas destas mensagens o provedor confirmou como entregues ou lidas. */
+  abstract contarEntregues(ids: readonly string[]): Promise<number>;
 }
 
 /** Canal de WhatsApp (Meta Cloud API). O telefone só passa por aqui, nunca é gravado. */
