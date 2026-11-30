@@ -1,12 +1,10 @@
 import type { Routes } from '@angular/router';
 
-/** Rotas da feature; o dono troca a página provisória pelas telas reais. */
+/** Relatórios (T22). */
 export default [
   {
     path: '',
     title: 'Relatórios',
-    data: { titulo: 'Relatórios' },
-    loadComponent: () =>
-      import('../../core/paginas/em-construcao.page').then((m) => m.EmConstrucaoPage),
+    loadComponent: () => import('./pages/relatorios.page').then((m) => m.RelatoriosPage),
   },
 ] satisfies Routes;
