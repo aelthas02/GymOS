@@ -1,0 +1,24 @@
+import type { Schemas } from '@gymos/api-contracts';
+
+export type EstadoDaTela = 'carregando' | 'pronto' | 'erro' | 'sem-permissao';
+export type Canal = Schemas['CanalDoMarketingDto'];
+export type ChaveDoCanal = Canal['canal'];
+export type ModeloDeArte = Schemas['ModeloDeArteDto'];
+export type ChaveDoModelo = ModeloDeArte['chave'];
+export type Publicacao = Schemas['PublicacaoDto'];
+export type DadosDaPublicacao = Schemas['DadosDaPublicacaoDto'];
+export type ContagemDoPublico = Schemas['ContagemDoPublicoDto'];
+export type Publico = Schemas['PublicoDto'];
+export type ModeloDeMensagem = Schemas['ModeloDeMensagemDto'];
+export type DadosDoModelo = Schemas['DadosDoModeloDeMensagemDto'];
+export type CanalDeEnvio = Schemas['PedidoDePreviaDto']['canal'];
+export type NovaCampanha = Schemas['NovaCampanhaDto'];
+export type Grupo = Schemas['GrupoDto'];
+export type DadosDoGrupo = Schemas['DadosDoGrupoDto'];
+export type OpcoesDeGrupo = Schemas['OpcoesDeGrupoDto'];
+export type MembroDoGrupo = Schemas['MembroDoGrupoDto'];
+export type Resultados = Schemas['ResultadosDoMesDto'];
+export type Agenda = Schemas['AgendaDaSemanaDto'];
+export type Configuracao = Schemas['ConfiguracaoDoMarketingDto'];
+export type Regras = Configuracao['regras'];
+export type Identidade = Configuracao['identidade'];
