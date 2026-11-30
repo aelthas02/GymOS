@@ -12,30 +12,13 @@ import {
   viewChild,
 } from '@angular/core';
 import { CLIENTE_DA_API } from '@gymos/api-contracts';
-import qrcode from 'qrcode-generator';
 import { firstValueFrom } from 'rxjs';
 import { mensagemDoErro } from '../../../core/mensagem-da-api';
+import { desenharQr } from '../../../core/qr';
 
 /** Quanto antes de expirar o próximo QR é pedido. */
 export const FOLGA_DA_RENOVACAO_EM_S = 15;
 const NOVA_TENTATIVA_EM_MS = 3000;
-
-/** O desenho do QR como um único caminho SVG (um quadrado por módulo escuro). */
-function desenhar(token: string): { caminho: string; lado: number } {
-  const codigo = qrcode(0, 'M');
-  codigo.addData(token);
-  codigo.make();
-  const lado = codigo.getModuleCount();
-  let caminho = '';
-  for (let linha = 0; linha < lado; linha++) {
-    for (let coluna = 0; coluna < lado; coluna++) {
-      if (codigo.isDark(linha, coluna)) {
-        caminho += `M${coluna} ${linha}h1v1h-1z`;
-      }
-    }
-  }
-  return { caminho, lado };
-}
 
 /**
  * QR rotativo de check-in (T23a) em tela cheia: fundo branco para o leitor, a tela mantida acesa e
@@ -104,7 +87,7 @@ export class QrDeCheckin implements OnInit {
   protected readonly erro = signal<string | null>(null);
   protected readonly desenho = computed(() => {
     const token = this.token();
-    return token ? desenhar(token) : null;
+    return token ? desenharQr(token) : null;
   });
 
   private renovacao: ReturnType<typeof setTimeout> | undefined;
