@@ -10,6 +10,7 @@ const perfilComSaude: Schemas['PerfilDto'] = {
     'saude:criar',
     'saude:editar',
     'saude:avaliacoes:ver',
+    'financeiro:criar',
     'permissoes:editar',
   ] satisfies Schemas['PerfilDto']['permissoes'],
 };

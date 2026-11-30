@@ -40,6 +40,14 @@ const nutricao: Schemas['ConfiguracaoDaAgendaDeNutricaoDto'] = {
   profissionais: [renata],
 };
 
+/** O bloco "Personal trainer" de `SaudeConfig.html`. */
+const personal: Schemas['ConfiguracaoDePersonalDto'] = {
+  duracaoMinutos: 60,
+  validadeDias: 90,
+  cancelamentoSemPerderHoras: 12,
+  lembreteHorasAntes: 2,
+};
+
 /** Os blocos "Avaliações físicas" e "Privacidade" de `SaudeConfig.html`. */
 const quemVe: Schemas['TipoQueVeAvaliacoesDto'][] = [
   tipo(1, 'Gerente', 'gerente', true),
@@ -54,6 +62,7 @@ const fixture: FixtureDeTela = {
     { caminho: '/saude/configuracoes/avaliacoes', corpo: configuracao },
     { caminho: '/saude/configuracoes/quem-pode-ver', corpo: quemVe },
     { caminho: '/saude/configuracoes/nutricao', corpo: nutricao },
+    { caminho: '/saude/configuracoes/personal', corpo: personal },
   ],
 };
 

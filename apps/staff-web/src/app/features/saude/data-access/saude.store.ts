@@ -15,6 +15,7 @@ import {
   tap,
   timer,
 } from 'rxjs';
+import type { ConfiguracaoDePersonal } from '../models/personal';
 import type {
   AlunoEncontrado,
   AvaliacaoAberta,
@@ -184,18 +185,21 @@ export class ConfiguracaoDaSaudeStore {
   readonly configuracao = signal<ConfiguracaoDeAvaliacoes | null>(null);
   readonly quemVe = signal<readonly TipoQueVe[]>([]);
   readonly nutricao = signal<ConfiguracaoDaAgenda | null>(null);
+  readonly personal = signal<ConfiguracaoDePersonal | null>(null);
   readonly salvando = signal(false);
 
   carregar(): void {
     this.estado.set('carregando');
     forkJoin({
       configuracao: this.api.get('/api/saude/configuracoes/avaliacoes'),
+      personal: this.api.get('/api/saude/configuracoes/personal'),
       quemVe: this.api.get('/api/saude/configuracoes/quem-pode-ver'),
       nutricao: this.api.get('/api/saude/configuracoes/nutricao'),
     })
       .pipe(
-        tap(({ configuracao, quemVe, nutricao }) => {
+        tap(({ configuracao, quemVe, nutricao, personal }) => {
           this.configuracao.set(configuracao);
+          this.personal.set(personal);
           this.nutricao.set(nutricao);
           this.quemVe.set(quemVe);
           this.estado.set('pronto');
@@ -213,6 +217,7 @@ export class ConfiguracaoDaSaudeStore {
     configuracao: ConfiguracaoDeAvaliacoes | null,
     tipoDeAcessoIds: string[] | null,
     nutricao: ConfiguracaoDeNutricao | null,
+    personal: ConfiguracaoDePersonal | null,
   ): Observable<unknown> {
     this.salvando.set(true);
     const regras: Observable<unknown> = configuracao
@@ -225,8 +230,14 @@ export class ConfiguracaoDaSaudeStore {
           .put('/api/saude/configuracoes/nutricao', nutricao)
           .pipe(tap((salva) => this.nutricao.set(salva)))
       : of(null);
+    const sessoes: Observable<unknown> = personal
+      ? this.api
+          .put('/api/saude/configuracoes/personal', personal)
+          .pipe(tap((salva) => this.personal.set(salva)))
+      : of(null);
     return regras.pipe(
       switchMap(() => agenda),
+      switchMap(() => sessoes),
       switchMap(() =>
         tipoDeAcessoIds
           ? this.api

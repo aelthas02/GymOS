@@ -33,6 +33,14 @@ const PRIMEIRA_ATIVA = 'primeira';
       :host {
         display: block;
       }
+      /* As larguras e a altura das caixas de SaudeConfig.html. */
+      .escolher--forte {
+        width: 192px;
+        height: 40px;
+      }
+      .escolher--forte.escolher--curto {
+        width: 112px;
+      }
       .dias {
         display: flex;
         flex-wrap: wrap;
@@ -91,7 +99,7 @@ const PRIMEIRA_ATIVA = 'primeira';
           </div>
           <button
             type="button"
-            class="escolher escolher--forte"
+            class="escolher escolher--forte escolher--curto"
             aria-haspopup="dialog"
             [disabled]="desligado()"
             (click)="janela.set('almoco')"
