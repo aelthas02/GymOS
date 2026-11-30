@@ -14,6 +14,9 @@ contas oficiais da academia.
 Portas `Mensageria` e `ConexoesMeta` com adapter **fake determinístico** para dev e testes; os adapters
 reais ficam atrás de flag.
 
+No Marketing (T31a), publicar e ler métricas passam pela porta `RedesSociais`, com os tokens da
+`ConexoesMeta`: fake por padrão e Graph API com `REDES_SOCIAIS_PROVEDOR=meta`.
+
 ## Premissa
 
 APIs oficiais da Meta (WhatsApp Cloud API e Graph API) com login oficial, como dizem as telas.

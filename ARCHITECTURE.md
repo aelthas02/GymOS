@@ -431,6 +431,22 @@ Quem grava cada ação do `Log.html` (o dono chama `registrarAtividade` no caso 
 | `entregou-pedido`                 | Entregou pedido                 | Loja          | não      | entrega no balcão (T29)                        |
 | `cancelou-pedido`                 | Cancelou pedido                 | Loja          | sim      | cancelar pedido pela equipe (T29)              |
 | `alterou-regras-da-loja`          | Alterou regras da loja          | Loja          | não      | regras da Loja (T29)                           |
+| `criou-publicacao`                | Criou publicação                | Marketing     | não      | nova publicação (T31a)                         |
+| `editou-publicacao`               | Editou publicação               | Marketing     | não      | editar publicação (T31a)                       |
+| `excluiu-publicacao`              | Excluiu publicação              | Marketing     | sim      | excluir publicação (T31a)                      |
+| `pediu-aprovacao-de-publicacao`   | Pediu aprovação de publicação   | Marketing     | não      | publicar com aprovação (T31a)                  |
+| `pediu-publicacao`                | Publicou ou agendou             | Marketing     | não      | publicar sem pendência (T31a)                  |
+| `aprovou-publicacao`              | Aprovou publicação              | Marketing     | não      | aprovação do gerente (T31a)                    |
+| `recusou-publicacao`              | Recusou publicação              | Marketing     | não      | recusa do gerente (T31a)                       |
+| `criou-modelo-de-mensagem`        | Criou modelo de mensagem        | Marketing     | não      | salvar modelo (T31a)                           |
+| `editou-modelo-de-mensagem`       | Editou modelo de mensagem       | Marketing     | não      | editar modelo (T31a)                           |
+| `excluiu-modelo-de-mensagem`      | Excluiu modelo de mensagem      | Marketing     | sim      | excluir modelo (T31a)                          |
+| `criou-campanha`                  | Criou envio em massa            | Marketing     | não      | campanha ou aviso a grupo (T31a)               |
+| `cancelou-campanha`               | Cancelou envio em massa         | Marketing     | não      | cancelar envio (T31a)                          |
+| `criou-grupo-de-marketing`        | Criou grupo                     | Marketing     | não      | novo grupo (T31a)                              |
+| `editou-grupo-de-marketing`       | Editou grupo                    | Marketing     | não      | editar grupo e membros (T31a)                  |
+| `excluiu-grupo-de-marketing`      | Excluiu grupo                   | Marketing     | sim      | excluir grupo (T31a)                           |
+| `alterou-regras-do-marketing`     | Alterou regras do marketing     | Marketing     | não      | configurações (T31a)                           |
 | `cadastrou-lead`                  | Cadastrou lead                  | CRM e vendas  | não      | formulário de lead (T22)                       |
 | `respondeu-lead`                  | Respondeu lead                  | CRM e vendas  | não      | responder o lead (T22)                         |
 | `encerrou-lead`                   | Marcou lead como perdido        | CRM e vendas  | não      | encerrar o lead (T22)                          |
@@ -776,6 +792,59 @@ interesse, situação (`novo`, `respondido`, `convertido`, `perdido`) e datas.
 - **Endpoints:** `GET|POST /leads`, `GET /leads/:id`, `POST /leads/:id/resposta|perda` (`crm:ver|criar|editar`). Tela
   simples em `/crm` (sem referência; o CRM com funil não existe).
 - **LGPD:** o provedor `leads` exporta e apaga o lead convertido; o que nunca virou aluno não tem titular no sistema.
+
+### Marketing
+
+`modules/marketing` (T31a, ADR-011), módulo extra atrás da flag `marketing`. Regras puras em `domain/`
+(`regras`, `publico`, `publicacao`, `grupo`, `arte`). Contas da Meta, envio, IA e arquivos são da plataforma
+(`ConexoesMeta`, `Mensageria`, `GeradorIA`, `Armazenamento`); os contatos viram leads do T22.
+
+```
+arte (SVG ─ resvg ─▶ PNG 1080×1080 e 1080×1920 no Armazenamento) ─▶ rascunho
+publicar ─ precisa de aprovação e sem ela ─▶ aguardando_aprovacao ─ gerente aprova ─▶ agendada | publicada | falhou
+envio ─ proximaAbertura ─▶ agendado ─ rotina: público resolvido, só com aceite ─▶ um aluno por transação
+        (trava do aluno ─ horário, aceite e limite da semana de novo ─ Mensageria, finalidade marketing)
+contato ─▶ Leads.criar (origem marketing) + contato_do_marketing ─▶ resultados (convertido conta)
+```
+
+- **Aprovação**: a mesma conta (`destinoDaPublicacao`) vale ao pedir, ao aprovar e ao executar o agendamento.
+  Editar refaz a arte e derruba a aprovação. Aprovar e recusar pedem `marketing:editar` (padrão: Gerente e
+  Administrador).
+- **Regras de envio**: horário `[início, fim)` de São Paulo (fora dele, a próxima abertura); limite de mensagens em
+  massa por aluno na semana de segunda a domingo (conta campanhas, avisos a grupos e convites); aceite `marketing`
+  obrigatório, sem chave para desligar; assinatura e "Responda SAIR" ao final (no e-mail, a saída é pela recepção,
+  porque a resposta não é lida). `{link}` é recusado (catálogo `marketing` do T08).
+- **Públicos** dinâmicos, resolvidos na hora do envio: vencem em N dias (próximo vencimento de hoje a hoje + N, sem
+  atraso), novos alunos (cadastro nos últimos N dias), sem vir há N dias (sem entrada; sem nenhuma, desde o
+  cadastro), aniversariantes do dia e leads. **Lead não tem aceite registrado: o envio em massa a leads é recusado.**
+- **Falha no despacho**: erro inesperado num aluno vira `falha` sem nova tentativa (mensagem repetida é pior que
+  perdida). Queda do processo entre o provedor aceitar e o commit ainda pode repetir uma mensagem (não há outbox na
+  Mensageria).
+- **Grupos**: a API oficial não cria grupo de WhatsApp. O GymOS guarda grupo e membros, convida só quem aceitou (pela
+  mesma fila) e o aviso ao grupo é mensagem individual. O da equipe lista os funcionários ativos e não recebe envio.
+  Com convite automático, a rotina inclui os novos do plano ou da aula de hora em hora; removido não volta.
+- **`RedesSociais`**: publica no feed (Instagram e Facebook), nos stories (Instagram) e no status (WhatsApp) e lê
+  alcance e cliques, com o token da `ConexoesMeta` (`credencial`). Fake determinístico por padrão;
+  `REDES_SOCIAIS_PROVEDOR=meta` usa a Graph API (`META_GRAPH_URL`), **não exercitada contra a Meta**: a API do
+  WhatsApp não publica status e o Instagram não informa cliques por mídia.
+- **Artes**: `domain/arte.ts` desenha o SVG com todo texto escapado e imagens em `data:`; as fontes TTF vão em
+  `src/assets/fontes` (sem fontes do sistema). "Trocar imagem" aceita PNG ou JPEG de `POST /arquivos` na pasta
+  `marketing`. Com "Usar logo e cores", valem o logotipo e a cor da academia conforme a identidade das artes.
+- **IA**: "Sugerir legenda" envia academia, modelo, título e texto; no "Aluno destaque", sem título nem texto (levam o
+  nome do aluno).
+- **Rotina** (`RotinaDoMarketing`, a cada minuto com `FILAS_PROCESSAR`, por academia com o módulo ligado): grupos,
+  agendamentos, envios e métricas (de hora em hora, publicações dos últimos 30 dias). "Enviar agora" sai na volta
+  seguinte da rotina.
+- **Endpoints** (tag `marketing`, base `/marketing`): `canais`, `modelos-de-arte`, `publicacoes` (+
+  `:id/publicar|aprovar|recusar`), `legendas`, `publicos` (+ `contagem`), `mensagens/modelos`,
+  `mensagens/previa`, `envios`, `grupos` (+ `opcoes`, `:id/membros`, `:id/avisos`), `contatos`, `resultados`
+  (+ `atualizacao`), `agenda` e `configuracoes`. Exportar o relatório é no front, a partir de `resultados`.
+- **Permissões**: `marketing:ver`; `criar` (publicar, enviar, grupo, contato); `editar` (editar, aprovar, membros,
+  configurações); `excluir` (excluir e cancelar envio).
+- **LGPD**: o provedor `marketing` exporta e apaga as campanhas recebidas e a participação em grupos (sem guarda
+  legal); as mensagens são do provedor `integracoes` e o lead, do `leads`.
+- **Seed** `marketing`: liga o módulo na Ritmo e cria configuração, modelos, grupos, publicações, um envio agendado
+  e três contatos das telas. Com `FILAS_PROCESSAR` e o relógio real, a rotina publica e envia o que o seed agendou.
 
 ### Avisos e notificações
 
