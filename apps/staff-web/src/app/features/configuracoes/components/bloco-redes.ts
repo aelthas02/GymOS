@@ -1,5 +1,12 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  afterNextRender,
+  ElementRef,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PERMISSION_CHECKER } from '@gymos/shared-forms';
 import { Badge, Button, ToastService } from '@gymos/ui';
@@ -140,6 +147,11 @@ export class BlocoRedes {
   constructor() {
     this.store.conexoes.carregar();
     this.receberRetornoDaMeta();
+    // "Conectar redes sociais" do Marketing chega com `#redes`.
+    if (this.rota.snapshot.fragment === 'redes') {
+      const bloco = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+      afterNextRender(() => bloco.scrollIntoView?.({ block: 'start' }));
+    }
   }
 
   protected avisarQueValeNaHora(): void {
