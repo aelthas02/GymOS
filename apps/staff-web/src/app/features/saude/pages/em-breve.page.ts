@@ -3,7 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { EmptyState, PageHeader } from '@gymos/ui';
 import { AbasDaSaude } from '../components/abas-da-saude';
 
-/** Aba do shell ainda sem tela: Nutrição (T30b) e Personal trainer (T30c). */
+/** Aba do shell ainda sem tela: Personal trainer (T30c). */
 @Component({
   selector: 'app-saude-em-breve-page',
   changeDetection: ChangeDetectionStrategy.OnPush,

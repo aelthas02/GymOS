@@ -16,10 +16,17 @@ import {
 } from '@gymos/ui';
 import { mensagemDaApi } from '../../../core/mensagem-da-api';
 import { AbasDaSaude } from '../components/abas-da-saude';
+import { BlocoDeNutricao, type CampoNumericoDaNutricao } from '../components/bloco-de-nutricao';
 import { ConfiguracaoDaSaudeStore } from '../data-access/saude.store';
+import type { ConfiguracaoDaAgenda, ConfiguracaoDeNutricao } from '../models/nutricao';
 import type { CampoDeMedida, ConfiguracaoDeAvaliacoes } from '../models/saude';
 import { textoDeQuemVe, textoDosCampos } from '../utils/apresentacao';
-import { ESTILOS_DA_CHAVE, ESTILOS_DA_SAUDE, ESTILOS_DOS_CONTROLES } from '../utils/estilos';
+import {
+  ESTILOS_DA_CHAVE,
+  ESTILOS_DA_SAUDE,
+  ESTILOS_DAS_LINHAS,
+  ESTILOS_DOS_CONTROLES,
+} from '../utils/estilos';
 import { TUTORIAL_CONFIGURACOES } from '../utils/tutorial';
 
 type CampoDeDias = 'periodicidadeDias' | 'avisoAntesDias';
@@ -49,8 +56,9 @@ const mesmoConjunto = (a: ReadonlySet<string>, b: ReadonlySet<string>): boolean 
   a.size === b.size && [...a].every((item) => b.has(item));
 
 /**
- * Configurações da Saúde (`/saude/configuracoes`): os blocos "Avaliações físicas" e "Privacidade" de
- * `SaudeConfig.html`. Nutrição (T30b) e Personal trainer (T30c) entram na segunda coluna.
+ * Configurações da Saúde (`/saude/configuracoes`): os blocos "Avaliações físicas", "Privacidade"
+ * (T30a) e "Nutrição" (T30b) de `SaudeConfig.html`. O do Personal trainer (T30c) entra na segunda
+ * coluna.
  */
 @Component({
   selector: 'app-configuracoes-da-saude-page',
@@ -69,11 +77,13 @@ const mesmoConjunto = (a: ReadonlySet<string>, b: ReadonlySet<string>): boolean 
     NoPermissionState,
     TutorialOverlay,
     AbasDaSaude,
+    BlocoDeNutricao,
   ],
   styles: [
     ESTILOS_DA_SAUDE,
     ESTILOS_DOS_CONTROLES,
     ESTILOS_DA_CHAVE,
+    ESTILOS_DAS_LINHAS,
     `
       :host {
         /* Com o teclado aberto, o último campo ainda consegue rolar até o centro. */
@@ -87,49 +97,10 @@ const mesmoConjunto = (a: ReadonlySet<string>, b: ReadonlySet<string>): boolean 
       }
       .coluna {
         display: flex;
-        flex: 0 1 473px;
+        flex: 1 1 420px;
         flex-direction: column;
         gap: 20px;
         min-width: 0;
-      }
-      .cartao .subtitulo {
-        margin-bottom: 6px;
-      }
-      .linha {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 14px;
-        padding: 13px 0;
-        border-top: 1px solid var(--divider);
-      }
-      .linha__texto {
-        min-width: 0;
-      }
-      .linha__titulo {
-        font-size: 14px;
-        font-weight: var(--font-weight-semibold);
-      }
-      .linha__descricao {
-        margin-top: 2px;
-        color: var(--muted);
-        font-size: 12px;
-        line-height: 1.4;
-      }
-      .numero {
-        display: flex;
-        flex: none;
-        align-items: center;
-        gap: 6px;
-        color: var(--muted);
-        font-size: 13px;
-      }
-      .numero input {
-        width: 72px;
-        height: 40px;
-        padding: 0 6px;
-        font-weight: var(--font-weight-semibold);
-        text-align: center;
       }
       :host ::ng-deep .linha ui-select {
         flex: none;
@@ -137,22 +108,6 @@ const mesmoConjunto = (a: ReadonlySet<string>, b: ReadonlySet<string>): boolean 
       }
       :host ::ng-deep .linha ui-select select {
         height: 38px;
-      }
-      .escolher {
-        flex: none;
-        max-width: 220px;
-        min-height: 38px;
-        padding: 0 12px;
-        border: 1px solid var(--border);
-        border-radius: var(--radius-control);
-        background: var(--surface);
-        color: var(--ink);
-        font: var(--font-weight-regular) 14px var(--font);
-        cursor: pointer;
-      }
-      .escolher:focus-visible {
-        outline: 2px solid var(--accent-text);
-        outline-offset: 2px;
       }
       .tipos {
         display: flex;
@@ -301,11 +256,21 @@ const mesmoConjunto = (a: ReadonlySet<string>, b: ReadonlySet<string>): boolean 
               </div>
             </section>
           </div>
+
+          <div class="coluna">
+            <app-bloco-de-nutricao
+              [configuracao]="nutricao()"
+              [textos]="textosDaNutricao()"
+              [desligado]="!podeEditar"
+              (mudar)="definirNutricao($event)"
+              (digitou)="digitarNaNutricao($event)"
+            />
+          </div>
         </div>
       }
     }
 
-    <ui-modal heading="Quem pode ver as avaliações" [(open)]="escolhendo">
+    <ui-modal heading="Quem pode ver os dados de saúde" [(open)]="escolhendo">
       <p class="subtitulo">
         {{
           podeEscolherQuemVe
@@ -349,6 +314,23 @@ export class ConfiguracoesDaSaudePage {
   private readonly mudancas = signal<Partial<ConfiguracaoDeAvaliacoes>>({});
   private readonly digitados = signal<Partial<Record<CampoDeDias, string>>>({});
   private readonly marcados = signal<ReadonlySet<string> | null>(null);
+  private readonly mudancasDaNutricao = signal<Partial<ConfiguracaoDeNutricao>>({});
+  private readonly digitadosDaNutricao = signal<Partial<Record<CampoNumericoDaNutricao, string>>>(
+    {},
+  );
+
+  protected readonly nutricao = computed<ConfiguracaoDaAgenda | null>(() => {
+    const salva = this.store.nutricao();
+    return salva ? { ...salva, ...this.mudancasDaNutricao() } : null;
+  });
+  protected readonly textosDaNutricao = computed<Record<CampoNumericoDaNutricao, string>>(() => {
+    const salva = this.store.nutricao();
+    return {
+      duracaoMinutos: String(salva?.duracaoMinutos ?? ''),
+      cancelamentoSemPenalidadeHoras: String(salva?.cancelamentoSemPenalidadeHoras ?? ''),
+      ...this.digitadosDaNutricao(),
+    };
+  });
 
   protected readonly podeSalvar = computed(
     () => (this.podeEditar || this.podeEscolherQuemVe) && this.store.estado() === 'pronto',
@@ -411,7 +393,44 @@ export class ConfiguracoesDaSaudePage {
     this.mudancas.set({});
     this.digitados.set({});
     this.marcados.set(null);
+    this.mudancasDaNutricao.set({});
+    this.digitadosDaNutricao.set({});
     this.erro.set(null);
+  }
+
+  protected definirNutricao(mudanca: Partial<ConfiguracaoDeNutricao>): void {
+    this.mudancasDaNutricao.update((mudancas) => ({ ...mudancas, ...mudanca }));
+  }
+
+  protected digitarNaNutricao(digitado: { campo: CampoNumericoDaNutricao; valor: string }): void {
+    this.digitadosDaNutricao.update((atuais) => ({ ...atuais, [digitado.campo]: digitado.valor }));
+  }
+
+  /** O corpo do bloco Nutrição, se algo mudou; `undefined` quando falta preencher um número. */
+  private nutricaoAGravar(): ConfiguracaoDeNutricao | null | undefined {
+    const rascunho = this.nutricao();
+    const mudou =
+      Object.keys(this.mudancasDaNutricao()).length > 0 ||
+      Object.keys(this.digitadosDaNutricao()).length > 0;
+    if (!rascunho || !mudou || !this.podeEditar) {
+      return null;
+    }
+    const { duracaoMinutos, cancelamentoSemPenalidadeHoras } = this.textosDaNutricao();
+    if (duracaoMinutos === '' || cancelamentoSemPenalidadeHoras === '') {
+      return undefined;
+    }
+    return {
+      profissionalId: rascunho.profissionalId,
+      diasDeAtendimento: rascunho.diasDeAtendimento,
+      inicio: rascunho.inicio,
+      fim: rascunho.fim,
+      duracaoMinutos: Number(duracaoMinutos),
+      almocoInicio: rascunho.almocoInicio,
+      almocoFim: rascunho.almocoFim,
+      cancelamentoSemPenalidadeHoras: Number(cancelamentoSemPenalidadeHoras),
+      faltaAutomatica: rascunho.faltaAutomatica,
+      lembreteHorasAntes: rascunho.lembreteHorasAntes,
+    };
   }
 
   protected definir(mudanca: Partial<ConfiguracaoDeAvaliacoes>): void {
@@ -455,12 +474,18 @@ export class ConfiguracoesDaSaudePage {
       this.erro.set('Informe os dois prazos em dias.');
       return;
     }
+    const nutricao = this.nutricaoAGravar();
+    if (nutricao === undefined) {
+      this.erro.set('Informe a duração da consulta e o prazo para cancelar.');
+      return;
+    }
     const quemVeMudou = !mesmoConjunto(this.escolhidos(), this.salvosQueVeem());
     this.erro.set(null);
     this.store
       .salvar(
         this.podeEditar ? { ...rascunho, periodicidadeDias, avisoAntesDias } : null,
         quemVeMudou ? [...this.escolhidos()] : null,
+        nutricao,
       )
       .subscribe({
         next: () => {

@@ -4,15 +4,14 @@ const emBreve = () => import('./pages/em-breve.page').then((m) => m.SaudeEmBreve
 
 /**
  * Módulo Saúde: chunk próprio, atrás da flag `saude` (guarda na rota raiz). Shell com quatro abas;
- * Nutrição (T30b) e Personal trainer (T30c) trocam a página provisória.
+ * Personal trainer (T30c) troca a página provisória.
  */
 export default [
-  { path: '', pathMatch: 'full', redirectTo: 'avaliacoes' },
+  { path: '', pathMatch: 'full', redirectTo: 'nutricao' },
   {
     path: 'nutricao',
-    title: 'Nutrição',
-    data: { aba: 'Nutrição', semReferencia: true },
-    loadComponent: emBreve,
+    title: 'Saúde',
+    loadComponent: () => import('./pages/nutricao.page').then((m) => m.NutricaoPage),
   },
   {
     path: 'avaliacoes',
