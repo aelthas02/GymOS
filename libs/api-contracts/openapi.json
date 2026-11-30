@@ -187,6 +187,40 @@
         ],
         "type": "object"
       },
+      "AgendaDaSemanaDto": {
+        "properties": {
+          "ate": {
+            "format": "date",
+            "type": "string"
+          },
+          "de": {
+            "format": "date",
+            "type": "string"
+          },
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemDaAgendaDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "de",
+          "ate",
+          "itens"
+        ],
+        "type": "object"
+      },
+      "AgendamentoDto": {
+        "properties": {
+          "agendarPara": {
+            "description": "\"Agendar\"; sem ele, é agora.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "AgenteDto": {
         "properties": {
           "id": {
@@ -1385,6 +1419,23 @@
         ],
         "type": "object"
       },
+      "AvisoAoGrupoDto": {
+        "properties": {
+          "agendarPara": {
+            "description": "\"Agendar\"; sem ele, é agora.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "texto": {
+            "maxLength": 1000,
+            "type": "string"
+          }
+        },
+        "required": [
+          "texto"
+        ],
+        "type": "object"
+      },
       "AvisoDeEncerramentoDto": {
         "properties": {
           "encerraEmDias": {
@@ -1754,6 +1805,54 @@
           "braco"
         ],
         "type": "string"
+      },
+      "CanalDoMarketingDto": {
+        "properties": {
+          "canal": {
+            "enum": [
+              "instagram",
+              "facebook",
+              "whatsapp"
+            ],
+            "type": "string"
+          },
+          "contaNome": {
+            "nullable": true,
+            "type": "string"
+          },
+          "estado": {
+            "enum": [
+              "conectado",
+              "verificacao_pendente",
+              "desconectado",
+              "expirado"
+            ],
+            "type": "string"
+          },
+          "formatos": {
+            "items": {
+              "enum": [
+                "feed",
+                "stories",
+                "status"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "nome": {
+            "example": "Instagram",
+            "type": "string"
+          }
+        },
+        "required": [
+          "canal",
+          "nome",
+          "estado",
+          "contaNome",
+          "formatos"
+        ],
+        "type": "object"
       },
       "CancelamentoDaConsultaDto": {
         "properties": {
@@ -2957,6 +3056,44 @@
         ],
         "type": "object"
       },
+      "ConfiguracaoDoMarketingDto": {
+        "properties": {
+          "identidade": {
+            "$ref": "#/components/schemas/IdentidadeDasArtesDto"
+          },
+          "regras": {
+            "$ref": "#/components/schemas/RegrasDoMarketingDto"
+          }
+        },
+        "required": [
+          "regras",
+          "identidade"
+        ],
+        "type": "object"
+      },
+      "ConfiguracaoDoMarketingLidaDto": {
+        "properties": {
+          "identidade": {
+            "$ref": "#/components/schemas/IdentidadeDasArtesDto"
+          },
+          "regras": {
+            "$ref": "#/components/schemas/RegrasDoMarketingDto"
+          },
+          "somenteQuemAceitou": {
+            "description": "\"Enviar só a quem aceitou\": sempre ligado, não se desliga (LGPD).",
+            "enum": [
+              true
+            ],
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "regras",
+          "identidade",
+          "somenteQuemAceitou"
+        ],
+        "type": "object"
+      },
       "ConfiguracaoDosAlertasDto": {
         "properties": {
           "destinatarios": {
@@ -3371,6 +3508,50 @@
           "em_atraso",
           "a_vencer",
           "sem_treinar"
+        ],
+        "type": "object"
+      },
+      "ContagemDoPublicoDto": {
+        "properties": {
+          "elegiveis": {
+            "description": "Receberiam agora.",
+            "type": "number"
+          },
+          "foraDoLimite": {
+            "description": "Já no limite da semana.",
+            "type": "number"
+          },
+          "nome": {
+            "example": "Vencem em 3 dias",
+            "type": "string"
+          },
+          "publico": {
+            "$ref": "#/components/schemas/PublicoDto"
+          },
+          "semConsentimento": {
+            "description": "Sem aceite de marketing (nos leads, todos).",
+            "type": "number"
+          }
+        },
+        "required": [
+          "publico",
+          "nome",
+          "elegiveis",
+          "semConsentimento",
+          "foraDoLimite"
+        ],
+        "type": "object"
+      },
+      "ContatoCriadoDto": {
+        "properties": {
+          "leadId": {
+            "description": "O lead criado no CRM.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "leadId"
         ],
         "type": "object"
       },
@@ -3875,6 +4056,70 @@
         ],
         "type": "object"
       },
+      "DadosDaPublicacaoDto": {
+        "properties": {
+          "canais": {
+            "items": {
+              "enum": [
+                "instagram",
+                "facebook",
+                "whatsapp"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "imagemChave": {
+            "description": "\"Trocar imagem\": chave devolvida por `POST /arquivos` com a pasta `marketing` (PNG ou JPEG).",
+            "nullable": true,
+            "type": "string"
+          },
+          "legenda": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "legendas": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LegendasPorCanalDto"
+              }
+            ],
+            "description": "Ajuste da legenda por canal; canal sem ajuste usa `legenda`."
+          },
+          "modeloDeArte": {
+            "enum": [
+              "promocao_do_mes",
+              "aula_nova",
+              "aluno_destaque",
+              "aviso_de_horario"
+            ],
+            "type": "string"
+          },
+          "texto": {
+            "example": "Em 9x no cartão",
+            "maxLength": 120,
+            "type": "string"
+          },
+          "titulo": {
+            "example": "Plano anual com 20% de desconto",
+            "maxLength": 80,
+            "type": "string"
+          },
+          "usarIdentidade": {
+            "description": "\"Usar logo e cores da academia\".",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "modeloDeArte",
+          "titulo",
+          "texto",
+          "legenda",
+          "canais",
+          "usarIdentidade"
+        ],
+        "type": "object"
+      },
       "DadosDoAlunoDto": {
         "properties": {
           "cpf": {
@@ -4028,6 +4273,87 @@
         "required": [
           "nome",
           "cargo"
+        ],
+        "type": "object"
+      },
+      "DadosDoGrupoDto": {
+        "properties": {
+          "convidarNovos": {
+            "description": "Convidar novos alunos automaticamente.",
+            "type": "boolean"
+          },
+          "nome": {
+            "example": "Turma noite (funcional)",
+            "maxLength": 60,
+            "type": "string"
+          },
+          "origem": {
+            "description": "\"Adicionar alunos por\".",
+            "enum": [
+              "manual",
+              "plano",
+              "aula"
+            ],
+            "type": "string"
+          },
+          "origemId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "soAdministradores": {
+            "description": "Só administradores enviam mensagens.",
+            "type": "boolean"
+          },
+          "tipo": {
+            "enum": [
+              "aviso_geral",
+              "aula",
+              "equipe"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "tipo",
+          "origem",
+          "convidarNovos",
+          "soAdministradores"
+        ],
+        "type": "object"
+      },
+      "DadosDoModeloDeMensagemDto": {
+        "properties": {
+          "nome": {
+            "example": "Lembrete de vencimento",
+            "maxLength": 60,
+            "type": "string"
+          },
+          "publico": {
+            "$ref": "#/components/schemas/PublicoDto"
+          },
+          "texto": {
+            "description": "Variáveis do catálogo `marketing` (sem `{link}`).",
+            "example": "Oi, {nome}! Seu plano {plano} vence em {vencimento}.",
+            "maxLength": 1000,
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "cobranca",
+              "relacionamento",
+              "retencao",
+              "vendas"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "tipo",
+          "texto",
+          "publico"
         ],
         "type": "object"
       },
@@ -4274,6 +4600,37 @@
           "categoria",
           "rotulo",
           "centavos"
+        ],
+        "type": "object"
+      },
+      "DestinatariosDoEnvioDto": {
+        "properties": {
+          "cancelada": {
+            "type": "number"
+          },
+          "enviada": {
+            "type": "number"
+          },
+          "falha": {
+            "type": "number"
+          },
+          "limite_semanal": {
+            "type": "number"
+          },
+          "pendente": {
+            "type": "number"
+          },
+          "sem_consentimento": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "pendente",
+          "enviada",
+          "falha",
+          "sem_consentimento",
+          "limite_semanal",
+          "cancelada"
         ],
         "type": "object"
       },
@@ -4849,6 +5206,54 @@
         },
         "type": "object"
       },
+      "EntregaDto": {
+        "properties": {
+          "alcance": {
+            "type": "number"
+          },
+          "canal": {
+            "enum": [
+              "instagram",
+              "facebook",
+              "whatsapp"
+            ],
+            "type": "string"
+          },
+          "cliques": {
+            "type": "number"
+          },
+          "erro": {
+            "nullable": true,
+            "type": "string"
+          },
+          "formato": {
+            "enum": [
+              "feed",
+              "stories",
+              "status"
+            ],
+            "type": "string"
+          },
+          "metricasEm": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "publicada": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "canal",
+          "formato",
+          "publicada",
+          "erro",
+          "alcance",
+          "cliques",
+          "metricasEm"
+        ],
+        "type": "object"
+      },
       "EnviarCobrancaDto": {
         "properties": {
           "forma": {
@@ -4901,6 +5306,79 @@
         "required": [
           "enviada",
           "motivo"
+        ],
+        "type": "object"
+      },
+      "EnvioDto": {
+        "properties": {
+          "agendadoPara": {
+            "description": "Fora do horário permitido, é a próxima abertura.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "canal": {
+            "enum": [
+              "whatsapp",
+              "email"
+            ],
+            "type": "string"
+          },
+          "concluidoEm": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "criadoEm": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "destinatarios": {
+            "$ref": "#/components/schemas/DestinatariosDoEnvioDto"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "origem": {
+            "enum": [
+              "campanha",
+              "grupo",
+              "convite"
+            ],
+            "type": "string"
+          },
+          "semConsentimento": {
+            "description": "Alunos do alvo sem aceite, deixados de fora.",
+            "type": "number"
+          },
+          "situacao": {
+            "enum": [
+              "agendado",
+              "enviando",
+              "enviado",
+              "cancelado"
+            ],
+            "type": "string"
+          },
+          "texto": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "origem",
+          "texto",
+          "canal",
+          "situacao",
+          "agendadoPara",
+          "concluidoEm",
+          "semConsentimento",
+          "destinatarios",
+          "criadoEm"
         ],
         "type": "object"
       },
@@ -6161,6 +6639,21 @@
         ],
         "type": "object"
       },
+      "GrupoCriadoDto": {
+        "properties": {
+          "grupo": {
+            "$ref": "#/components/schemas/GrupoDto"
+          },
+          "inclusao": {
+            "$ref": "#/components/schemas/InclusaoNoGrupoDto"
+          }
+        },
+        "required": [
+          "grupo",
+          "inclusao"
+        ],
+        "type": "object"
+      },
       "GrupoDeProntosDto": {
         "properties": {
           "itens": {
@@ -6176,6 +6669,79 @@
         "required": [
           "titulo",
           "itens"
+        ],
+        "type": "object"
+      },
+      "GrupoDto": {
+        "properties": {
+          "convidarNovos": {
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "membros": {
+            "description": "Membros e convidados.",
+            "maximum": 256,
+            "type": "number"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "origem": {
+            "enum": [
+              "manual",
+              "plano",
+              "aula"
+            ],
+            "type": "string"
+          },
+          "origemId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "origemNome": {
+            "nullable": true,
+            "type": "string"
+          },
+          "situacao": {
+            "enum": [
+              "ativo",
+              "quase_cheio",
+              "cheio"
+            ],
+            "type": "string"
+          },
+          "soAdministradores": {
+            "type": "boolean"
+          },
+          "tipo": {
+            "enum": [
+              "aviso_geral",
+              "aula",
+              "equipe"
+            ],
+            "type": "string"
+          },
+          "ultimaMensagemEm": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "tipo",
+          "origem",
+          "origemId",
+          "origemNome",
+          "convidarNovos",
+          "soAdministradores",
+          "membros",
+          "ultimaMensagemEm",
+          "situacao"
         ],
         "type": "object"
       },
@@ -6298,6 +6864,36 @@
         ],
         "type": "object"
       },
+      "IdentidadeDasArtesDto": {
+        "properties": {
+          "fonteDosTitulos": {
+            "enum": [
+              "inter_bold",
+              "inter_semibold",
+              "inter_regular"
+            ],
+            "type": "string"
+          },
+          "rodape": {
+            "example": "@academiaritmo",
+            "maxLength": 40,
+            "type": "string"
+          },
+          "usarCores": {
+            "type": "boolean"
+          },
+          "usarLogo": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "usarLogo",
+          "usarCores",
+          "fonteDosTitulos",
+          "rodape"
+        ],
+        "type": "object"
+      },
       "IdentidadeDoTenantDto": {
         "properties": {
           "corDestaque": {
@@ -6398,6 +6994,27 @@
           "emAtraso",
           "ativos",
           "pontosBase"
+        ],
+        "type": "object"
+      },
+      "InclusaoNoGrupoDto": {
+        "properties": {
+          "convidados": {
+            "type": "number"
+          },
+          "semConsentimento": {
+            "description": "Sem aceite de marketing: ficaram de fora.",
+            "type": "number"
+          },
+          "semVaga": {
+            "description": "Não couberam no limite do grupo.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "convidados",
+          "semConsentimento",
+          "semVaga"
         ],
         "type": "object"
       },
@@ -6590,6 +7207,57 @@
           "precoComDescontoCentavos",
           "totalCentavos",
           "temEstoque"
+        ],
+        "type": "object"
+      },
+      "ItemDaAgendaDto": {
+        "properties": {
+          "canais": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "modeloDeArte": {
+            "enum": [
+              "promocao_do_mes",
+              "aula_nova",
+              "aluno_destaque",
+              "aviso_de_horario"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "quando": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "situacao": {
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "publicacao",
+              "mensagem"
+            ],
+            "type": "string"
+          },
+          "titulo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tipo",
+          "id",
+          "titulo",
+          "canais",
+          "quando",
+          "situacao",
+          "modeloDeArte"
         ],
         "type": "object"
       },
@@ -6970,6 +7638,34 @@
         ],
         "type": "object"
       },
+      "LegendaSugeridaDto": {
+        "properties": {
+          "legenda": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "legenda"
+        ],
+        "type": "object"
+      },
+      "LegendasPorCanalDto": {
+        "properties": {
+          "facebook": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "instagram": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "whatsapp": {
+            "maxLength": 2000,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "LiberacaoManualDto": {
         "properties": {
           "alunoId": {
@@ -7188,6 +7884,43 @@
           "validaAte",
           "situacao",
           "venceEmDias"
+        ],
+        "type": "object"
+      },
+      "LinhaDeResultadoDto": {
+        "properties": {
+          "alcance": {
+            "type": "number"
+          },
+          "canal": {
+            "enum": [
+              "instagram",
+              "facebook",
+              "whatsapp"
+            ],
+            "type": "string"
+          },
+          "cliques": {
+            "type": "number"
+          },
+          "novosContatos": {
+            "type": "number"
+          },
+          "publicacao": {
+            "type": "string"
+          },
+          "publicacaoId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "publicacaoId",
+          "publicacao",
+          "canal",
+          "alcance",
+          "cliques",
+          "novosContatos"
         ],
         "type": "object"
       },
@@ -7423,6 +8156,32 @@
           "theme_color",
           "background_color",
           "icons"
+        ],
+        "type": "object"
+      },
+      "MembroDoGrupoDto": {
+        "properties": {
+          "id": {
+            "description": "Aluno ou, no grupo da equipe, funcionário.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "situacao": {
+            "enum": [
+              "convidado",
+              "membro",
+              "removido"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "situacao"
         ],
         "type": "object"
       },
@@ -7701,6 +8460,76 @@
           "situacao",
           "posicaoNaFila",
           "confirmarAte"
+        ],
+        "type": "object"
+      },
+      "ModeloDeArteDto": {
+        "properties": {
+          "chave": {
+            "enum": [
+              "promocao_do_mes",
+              "aula_nova",
+              "aluno_destaque",
+              "aviso_de_horario"
+            ],
+            "type": "string"
+          },
+          "cor": {
+            "example": "#22C98A",
+            "type": "string"
+          },
+          "nome": {
+            "example": "Promoção do mês",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chave",
+          "nome",
+          "cor"
+        ],
+        "type": "object"
+      },
+      "ModeloDeMensagemDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "publico": {
+            "$ref": "#/components/schemas/PublicoDto"
+          },
+          "publicoNome": {
+            "example": "Vencem em 3 dias",
+            "type": "string"
+          },
+          "texto": {
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "cobranca",
+              "relacionamento",
+              "retencao",
+              "vendas"
+            ],
+            "type": "string"
+          },
+          "usos": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "tipo",
+          "texto",
+          "publico",
+          "publicoNome",
+          "usos"
         ],
         "type": "object"
       },
@@ -8237,6 +9066,39 @@
         ],
         "type": "object"
       },
+      "NovaCampanhaDto": {
+        "properties": {
+          "agendarPara": {
+            "description": "\"Agendar\"; sem ele, é agora.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "canal": {
+            "enum": [
+              "whatsapp",
+              "email"
+            ],
+            "type": "string"
+          },
+          "modeloId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "publico": {
+            "$ref": "#/components/schemas/PublicoDto"
+          },
+          "texto": {
+            "maxLength": 1000,
+            "type": "string"
+          }
+        },
+        "required": [
+          "texto",
+          "publico",
+          "canal"
+        ],
+        "type": "object"
+      },
       "NovaConsultaDto": {
         "properties": {
           "alunoId": {
@@ -8329,6 +9191,41 @@
         "required": [
           "formato",
           "filtros"
+        ],
+        "type": "object"
+      },
+      "NovoContatoDto": {
+        "properties": {
+          "canal": {
+            "enum": [
+              "instagram",
+              "facebook",
+              "whatsapp"
+            ],
+            "type": "string"
+          },
+          "interesse": {
+            "maxLength": 120,
+            "nullable": true,
+            "type": "string"
+          },
+          "nome": {
+            "maxLength": 120,
+            "type": "string"
+          },
+          "publicacaoId": {
+            "description": "Publicação de onde a pessoa veio.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "telefone": {
+            "example": "(11) 90000-0101",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "telefone"
         ],
         "type": "object"
       },
@@ -8558,6 +9455,22 @@
         ],
         "type": "object"
       },
+      "NovosMembrosDto": {
+        "properties": {
+          "alunoIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 256,
+            "type": "array"
+          }
+        },
+        "required": [
+          "alunoIds"
+        ],
+        "type": "object"
+      },
       "NutricionistaDto": {
         "properties": {
           "id": {
@@ -8611,6 +9524,22 @@
         ],
         "type": "object"
       },
+      "OpcaoDeGrupoDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ],
+        "type": "object"
+      },
       "OpcoesDaAvaliacaoDto": {
         "properties": {
           "avaliadorPadraoId": {
@@ -8648,6 +9577,28 @@
           "mostrarNoAppPorPadrao",
           "metaMensal",
           "avaliadorPadraoId"
+        ],
+        "type": "object"
+      },
+      "OpcoesDeGrupoDto": {
+        "properties": {
+          "aulas": {
+            "description": "Vazia sem o módulo Aulas.",
+            "items": {
+              "$ref": "#/components/schemas/OpcaoDeGrupoDto"
+            },
+            "type": "array"
+          },
+          "planos": {
+            "items": {
+              "$ref": "#/components/schemas/OpcaoDeGrupoDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "planos",
+          "aulas"
         ],
         "type": "object"
       },
@@ -9136,6 +10087,25 @@
         ],
         "type": "object"
       },
+      "PaginaDeEnviosDto": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/EnvioDto"
+            },
+            "type": "array"
+          },
+          "proximoCursor": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "itens",
+          "proximoCursor"
+        ],
+        "type": "object"
+      },
       "PaginaDeFrequenciaPorAlunoDto": {
         "properties": {
           "itens": {
@@ -9303,6 +10273,25 @@
           "itens",
           "proximoCursor",
           "total"
+        ],
+        "type": "object"
+      },
+      "PaginaDePublicacoesDto": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/PublicacaoDto"
+            },
+            "type": "array"
+          },
+          "proximoCursor": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "itens",
+          "proximoCursor"
         ],
         "type": "object"
       },
@@ -9533,6 +10522,56 @@
         "required": [
           "pesoDecimos",
           "alturaCm"
+        ],
+        "type": "object"
+      },
+      "PedidoDeLegendaDto": {
+        "properties": {
+          "modeloDeArte": {
+            "enum": [
+              "promocao_do_mes",
+              "aula_nova",
+              "aluno_destaque",
+              "aviso_de_horario"
+            ],
+            "type": "string"
+          },
+          "texto": {
+            "maxLength": 120,
+            "type": "string"
+          },
+          "titulo": {
+            "maxLength": 80,
+            "type": "string"
+          }
+        },
+        "required": [
+          "modeloDeArte",
+          "titulo",
+          "texto"
+        ],
+        "type": "object"
+      },
+      "PedidoDePreviaDto": {
+        "properties": {
+          "canal": {
+            "enum": [
+              "whatsapp",
+              "email"
+            ],
+            "type": "string"
+          },
+          "publico": {
+            "$ref": "#/components/schemas/PublicoDto"
+          },
+          "texto": {
+            "maxLength": 1000,
+            "type": "string"
+          }
+        },
+        "required": [
+          "texto",
+          "canal"
         ],
         "type": "object"
       },
@@ -10516,6 +11555,23 @@
         ],
         "type": "object"
       },
+      "PreviaDaMensagemDto": {
+        "properties": {
+          "alunoNome": {
+            "nullable": true,
+            "type": "string"
+          },
+          "texto": {
+            "description": "Como sai para o aluno.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "texto",
+          "alunoNome"
+        ],
+        "type": "object"
+      },
       "PreviaDaNotaDto": {
         "properties": {
           "aliquotaIssPontosBase": {
@@ -10900,6 +11956,145 @@
         ],
         "type": "object"
       },
+      "PublicacaoDto": {
+        "properties": {
+          "agendadaPara": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "aprovadaEm": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "arteFeedUrl": {
+            "description": "URL assinada de 5 min da arte quadrada (1080×1080).",
+            "type": "string"
+          },
+          "arteStoriesUrl": {
+            "description": "URL assinada de 5 min da arte vertical (1080×1920).",
+            "type": "string"
+          },
+          "canais": {
+            "items": {
+              "enum": [
+                "instagram",
+                "facebook",
+                "whatsapp"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "criadoEm": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "entregas": {
+            "items": {
+              "$ref": "#/components/schemas/EntregaDto"
+            },
+            "type": "array"
+          },
+          "enviadaParaAprovacaoEm": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "imagemChave": {
+            "nullable": true,
+            "type": "string"
+          },
+          "legenda": {
+            "type": "string"
+          },
+          "legendas": {
+            "$ref": "#/components/schemas/LegendasPorCanalDto"
+          },
+          "modeloDeArte": {
+            "enum": [
+              "promocao_do_mes",
+              "aula_nova",
+              "aluno_destaque",
+              "aviso_de_horario"
+            ],
+            "type": "string"
+          },
+          "publicadaEm": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "situacao": {
+            "enum": [
+              "rascunho",
+              "aguardando_aprovacao",
+              "agendada",
+              "publicada",
+              "falhou"
+            ],
+            "type": "string"
+          },
+          "texto": {
+            "type": "string"
+          },
+          "titulo": {
+            "type": "string"
+          },
+          "usarIdentidade": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "modeloDeArte",
+          "titulo",
+          "texto",
+          "legenda",
+          "legendas",
+          "canais",
+          "imagemChave",
+          "usarIdentidade",
+          "arteFeedUrl",
+          "arteStoriesUrl",
+          "situacao",
+          "agendadaPara",
+          "publicadaEm",
+          "enviadaParaAprovacaoEm",
+          "aprovadaEm",
+          "entregas",
+          "criadoEm"
+        ],
+        "type": "object"
+      },
+      "PublicoDto": {
+        "properties": {
+          "dias": {
+            "description": "Só em `vencem_em` (padrão 3), `novos_alunos` (30) e `sem_vir` (15).",
+            "nullable": true,
+            "type": "number"
+          },
+          "tipo": {
+            "enum": [
+              "vencem_em",
+              "novos_alunos",
+              "sem_vir",
+              "aniversariantes",
+              "leads"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "tipo"
+        ],
+        "type": "object"
+      },
       "QrDeCheckinDto": {
         "properties": {
           "expiraEm": {
@@ -11090,6 +12285,52 @@
           "direcao",
           "resultado",
           "registradoEm"
+        ],
+        "type": "object"
+      },
+      "RegrasDoMarketingDto": {
+        "properties": {
+          "assinatura": {
+            "example": "Equipe Ritmo",
+            "maxLength": 80,
+            "type": "string"
+          },
+          "hashtags": {
+            "example": "#academiaritmo #treino",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "horarioFim": {
+            "example": "20:00",
+            "type": "string"
+          },
+          "horarioInicio": {
+            "example": "08:00",
+            "type": "string"
+          },
+          "incluirSair": {
+            "description": "Texto \"Responda SAIR\" ao final.",
+            "type": "boolean"
+          },
+          "limitePorSemana": {
+            "example": 2,
+            "maximum": 7,
+            "minimum": 1,
+            "type": "number"
+          },
+          "precisaAprovacao": {
+            "description": "O gerente aprova antes de a publicação sair.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "horarioInicio",
+          "horarioFim",
+          "limitePorSemana",
+          "incluirSair",
+          "precisaAprovacao",
+          "hashtags",
+          "assinatura"
         ],
         "type": "object"
       },
@@ -11493,6 +12734,60 @@
         },
         "required": [
           "estado"
+        ],
+        "type": "object"
+      },
+      "ResultadosDoMesDto": {
+        "properties": {
+          "alcanceTotal": {
+            "description": "Instagram e Facebook.",
+            "type": "number"
+          },
+          "canaisUsados": {
+            "type": "number"
+          },
+          "entreguesBps": {
+            "description": "Entregues sobre enviadas, em pontos-base.",
+            "type": "number"
+          },
+          "linhas": {
+            "items": {
+              "$ref": "#/components/schemas/LinhaDeResultadoDto"
+            },
+            "type": "array"
+          },
+          "mensagensEntregues": {
+            "type": "number"
+          },
+          "mensagensEnviadas": {
+            "type": "number"
+          },
+          "mes": {
+            "example": "2026-11",
+            "type": "string"
+          },
+          "novosContatos": {
+            "description": "Leads com origem marketing criados no mês.",
+            "type": "number"
+          },
+          "publicacoes": {
+            "type": "number"
+          },
+          "viraramAlunos": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "mes",
+          "publicacoes",
+          "canaisUsados",
+          "alcanceTotal",
+          "mensagensEnviadas",
+          "mensagensEntregues",
+          "entreguesBps",
+          "novosContatos",
+          "viraramAlunos",
+          "linhas"
         ],
         "type": "object"
       },
@@ -12027,6 +13322,21 @@
           "situacaoDeVencimento",
           "avaliacao",
           "contrato"
+        ],
+        "type": "object"
+      },
+      "SituacaoDoMembroDto": {
+        "properties": {
+          "situacao": {
+            "description": "Confirma que o convidado entrou.",
+            "enum": [
+              "membro"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "situacao"
         ],
         "type": "object"
       },
@@ -20956,6 +22266,1725 @@
         "summary": "Edita o produto; mudar o estoque registra um ajuste.",
         "tags": [
           "loja"
+        ]
+      }
+    },
+    "/api/marketing/agenda": {
+      "get": {
+        "operationId": "agendaDoMarketing",
+        "parameters": [
+          {
+            "description": "Qualquer dia da semana; sem ele, a atual.",
+            "in": "query",
+            "name": "semana",
+            "required": false,
+            "schema": {
+              "example": "2026-11-16",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgendaDaSemanaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Publicações e mensagens da semana, de segunda a domingo.",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/canais": {
+      "get": {
+        "operationId": "canaisDoMarketing",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CanalDoMarketingDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Estado das contas na Meta, só leitura (conectar é em Configurações, na `ConexoesMeta`).",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/configuracoes": {
+      "get": {
+        "operationId": "configuracaoDoMarketing",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfiguracaoDoMarketingLidaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Aba Configurações.",
+        "tags": [
+          "marketing"
+        ]
+      },
+      "put": {
+        "operationId": "salvarConfiguracaoDoMarketing",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfiguracaoDoMarketingDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfiguracaoDoMarketingLidaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:editar."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Identidade das artes, regras de envio, aprovação e padrões.",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/contatos": {
+      "post": {
+        "operationId": "registrarContatoDoMarketing",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoContatoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContatoCriadoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:criar."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Novo contato vindo do marketing: cria o lead no CRM com origem `marketing`.",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/envios": {
+      "get": {
+        "operationId": "enviosDoMarketing",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaDeEnviosDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Envios em massa por cursor.",
+        "tags": [
+          "marketing"
+        ]
+      },
+      "post": {
+        "operationId": "criarEnvioDeMarketing",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaCampanhaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvioDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:criar."
+          },
+          "409": {
+            "description": "WhatsApp desconectado ou público sem aceite (leads)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "\"Enviar agora\" ou \"Agendar\": entra na fila; fora do horário permitido, na próxima abertura.",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/envios/{id}": {
+      "delete": {
+        "operationId": "cancelarEnvioDeMarketing",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvioDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:excluir."
+          },
+          "404": {
+            "description": ""
+          },
+          "409": {
+            "description": "O envio já terminou."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancela o que ainda não saiu.",
+        "tags": [
+          "marketing"
+        ]
+      },
+      "get": {
+        "operationId": "envioDoMarketing",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvioDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:ver."
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Um envio, com a contagem.",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/grupos": {
+      "get": {
+        "operationId": "gruposDoMarketing",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GrupoDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Grupos com membros, última mensagem e situação.",
+        "tags": [
+          "marketing"
+        ]
+      },
+      "post": {
+        "operationId": "criarGrupoDoMarketing",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosDoGrupoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GrupoCriadoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:criar."
+          },
+          "409": {
+            "description": "Nome repetido."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "\"Criar grupo\": convida, de quem aceitou marketing, os alunos do plano ou da aula.",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/grupos/opcoes": {
+      "get": {
+        "operationId": "opcoesDeGrupo",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpcoesDeGrupoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Planos e aulas do \"Novo grupo\".",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/grupos/{id}": {
+      "delete": {
+        "operationId": "excluirGrupoDoMarketing",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:excluir."
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Exclui o grupo.",
+        "tags": [
+          "marketing"
+        ]
+      },
+      "put": {
+        "operationId": "editarGrupoDoMarketing",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosDoGrupoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GrupoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:editar."
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Edita o grupo.",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/grupos/{id}/avisos": {
+      "post": {
+        "operationId": "enviarAvisoAoGrupo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AvisoAoGrupoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvioDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:criar."
+          },
+          "404": {
+            "description": ""
+          },
+          "409": {
+            "description": "Grupo da equipe ou WhatsApp desconectado."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "\"Enviar aviso\": mensagem individual aos membros, com as regras de marketing.",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/grupos/{id}/membros": {
+      "get": {
+        "operationId": "membrosDoGrupo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MembroDoGrupoDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:ver."
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "\"Membros\", por nome.",
+        "tags": [
+          "marketing"
+        ]
+      },
+      "post": {
+        "operationId": "adicionarMembrosAoGrupo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovosMembrosDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InclusaoNoGrupoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:editar."
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Convida alunos à mão.",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/grupos/{id}/membros/{alunoId}": {
+      "delete": {
+        "operationId": "removerMembroDoGrupo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "alunoId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:editar."
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tira do grupo; o convite automático não o traz de volta.",
+        "tags": [
+          "marketing"
+        ]
+      },
+      "put": {
+        "operationId": "confirmarMembroDoGrupo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "alunoId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SituacaoDoMembroDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:editar."
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "O convidado entrou.",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/legendas": {
+      "post": {
+        "operationId": "sugerirLegenda",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeLegendaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegendaSugeridaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:criar."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "\"Sugerir legenda com IA\".",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/mensagens/modelos": {
+      "get": {
+        "operationId": "modelosDeMensagem",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ModeloDeMensagemDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Modelos salvos, com o uso.",
+        "tags": [
+          "marketing"
+        ]
+      },
+      "post": {
+        "operationId": "criarModeloDeMensagem",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosDoModeloDeMensagemDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModeloDeMensagemDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:criar."
+          },
+          "409": {
+            "description": "Nome repetido."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "\"Salvar modelo\".",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/mensagens/modelos/{id}": {
+      "delete": {
+        "operationId": "excluirModeloDeMensagem",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:excluir."
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Exclui o modelo.",
+        "tags": [
+          "marketing"
+        ]
+      },
+      "put": {
+        "operationId": "editarModeloDeMensagem",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosDoModeloDeMensagemDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModeloDeMensagemDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:editar."
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Edita o modelo.",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/mensagens/previa": {
+      "post": {
+        "operationId": "previaDaMensagemDeMarketing",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDePreviaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviaDaMensagemDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A mensagem resolvida pelo servidor, com assinatura e opção de sair.",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/modelos-de-arte": {
+      "get": {
+        "operationId": "modelosDeArte",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ModeloDeArteDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Os modelos de arte e as cores.",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/publicacoes": {
+      "get": {
+        "operationId": "publicacoesDoMarketing",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "situacao",
+            "required": false,
+            "schema": {
+              "enum": [
+                "rascunho",
+                "aguardando_aprovacao",
+                "agendada",
+                "publicada",
+                "falhou"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaDePublicacoesDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Publicações por cursor, da mais nova à mais antiga.",
+        "tags": [
+          "marketing"
+        ]
+      },
+      "post": {
+        "operationId": "criarPublicacao",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosDaPublicacaoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicacaoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:criar."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cria o rascunho e renderiza a arte no servidor.",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/publicacoes/{id}": {
+      "delete": {
+        "operationId": "excluirPublicacao",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:excluir."
+          },
+          "404": {
+            "description": ""
+          },
+          "409": {
+            "description": "Já publicada."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Exclui o que ainda não saiu.",
+        "tags": [
+          "marketing"
+        ]
+      },
+      "get": {
+        "operationId": "publicacaoDoMarketing",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicacaoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:ver."
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Uma publicação.",
+        "tags": [
+          "marketing"
+        ]
+      },
+      "put": {
+        "operationId": "editarPublicacao",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosDaPublicacaoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicacaoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:editar."
+          },
+          "404": {
+            "description": ""
+          },
+          "409": {
+            "description": "Já publicada."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Edita e refaz a arte; volta a rascunho e perde a aprovação.",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/publicacoes/{id}/aprovar": {
+      "post": {
+        "operationId": "aprovarPublicacao",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicacaoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:editar."
+          },
+          "409": {
+            "description": "Não há aprovação pendente."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Aprovação do gerente: publica na hora ou mantém o agendamento.",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/publicacoes/{id}/publicar": {
+      "post": {
+        "operationId": "publicar",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgendamentoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicacaoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:criar."
+          },
+          "404": {
+            "description": ""
+          },
+          "409": {
+            "description": "Canal desconectado ou situação que não permite publicar."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "\"Publicar agora\" ou \"Agendar\". Com aprovação obrigatória, volta `aguardando_aprovacao`.",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/publicacoes/{id}/recusar": {
+      "post": {
+        "operationId": "recusarPublicacao",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicacaoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:editar."
+          },
+          "409": {
+            "description": "Não há aprovação pendente."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Devolve a rascunho.",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/publicos": {
+      "get": {
+        "operationId": "publicosDoMarketing",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ContagemDoPublicoDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Os cinco públicos, com os dias padrão e quantos receberiam agora.",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/publicos/contagem": {
+      "get": {
+        "operationId": "contarPublico",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "tipo",
+            "required": true,
+            "schema": {
+              "enum": [
+                "vencem_em",
+                "novos_alunos",
+                "sem_vir",
+                "aniversariantes",
+                "leads"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dias",
+            "required": false,
+            "schema": {
+              "maximum": 365,
+              "minimum": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContagemDoPublicoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Um público com os dias escolhidos.",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/resultados": {
+      "get": {
+        "operationId": "resultadosDoMarketing",
+        "parameters": [
+          {
+            "description": "Sem ele, o mês atual.",
+            "in": "query",
+            "name": "mes",
+            "required": false,
+            "schema": {
+              "example": "2026-11",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadosDoMesDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "KPIs e resultados por publicação e canal no mês (MktResultados).",
+        "tags": [
+          "marketing"
+        ]
+      }
+    },
+    "/api/marketing/resultados/atualizacao": {
+      "post": {
+        "operationId": "atualizarMetricasDoMarketing",
+        "parameters": [
+          {
+            "description": "Sem ele, o mês atual.",
+            "in": "query",
+            "name": "mes",
+            "required": false,
+            "schema": {
+              "example": "2026-11",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadosDoMesDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão marketing:editar."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Relê alcance e cliques das publicações do mês (a rotina relê de hora em hora).",
+        "tags": [
+          "marketing"
         ]
       }
     },

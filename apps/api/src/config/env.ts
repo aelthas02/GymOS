@@ -74,6 +74,10 @@ export const envSchema = z
     // Integrações de plataforma (T13d). Só adapters fake até haver contas reais (Meta, IA); o segredo
     // assina os webhooks de mensagem (HMAC-SHA256 no cabeçalho x-hub-signature-256).
     META_PROVEDOR: z.enum(['fake']).default('fake'),
+    // Publicação e métricas nas redes (T31a, ADR-011): `meta` usa a Graph API no endereço abaixo (com
+    // a versão); só faz sentido com contas reais conectadas.
+    REDES_SOCIAIS_PROVEDOR: z.enum(['fake', 'meta']).default('fake'),
+    META_GRAPH_URL: z.url({ protocol: /^https$/ }).default('https://graph.facebook.com/v23.0'),
     MENSAGERIA_TRANSPORTE: z.enum(['fake']).default('fake'),
     MENSAGERIA_WEBHOOK_SEGREDO: z.string().min(16).default('gymos-dev-segredo-da-mensageria'),
     IA_PROVEDOR: z.enum(['fake']).default('fake'),

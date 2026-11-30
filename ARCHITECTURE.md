@@ -381,56 +381,22 @@ Quem grava cada ação do `Log.html` (o dono chama `registrarAtividade` no caso 
 | `alterou-consulta`                | Alterou consulta                | Saúde         | não      | confirmar, check-in, remarcar, cancelar (T30b) |
 | `criou-plano-alimentar`           | Criou plano alimentar           | Saúde         | não      | novo plano alimentar (T30b)                    |
 | `alterou-plano-alimentar`         | Alterou plano alimentar         | Saúde         | não      | situação ou envio do plano (T30b)              |
-| `tentativa-negada`                | Tentativa negada                | da permissão  | sim      | gancho `aoNegarPermissao` (T13b)               |
-| Ação (chave)                      | Texto                           | Módulo        | Sensível | Caso de uso dono                               |
-| --------------------------------- | ------------------------------- | ------------- | -------- | ---------------------------------------------  |
-| `alterou-valor`                   | Alterou valor                   | Planos        | sim      | alterar valor do plano (T15a)                  |
-| `alterou-permissao`               | Alterou permissão               | Permissões    | sim      | editar tipo de acesso (T26b)                   |
-| `cadastrou-aluno`                 | Cadastrou aluno                 | Alunos        | não      | cadastrar aluno (T15a)                         |
-| `enviou-cobranca-em-lote`         | Enviou cobrança em lote         | Alunos        | não      | cobrança em lote (T19)                         |
-| `registrou-pagamento`             | Registrou pagamento             | Financeiro    | não      | baixa no balcão (T19)                          |
-| `estornou-pagamento`              | Estornou pagamento              | Financeiro    | sim      | estornar (T19)                                 |
-| `combinou-nova-data`              | Combinou nova data              | Financeiro    | não      | combinar nova data (T19)                       |
-| `trocou-forma-de-pagamento`       | Trocou forma de pagamento       | Financeiro    | não      | troca da forma de pagamento (T19)              |
-| `alterou-configuracao-financeira` | Alterou configuração financeira | Configurações | sim      | tolerância e contratos (T26c)                  |
-| `editou-ficha-de-treino`          | Editou ficha de treino          | Treinos       | não      | editar ficha (T25)                             |
-| `excluiu-aluno`                   | Excluiu aluno                   | Alunos        | sim      | excluir aluno (T15a)                           |
-| `trocou-cor-do-app`               | Trocou a cor do app             | Configurações | não      | `PUT /tenant/identidade` (T12, T26c)           |
-| `cadastrou-funcionario`           | Cadastrou funcionário           | Equipe        | não      | cadastrar funcionário (T26a)                   |
-| `editou-funcionario`              | Editou funcionário              | Equipe        | não      | editar ou inativar funcionário (T26a)          |
-| `alterou-custo-de-funcionario`    | Alterou custo de funcionário    | Equipe        | sim      | alterar o custo mensal (T26a)                  |
-| `alterou-acesso-de-funcionario`   | Alterou acesso de funcionário   | Equipe        | sim      | dar, trocar ou tirar o acesso (T26a)           |
-| `excluiu-funcionario`             | Excluiu funcionário             | Equipe        | sim      | excluir funcionário (T26a)                     |
-| `enviou-comunicado`               | Enviou comunicado               | Alunos        | não      | comunicado manual (T13e)                       |
-| `conectou-integracao`             | Conectou integração             | Configurações | sim      | conectar Instagram, Facebook, WhatsApp (T13d)  |
-| `desconectou-integracao`          | Desconectou integração          | Configurações | sim      | desconectar um canal da Meta (T13d)            |
-| `liberou-acesso-manual`           | Liberou acesso manual           | Acesso        | sim      | liberação manual da Recepção (T23a)            |
-| `registrou-check-in`              | Registrou check-in              | Acesso        | não      | check-in da Recepção (T23a)                    |
-| `alterou-regras-de-acesso`        | Alterou regras de acesso        | Configurações | sim      | regras de acesso da catraca (T23a)             |
-| `alterou-alertas-de-frequencia`   | Alterou alertas de frequência   | Configurações | não      | alertas de frequência (T23a)                   |
-| `gerou-codigo-de-pareamento`      | Gerou código de pareamento      | Configurações | não      | código do agente da catraca (T23b)             |
-| `revogou-agente-da-catraca`       | Revogou agente da catraca       | Configurações | sim      | revogar a credencial do agente (T23b)          |
-| `alterou-dispositivo`             | Alterou dispositivo             | Configurações | não      | cadastro de catraca ou leitor (T23b)           |
-| `cadastrou-biometria`             | Cadastrou biometria             | Acesso        | sim      | cadastro de face ou digital (T23b)             |
-| `emitiu-nota-fiscal`              | Emitiu nota fiscal              | Financeiro    | não      | emitir, emitir pendente e reenviar (T20)       |
-| `registrou-lancamento`            | Registrou lançamento            | Financeiro    | não      | cadastrar despesa ou receita avulsa (T21)      |
-| `corrigiu-nota-fiscal`            | Corrigiu nota fiscal            | Financeiro    | não      | corrigir a rejeitada e reenviar (T20)          |
-| `cancelou-nota-fiscal`            | Cancelou nota fiscal            | Financeiro    | sim      | cancelar nota no painel (T20)                  |
-| `alterou-dados-fiscais`           | Alterou dados fiscais           | Configurações | sim      | dados fiscais e certificado A1 (T20)           |
-| `cadastrou-aula`                  | Cadastrou aula                  | Aulas         | não      | nova aula na grade (T28)                       |
-| `editou-aula`                     | Editou aula                     | Aulas         | não      | editar aula ou professor do dia (T28)          |
-| `excluiu-aula`                    | Excluiu aula                    | Aulas         | sim      | tirar aula da grade (T28)                      |
-| `reservou-aula-para-aluno`        | Reservou aula para aluno        | Aulas         | não      | reserva pela recepção (T28)                    |
-| `marcou-presenca-em-aula`         | Marcou presença em aula         | Aulas         | não      | presença pela equipe (T28)                     |
-| `alterou-regras-das-aulas`        | Alterou regras das aulas        | Aulas         | não      | regras de Aulas (T28)                          |
-| `cadastrou-produto`               | Cadastrou produto               | Loja          | não      | novo produto (T29)                             |
-| `editou-produto`                  | Editou produto                  | Loja          | não      | editar produto e ajustar estoque (T29)         |
-| `cadastrou-categoria-da-loja`     | Cadastrou categoria             | Loja          | não      | nova categoria (T29)                           |
-| `editou-categoria-da-loja`        | Editou categoria                | Loja          | não      | editar categoria (T29)                         |
-| `excluiu-categoria-da-loja`       | Excluiu categoria               | Loja          | sim      | excluir categoria (T29)                        |
-| `entregou-pedido`                 | Entregou pedido                 | Loja          | não      | entrega no balcão (T29)                        |
-| `cancelou-pedido`                 | Cancelou pedido                 | Loja          | sim      | cancelar pedido pela equipe (T29)              |
-| `alterou-regras-da-loja`          | Alterou regras da loja          | Loja          | não      | regras da Loja (T29)                           |
+| `criou-publicacao`                | Criou publicação                | Marketing     | não      | nova publicação (T31a)                         |
+| `editou-publicacao`               | Editou publicação               | Marketing     | não      | editar publicação (T31a)                       |
+| `excluiu-publicacao`              | Excluiu publicação              | Marketing     | sim      | excluir publicação (T31a)                      |
+| `pediu-aprovacao-de-publicacao`   | Pediu aprovação de publicação   | Marketing     | não      | publicar com aprovação (T31a)                  |
+| `pediu-publicacao`                | Publicou ou agendou             | Marketing     | não      | publicar sem pendência (T31a)                  |
+| `aprovou-publicacao`              | Aprovou publicação              | Marketing     | não      | aprovação do gerente (T31a)                    |
+| `recusou-publicacao`              | Recusou publicação              | Marketing     | não      | recusa do gerente (T31a)                       |
+| `criou-modelo-de-mensagem`        | Criou modelo de mensagem        | Marketing     | não      | salvar modelo (T31a)                           |
+| `editou-modelo-de-mensagem`       | Editou modelo de mensagem       | Marketing     | não      | editar modelo (T31a)                           |
+| `excluiu-modelo-de-mensagem`      | Excluiu modelo de mensagem      | Marketing     | sim      | excluir modelo (T31a)                          |
+| `criou-campanha`                  | Criou envio em massa            | Marketing     | não      | campanha ou aviso a grupo (T31a)               |
+| `cancelou-campanha`               | Cancelou envio em massa         | Marketing     | não      | cancelar envio (T31a)                          |
+| `criou-grupo-de-marketing`        | Criou grupo                     | Marketing     | não      | novo grupo (T31a)                              |
+| `editou-grupo-de-marketing`       | Editou grupo                    | Marketing     | não      | editar grupo e membros (T31a)                  |
+| `excluiu-grupo-de-marketing`      | Excluiu grupo                   | Marketing     | sim      | excluir grupo (T31a)                           |
+| `alterou-regras-do-marketing`     | Alterou regras do marketing     | Marketing     | não      | configurações (T31a)                           |
 | `cadastrou-lead`                  | Cadastrou lead                  | CRM e vendas  | não      | formulário de lead (T22)                       |
 | `respondeu-lead`                  | Respondeu lead                  | CRM e vendas  | não      | responder o lead (T22)                         |
 | `encerrou-lead`                   | Marcou lead como perdido        | CRM e vendas  | não      | encerrar o lead (T22)                          |
@@ -776,6 +742,59 @@ interesse, situação (`novo`, `respondido`, `convertido`, `perdido`) e datas.
 - **Endpoints:** `GET|POST /leads`, `GET /leads/:id`, `POST /leads/:id/resposta|perda` (`crm:ver|criar|editar`). Tela
   simples em `/crm` (sem referência; o CRM com funil não existe).
 - **LGPD:** o provedor `leads` exporta e apaga o lead convertido; o que nunca virou aluno não tem titular no sistema.
+
+### Marketing
+
+`modules/marketing` (T31a, ADR-011), módulo extra atrás da flag `marketing`. Regras puras em `domain/`
+(`regras`, `publico`, `publicacao`, `grupo`, `arte`). Contas da Meta, envio, IA e arquivos são da plataforma
+(`ConexoesMeta`, `Mensageria`, `GeradorIA`, `Armazenamento`); os contatos viram leads do T22.
+
+```
+arte (SVG ─ resvg ─▶ PNG 1080×1080 e 1080×1920 no Armazenamento) ─▶ rascunho
+publicar ─ precisa de aprovação e sem ela ─▶ aguardando_aprovacao ─ gerente aprova ─▶ agendada | publicada | falhou
+envio ─ proximaAbertura ─▶ agendado ─ rotina: público resolvido, só com aceite ─▶ um aluno por transação
+        (trava do aluno ─ horário, aceite e limite da semana de novo ─ Mensageria, finalidade marketing)
+contato ─▶ Leads.criar (origem marketing) + contato_do_marketing ─▶ resultados (convertido conta)
+```
+
+- **Aprovação**: a mesma conta (`destinoDaPublicacao`) vale ao pedir, ao aprovar e ao executar o agendamento.
+  Editar refaz a arte e derruba a aprovação. Aprovar e recusar pedem `marketing:editar` (padrão: Gerente e
+  Administrador).
+- **Regras de envio**: horário `[início, fim)` de São Paulo (fora dele, a próxima abertura); limite de mensagens em
+  massa por aluno na semana de segunda a domingo (conta campanhas, avisos a grupos e convites); aceite `marketing`
+  obrigatório, sem chave para desligar; assinatura e "Responda SAIR" ao final (no e-mail, a saída é pela recepção,
+  porque a resposta não é lida). `{link}` é recusado (catálogo `marketing` do T08).
+- **Públicos** dinâmicos, resolvidos na hora do envio: vencem em N dias (próximo vencimento de hoje a hoje + N, sem
+  atraso), novos alunos (cadastro nos últimos N dias), sem vir há N dias (sem entrada; sem nenhuma, desde o
+  cadastro), aniversariantes do dia e leads. **Lead não tem aceite registrado: o envio em massa a leads é recusado.**
+- **Falha no despacho**: erro inesperado num aluno vira `falha` sem nova tentativa (mensagem repetida é pior que
+  perdida). Queda do processo entre o provedor aceitar e o commit ainda pode repetir uma mensagem (não há outbox na
+  Mensageria).
+- **Grupos**: a API oficial não cria grupo de WhatsApp. O GymOS guarda grupo e membros, convida só quem aceitou (pela
+  mesma fila) e o aviso ao grupo é mensagem individual. O da equipe lista os funcionários ativos e não recebe envio.
+  Com convite automático, a rotina inclui os novos do plano ou da aula de hora em hora; removido não volta.
+- **`RedesSociais`**: publica no feed (Instagram e Facebook), nos stories (Instagram) e no status (WhatsApp) e lê
+  alcance e cliques, com o token da `ConexoesMeta` (`credencial`). Fake determinístico por padrão;
+  `REDES_SOCIAIS_PROVEDOR=meta` usa a Graph API (`META_GRAPH_URL`), **não exercitada contra a Meta**: a API do
+  WhatsApp não publica status e o Instagram não informa cliques por mídia.
+- **Artes**: `domain/arte.ts` desenha o SVG com todo texto escapado e imagens em `data:`; as fontes TTF vão em
+  `src/assets/fontes` (sem fontes do sistema). "Trocar imagem" aceita PNG ou JPEG de `POST /arquivos` na pasta
+  `marketing`. Com "Usar logo e cores", valem o logotipo e a cor da academia conforme a identidade das artes.
+- **IA**: "Sugerir legenda" envia academia, modelo, título e texto; no "Aluno destaque", sem título nem texto (levam o
+  nome do aluno).
+- **Rotina** (`RotinaDoMarketing`, a cada minuto com `FILAS_PROCESSAR`, por academia com o módulo ligado): grupos,
+  agendamentos, envios e métricas (de hora em hora, publicações dos últimos 30 dias). "Enviar agora" sai na volta
+  seguinte da rotina.
+- **Endpoints** (tag `marketing`, base `/marketing`): `canais`, `modelos-de-arte`, `publicacoes` (+
+  `:id/publicar|aprovar|recusar`), `legendas`, `publicos` (+ `contagem`), `mensagens/modelos`,
+  `mensagens/previa`, `envios`, `grupos` (+ `opcoes`, `:id/membros`, `:id/avisos`), `contatos`, `resultados`
+  (+ `atualizacao`), `agenda` e `configuracoes`. Exportar o relatório é no front, a partir de `resultados`.
+- **Permissões**: `marketing:ver`; `criar` (publicar, enviar, grupo, contato); `editar` (editar, aprovar, membros,
+  configurações); `excluir` (excluir e cancelar envio).
+- **LGPD**: o provedor `marketing` exporta e apaga as campanhas recebidas e a participação em grupos (sem guarda
+  legal); as mensagens são do provedor `integracoes` e o lead, do `leads`.
+- **Seed** `marketing`: liga o módulo na Ritmo e cria configuração, modelos, grupos, publicações, um envio agendado
+  e três contatos das telas. Com `FILAS_PROCESSAR` e o relógio real, a rotina publica e envia o que o seed agendou.
 
 ### Avisos e notificações
 

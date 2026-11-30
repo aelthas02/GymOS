@@ -497,6 +497,13 @@ export class RepositorioDeAlunosPrisma extends RepositorioDeAlunos {
     `;
   }
 
+  async datasDeCadastro(): Promise<Map<string, Date>> {
+    const linhas = await this.contexto
+      .cliente()
+      .aluno.findMany({ select: { id: true, criadoEm: true }, orderBy: { id: 'asc' } });
+    return new Map(linhas.map((linha) => [linha.id, linha.criadoEm]));
+  }
+
   async todosOsIds(): Promise<string[]> {
     const linhas = await this.contexto
       .cliente()

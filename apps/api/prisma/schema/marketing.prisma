@@ -1,0 +1,158 @@
+// Modelos do domínio marketing (T31a). Tabelas criadas por `nx g @gymos/api:tabela`; campos na
+// migração `campos_do_marketing`. Nenhuma guarda nome, telefone ou texto resolvido do aluno: o
+// destinatário aponta para o aluno e para a mensagem da Mensageria, e o contato, para o lead.
+
+/// Publicação nas redes. `legendas`: legenda própria por canal; `entregas`: JSON com cada canal e
+/// formato publicado, o id externo, o erro e as métricas.
+model PublicacaoDoMarketing {
+  id                     String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId               String    @map("tenant_id") @db.Uuid
+  criadoEm               DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  modeloDeArte           String    @map("modelo_de_arte")
+  titulo                 String
+  texto                  String
+  legenda                String
+  legendas               Json
+  canais                 String[]
+  imagemChave            String?   @map("imagem_chave")
+  usarIdentidade         Boolean   @map("usar_identidade")
+  arteFeedChave          String    @map("arte_feed_chave")
+  arteStoriesChave       String    @map("arte_stories_chave")
+  situacao               String
+  agendadaPara           DateTime? @map("agendada_para") @db.Timestamptz(3)
+  publicadaEm            DateTime? @map("publicada_em") @db.Timestamptz(3)
+  enviadaParaAprovacaoEm DateTime? @map("enviada_para_aprovacao_em") @db.Timestamptz(3)
+  aprovadaPor            String?   @map("aprovada_por") @db.Uuid
+  aprovadaEm             DateTime? @map("aprovada_em") @db.Timestamptz(3)
+  entregas               Json
+  criadaPor              String?   @map("criada_por") @db.Uuid
+
+  @@index([tenantId])
+  @@index([tenantId, situacao, agendadaPara])
+  @@index([tenantId, publicadaEm])
+  @@map("publicacao_do_marketing")
+}
+
+/// Modelo de mensagem com `{variáveis}` do catálogo `marketing`. `publico`: JSON `{ tipo, dias }`.
+model ModeloDeMensagem {
+  id       String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId String   @map("tenant_id") @db.Uuid
+  criadoEm DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  nome     String
+  tipo     String
+  texto    String
+  publico  Json
+  usos     Int      @default(0)
+
+  @@unique([tenantId, nome])
+  @@index([tenantId])
+  @@map("modelo_de_mensagem")
+}
+
+/// Campanha em massa. `alvo`: JSON com o público dinâmico, o grupo ou os alunos fixos (convites).
+model EnvioDeMarketing {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId         String    @map("tenant_id") @db.Uuid
+  criadoEm         DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  nome             String
+  origem           String
+  modeloId         String?   @map("modelo_id") @db.Uuid
+  grupoId          String?   @map("grupo_id") @db.Uuid
+  alvo             Json
+  texto            String
+  canal            String
+  situacao         String
+  agendadoPara     DateTime  @map("agendado_para") @db.Timestamptz(3)
+  preparadoEm      DateTime? @map("preparado_em") @db.Timestamptz(3)
+  concluidoEm      DateTime? @map("concluido_em") @db.Timestamptz(3)
+  semConsentimento Int       @default(0) @map("sem_consentimento")
+  criadoPor        String?   @map("criado_por") @db.Uuid
+
+  @@index([tenantId])
+  @@index([tenantId, situacao, agendadoPara])
+  @@map("envio_de_marketing")
+}
+
+/// Um aluno de um envio. Um por aluno e envio: reprocessar não duplica.
+model DestinatarioDeEnvio {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId   String    @map("tenant_id") @db.Uuid
+  criadoEm   DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  envioId    String    @map("envio_id") @db.Uuid
+  alunoId    String    @map("aluno_id") @db.Uuid
+  situacao   String
+  motivo     String?
+  mensagemId String?   @map("mensagem_id") @db.Uuid
+  enviadaEm  DateTime? @map("enviada_em") @db.Timestamptz(3)
+
+  @@unique([tenantId, envioId, alunoId])
+  @@index([tenantId])
+  @@index([tenantId, alunoId, enviadaEm])
+  @@index([tenantId, enviadaEm])
+  @@map("destinatario_de_envio")
+}
+
+/// Grupo de WhatsApp. `origem`: manual, plano ou aula (`origemId`). Excluído é marcado.
+model GrupoDeMarketing {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId          String    @map("tenant_id") @db.Uuid
+  criadoEm          DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  nome              String
+  tipo              String
+  origem            String
+  origemId          String?   @map("origem_id") @db.Uuid
+  convidarNovos     Boolean   @map("convidar_novos")
+  soAdministradores Boolean   @map("so_administradores")
+  ultimaMensagemEm  DateTime? @map("ultima_mensagem_em") @db.Timestamptz(3)
+  sincronizadoEm    DateTime? @map("sincronizado_em") @db.Timestamptz(3)
+  excluidoEm        DateTime? @map("excluido_em") @db.Timestamptz(3)
+
+  @@index([tenantId])
+  @@map("grupo_de_marketing")
+}
+
+/// Aluno num grupo: convidado, membro ou removido (o removido não volta sozinho).
+model MembroDeGrupo {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  criadoEm     DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  grupoId      String   @map("grupo_id") @db.Uuid
+  alunoId      String   @map("aluno_id") @db.Uuid
+  situacao     String
+  adicionadoEm DateTime @map("adicionado_em") @db.Timestamptz(3)
+
+  @@unique([tenantId, grupoId, alunoId])
+  @@index([tenantId])
+  @@index([tenantId, alunoId])
+  @@map("membro_de_grupo")
+}
+
+/// Novo contato vindo do marketing: liga o lead (T22) à publicação e ao canal de onde veio.
+model ContatoDoMarketing {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  criadoEm     DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  leadId       String   @map("lead_id") @db.Uuid
+  publicacaoId String?  @map("publicacao_id") @db.Uuid
+  canal        String?
+  registradoEm DateTime @map("registrado_em") @db.Timestamptz(3)
+
+  @@unique([tenantId, leadId])
+  @@index([tenantId])
+  @@index([tenantId, publicacaoId])
+  @@map("contato_do_marketing")
+}
+
+/// Aba Configurações do Marketing (uma linha por academia). `regras`: envio e aprovação;
+/// `identidade`: identidade das artes. Sem linha, valem os padrões.
+model ConfiguracaoDoMarketing {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid
+  criadoEm   DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  regras     Json
+  identidade Json
+
+  @@unique([tenantId])
+  @@index([tenantId])
+  @@map("configuracao_do_marketing")
+}
