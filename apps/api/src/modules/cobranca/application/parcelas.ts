@@ -2,12 +2,13 @@ import { Injectable } from '@nestjs/common';
 import { formatarDataBr } from '@gymos/shared-pipes/formatadores';
 import { type Executor, RegistroDeAtividade } from '../../alunos/application/autoria';
 import { PublicadorDeEventos } from '../../platform/application/eventos';
-import { type DataCivil, FUSO_PADRAO, Relogio } from '../../platform/domain/relogio';
+import { type DataCivil, dataCivilEm, FUSO_PADRAO, Relogio } from '../../platform/domain/relogio';
 import {
   combinarNovaData,
   cronograma,
   deveSuspender,
   diasDeAtrasoDaParcela,
+  emAtrasoNoDia,
   type Parcela,
   reprogramar,
   saldo,
@@ -91,6 +92,40 @@ export class Parcelas {
 
   doAluno(alunoId: string): Promise<Parcela[]> {
     return this.parcelas.doAluno(alunoId);
+  }
+
+  /** Para cada dia pedido, os alunos que tinham alguma parcela em atraso nele (Relatórios, T22). */
+  async alunosEmAtrasoNosDias(dias: readonly DataCivil[]): Promise<Set<string>[]> {
+    const ultimo = [...dias].sort().at(-1);
+    if (!ultimo) {
+      return [];
+    }
+    const parcelas = await this.parcelas.vencidasAntesDe(ultimo);
+    const porParcela = new Map<
+      string,
+      { valorCentavos: number; estornadoCentavos: number; dia: DataCivil }[]
+    >();
+    for (const pagamento of await this.pagamentos.dasParcelas(parcelas.map((p) => p.id))) {
+      if (!pagamento.parcelaId) {
+        continue;
+      }
+      porParcela.set(pagamento.parcelaId, [
+        ...(porParcela.get(pagamento.parcelaId) ?? []),
+        {
+          valorCentavos: pagamento.valorCentavos,
+          estornadoCentavos: pagamento.estornadoCentavos,
+          dia: dataCivilEm(pagamento.confirmadoEm, FUSO_PADRAO),
+        },
+      ]);
+    }
+    return dias.map(
+      (dia) =>
+        new Set(
+          parcelas
+            .filter((parcela) => emAtrasoNoDia(parcela, porParcela.get(parcela.id) ?? [], dia))
+            .map((parcela) => parcela.alunoId as string),
+        ),
+    );
   }
 
   /** Porta `ParcelasDoContrato` do domínio alunos; `null` quando o contrato não tem parcelas. */

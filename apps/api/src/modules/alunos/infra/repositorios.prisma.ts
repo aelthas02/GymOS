@@ -20,6 +20,9 @@ import {
   RepositorioDeConfiguracao,
   RepositorioDeContratos,
   RepositorioDePlanos,
+  type ContratoNoHistorico,
+  type FiltroDoHistorico,
+  type Renovacao,
 } from '../application/portas';
 import {
   CONFIGURACAO_PADRAO,
@@ -198,6 +201,63 @@ function colunasDoContrato(campos: CamposDoContrato): Prisma.ContratoUncheckedUp
 export class RepositorioDeContratosPrisma extends RepositorioDeContratos {
   constructor(private readonly contexto: ContextoDoTenant) {
     super();
+  }
+
+  async historico(filtro: FiltroDoHistorico): Promise<ContratoNoHistorico[]> {
+    const linhas = await this.contexto.cliente().contrato.findMany({
+      where: {
+        ...(filtro.planoId ? { planoId: filtro.planoId } : {}),
+        ...(filtro.unidadeId ? { aluno: { unidadeId: filtro.unidadeId } } : {}),
+      },
+      select: {
+        id: true,
+        alunoId: true,
+        planoId: true,
+        inicio: true,
+        fim: true,
+        encerradoEm: true,
+        plano: { select: { nome: true } },
+      },
+      orderBy: [{ criadoEm: 'asc' }, { id: 'asc' }],
+    });
+    return linhas.map((linha) => ({
+      contratoId: linha.id,
+      alunoId: linha.alunoId,
+      planoId: linha.planoId,
+      planoNome: linha.plano.nome,
+      inicio: daColunaDeData(linha.inicio),
+      fim: daColunaDeData(linha.fim),
+      encerradoEm: linha.encerradoEm ? daColunaDeData(linha.encerradoEm) : null,
+    }));
+  }
+
+  async registrarRenovacao(renovacao: Renovacao): Promise<void> {
+    await this.contexto.cliente().renovacaoDeContrato.createMany({
+      data: [
+        {
+          tenantId: this.contexto.tenant().id,
+          contratoId: renovacao.contratoId,
+          alunoId: renovacao.alunoId,
+          fimAnterior: paraColunaDeData(renovacao.fimAnterior),
+          novoFim: paraColunaDeData(renovacao.novoFim),
+          renovadoEm: paraColunaDeData(renovacao.renovadoEm),
+        },
+      ],
+      skipDuplicates: true,
+    });
+  }
+
+  async renovacoesComFimEntre(de: DataCivil, ate: DataCivil): Promise<Renovacao[]> {
+    const linhas = await this.contexto.cliente().renovacaoDeContrato.findMany({
+      where: { fimAnterior: { gte: paraColunaDeData(de), lte: paraColunaDeData(ate) } },
+    });
+    return linhas.map((linha) => ({
+      contratoId: linha.contratoId,
+      alunoId: linha.alunoId,
+      fimAnterior: daColunaDeData(linha.fimAnterior),
+      novoFim: daColunaDeData(linha.novoFim),
+      renovadoEm: daColunaDeData(linha.renovadoEm),
+    }));
   }
 
   async vigenteDoAluno(alunoId: string): Promise<Contrato | null> {
@@ -421,6 +481,22 @@ export class RepositorioDeAlunosPrisma extends RepositorioDeAlunos {
     `;
   }
 
+  async leadDeOrigem(id: string): Promise<string | null> {
+    const linha = await this.contexto
+      .cliente()
+      .aluno.findFirst({ where: { id }, select: { leadId: true } });
+    return linha?.leadId ?? null;
+  }
+
+  /** SQL direto (o Prisma não filtra por mês do ano); a RLS vale na transação do tenant. */
+  aniversariantesDoMes(mes: string): Promise<{ id: string; nome: string; dia: number }[]> {
+    return this.contexto.cliente().$queryRaw<{ id: string; nome: string; dia: number }[]>`
+      SELECT id, nome, EXTRACT(DAY FROM data_nascimento)::int AS dia FROM aluno
+      WHERE to_char(data_nascimento, 'MM') = ${mes}
+      ORDER BY dia, nome, id
+    `;
+  }
+
   async todosOsIds(): Promise<string[]> {
     const linhas = await this.contexto
       .cliente()
@@ -556,10 +632,11 @@ export class RepositorioDeAlunosPrisma extends RepositorioDeAlunos {
 
   async excluir(id: string): Promise<number> {
     const cliente = this.contexto.cliente();
+    const renovacoes = await cliente.renovacaoDeContrato.deleteMany({ where: { alunoId: id } });
     const contratos = await cliente.contrato.deleteMany({ where: { alunoId: id } });
     const credenciais = await cliente.credencialAluno.deleteMany({ where: { alunoId: id } });
     const alunos = await cliente.aluno.deleteMany({ where: { id } });
-    return contratos.count + credenciais.count + alunos.count;
+    return renovacoes.count + contratos.count + credenciais.count + alunos.count;
   }
 
   /** Plano e busca (nome em parte, CPF ou telefone completos pelo índice cego). */

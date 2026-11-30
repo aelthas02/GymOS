@@ -17,6 +17,7 @@ import { ACADEMIA_RITMO } from './plataforma';
 import { executarSeed } from './runner';
 import { AulasModule } from '../modules/aulas/aulas.module';
 import { LojaModule } from '../modules/loja/loja.module';
+import { LeadsModule } from '../modules/leads/leads.module';
 
 describe('runner de seed', () => {
   const banco = usarBancoDeTeste();
@@ -35,6 +36,7 @@ describe('runner de seed', () => {
       FiscalModule,
       FinanceiroModule,
       LojaModule,
+      LeadsModule,
     ]);
   });
 
@@ -64,6 +66,7 @@ describe('runner de seed', () => {
       'lancamentos',
       'aulas',
       'loja',
+      'leads',
       'sonda',
     ]);
     await executarSeed(app, modulos);

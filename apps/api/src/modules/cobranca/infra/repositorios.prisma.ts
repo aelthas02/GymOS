@@ -152,6 +152,18 @@ export class RepositorioDeParcelasPrisma extends RepositorioDeParcelas {
     return linhas.map(parcelaDaLinha);
   }
 
+  async vencidasAntesDe(dia: DataCivil): Promise<Parcela[]> {
+    const linhas = await this.contexto.cliente().parcela.findMany({
+      where: {
+        situacao: { notIn: ['cancelada', 'suspensa'] },
+        alunoId: { not: null },
+        vencimento: { lt: paraColunaDeData(dia) },
+      },
+      orderBy: [...porVencimento],
+    });
+    return linhas.map(parcelaDaLinha);
+  }
+
   async vencidasEmAberto(hoje: DataCivil): Promise<Parcela[]> {
     const linhas = await this.contexto.cliente().parcela.findMany({
       where: { situacao: 'em_aberto', vencimento: { lt: paraColunaDeData(hoje) } },
@@ -326,6 +338,13 @@ export class RepositorioDePagamentosPrisma extends RepositorioDePagamentos {
       .cliente()
       .pagamento.findFirst({ where: { provedor, idEventoExterno: idEvento } });
     return linha && pagamentoDaLinha(linha);
+  }
+
+  async dasParcelas(parcelaIds: readonly string[]): Promise<Pagamento[]> {
+    const linhas = await this.contexto
+      .cliente()
+      .pagamento.findMany({ where: { parcelaId: { in: [...parcelaIds] } } });
+    return linhas.map(pagamentoDaLinha);
   }
 
   async daCobranca(cobrancaId: string): Promise<Pagamento[]> {

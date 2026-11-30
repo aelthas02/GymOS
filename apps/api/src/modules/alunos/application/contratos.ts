@@ -357,6 +357,13 @@ export class Contratos {
       throw new NaoEncontradoError('Plano');
     }
     const { novoInicio, fim } = renovar(contrato, hoje, plano.duracaoMeses, config);
+    await this.contratos.registrarRenovacao({
+      contratoId: contrato.id,
+      alunoId: contrato.alunoId,
+      fimAnterior: contrato.fim,
+      novoFim: fim,
+      renovadoEm: hoje,
+    });
     const renovado = await this.contratos.atualizar(contrato.id, {
       fim,
       estado: 'ativo',

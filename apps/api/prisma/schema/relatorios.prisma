@@ -1,0 +1,38 @@
+// Modelos do domínio relatórios (T22): filtros salvos por usuário e exportações geradas em fila.
+// Tabelas criadas por `nx g @gymos/api:tabela`; campos na migração `campos_dos_relatorios_e_leads`.
+// Os relatórios não guardam dados dos outros domínios: leem tudo na consulta.
+
+/// "Salvar relatório": os filtros com um nome, de quem salvou. Salvar de novo o mesmo nome substitui.
+model RelatorioSalvo {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  criadoEm  DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  usuarioId String   @map("usuario_id") @db.Uuid
+  nome      String
+  filtros   Json
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, usuarioId, nome])
+  @@index([tenantId])
+  @@map("relatorio_salvo")
+}
+
+/// Exportação em PDF ou Excel. `situacao`: na_fila, pronta ou falhou. `pedido` leva os filtros e o que o
+/// usuário podia ver quando pediu; `chave` é o arquivo no armazenamento (baixado por URL assinada).
+model ExportacaoDeRelatorio {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId      String    @map("tenant_id") @db.Uuid
+  criadoEm      DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  usuarioId     String    @map("usuario_id") @db.Uuid
+  formato       String
+  pedido        Json
+  situacao      String
+  nomeDoArquivo String    @map("nome_do_arquivo")
+  chave         String?
+  concluidaEm   DateTime? @map("concluida_em") @db.Timestamptz(3)
+
+  @@unique([tenantId, id])
+  @@index([tenantId])
+  @@index([tenantId, usuarioId, criadoEm])
+  @@map("exportacao_de_relatorio")
+}

@@ -19,6 +19,7 @@ export const FILAS = [
   'mensagens',
   'importacao',
   'notificacoes',
+  'relatorios',
 ] as const;
 export type NomeDaFila = (typeof FILAS)[number];
 

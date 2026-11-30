@@ -1,0 +1,28 @@
+// Modelos do domínio leads (T22): o contato que ainda não é aluno. Tabela criada por
+// `nx g @gymos/api:tabela`; campos na migração `campos_dos_relatorios_e_leads`.
+
+/// Lead. Telefone cifrado com índice cego (T13c). `origem`: marketing, balcao, site ou indicacao.
+/// `situacao`: novo, respondido, convertido ou perdido. `alunoId` só no convertido (sem FK: a exclusão
+/// do titular apaga o lead junto).
+model Lead {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId     String    @map("tenant_id") @db.Uuid
+  criadoEm     DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  nome         String
+  telefone     String
+  telefoneHash String    @map("telefone_hash")
+  origem       String
+  interesse    String?
+  situacao     String
+  respondidoEm DateTime? @map("respondido_em") @db.Timestamptz(3)
+  convertidoEm DateTime? @map("convertido_em") @db.Timestamptz(3)
+  perdidoEm    DateTime? @map("perdido_em") @db.Timestamptz(3)
+  alunoId      String?   @map("aluno_id") @db.Uuid
+
+  @@unique([tenantId, id])
+  @@index([tenantId])
+  @@index([tenantId, situacao, criadoEm])
+  @@index([tenantId, telefoneHash])
+  @@index([tenantId, alunoId])
+  @@map("lead")
+}

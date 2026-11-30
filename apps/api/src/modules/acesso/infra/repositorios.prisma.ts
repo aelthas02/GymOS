@@ -30,6 +30,7 @@ import {
   RepositorioDeChavesDeQr,
   RepositorioDeConfiguracaoDeAcesso,
   RepositorioDeConfiguracaoDeAlertas,
+  type PassagemNoPeriodo,
 } from '../application/portas';
 import {
   type AlertaApurado,
@@ -145,6 +146,22 @@ export class RepositorioDeAcessosPrisma extends RepositorioDeAcessos {
       }
     }
     return ultimos;
+  }
+
+  async noPeriodo(de: DataCivil, ate: DataCivil): Promise<PassagemNoPeriodo[]> {
+    const linhas = await this.contexto.cliente().acesso.findMany({
+      where: { dia: { gte: paraColunaDeData(de), lte: paraColunaDeData(ate) } },
+      select: {
+        alunoId: true,
+        unidadeId: true,
+        registradoEm: true,
+        metodo: true,
+        direcao: true,
+        resultado: true,
+      },
+      orderBy: [{ registradoEm: 'asc' }, { id: 'asc' }],
+    });
+    return linhas as PassagemNoPeriodo[];
   }
 
   async contarDoDia(dia: DataCivil): Promise<{ liberados: number; negados: number }> {

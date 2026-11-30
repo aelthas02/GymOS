@@ -81,7 +81,14 @@ export abstract class RepositorioDeAcessos {
   /** Exclusão do titular (LGPD): apaga os acessos do aluno. */
   abstract excluirDoAluno(alunoId: string): Promise<number>;
   abstract doAluno(alunoId: string): Promise<Acesso[]>;
+  /** Todas as passagens dos dias do intervalo (inclusive), para os Relatórios (T22). */
+  abstract noPeriodo(de: DataCivil, ate: DataCivil): Promise<PassagemNoPeriodo[]>;
 }
+
+export type PassagemNoPeriodo = Pick<
+  Acesso,
+  'alunoId' | 'unidadeId' | 'registradoEm' | 'metodo' | 'direcao' | 'resultado'
+>;
 
 export abstract class RepositorioDeConfiguracaoDeAcesso {
   /** Cria a linha com os padrões na primeira leitura. */

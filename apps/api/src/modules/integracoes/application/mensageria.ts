@@ -136,6 +136,43 @@ export class Mensageria {
     }
   }
 
+  /**
+   * Resposta a quem ainda não é aluno e falou primeiro com a academia (lead, T22): só WhatsApp e só
+   * `transacional`, porque não há consentimento a conferir. O telefone não é gravado.
+   */
+  async enviarAContato(pedido: {
+    telefone: string;
+    texto: string;
+  }): Promise<{ enviada: true } | { enviada: false; motivo: MotivoDaRecusa }> {
+    if (!(await this.conexoes.whatsappConectado())) {
+      return { enviada: false, motivo: 'whatsapp_nao_conectado' };
+    }
+    let idExterno: string;
+    try {
+      ({ idExterno } = await this.whatsapp.enviar({
+        tenantId: this.tenant.id(),
+        telefone: paraWhatsapp(pedido.telefone),
+        texto: pedido.texto,
+      }));
+    } catch (err) {
+      this.logger.error({ err }, 'O provedor recusou a mensagem');
+      return { enviada: false, motivo: 'falha_no_provedor' };
+    }
+    await this.repositorio.criar({
+      alunoId: null,
+      direcao: 'enviada',
+      canal: 'whatsapp',
+      finalidade: 'transacional',
+      contexto: null,
+      texto: pedido.texto,
+      estado: 'enviada',
+      motivo: null,
+      idExterno,
+      criadoEm: this.relogio.agora(),
+    });
+    return { enviada: true };
+  }
+
   /** Webhook de status e de resposta; roda dentro do tenant da rota. */
   async aoReceber(evento: EventoDoWhatsapp): Promise<'processado' | 'recurso-nao-encontrado'> {
     const agora = this.relogio.agora();

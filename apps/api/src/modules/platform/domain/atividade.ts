@@ -144,6 +144,16 @@ export const ACOES_DA_AUDITORIA = {
     modulo: 'configuracoes',
     sensivel: true,
   },
+  'cadastrou-lead': { texto: 'Cadastrou lead', modulo: 'crm', sensivel: false },
+  'respondeu-lead': { texto: 'Respondeu lead', modulo: 'crm', sensivel: false },
+  'encerrou-lead': { texto: 'Marcou lead como perdido', modulo: 'crm', sensivel: false },
+  'salvou-relatorio': { texto: 'Salvou relatório', modulo: 'relatorios', sensivel: false },
+  'excluiu-relatorio-salvo': {
+    texto: 'Excluiu relatório salvo',
+    modulo: 'relatorios',
+    sensivel: false,
+  },
+  'exportou-relatorio': { texto: 'Exportou relatório', modulo: 'relatorios', sensivel: true },
   /** O 403 do guard (gancho aoNegarPermissao do T12); o módulo é o da permissão negada. */
   'tentativa-negada': { texto: 'Tentativa negada', modulo: 'permissoes', sensivel: true },
 } as const satisfies Record<string, AcaoDaAuditoria>;

@@ -52,6 +52,16 @@ export interface TotalDePagamentos {
   quantidade: number;
 }
 
+/** Um pagamento do período, para o "Detalhar" dos Relatórios (T22); valor já sem o estornado. */
+export interface PagamentoDoPeriodo {
+  confirmadoEm: Date;
+  alunoId: string | null;
+  origem: string;
+  forma: string;
+  valorCentavos: number;
+  taxaCentavos: number;
+}
+
 export interface PlanoDoContrato {
   planoId: string;
   planoNome: string;
@@ -106,6 +116,11 @@ export abstract class LeituraFinanceira {
     janela: JanelaDeInstantes,
     filtro: FiltroDoFinanceiro,
   ): Promise<TotalDePagamentos[]>;
+  /** Os pagamentos um a um, por data. */
+  abstract pagamentosDetalhados(
+    janela: JanelaDeInstantes,
+    filtro: FiltroDoFinanceiro,
+  ): Promise<PagamentoDoPeriodo[]>;
   abstract planosDosContratos(
     contratoIds: readonly string[],
   ): Promise<Map<string, PlanoDoContrato>>;

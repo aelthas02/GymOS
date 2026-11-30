@@ -97,3 +97,22 @@ model ConfiguracaoDeContrato {
   @@index([tenantId])
   @@map("configuracao_de_contrato")
 }
+
+/// Uma renovação feita (manual, pelo app ou automática). A renovação troca o `fim` do contrato; o fim
+/// anterior fica aqui para a taxa de renovação dos Relatórios (T22): contratos renovados ÷ contratos com
+/// término no mês.
+model RenovacaoDeContrato {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  criadoEm    DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  contratoId  String   @map("contrato_id") @db.Uuid
+  alunoId     String   @map("aluno_id") @db.Uuid
+  fimAnterior DateTime @map("fim_anterior") @db.Date
+  novoFim     DateTime @map("novo_fim") @db.Date
+  renovadoEm  DateTime @map("renovado_em") @db.Date
+
+  @@unique([tenantId, contratoId, fimAnterior])
+  @@index([tenantId])
+  @@index([tenantId, fimAnterior])
+  @@map("renovacao_de_contrato")
+}
