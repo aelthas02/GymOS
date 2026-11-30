@@ -48,7 +48,12 @@ pnpm gymos criar-academia --slug ritmo --nome "Academia Ritmo" --admin-email adm
 ```
 
 Em dev, cada academia responde no seu subdomínio de `localhost` (`http://ritmo.localhost:3000/api`) ou
-com o cabeçalho `x-tenant: ritmo`.
+com o cabeçalho `x-tenant: ritmo`. Nos frontends, o `localhost` sem subdomínio abre a academia do seed
+(`tools/scripts/proxy-dev.mjs`).
+
+Sem Docker (`pnpm dev:local`), o banco não é preparado sozinho: na primeira vez e depois de atualizar o
+código, rode `pnpm nx run api:migrar` e `pnpm seed`. Os botões de "Acesso de teste" do login são
+temporários ([docs/acesso-de-teste.md](docs/acesso-de-teste.md)).
 
 ### Testes de integração
 

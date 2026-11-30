@@ -11,6 +11,11 @@ import {
 import { Field, FieldControl } from '@gymos/ui';
 import { mensagemDoErro } from '../../../core/mensagem-da-api';
 import { AuthStore } from '../../../core/sessao/auth.store';
+import { environment } from '../../../../environments/environment';
+import {
+  AcessoDeTeste,
+  type CredencialDeTeste,
+} from '../components/acesso-de-teste/acesso-de-teste';
 import { ESTILOS_DA_ENTRADA } from '../components/estilos-da-entrada';
 import { LayoutDeEntrada } from '../components/layout-de-entrada';
 import { destinoDepoisDaEntrada } from '../utils/destino';
@@ -29,6 +34,7 @@ import { cpfOuEmail } from '../utils/identificador';
     MascaraCpfOuEmail,
     CampoDeSenha,
     KeyboardSafe,
+    AcessoDeTeste,
   ],
   styles: ESTILOS_DA_ENTRADA,
   template: `
@@ -58,6 +64,11 @@ import { cpfOuEmail } from '../utils/identificador';
         </button>
         <a class="entrada__link" routerLink="/esqueci-senha">Esqueci minha senha</a>
       </form>
+      @if (acessoDeTeste) {
+        @defer (on immediate) {
+          <app-acesso-de-teste [ocupado]="entrando()" (escolhido)="entrarDeTeste($event)" />
+        }
+      }
       <ng-container ngProjectAs="[rodape]">
         <div class="entrada__rodape">Primeiro acesso? Use o código que a recepção enviou.</div>
         <a class="entrada__secundario" routerLink="/primeiro-acesso" queryParamsHandling="preserve">
@@ -93,6 +104,14 @@ export class EntrarPage {
     this.eventos();
     return mensagemVisivel(this.form.controls.senha, this.enviado());
   });
+
+  /** TEMPORÁRIO (docs/acesso-de-teste.md). */
+  protected readonly acessoDeTeste = environment.acessoDeTeste === true;
+
+  protected entrarDeTeste({ identificador, senha }: CredencialDeTeste): void {
+    this.form.setValue({ identificador, senha });
+    this.entrar();
+  }
 
   protected entrar(): void {
     this.enviado.set(true);

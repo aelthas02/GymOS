@@ -6,4 +6,6 @@ export interface AppEnvironment {
   readonly production: boolean;
   /** DSN pública do projeto no Sentry; vazia desliga o Sentry. */
   readonly sentryDsn: string;
+  /** TEMPORÁRIO: botões de "Acesso de teste" no login (docs/acesso-de-teste.md). */
+  readonly acessoDeTeste?: boolean;
 }
