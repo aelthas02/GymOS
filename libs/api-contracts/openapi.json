@@ -1878,6 +1878,18 @@
         ],
         "type": "object"
       },
+      "CancelamentoDaSessaoDto": {
+        "properties": {
+          "sessaoDevolvida": {
+            "description": "A sessão voltou ao pacote.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sessaoDevolvida"
+        ],
+        "type": "object"
+      },
       "CancelamentoDeReservaDto": {
         "properties": {
           "geraFalta": {
@@ -2528,6 +2540,23 @@
         ],
         "type": "object"
       },
+      "ComoPagarOPacoteDto": {
+        "properties": {
+          "pixCopiaECola": {
+            "nullable": true,
+            "type": "string"
+          },
+          "url": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "pixCopiaECola"
+        ],
+        "type": "object"
+      },
       "CompraDto": {
         "properties": {
           "entrega": {
@@ -3052,6 +3081,29 @@
           "almocoFim",
           "cancelamentoSemPenalidadeHoras",
           "faltaAutomatica",
+          "lembreteHorasAntes"
+        ],
+        "type": "object"
+      },
+      "ConfiguracaoDePersonalDto": {
+        "properties": {
+          "cancelamentoSemPerderHoras": {
+            "type": "integer"
+          },
+          "duracaoMinutos": {
+            "type": "integer"
+          },
+          "lembreteHorasAntes": {
+            "type": "integer"
+          },
+          "validadeDias": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "duracaoMinutos",
+          "validadeDias",
+          "cancelamentoSemPerderHoras",
           "lembreteHorasAntes"
         ],
         "type": "object"
@@ -4880,6 +4932,14 @@
         ],
         "type": "string"
       },
+      "DiaRelativoDaSessao": {
+        "enum": [
+          "hoje",
+          "amanha",
+          "outro"
+        ],
+        "type": "string"
+      },
       "DispositivoDoAgenteDto": {
         "properties": {
           "id": {
@@ -6289,6 +6349,14 @@
         ],
         "type": "object"
       },
+      "FormaDaVendaDePacote": {
+        "enum": [
+          "pix",
+          "boleto",
+          "link"
+        ],
+        "type": "string"
+      },
       "FormaDePagamentoDoAlunoDto": {
         "properties": {
           "atualizadoEm": {
@@ -6947,6 +7015,29 @@
           }
         },
         "required": [
+          "data",
+          "horario"
+        ],
+        "type": "object"
+      },
+      "HorarioDaSessaoDto": {
+        "properties": {
+          "data": {
+            "example": "2026-11-19",
+            "format": "date",
+            "type": "string"
+          },
+          "horario": {
+            "example": "17:00",
+            "type": "string"
+          },
+          "professorId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "professorId",
           "data",
           "horario"
         ],
@@ -9526,6 +9617,34 @@
         ],
         "type": "object"
       },
+      "NovaSessaoDto": {
+        "properties": {
+          "alunoId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "data": {
+            "example": "2026-11-19",
+            "format": "date",
+            "type": "string"
+          },
+          "horario": {
+            "example": "17:00",
+            "type": "string"
+          },
+          "professorId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "professorId",
+          "data",
+          "horario",
+          "alunoId"
+        ],
+        "type": "object"
+      },
       "NovoContatoDto": {
         "properties": {
           "canal": {
@@ -10054,6 +10173,111 @@
         ],
         "type": "object"
       },
+      "PacoteDeSessoesDto": {
+        "properties": {
+          "aguardandoPagamento": {
+            "type": "boolean"
+          },
+          "alunoId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "alunoNome": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "restantes": {
+            "type": "integer"
+          },
+          "sessoes": {
+            "type": "integer"
+          },
+          "venceEm": {
+            "example": "2026-11-19",
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "alunoId",
+          "alunoNome",
+          "sessoes",
+          "restantes",
+          "venceEm",
+          "aguardandoPagamento"
+        ],
+        "type": "object"
+      },
+      "PacoteNoAppDto": {
+        "properties": {
+          "aguardandoPagamento": {
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "pagamento": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ComoPagarOPacoteDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "restantes": {
+            "type": "integer"
+          },
+          "sessoes": {
+            "type": "integer"
+          },
+          "venceEm": {
+            "example": "2026-11-19",
+            "format": "date",
+            "type": "string"
+          },
+          "vencidas": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "sessoes",
+          "restantes",
+          "vencidas",
+          "venceEm",
+          "aguardandoPagamento",
+          "pagamento"
+        ],
+        "type": "object"
+      },
+      "PacoteVendidoDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "pixCopiaECola": {
+            "nullable": true,
+            "type": "string"
+          },
+          "url": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "pixCopiaECola",
+          "id"
+        ],
+        "type": "object"
+      },
       "PagamentoDaConsultaDto": {
         "properties": {
           "estornado": {
@@ -10531,6 +10755,25 @@
           "itens": {
             "items": {
               "$ref": "#/components/schemas/NotaFiscalDto"
+            },
+            "type": "array"
+          },
+          "proximoCursor": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "itens",
+          "proximoCursor"
+        ],
+        "type": "object"
+      },
+      "PaginaDePacotesDto": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/PacoteDeSessoesDto"
             },
             "type": "array"
           },
@@ -11476,6 +11719,46 @@
         ],
         "type": "object"
       },
+      "PersonalNoAppDto": {
+        "properties": {
+          "cancelamentoSemPerderHoras": {
+            "type": "integer"
+          },
+          "duracaoMinutos": {
+            "type": "integer"
+          },
+          "pacotes": {
+            "items": {
+              "$ref": "#/components/schemas/PacoteNoAppDto"
+            },
+            "type": "array"
+          },
+          "professores": {
+            "items": {
+              "$ref": "#/components/schemas/ProfessorDoPersonalDto"
+            },
+            "type": "array"
+          },
+          "proximas": {
+            "items": {
+              "$ref": "#/components/schemas/SessaoNoAppDto"
+            },
+            "type": "array"
+          },
+          "sessoesRestantes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sessoesRestantes",
+          "cancelamentoSemPerderHoras",
+          "duracaoMinutos",
+          "pacotes",
+          "proximas",
+          "professores"
+        ],
+        "type": "object"
+      },
       "PixDoPedidoDto": {
         "properties": {
           "copiaECola": {
@@ -12189,6 +12472,22 @@
         },
         "required": [
           "tipo"
+        ],
+        "type": "object"
+      },
+      "ProfessorDoPersonalDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
         ],
         "type": "object"
       },
@@ -13347,6 +13646,43 @@
         ],
         "type": "object"
       },
+      "ResumoDoPersonalDto": {
+        "properties": {
+          "mes": {
+            "example": "2026-11-19",
+            "format": "date",
+            "type": "string"
+          },
+          "pacotesAcabando": {
+            "type": "integer"
+          },
+          "pacotesAtivos": {
+            "type": "integer"
+          },
+          "receitaNoMesCentavos": {
+            "type": "integer"
+          },
+          "sessoesDoPacoteAcabando": {
+            "type": "integer"
+          },
+          "sessoesHoje": {
+            "type": "integer"
+          },
+          "sessoesNaSemana": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sessoesNaSemana",
+          "sessoesHoje",
+          "pacotesAtivos",
+          "receitaNoMesCentavos",
+          "mes",
+          "pacotesAcabando",
+          "sessoesDoPacoteAcabando"
+        ],
+        "type": "object"
+      },
       "RetornoDaMetaDto": {
         "properties": {
           "codigo": {
@@ -13598,6 +13934,140 @@
         ],
         "type": "object"
       },
+      "SessaoDePersonalAbertaDto": {
+        "properties": {
+          "alunoId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "alunoNome": {
+            "type": "string"
+          },
+          "data": {
+            "example": "2026-11-19",
+            "format": "date",
+            "type": "string"
+          },
+          "dia": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DiaRelativoDaSessao"
+              }
+            ]
+          },
+          "duracaoMinutos": {
+            "type": "integer"
+          },
+          "horario": {
+            "example": "17:00",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "pacoteRestantes": {
+            "type": "integer"
+          },
+          "pacoteSessoes": {
+            "type": "integer"
+          },
+          "pacoteVenceEm": {
+            "example": "2026-11-19",
+            "format": "date",
+            "type": "string"
+          },
+          "podeCancelar": {
+            "type": "boolean"
+          },
+          "podeConfirmar": {
+            "type": "boolean"
+          },
+          "podeRegistrarPresenca": {
+            "type": "boolean"
+          },
+          "professorNome": {
+            "type": "string"
+          },
+          "situacao": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituacaoDaSessaoDePersonal"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "alunoId",
+          "alunoNome",
+          "professorNome",
+          "situacao",
+          "data",
+          "horario",
+          "dia",
+          "duracaoMinutos",
+          "pacoteSessoes",
+          "pacoteRestantes",
+          "pacoteVenceEm",
+          "podeConfirmar",
+          "podeRegistrarPresenca",
+          "podeCancelar"
+        ],
+        "type": "object"
+      },
+      "SessaoDePersonalDto": {
+        "properties": {
+          "alunoId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "alunoNome": {
+            "type": "string"
+          },
+          "data": {
+            "example": "2026-11-19",
+            "format": "date",
+            "type": "string"
+          },
+          "dia": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DiaRelativoDaSessao"
+              }
+            ]
+          },
+          "horario": {
+            "example": "17:00",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "professorNome": {
+            "type": "string"
+          },
+          "situacao": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituacaoDaSessaoDePersonal"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "alunoId",
+          "alunoNome",
+          "professorNome",
+          "situacao",
+          "data",
+          "horario",
+          "dia"
+        ],
+        "type": "object"
+      },
       "SessaoDto": {
         "properties": {
           "accessToken": {
@@ -13612,6 +14082,49 @@
         "required": [
           "accessToken",
           "expiraEm"
+        ],
+        "type": "object"
+      },
+      "SessaoNoAppDto": {
+        "properties": {
+          "cancelamentoDevolveASessao": {
+            "type": "boolean"
+          },
+          "data": {
+            "example": "2026-11-19",
+            "format": "date",
+            "type": "string"
+          },
+          "duracaoMinutos": {
+            "type": "integer"
+          },
+          "horario": {
+            "example": "17:00",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "professorNome": {
+            "type": "string"
+          },
+          "situacao": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituacaoDaSessaoNoApp"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "data",
+          "horario",
+          "duracaoMinutos",
+          "situacao",
+          "professorNome",
+          "cancelamentoDevolveASessao"
         ],
         "type": "object"
       },
@@ -13641,6 +14154,22 @@
           "realizada",
           "cancelada",
           "nao_compareceu"
+        ],
+        "type": "string"
+      },
+      "SituacaoDaSessaoDePersonal": {
+        "enum": [
+          "aguardando",
+          "confirmada",
+          "realizada",
+          "cancelada"
+        ],
+        "type": "string"
+      },
+      "SituacaoDaSessaoNoApp": {
+        "enum": [
+          "aguardando",
+          "confirmada"
         ],
         "type": "string"
       },
@@ -14343,6 +14872,43 @@
           "pesoDecimos",
           "gorduraDecimos",
           "massaMagraDecimos"
+        ],
+        "type": "object"
+      },
+      "VendaDePacoteDto": {
+        "properties": {
+          "alunoId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "forma": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FormaDaVendaDePacote"
+              }
+            ]
+          },
+          "professorId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "sessoes": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "valorCentavos": {
+            "maximum": 10000000,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "alunoId",
+          "professorId",
+          "sessoes",
+          "valorCentavos",
+          "forma"
         ],
         "type": "object"
       },
@@ -17761,6 +18327,124 @@
           }
         ],
         "summary": "Remarca dentro do prazo.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/app/saude/personal": {
+      "get": {
+        "operationId": "personalNoApp",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalNoAppDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sessões restantes, pacotes, próximas sessões e professores.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/app/saude/personal/sessoes": {
+      "post": {
+        "operationId": "agendarSessaoNoApp",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HorarioDaSessaoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CriadoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "409": {
+            "description": "Sem pacote pago, professor ocupado ou horário (`motivo`)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Agenda uma sessão; fica \"Aguardando\" a confirmação da equipe.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/app/saude/personal/sessoes/{id}": {
+      "delete": {
+        "operationId": "cancelarSessaoNoApp",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelamentoDaSessaoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "404": {
+            "description": ""
+          },
+          "409": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancela; fora do prazo, a sessão é consumida (`sessaoDevolvida` falso).",
         "tags": [
           "saude"
         ]
@@ -27229,6 +27913,80 @@
         ]
       }
     },
+    "/api/saude/configuracoes/personal": {
+      "get": {
+        "operationId": "configuracaoDoPersonal",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfiguracaoDePersonalDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sessões de personal: duração, validade dos pacotes, cancelamento e lembrete.",
+        "tags": [
+          "saude"
+        ]
+      },
+      "put": {
+        "operationId": "salvarConfiguracaoDoPersonal",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfiguracaoDePersonalDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfiguracaoDePersonalDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:editar."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Salva as regras do personal e reagenda os lembretes.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
     "/api/saude/configuracoes/quem-pode-ver": {
       "get": {
         "operationId": "quemPodeVerAvaliacoes",
@@ -27993,6 +28751,442 @@
           }
         ],
         "summary": "Os indicadores da tela Nutrição.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/personal/pacotes": {
+      "get": {
+        "operationId": "pacotesDeSessoes",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaDePacotesDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Os pacotes na validade, do que vence primeiro, por cursor.",
+        "tags": [
+          "saude"
+        ]
+      },
+      "post": {
+        "operationId": "venderPacoteDeSessoes",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VendaDePacoteDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PacoteVendidoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão financeiro:criar."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cria a cobrança (origem `personal`); o pacote vale depois do pagamento.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/personal/pacotes/{id}/cancelamento": {
+      "post": {
+        "operationId": "cancelarVendaDePacote",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão financeiro:criar."
+          },
+          "409": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Desiste de um pacote ainda não pago e cancela a cobrança.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/personal/professores": {
+      "get": {
+        "operationId": "professoresDoPersonal",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProfessorDoPersonalDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Os professores ativos.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/personal/resumo": {
+      "get": {
+        "operationId": "resumoDoPersonal",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumoDoPersonalDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Os quatro indicadores da aba.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/personal/sessoes": {
+      "get": {
+        "operationId": "sessoesDePersonal",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SessaoDePersonalDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "As próximas sessões em aberto.",
+        "tags": [
+          "saude"
+        ]
+      },
+      "post": {
+        "operationId": "agendarSessaoDePersonal",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaSessaoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CriadoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:criar."
+          },
+          "409": {
+            "description": "Sem pacote pago, professor ocupado ou horário (`motivo`)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Agenda a sessão e a tira do pacote do aluno.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/personal/sessoes/{id}": {
+      "get": {
+        "operationId": "abrirSessaoDePersonal",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessaoDePersonalAbertaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:ver."
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A sessão e o pacote dela.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/personal/sessoes/{id}/cancelamento": {
+      "post": {
+        "operationId": "cancelarSessaoDePersonal",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelamentoDaSessaoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:editar."
+          },
+          "409": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancela; pela equipe, a sessão sempre volta ao pacote.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/personal/sessoes/{id}/confirmacao": {
+      "post": {
+        "operationId": "confirmarSessaoDePersonal",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:editar."
+          },
+          "409": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Confirma o pedido.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/personal/sessoes/{id}/presenca": {
+      "post": {
+        "operationId": "registrarPresencaNaSessao",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:editar."
+          },
+          "409": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A sessão passa a \"Realizada\".",
         "tags": [
           "saude"
         ]

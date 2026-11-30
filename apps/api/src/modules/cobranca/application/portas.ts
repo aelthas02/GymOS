@@ -62,6 +62,8 @@ export interface Cobranca {
   dados: DadosDaCobranca;
   /** O que a cobrança paga: vira a origem (e o setor) do pagamento. */
   origem: Origem;
+  /** Quem atende o serviço cobrado (ex.: personal); sem valor nas parcelas. */
+  profissionalId?: string | null;
   criadoEm: Date;
 }
 

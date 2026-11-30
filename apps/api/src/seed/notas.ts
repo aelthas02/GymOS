@@ -76,9 +76,12 @@ export const seedDasNotas: ModuloDeSeed = {
       doMes.sort((a, b) => a.pagamento.confirmadoEm.getTime() - b.pagamento.confirmadoEm.getTime());
       let numero = PRIMEIRO_NUMERO;
       for (const { alunoId, nome, cpf, pagamento } of doMes) {
-        // As vendas da Loja (NFC-e) e as consultas de nutrição são de seeds que rodam depois e não
+        // A Loja (NFC-e), a nutrição e o personal são de seeds que rodam depois e não
         // estão em FinNotas.html: sem isso, a segunda execução criaria notas novas.
-        if (!ehOrigemDaNota(pagamento.origem) || ['loja', 'nutricao'].includes(pagamento.origem)) {
+        if (
+          !ehOrigemDaNota(pagamento.origem) ||
+          ['loja', 'nutricao', 'personal'].includes(pagamento.origem)
+        ) {
           continue;
         }
         const tipo = tipoDaOrigem(pagamento.origem);

@@ -46,6 +46,8 @@ model Cobranca {
   dados         Json     @default("{}")
   /// O que a cobrança paga (T29): mensalidade ou, sem parcela, a loja e os serviços.
   origem        String   @default("mensalidade")
+  /// Quem atende, na cobrança de um serviço (pacote de personal, T30c): vai para o pagamento.
+  profissionalId String?  @map("profissional_id") @db.Uuid
 
   @@unique([tenantId, id])
   @@unique([provedor, idExterno])

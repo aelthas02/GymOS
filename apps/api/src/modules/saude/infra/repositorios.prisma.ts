@@ -18,6 +18,7 @@ import {
 } from '../application/portas';
 import { CONFIGURACAO_PADRAO_DE_NUTRICAO, type ConfiguracaoDeNutricao } from '../domain/agenda';
 import { CONFIGURACAO_PADRAO, type ConfiguracaoDeAvaliacoes } from '../domain/configuracao';
+import { CONFIGURACAO_PADRAO_DE_PERSONAL, type ConfiguracaoDePersonal } from '../domain/personal';
 
 // Repositórios da Saúde: usam o cliente da transação do tenant (RLS). Medidas e restrições são dado
 // de saúde (T13c): cifradas (o número vai como texto), e abrir uma avaliação grava o log de acesso.
@@ -233,6 +234,22 @@ export class RepositorioDeConfiguracaoDaSaudePrisma extends RepositorioDeConfigu
       where: { tenantId },
       create: { tenantId, nutricao },
       update: { nutricao },
+    });
+  }
+
+  async personal(): Promise<ConfiguracaoDePersonal> {
+    const linha = await this.contexto.cliente().configuracaoDaSaude.findFirst();
+    const gravada = (linha?.personal ?? {}) as Partial<ConfiguracaoDePersonal>;
+    return { ...CONFIGURACAO_PADRAO_DE_PERSONAL, ...gravada };
+  }
+
+  async salvarPersonal(config: ConfiguracaoDePersonal): Promise<void> {
+    const tenantId = this.contexto.tenant().id;
+    const personal = config as unknown as Prisma.InputJsonValue;
+    await this.contexto.cliente().configuracaoDaSaude.upsert({
+      where: { tenantId },
+      create: { tenantId, personal },
+      update: { personal },
     });
   }
 }

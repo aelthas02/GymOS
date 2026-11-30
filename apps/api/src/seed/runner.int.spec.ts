@@ -72,6 +72,7 @@ describe('runner de seed', () => {
       'loja',
       'saude',
       'nutricao',
+      'personal',
       'leads',
       'marketing',
       'sonda',
@@ -102,6 +103,6 @@ describe('runner de seed', () => {
       );
       return contagens.map((contagem) => contagem.rows[0]?.n);
     });
-    expect(total).toEqual(['1', '4', '6', '8', '8', '8', '25', '30', '5', '7']);
+    expect(total).toEqual(['1', '4', '6', '8', '8', '8', '25', '34', '5', '7']);
   });
 });
