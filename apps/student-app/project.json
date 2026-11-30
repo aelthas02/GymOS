@@ -112,7 +112,7 @@
       "dependsOn": ["api:serve"],
       "options": {
         "port": 4300,
-        "proxyConfig": "apps/student-app/proxy.conf.json"
+        "proxyConfig": "tools/scripts/proxy-dev.mjs"
       },
       "configurations": {
         "production": {
