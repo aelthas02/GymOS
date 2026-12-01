@@ -11,6 +11,8 @@ export interface ConfiguracaoDasIntegracoes {
   segredoInterno: string;
   /** Endereço público da API, usado nas URLs assinadas do armazenamento fake. */
   urlPublica: string;
+  /** Caminho do app do aluno no host (o de STUDENT_APP_URL), com barra no fim. */
+  caminhoDoApp?: string;
   s3: {
     endpoint: string;
     regiao: string;
@@ -21,6 +23,14 @@ export interface ConfiguracaoDasIntegracoes {
 }
 
 export const CONFIGURACAO_DAS_INTEGRACOES = Symbol('ConfiguracaoDasIntegracoes');
+
+function caminhoDaUrl(url: string | undefined): string {
+  if (!url) {
+    return '/';
+  }
+  const { pathname } = new URL(url.replaceAll('{tenant}', 'academia'));
+  return pathname.endsWith('/') ? pathname : `${pathname}/`;
+}
 
 /** Sem `ENV` (módulos de teste que não carregam o ambiente), valem os padrões de desenvolvimento. */
 export function configuracaoDasIntegracoes(env: Env | undefined): ConfiguracaoDasIntegracoes {
@@ -34,6 +44,7 @@ export function configuracaoDasIntegracoes(env: Env | undefined): ConfiguracaoDa
       .update('integracoes')
       .digest('hex'),
     urlPublica: (env?.ARMAZENAMENTO_URL_PUBLICA ?? 'http://localhost:3000').replace(/\/+$/, ''),
+    caminhoDoApp: caminhoDaUrl(env?.STUDENT_APP_URL),
     s3: {
       endpoint: (env?.S3_ENDPOINT ?? 'http://localhost:9000').replace(/\/+$/, ''),
       regiao: env?.S3_REGION ?? 'us-east-1',

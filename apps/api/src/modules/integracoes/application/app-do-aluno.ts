@@ -32,8 +32,8 @@ export class AppDoAluno {
     private readonly rasterizador: RasterizadorDeSvg,
   ) {}
 
-  manifesto(tenant: Tenant): ManifestoDoApp {
-    return montarManifesto(tenant, versaoDaIdentidade(tenant));
+  manifesto(tenant: Tenant, caminhoDoApp?: string): ManifestoDoApp {
+    return montarManifesto(tenant, versaoDaIdentidade(tenant), caminhoDoApp);
   }
 
   async icone(tenant: Tenant, lado: TamanhoDoIcone): Promise<Buffer> {

@@ -44,6 +44,10 @@ export class ResolucaoDeTenantMiddleware implements NestMiddleware {
     if (doCabecalho && permiteRecursosDeDesenvolvimento(this.config)) {
       return doCabecalho;
     }
-    return slugDoHost(cabecalho(req, 'host'), this.config.dominioBase);
+    return (
+      slugDoHost(cabecalho(req, 'host'), this.config.dominioBase) ??
+      this.config.tenantPadrao ??
+      null
+    );
   }
 }

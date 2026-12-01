@@ -89,7 +89,7 @@ export class PagamentoSimuladoController {
   }
 
   private async localizar(idExterno: string): Promise<{ tenantId: string; cobranca: Cobranca }> {
-    if (!permiteRecursosDeDesenvolvimento(this.plataforma)) {
+    if (!permiteRecursosDeDesenvolvimento(this.plataforma) && !this.plataforma.demonstracao) {
       throw new NotFoundException(NAO_ENCONTRADA);
     }
     const tenantId = await this.tenants.tenantDaReferenciaExterna(this.gateway.provedor, idExterno);

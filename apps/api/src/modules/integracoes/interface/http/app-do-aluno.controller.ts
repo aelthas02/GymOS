@@ -1,4 +1,12 @@
-import { Controller, Get, Header, NotFoundException, Param, StreamableFile } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Header,
+  Inject,
+  NotFoundException,
+  Param,
+  StreamableFile,
+} from '@nestjs/common';
 import {
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -10,6 +18,10 @@ import { ContextoDoTenant } from '../../../platform/infra/contexto/contexto-do-t
 import { Publica } from '../../../platform/interface/http/acesso-publico';
 import { AppDoAluno } from '../../application/app-do-aluno';
 import { tamanhoDoIcone } from '../../domain/pwa';
+import {
+  CONFIGURACAO_DAS_INTEGRACOES,
+  type ConfiguracaoDasIntegracoes,
+} from '../../infra/configuracao';
 import { ManifestoDoAppDto } from './dto';
 
 /** O que o navegador busca para instalar o app do aluno, antes de qualquer login (T32). */
@@ -19,6 +31,7 @@ export class AppDoAlunoController {
   constructor(
     private readonly contexto: ContextoDoTenant,
     private readonly app: AppDoAluno,
+    @Inject(CONFIGURACAO_DAS_INTEGRACOES) private readonly config: ConfiguracaoDasIntegracoes,
   ) {}
 
   @Get('manifest.webmanifest')
@@ -32,7 +45,7 @@ export class AppDoAlunoController {
   @ApiProduces('application/manifest+json')
   @ApiOkResponse({ type: ManifestoDoAppDto })
   manifesto(): ManifestoDoAppDto {
-    return this.app.manifesto(this.contexto.tenant());
+    return this.app.manifesto(this.contexto.tenant(), this.config.caminhoDoApp);
   }
 
   @Get('icone/:arquivo')
