@@ -81,6 +81,15 @@
             }
           ]
         },
+        "demo": {
+          "outputHashing": "all",
+          "fileReplacements": [
+            {
+              "replace": "apps/staff-web/src/environments/environment.ts",
+              "with": "apps/staff-web/src/environments/environment.demo.ts"
+            }
+          ]
+        },
         "development": {
           "optimization": false,
           "extractLicenses": false,

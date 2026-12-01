@@ -11,8 +11,9 @@ function optional<T extends z.ZodType>(schema: T) {
 export const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-    // Ambiente de implantação; staging roda com NODE_ENV=production.
-    APP_ENV: z.enum(['development', 'staging', 'production']).default('development'),
+    // Ambiente de implantação; staging e demo rodam com NODE_ENV=production. A demo é uma
+    // demonstração pública com dados fictícios: aceita os adapters fake, a chave local e o seed.
+    APP_ENV: z.enum(['development', 'staging', 'demo', 'production']).default('development'),
     API_PORT: port.default(3000),
     // Quantos proxies confiáveis ficam na frente da API (ingress, CDN); define o IP do cliente e,
     // com ele, os limites de login por IP (T12). 0 ignora o X-Forwarded-For.
@@ -24,6 +25,8 @@ export const envSchema = z
     SENTRY_RELEASE: optional(required),
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
     TENANT_BASE_DOMAIN: required.default('localhost'),
+    // Academia usada quando o Host não tem subdomínio (demo num domínio só). Não vale em produção.
+    TENANT_PADRAO: optional(z.string().regex(/^[a-z0-9-]+$/)),
     STAFF_WEB_URL: required.default('http://{tenant}.localhost:4200'),
     // Vazia desliga o endpoint interno de operação; definida, exige 32 caracteres ou mais.
     OPERACAO_API_KEY: optional(z.string().min(32)),
@@ -95,6 +98,13 @@ export const envSchema = z
     S3_SECRET_ACCESS_KEY: required,
   })
   .superRefine((env, ctx) => {
+    if (env.TENANT_PADRAO && env.APP_ENV === 'production') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['TENANT_PADRAO'],
+        message: 'não vale em produção',
+      });
+    }
     if (env.PUSH_TRANSPORTE === 'fake' && env.APP_ENV === 'production') {
       ctx.addIssue({
         code: 'custom',

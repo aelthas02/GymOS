@@ -79,7 +79,11 @@ async function criarAcademia(argumentos: string[]): Promise<void> {
 }
 
 async function seed(): Promise<void> {
-  if (process.env['APP_ENV'] === 'production' || process.env['NODE_ENV'] === 'production') {
+  const ambiente = process.env['APP_ENV'];
+  if (
+    ambiente === 'production' ||
+    (process.env['NODE_ENV'] === 'production' && ambiente !== 'demo')
+  ) {
     throw new Error('O seed de desenvolvimento não roda em produção.');
   }
   // O seed não precisa dos workers das filas nem do despachante do outbox.

@@ -61,6 +61,7 @@ export interface ManifestoDoApp {
 export function montarManifesto(
   academia: { nome: string; corDestaque: string },
   versao: string,
+  caminhoDoApp = '/',
 ): ManifestoDoApp {
   // O mesmo desenho serve aos dois usos: fundo até a borda e o conteúdo dentro da área segura.
   // O Chrome só instala com um ícone `any`; o `maskable` é o que o Android recorta.
@@ -73,13 +74,13 @@ export function montarManifesto(
     })),
   );
   return {
-    id: '/',
+    id: caminhoDoApp,
     name: academia.nome,
     short_name: nomeCurto(academia.nome),
     description: `App do aluno da ${academia.nome}: treino, aulas e plano.`,
     lang: 'pt-BR',
-    start_url: '/',
-    scope: '/',
+    start_url: caminhoDoApp,
+    scope: caminhoDoApp,
     display: 'standalone',
     theme_color: academia.corDestaque,
     background_color: COR_DE_FUNDO_DO_APP,
