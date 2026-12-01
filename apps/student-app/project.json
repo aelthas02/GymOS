@@ -81,6 +81,16 @@
             }
           ]
         },
+        "demo": {
+          "baseHref": "/aluno/",
+          "outputHashing": "all",
+          "fileReplacements": [
+            {
+              "replace": "apps/student-app/src/environments/environment.ts",
+              "with": "apps/student-app/src/environments/environment.demo.ts"
+            }
+          ]
+        },
         "development": {
           "optimization": false,
           "extractLicenses": false,

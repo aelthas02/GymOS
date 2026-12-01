@@ -4,6 +4,7 @@ import type { AppEnvironment, EnvironmentName } from '../app-environment';
 const LABELS: Record<EnvironmentName, string> = {
   development: 'DEV',
   staging: 'STAGING',
+  demo: 'DEMONSTRAÇÃO',
   production: '',
 };
 

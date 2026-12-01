@@ -1,4 +1,4 @@
-export type EnvironmentName = 'development' | 'staging' | 'production';
+export type EnvironmentName = 'development' | 'staging' | 'demo' | 'production';
 
 /** Forma dos arquivos `environment.*.ts` dos apps; cada build troca o arquivo (fileReplacements). */
 export interface AppEnvironment {

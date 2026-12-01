@@ -13,7 +13,9 @@ const CACHE_DE_IMAGENS = `${PREFIXO}imagens-${VERSAO}`;
 /** O mesmo nome em core/offline/dados-locais.ts, que o apaga na saída. */
 const CACHE_DE_DADOS = `${PREFIXO}dados-${VERSAO}`;
 
-const INDEX = '/index.html';
+/** Onde o app está publicado ("/" ou "/aluno/"): a pasta deste arquivo. */
+const BASE = new URL('./', self.location.href).pathname;
+const INDEX = `${BASE}index.html`;
 /** Nome com hash de conteúdo (main-QXKT7OLQ.js, chunk-Cua0-_0k.js): nunca muda. */
 const COM_HASH = /-[\w-]{8}\.(js|css)$/;
 const IDENTIDADE = '/api/public/tenant';
@@ -77,7 +79,9 @@ async function prepararShell() {
   const html = await resposta.clone().text();
   await guardarNoCache(CACHE_DO_SHELL, INDEX, resposta);
   const arquivos = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css|woff2))"/g)];
-  await guardar(arquivos.map((achado) => achado[1]));
+  // Os caminhos do index são relativos ao <base href>.
+  const base = new URL(BASE, self.location.origin);
+  await guardar(arquivos.map((achado) => new URL(achado[1], base).href));
 }
 
 /**
@@ -276,9 +280,10 @@ self.addEventListener('push', (event) => {
 
 async function abrirNoApp(link) {
   const janelas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-  const janela = janelas[0];
+  // Só as janelas deste app: o painel pode estar aberto no mesmo host.
+  const janela = janelas.find((aberta) => new URL(aberta.url).pathname.startsWith(BASE));
   if (!janela) {
-    await self.clients.openWindow(link);
+    await self.clients.openWindow(`${BASE}${link.slice(1)}`);
     return;
   }
   // O app já aberto navega sozinho, sem recarregar.
