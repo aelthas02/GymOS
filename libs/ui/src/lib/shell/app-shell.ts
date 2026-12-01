@@ -13,7 +13,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { mediaQueries } from '../../../styles/breakpoints';
 import { IconButton } from '../icon-button/icon-button';
-import { Modal } from '../modal/modal';
 import { SidebarNav, type NavSection } from './sidebar-nav';
 
 export type ShellMode = 'desktop' | 'tablet' | 'mobile';
@@ -25,7 +24,7 @@ export type ShellMode = 'desktop' | 'tablet' | 'mobile';
 @Component({
   selector: 'ui-app-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SidebarNav, IconButton, Modal],
+  imports: [SidebarNav, IconButton],
   styles: `
     :host {
       display: flex;
@@ -69,6 +68,58 @@ export type ShellMode = 'desktop' | 'tablet' | 'mobile';
     :host(.ui-shell--mobile) main {
       padding: 16px;
     }
+    .ui-shell__topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .ui-shell__fundo {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: color-mix(in srgb, var(--ink) 45%, transparent);
+      animation: ui-shell-fundo 160ms ease-out;
+    }
+    .ui-shell__gaveta {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 201;
+      width: min(300px, 85vw);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 32px color-mix(in srgb, var(--ink) 35%, transparent);
+      animation: ui-shell-gaveta 200ms ease-out;
+    }
+    .ui-shell__gaveta ui-sidebar-nav {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    .ui-shell__fechar {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 1;
+      color: var(--on-ink);
+    }
+    @keyframes ui-shell-fundo {
+      from {
+        opacity: 0;
+      }
+    }
+    @keyframes ui-shell-gaveta {
+      from {
+        transform: translateX(-100%);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ui-shell__fundo,
+      .ui-shell__gaveta {
+        animation: none;
+      }
+    }
     .ui-shell__skip {
       position: absolute;
       top: 8px;
@@ -104,13 +155,37 @@ export type ShellMode = 'desktop' | 'tablet' | 'mobile';
         <ui-icon-button icon="menu" label="Abrir menu" (click)="menuAberto.set(true)" />
         {{ brand() }}
       </div>
-      <ui-modal [(open)]="menuAberto" variant="drawer" heading="Menu">
-        <ui-sidebar-nav
-          [sections]="sections()"
-          [brand]="brand()"
-          (navigate)="menuAberto.set(false)"
-        />
-      </ui-modal>
+      @if (menuAberto()) {
+        <!-- Gaveta própria: só o menu escuro, sem o painel branco do modal, sobre um fundo escurecido. -->
+        <div
+          class="ui-shell__fundo"
+          aria-hidden="true"
+          tabindex="-1"
+          (click)="menuAberto.set(false)"
+          (keydown.escape)="menuAberto.set(false)"
+        ></div>
+        <nav
+          #gaveta
+          class="ui-shell__gaveta"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+          tabindex="-1"
+          (keydown.escape)="menuAberto.set(false)"
+        >
+          <ui-icon-button
+            class="ui-shell__fechar"
+            icon="close"
+            label="Fechar menu"
+            (click)="menuAberto.set(false)"
+          />
+          <ui-sidebar-nav
+            [sections]="sections()"
+            [brand]="brand()"
+            (navigate)="menuAberto.set(false)"
+          />
+        </nav>
+      }
     } @else {
       <div class="ui-shell__side">
         <ui-sidebar-nav
@@ -142,11 +217,16 @@ export class AppShell {
   );
 
   private readonly conteudo = viewChild.required<ElementRef<HTMLElement>>('conteudo');
+  private readonly gaveta = viewChild<ElementRef<HTMLElement>>('gaveta');
 
   constructor() {
     // A gaveta só existe no mobile: ao sair dele, ela volta fechada.
     effect(() => {
       if (this.modo() !== 'mobile') this.menuAberto.set(false);
+    });
+    // Ao abrir, o foco vai para a gaveta (teclado e leitor de tela entram no menu).
+    effect(() => {
+      this.gaveta()?.nativeElement.focus();
     });
   }
 
