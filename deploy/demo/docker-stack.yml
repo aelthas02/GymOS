@@ -1,0 +1,187 @@
+# Stack Swarm da demonstração (nome: gymosapp). Sem segredos: eles vêm do /opt/gymosapp/.env do
+# servidor, carregado pelo publicar.sh antes do `docker stack deploy`. Ver deploy/demo/README.md.
+#
+# Todo serviço tem o prefixo `gymosapp-`: o Swarm publica o nome curto como alias DNS nas redes do
+# serviço, e na peconnet (compartilhada) um `api`, `web` ou `db` se misturaria com os de outras stacks.
+
+x-log: &log
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '3'
+
+x-ambiente:
+  &ambiente # NODE_ENV=production mantém fechados o x-tenant, o x-relogio e a API de teste do E2E.
+  NODE_ENV: production
+  APP_ENV: demo
+  API_PORT: '3000'
+  TRUST_PROXY_HOPS: '1'
+  LOG_LEVEL: info
+  SENTRY_RELEASE: '${GYMOSAPP_TAG:?defina GYMOSAPP_TAG}'
+  DATABASE_URL: 'postgresql://gymos_app:${DB_SENHA_APP:?}@gymosapp-db:5432/gymos'
+  DATABASE_MIGRATOR_URL: 'postgresql://gymos_migrator:${DB_SENHA_MIGRATOR:?}@gymosapp-db:5432/gymos'
+  REDIS_URL: 'redis://:${REDIS_SENHA:?}@gymosapp-redis:6379'
+  REDIS_PREFIXO: gymosapp
+  FILAS_PROCESSAR: 'true'
+  # Um domínio só, sem subdomínio de academia: toda requisição é da academia do seed.
+  TENANT_BASE_DOMAIN: gynos.2b.app.br
+  TENANT_PADRAO: ritmo
+  STAFF_WEB_URL: https://gynos.2b.app.br
+  STUDENT_APP_URL: https://gynos.2b.app.br/aluno
+  AUTH_JWT_SECRET: '${AUTH_JWT_SECRET:?}'
+  CHAVE_MESTRA_LOCAL: '${CHAVE_MESTRA_LOCAL:?}'
+  # Sem OPERACAO_API_KEY de propósito: sem ela não existem o endpoint interno nem o painel de filas.
+  # Só adapters fake: nada sai da demonstração (e-mail, push, WhatsApp, redes, cobrança, nota).
+  SMTP_HOST: localhost
+  SMTP_PORT: '1025'
+  EMAIL_TRANSPORTE: fake
+  PUSH_TRANSPORTE: fake
+  PAGAMENTOS_PROVEDOR: fake
+  PAGAMENTOS_WEBHOOK_SEGREDO: '${PAGAMENTOS_WEBHOOK_SEGREDO:?}'
+  PAGAMENTOS_URL_PUBLICA: https://gynos.2b.app.br
+  FISCAL_PROVEDOR: fake
+  FISCAL_WEBHOOK_SEGREDO: '${FISCAL_WEBHOOK_SEGREDO:?}'
+  META_PROVEDOR: fake
+  REDES_SOCIAIS_PROVEDOR: fake
+  MENSAGERIA_TRANSPORTE: fake
+  MENSAGERIA_WEBHOOK_SEGREDO: '${MENSAGERIA_WEBHOOK_SEGREDO:?}'
+  IA_PROVEDOR: fake
+  # O armazenamento fake guarda em memória: arquivos enviados somem quando a API reinicia.
+  ARMAZENAMENTO: fake
+  ARMAZENAMENTO_URL_PUBLICA: https://gynos.2b.app.br
+  # Exigidas pela validação do ambiente, sem uso com ARMAZENAMENTO=fake.
+  S3_ENDPOINT: http://localhost:9000
+  S3_REGION: us-east-1
+  S3_BUCKET: gymos
+  S3_ACCESS_KEY_ID: sem-uso
+  S3_SECRET_ACCESS_KEY: sem-uso
+
+services:
+  gymosapp-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: gymos
+      POSTGRES_PASSWORD: '${DB_SENHA_ADMIN:?}'
+      POSTGRES_DB: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [interna]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U gymos -d postgres']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging: *log
+    deploy:
+      update_config:
+        order: stop-first
+      resources:
+        limits:
+          memory: 1G
+
+  gymosapp-redis:
+    image: redis:7-alpine
+    environment:
+      REDIS_SENHA: '${REDIS_SENHA:?}'
+    # noeviction: o BullMQ perde jobs se o Redis descartar chaves.
+    command:
+      - sh
+      - -c
+      - exec redis-server --requirepass "$$REDIS_SENHA" --appendonly yes --maxmemory-policy noeviction
+    volumes:
+      - redisdata:/data
+    networks: [interna]
+    healthcheck:
+      test: ['CMD-SHELL', 'REDISCLI_AUTH="$$REDIS_SENHA" redis-cli ping | grep -q PONG']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging: *log
+    deploy:
+      update_config:
+        order: stop-first
+      resources:
+        limits:
+          memory: 512M
+
+  # Job: cria papéis e banco, aplica as migrações e, na primeira subida, roda o seed. Termina em 0/1.
+  gymosapp-migrar:
+    image: 'gymosapp-tools:${GYMOSAPP_TAG:?}'
+    command: ['sh', '/repo/deploy/demo/migrar.sh']
+    environment:
+      <<: *ambiente
+      FILAS_PROCESSAR: 'false'
+      DATABASE_ADMIN_URL: 'postgresql://gymos:${DB_SENHA_ADMIN:?}@gymosapp-db:5432/postgres'
+    volumes:
+      - estado:/estado
+    networks: [interna]
+    logging: *log
+    deploy:
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 20
+      resources:
+        limits:
+          memory: 1536M
+
+  gymosapp-api:
+    image: 'gymosapp-api:${GYMOSAPP_TAG:?}'
+    environment: *ambiente
+    networks: [interna, peconnet]
+    logging: *log
+    deploy:
+      restart_policy:
+        condition: any
+        delay: 5s
+      resources:
+        limits:
+          memory: 1G
+      labels:
+        - traefik.enable=true
+        - traefik.swarm.network=peconnet
+        - traefik.http.services.gymosapp-api.loadbalancer.server.port=3000
+        # /api: ganha do front pela prioridade.
+        - traefik.http.routers.gymosapp-api.rule=Host(`gynos.2b.app.br`) && PathPrefix(`/api`)
+        - traefik.http.routers.gymosapp-api.priority=100
+        - traefik.http.routers.gymosapp-api.entrypoints=websecure
+        - traefik.http.routers.gymosapp-api.tls.certresolver=letsencryptresolver
+        - traefik.http.routers.gymosapp-api.service=gymosapp-api
+        # As sondas ficam fora do prefixo na API (/health/*); /metrics não é publicado.
+        - traefik.http.routers.gymosapp-saude.rule=Host(`gynos.2b.app.br`) && (Path(`/api/health/live`) || Path(`/api/health/ready`))
+        - traefik.http.routers.gymosapp-saude.priority=200
+        - traefik.http.routers.gymosapp-saude.entrypoints=websecure
+        - traefik.http.routers.gymosapp-saude.tls.certresolver=letsencryptresolver
+        - traefik.http.routers.gymosapp-saude.service=gymosapp-api
+        - traefik.http.routers.gymosapp-saude.middlewares=gymosapp-saude-caminho
+        - traefik.http.middlewares.gymosapp-saude-caminho.replacepathregex.regex=^/api/health/(.*)
+        - traefik.http.middlewares.gymosapp-saude-caminho.replacepathregex.replacement=/health/$$1
+
+  gymosapp-web:
+    image: 'gymosapp-web:${GYMOSAPP_TAG:?}'
+    networks: [peconnet]
+    logging: *log
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+      labels:
+        - traefik.enable=true
+        - traefik.swarm.network=peconnet
+        - traefik.http.services.gymosapp-web.loadbalancer.server.port=80
+        - traefik.http.routers.gymosapp-web.rule=Host(`gynos.2b.app.br`)
+        - traefik.http.routers.gymosapp-web.priority=10
+        - traefik.http.routers.gymosapp-web.entrypoints=websecure
+        - traefik.http.routers.gymosapp-web.tls.certresolver=letsencryptresolver
+        - traefik.http.routers.gymosapp-web.service=gymosapp-web
+
+networks:
+  interna:
+    driver: overlay
+  peconnet:
+    external: true
+
+volumes:
+  pgdata:
+  redisdata:
+  estado:
