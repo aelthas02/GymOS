@@ -93,5 +93,6 @@
       "unitTestRunner": "vitest-analog"
     },
     "@nx/angular:component": { "style": "css", "changeDetection": "OnPush" }
-  }
+  },
+  "nxCloudId": "6b0f2d95ef0cc546b9e15318"
 }
