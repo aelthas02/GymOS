@@ -28,6 +28,12 @@ if [ ! -f "$SEGREDOS" ]; then
   echo "Segredos gerados em $SEGREDOS."
 fi
 
+# Segredos que chegaram depois da primeira subida: acrescentados ao arquivo, sem tocar nos outros.
+if ! grep -q '^DEMO_ALUNO_SENHA=' "$SEGREDOS"; then
+  (umask 077 && printf 'DEMO_ALUNO_SENHA=%s\n' "$(openssl rand -hex 16)" >>"$SEGREDOS")
+  echo "DEMO_ALUNO_SENHA acrescentada a $SEGREDOS."
+fi
+
 TAG=$(git rev-parse --short=12 HEAD)
 echo "Construindo as imagens gymosapp-*:$TAG"
 export DOCKER_BUILDKIT=1
