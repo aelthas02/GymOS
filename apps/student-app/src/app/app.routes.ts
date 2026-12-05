@@ -13,6 +13,13 @@ export const appRoutes: Route[] = [
     loadComponent: () => import('./features/entrada/pages/entrar.page').then((m) => m.EntrarPage),
   },
   {
+    // Link mágico da demonstração: `/app/demo?token=...` (D2).
+    path: 'demo',
+    title: 'Demonstração',
+    data: { semReferencia: true },
+    loadComponent: () => import('./features/entrada/pages/demo.page').then((m) => m.DemoPage),
+  },
+  {
     path: 'primeiro-acesso',
     title: 'Primeiro acesso',
     data: { semReferencia: true },

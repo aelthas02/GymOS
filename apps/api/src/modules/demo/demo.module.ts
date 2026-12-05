@@ -1,0 +1,40 @@
+import { Module } from '@nestjs/common';
+import type { Env } from '../../config/env';
+import { ENV } from '../../config/env.module';
+import { EntradaNaDemo } from './application/entrada-na-demo';
+import { LinksDeDemonstracao } from './application/links';
+import {
+  AssinaturaDeLinks,
+  CONFIGURACAO_DA_DEMO,
+  type ConfiguracaoDaDemo,
+  RepositorioDeLinksDeDemonstracao,
+} from './application/portas';
+import { AssinaturaDeLinksJwt } from './infra/assinatura-de-links.jwt';
+import { RepositorioDeLinksDeDemonstracaoPrisma } from './infra/links.prisma';
+import { DemoController } from './interface/http/demo.controller';
+
+/**
+ * Entrada na academia de demonstração (D2): botão "Entrar com conta de teste", link mágico assinado
+ * com validade, revogação e contagem de usos, tudo atrás de DEMO_LOGIN_ENABLED. A geração e a
+ * revogação são da operação (`pnpm gymos demo-link`) e, no D5, do painel.
+ */
+@Module({
+  controllers: [DemoController],
+  providers: [
+    {
+      provide: CONFIGURACAO_DA_DEMO,
+      useFactory: (env: Env): ConfiguracaoDaDemo => ({
+        habilitada: env.DEMO_LOGIN_ENABLED,
+        tenantId: env.DEMO_TENANT_ID,
+        validadePadraoHoras: env.DEMO_LINK_TTL_HOURS,
+      }),
+      inject: [ENV],
+    },
+    { provide: RepositorioDeLinksDeDemonstracao, useClass: RepositorioDeLinksDeDemonstracaoPrisma },
+    { provide: AssinaturaDeLinks, useClass: AssinaturaDeLinksJwt },
+    EntradaNaDemo,
+    LinksDeDemonstracao,
+  ],
+  exports: [LinksDeDemonstracao],
+})
+export class DemoModule {}

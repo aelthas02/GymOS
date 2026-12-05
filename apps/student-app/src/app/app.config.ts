@@ -14,6 +14,7 @@ import { InstalacaoDoApp } from './core/pwa/instalacao';
 import { ServiceWorkerDoApp } from './core/pwa/service-worker';
 import { provideAcesso } from './core/sessao/acesso';
 import { authInterceptor } from './core/sessao/auth.interceptor';
+import { modoDemoInterceptor } from './core/sessao/modo-demo';
 import { TenantStore } from './core/tenant/tenant.store';
 
 export const appConfig: ApplicationConfig = {
@@ -25,7 +26,9 @@ export const appConfig: ApplicationConfig = {
     { provide: APP_BASE_HREF, useValue: '/app/' },
     // Todas as abas são baixadas depois da primeira tela, para abrirem também sem rede.
     provideRouter(appRoutes, withPreloading(PreloadAllModules)),
-    provideHttpClient(withInterceptors([correlationIdInterceptor, authInterceptor])),
+    provideHttpClient(
+      withInterceptors([correlationIdInterceptor, modoDemoInterceptor, authInterceptor]),
+    ),
     ...provideSentry(environment),
     ...provideAcesso(),
     provideAppInitializer(() => {

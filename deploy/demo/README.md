@@ -10,8 +10,25 @@ Demonstração pública em <https://gynos.2b.app.br>, com **dados fictícios**. 
 
 Os endereços antigos em `/aluno/` redirecionam para `/app/`.
 
-Entre pelo bloco "Acesso de teste" do login, ou com `admin@academiaritmo.com` (painel) e
-`pedro.almeida@email.com` (app do aluno), senha `gymos1234`.
+No painel, entre pelo bloco "Acesso de teste" do login ou com `admin@academiaritmo.com`, senha
+`gymos1234`. No app do aluno, o botão **"Entrar com conta de teste"** abre a academia `demo` já como
+o Pedro (dados fictícios e relativos à data de hoje); `pedro.almeida@email.com`, senha `gymos1234`,
+continua entrando na academia Ritmo do seed.
+
+### Link de demonstração do app do aluno
+
+Para mandar a alguém um link que já abre o app logado na academia demo (válido por 24 h; até 168):
+
+```sh
+docker exec "$(docker ps -q -f name=gymosapp_gymosapp-api | head -1)" node gymos.js demo-link --horas 48
+# Link <id>, válido até ...:
+# https://gynos.2b.app.br/app/demo?token=...
+docker exec "$(docker ps -q -f name=gymosapp_gymosapp-api | head -1)" node gymos.js demo-link --revogar <id>
+```
+
+A geração, cada uso e a revogação entram no log de atividades da academia demo. Link adulterado,
+vencido ou revogado mostra uma tela com o motivo e não abre sessão. Cada IP tem 20 tentativas de
+entrada na demo a cada 15 minutos.
 
 > **As senhas são públicas.** Qualquer pessoa entra como administrador e altera os dados. Nunca
 > cadastre dados reais. Para voltar ao estado inicial, use [Zerar os dados](#zerar-os-dados).
@@ -23,14 +40,15 @@ existe no servidor (rede externa `peconnet`, entrypoint `websecure`, resolver
 `letsencryptresolver`).
 
 - `gymosapp-db` (Postgres 16) e `gymosapp-redis` (Redis 7): volumes próprios, só na rede interna.
-- `gymosapp-migrar`: cria papéis e banco, aplica as migrações e roda o seed na primeira subida.
-  Termina e fica em `0/1`; é o esperado.
+- `gymosapp-migrar`: cria papéis e banco, aplica as migrações e roda o seed na primeira subida; nas
+  seguintes, só o da academia demo (idempotente). Termina e fica em `0/1`; é o esperado.
 - `gymosapp-api`: API com as filas no mesmo processo (`FILAS_PROCESSAR=true`).
 - `gymosapp-web`: nginx com o painel e o app do aluno.
 
 **Perfil `APP_ENV=demo`** (com `NODE_ENV=production`): aceita os adapters fake, a chave mestra local,
 o seed e a página de pagamento simulada. `TENANT_PADRAO=ritmo` escolhe a academia, porque o domínio
-não tem subdomínio. O `x-tenant`, o `x-relogio` e a API de teste do E2E continuam fechados. Sem
+não tem subdomínio; o app do aluno em modo demonstração manda o cabeçalho `x-gymos-demo: 1`, que a
+API só aceita com `DEMO_LOGIN_ENABLED=true` e que leva à academia `demo`. O `x-tenant`, o `x-relogio` e a API de teste do E2E continuam fechados. Sem
 `OPERACAO_API_KEY`, não há endpoint interno de operação nem painel de filas.
 
 **Limites:** nada é enviado de verdade (e-mail, push, WhatsApp, redes, cobrança, nota fiscal), e os
@@ -80,7 +98,8 @@ sh deploy/demo/publicar.sh
 ```
 
 A tag nova atualiza os serviços e roda de novo o `gymosapp-migrar`, que aplica as migrações novas.
-O seed não se repete. As imagens antigas ficam no servidor; para apagar uma, cite a tag:
+O seed completo não se repete; o da academia demo roda sempre e só cria o que falta. Segredos novos
+(como `DEMO_ALUNO_SENHA`) são acrescentados ao `/opt/gymosapp/.env` pelo `publicar.sh`. As imagens antigas ficam no servidor; para apagar uma, cite a tag:
 `docker image rm gymosapp-api:<tag> gymosapp-web:<tag> gymosapp-tools:<tag>`.
 
 Para voltar a uma versão: `git switch --detach <commit>` e `sh deploy/demo/publicar.sh`. Isso não

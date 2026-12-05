@@ -40,6 +40,11 @@ export const envSchema = z
     // Senha do aluno fictício da demonstração, usada pelo seed; vazia, não há login por senha.
     // Não vale em produção. Nunca commite uma senha.
     DEMO_ALUNO_SENHA: optional(z.string().min(8)),
+    // Entrada na demonstração pelo botão "Entrar com conta de teste" e pelo link mágico (D2).
+    // Vazia: ligada em development e staging, desligada em demo e production.
+    DEMO_LOGIN_ENABLED: optional(z.enum(['true', 'false'])),
+    // Validade padrão, em horas, do link de demonstração (máximo de 7 dias).
+    DEMO_LINK_TTL_HOURS: z.coerce.number().int().min(1).max(168).default(24),
     // Chave mestra local da cifra de campos (T13c, ADR-015): 32 bytes em base64. Só em dev, teste e
     // staging; produção usa o KMS. Gere com `node -e "console.log(crypto.randomBytes(32).toString('base64'))"`.
     CHAVE_MESTRA_LOCAL: optional(
@@ -138,7 +143,20 @@ export const envSchema = z
     }
   });
 
-export type Env = z.infer<typeof envSchema>;
+type EnvLido = z.infer<typeof envSchema>;
+
+export type Env = Omit<EnvLido, 'DEMO_LOGIN_ENABLED'> & { DEMO_LOGIN_ENABLED: boolean };
+
+/** Vazia, a entrada na demonstração segue o ambiente: ligada em development e staging. */
+function comPadroes({ DEMO_LOGIN_ENABLED, ...env }: EnvLido): Env {
+  return {
+    ...env,
+    DEMO_LOGIN_ENABLED:
+      DEMO_LOGIN_ENABLED === undefined
+        ? env.APP_ENV === 'development' || env.APP_ENV === 'staging'
+        : DEMO_LOGIN_ENABLED === 'true',
+  };
+}
 
 export interface EnvIssue {
   variable: string;
@@ -152,7 +170,7 @@ const portugueseMessages = z.locales.pt().localeError;
 export function parseEnv(source: Record<string, string | undefined>): EnvParseResult {
   const result = envSchema.safeParse(source, { error: portugueseMessages });
   if (result.success) {
-    return { ok: true, env: result.data };
+    return { ok: true, env: comPadroes(result.data) };
   }
   return {
     ok: false,

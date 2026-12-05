@@ -29,6 +29,12 @@ x-ambiente:
   STAFF_WEB_URL: https://gynos.2b.app.br
   STUDENT_APP_URL: https://gynos.2b.app.br/app
   AUTH_JWT_SECRET: '${AUTH_JWT_SECRET:?}'
+  # Academia demo (slug demo, D1 e D2): o app do aluno entra nela pelo botão "Entrar com conta de
+  # teste" e pelo link mágico, mesmo com TENANT_PADRAO=ritmo (o app manda o cabeçalho x-gymos-demo).
+  # A senha do aluno fictício é gerada pelo publicar.sh; o link vale DEMO_LINK_TTL_HOURS horas.
+  DEMO_LOGIN_ENABLED: 'true'
+  DEMO_LINK_TTL_HOURS: '24'
+  DEMO_ALUNO_SENHA: '${DEMO_ALUNO_SENHA:?}'
   CHAVE_MESTRA_LOCAL: '${CHAVE_MESTRA_LOCAL:?}'
   # Sem OPERACAO_API_KEY de propósito: sem ela não existem o endpoint interno nem o painel de filas.
   # Só adapters fake: nada sai da demonstração (e-mail, push, WhatsApp, redes, cobrança, nota).
