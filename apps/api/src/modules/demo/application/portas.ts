@@ -41,3 +41,8 @@ export interface ConfiguracaoDaDemo {
 }
 
 export const CONFIGURACAO_DA_DEMO = Symbol('ConfiguracaoDaDemo');
+
+/** Apaga as escritas da academia demo antes de semear de novo (D3). */
+export abstract class LimpezaDaDemo {
+  abstract apagar(tenantId: string): Promise<void>;
+}

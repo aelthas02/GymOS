@@ -141,7 +141,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
         @if (consulta(); as proxima) {
           <div class="destaque">{{ titulo() }}</div>
           <div class="apagado">
-            {{ proxima.profissionalNome }}
+            {{ proxima.profissionalNome }}{{ proxima.sala ? ', ' + proxima.sala : '' }}
             @if (proxima.situacao === 'aguardando') {
               , aguardando confirmação
             }
@@ -238,9 +238,12 @@ export class SaudePage implements OnInit {
       : '';
   });
 
-  /** A API não diz o tipo: com composição corporal, é a bioimpedância da referência. */
+  /** Sem o tipo informado, com composição corporal é a bioimpedância da referência. */
   protected readonly tituloDaAvaliacao = computed(() => {
     const avaliacao = this.recurso.dados()?.avaliacao.avaliacao;
+    if (avaliacao?.tipo) {
+      return avaliacao.tipo;
+    }
     return avaliacao && avaliacao.gorduraDecimos !== null && avaliacao.massaMagraDecimos !== null
       ? 'Bioimpedância'
       : 'Última avaliação';

@@ -13,7 +13,7 @@ interface ExecucaoPendente {
   registro: RegistroDeExecucao;
 }
 
-const CHAVE_DA_FILA = 'gymos.aluno.fila-de-execucoes';
+export const CHAVE_DA_FILA = 'gymos.aluno.fila-de-execucoes';
 
 /** Vale tentar de novo: sem rede, servidor fora, sessão a renovar ou limite de requisições. */
 function ehFalhaPassageira(erro: unknown): boolean {

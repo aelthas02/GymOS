@@ -87,9 +87,14 @@ export class AulasStore {
   /** Reservas e filas da semana de hoje (a API só devolve as que ainda vão acontecer). */
   readonly reservasDaSemana = computed(
     () =>
+      this.recurso.dados()?.doDia.reservasNaSemana ??
       (this.recurso.dados()?.reservas ?? []).filter(
         (reserva) => segundaDe(reserva.data) === segundaDe(this.hoje),
       ).length,
+  );
+
+  readonly cancelarAteHoras = computed(
+    () => this.recurso.dados()?.doDia.cancelarSemPenalidadeHoras ?? null,
   );
 
   filtrar(filtro: string): void {

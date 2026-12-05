@@ -60,7 +60,7 @@ const EQUIPE: ReadonlyArray<{ nome: string; cargo: ChaveDoCargo; telefone: strin
 
 /** O que cada grupo da demonstração recebe, já dentro da transação do tenant demo. */
 export interface ContextoDaDemo {
-  app: INestApplicationContext;
+  app: Pick<INestApplicationContext, 'get'>;
   alunoId: string;
   agora: Date;
   hoje: DataCivil;
@@ -68,7 +68,7 @@ export interface ContextoDaDemo {
   equipe: ReadonlyMap<string, string>;
 }
 
-async function tenantDemo(app: INestApplicationContext, id: string): Promise<string> {
+async function tenantDemo(app: Pick<INestApplicationContext, 'get'>, id: string): Promise<string> {
   const tenants = app.get(RepositorioDeTenants);
   const existente = await tenants.porSlug(ACADEMIA_DEMO.slug);
   if (existente) {
@@ -93,7 +93,9 @@ async function tenantDemo(app: INestApplicationContext, id: string): Promise<str
   return id;
 }
 
-async function semearAcademia(app: INestApplicationContext): Promise<Map<string, string>> {
+async function semearAcademia(
+  app: Pick<INestApplicationContext, 'get'>,
+): Promise<Map<string, string>> {
   await app.get(RepositorioDeTenants).marcarConfigurada();
   await app.get(RepositorioDeTiposDeAcesso).garantirPadrao(TIPOS_PADRAO);
   const modulos = app.get(RepositorioDeModulos);
@@ -123,13 +125,17 @@ async function semearAcademia(app: INestApplicationContext): Promise<Map<string,
 }
 
 /** Pedro, o plano mensal vencendo em 14 dias e os três pagamentos anteriores. */
-async function semearAluno(app: INestApplicationContext, hoje: DataCivil): Promise<string> {
+async function semearAluno(
+  app: Pick<INestApplicationContext, 'get'>,
+  hoje: DataCivil,
+  idAnterior?: string,
+): Promise<string> {
   const alunos = app.get(RepositorioDeAlunos);
   const existente = await alunos.idPorEmail(ALUNO_DEMO.email);
   if (existente) {
     return existente;
   }
-  const { id } = await alunos.criar({
+  const criado = await alunos.criar({
     ...ALUNO_DEMO,
     telefone: null,
     dataNascimento: null,
@@ -139,11 +145,12 @@ async function semearAluno(app: INestApplicationContext, hoje: DataCivil): Promi
     leadId: null,
     unidadeId: await alunos.unidadePadrao(),
   });
-  // "Aluno desde 2025": o repositório não recebe a data do cadastro.
+  // "Aluno desde 2025": o repositório não recebe a data do cadastro. No reset, o id anterior volta.
+  const id = idAnterior ?? criado.id;
   await app
     .get(ContextoDoTenant)
     .cliente()
-    .aluno.update({ where: { id }, data: { criadoEm: ALUNO_DESDE } });
+    .aluno.update({ where: { id: criado.id }, data: { id, criadoEm: ALUNO_DESDE } });
   await app.get(Consentimentos).registrar({
     alunoId: id,
     finalidade: 'dados_de_saude',
@@ -195,7 +202,7 @@ async function semearAluno(app: INestApplicationContext, hoje: DataCivil): Promi
 
 /** A credencial existe sempre (a renovação da sessão a exige); a senha, só se foi informada. */
 async function semearCredencial(
-  app: INestApplicationContext,
+  app: Pick<INestApplicationContext, 'get'>,
   alunoId: string,
   senha: string | undefined,
 ): Promise<void> {
@@ -211,6 +218,31 @@ async function semearCredencial(
 }
 
 /**
+ * Aplica a academia demo; o reset (D3) passa o id que o aluno tinha.
+ */
+export async function semearDemo(
+  app: Pick<INestApplicationContext, 'get'>,
+  idDoAlunoAnterior?: string,
+): Promise<void> {
+  const env = app.get<Env>(ENV);
+  const relogio = app.get(Relogio);
+  const agora = relogio.agora();
+  const hoje = relogio.hojeEm(FUSO_PADRAO);
+  const tenantId = await tenantDemo(app, env.DEMO_TENANT_ID);
+  const noTenant = <T>(corpo: () => Promise<T>): Promise<T> =>
+    app.get(ExecutorDeTenant).runAsTenant(tenantId, corpo);
+
+  const equipe = await noTenant(() => semearAcademia(app));
+  const alunoId = await noTenant(() => semearAluno(app, hoje, idDoAlunoAnterior));
+  await noTenant(() => semearCredencial(app, alunoId, env.DEMO_ALUNO_SENHA));
+
+  const demo: ContextoDaDemo = { app, alunoId, agora, hoje, equipe };
+  for (const grupo of [semearTreinos, semearAulas, semearLoja, semearAvisos, semearSaude]) {
+    await noTenant(() => grupo(demo));
+  }
+}
+
+/**
  * Academia de demonstração (D1). Independe da Ritmo. Idempotente por grupo: o que já existe fica como
  * está. Cada grupo roda na própria transação do tenant demo. Em produção não há senha (o ambiente a
  * recusa) e o `pnpm seed` nem roda.
@@ -218,22 +250,5 @@ async function semearCredencial(
 export const seedDaDemo: ModuloDeSeed = {
   nome: 'demo',
   dependeDe: ['plataforma'],
-  async executar(app) {
-    const env = app.get<Env>(ENV);
-    const relogio = app.get(Relogio);
-    const agora = relogio.agora();
-    const hoje = relogio.hojeEm(FUSO_PADRAO);
-    const tenantId = await tenantDemo(app, env.DEMO_TENANT_ID);
-    const noTenant = <T>(corpo: () => Promise<T>): Promise<T> =>
-      app.get(ExecutorDeTenant).runAsTenant(tenantId, corpo);
-
-    const equipe = await noTenant(() => semearAcademia(app));
-    const alunoId = await noTenant(() => semearAluno(app, hoje));
-    await noTenant(() => semearCredencial(app, alunoId, env.DEMO_ALUNO_SENHA));
-
-    const demo: ContextoDaDemo = { app, alunoId, agora, hoje, equipe };
-    for (const grupo of [semearTreinos, semearAulas, semearLoja, semearAvisos, semearSaude]) {
-      await noTenant(() => grupo(demo));
-    }
-  },
+  executar: (app) => semearDemo(app),
 };

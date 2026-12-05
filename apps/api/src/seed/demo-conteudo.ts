@@ -64,7 +64,7 @@ export interface PagamentosDaDemo {
 
 /** Os três meses anteriores pagos (o mais antigo no cartão) e a próxima mensalidade em aberto. */
 export async function semearPagamentos(
-  app: INestApplicationContext,
+  app: Pick<INestApplicationContext, 'get'>,
   dados: PagamentosDaDemo,
 ): Promise<void> {
   const parcelas = app.get(RepositorioDeParcelas);
@@ -269,7 +269,7 @@ const COLEGAS = [
 const diaDoSpinning = (hoje: DataCivil, agora: Date): DataCivil =>
   proximoDia(hoje, agora, '18:30', (dia) => dia !== 7);
 
-async function colegas(app: INestApplicationContext): Promise<string[]> {
+async function colegas(app: Pick<INestApplicationContext, 'get'>): Promise<string[]> {
   const alunos = app.get(RepositorioDeAlunos);
   const unidadeId = await alunos.unidadePadrao();
   const ids: string[] = [];

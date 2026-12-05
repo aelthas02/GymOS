@@ -62,6 +62,11 @@ academia `demo`. O link mágico sai de `pnpm gymos demo-link [--horas 24]` e é 
 O app manda o cabeçalho `x-gymos-demo: 1` enquanto está na demo, o que leva a API à academia demo
 mesmo num domínio só.
 
+**Modo demonstração (D3):** o app mostra a faixa "Modo demonstração" e "Restaurar dados de
+demonstração" (na faixa e em Mais), que apaga as escritas do tenant `demo` e refaz o seed. O mesmo
+roda todo dia no horário de `DEMO_RESET_CRON` (com `FILAS_PROCESSAR`). Nesse tenant, e-mail e push
+usam sempre o adapter fake.
+
 ### Testes de integração
 
 `pnpm nx run api:test` executa os testes unitários da API sem depender de serviços externos.

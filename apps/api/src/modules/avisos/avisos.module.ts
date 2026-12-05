@@ -32,6 +32,9 @@ import {
   RepositorioDeInscricoesPrisma,
   RepositorioDePreferenciasPrisma,
 } from './infra/repositorios.prisma';
+import { ContextoDoTenant } from '../platform/infra/contexto/contexto-do-tenant';
+import { simuladoNaDemo } from '../platform/infra/simulado-na-demo';
+import { WebPushPorTenant } from './infra/push/web-push.por-tenant';
 import { WebPushFake } from './infra/push/web-push.fake';
 import {
   CONFIGURACAO_DO_PUSH,
@@ -72,9 +75,19 @@ import {
     },
     {
       provide: WebPush,
-      useFactory: (config: ConfiguracaoDoPush): WebPush =>
-        config.transporte === 'vapid' ? new WebPushVapid(config) : new WebPushFake(),
-      inject: [CONFIGURACAO_DO_PUSH],
+      useFactory: (config: ConfiguracaoDoPush, contexto: ContextoDoTenant, env?: Env): WebPush => {
+        if (config.transporte !== 'vapid') {
+          return new WebPushFake();
+        }
+        const real = new WebPushVapid(config);
+        const demo = env?.DEMO_TENANT_ID;
+        return demo
+          ? new WebPushPorTenant(
+              simuladoNaDemo<WebPush>('push', real, new WebPushFake(), contexto, demo),
+            )
+          : real;
+      },
+      inject: [CONFIGURACAO_DO_PUSH, ContextoDoTenant, { token: ENV, optional: true }],
     },
     AutoriaDosAvisos,
     CondicoesDeEnvioAgendado,

@@ -3,10 +3,16 @@ import type { Env } from '../../config/env';
 import { ENV } from '../../config/env.module';
 import { EntradaNaDemo } from './application/entrada-na-demo';
 import { LinksDeDemonstracao } from './application/links';
+import { AlunosModule } from '../alunos/alunos.module';
+import { RestauracaoDaDemo } from './infra/restauracao';
+import { LimpezaDaDemoPrisma } from './infra/limpeza.prisma';
+import { ResetDiarioDaDemo } from './infra/reset-diario';
+import { RestauracaoDaDemoController } from './interface/http/restauracao.controller';
 import {
   AssinaturaDeLinks,
   CONFIGURACAO_DA_DEMO,
   type ConfiguracaoDaDemo,
+  LimpezaDaDemo,
   RepositorioDeLinksDeDemonstracao,
 } from './application/portas';
 import { AssinaturaDeLinksJwt } from './infra/assinatura-de-links.jwt';
@@ -20,7 +26,8 @@ import { LinksDoPainelController } from './interface/http/links.controller';
  * revogação são da operação (`pnpm gymos demo-link`) e, no D5, do painel.
  */
 @Module({
-  controllers: [DemoController, LinksDoPainelController],
+  imports: [AlunosModule],
+  controllers: [DemoController, LinksDoPainelController, RestauracaoDaDemoController],
   providers: [
     {
       provide: CONFIGURACAO_DA_DEMO,
@@ -36,6 +43,9 @@ import { LinksDoPainelController } from './interface/http/links.controller';
     { provide: AssinaturaDeLinks, useClass: AssinaturaDeLinksJwt },
     EntradaNaDemo,
     LinksDeDemonstracao,
+    { provide: LimpezaDaDemo, useClass: LimpezaDaDemoPrisma },
+    RestauracaoDaDemo,
+    ResetDiarioDaDemo,
   ],
   exports: [LinksDeDemonstracao],
 })

@@ -45,6 +45,11 @@ export const envSchema = z
     DEMO_LOGIN_ENABLED: optional(z.enum(['true', 'false'])),
     // Validade padrão, em horas, do link de demonstração (máximo de 7 dias).
     DEMO_LINK_TTL_HOURS: z.coerce.number().int().min(1).max(168).default(24),
+    // Cron de 5 campos (fuso de São Paulo) do reset diário dos dados da academia demo.
+    DEMO_RESET_CRON: z
+      .string()
+      .regex(/^([\d*/,-]+ ){4}[\d*/,-]+$/, 'deve ser um cron de 5 campos')
+      .default('0 4 * * *'),
     // Slugs, separados por vírgula, das academias cujo painel gera e revoga links de demonstração (D5).
     // Vazia: o bloco não aparece em nenhuma.
     DEMO_TENANTS_VENDEDORES: optional(z.string()),
