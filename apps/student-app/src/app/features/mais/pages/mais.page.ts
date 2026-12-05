@@ -11,7 +11,9 @@ import { CLIENTE_DA_API } from '@gymos/api-contracts';
 import { FeatureFlag } from '@gymos/shared-forms';
 import type { ConfiguracaoDeTutorial } from '@gymos/ui';
 import { Tela } from '../../../core/componentes/tela';
+import { RestaurarDemo } from '../../../core/demo/restaurar-demo';
 import { criarRecurso } from '../../../core/recurso';
+import { ModoDemo } from '../../../core/sessao/modo-demo';
 import { AuthStore } from '../../../core/sessao/auth.store';
 import { nomeDoPlano } from '../../plano/data-access/plano.store';
 
@@ -26,7 +28,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
 @Component({
   selector: 'app-mais-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, FeatureFlag, Tela],
+  imports: [RouterLink, FeatureFlag, Tela, RestaurarDemo],
   styles: `
     .perfil {
       display: flex;
@@ -95,6 +97,9 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
         <a routerLink="/meus-dados"><span>Meus dados</span><span aria-hidden="true">›</span></a>
         <a routerLink="/ajuda"><span>Ajuda</span><span aria-hidden="true">›</span></a>
       </nav>
+      @if (modoDemo.ativo()) {
+        <app-restaurar-demo />
+      }
       <button
         type="button"
         class="botao botao--largo"
@@ -110,6 +115,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
 export class MaisPage implements OnInit {
   protected readonly tutorial = TUTORIAL;
   private readonly auth = inject(AuthStore);
+  protected readonly modoDemo = inject(ModoDemo);
   private readonly api = inject(CLIENTE_DA_API);
   protected readonly saindo = signal(false);
   /** O cartão do aluno é um extra: sem ele (sem rede), os links e o "Sair" continuam. */

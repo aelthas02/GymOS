@@ -74,6 +74,8 @@ import {
     TempoRealPorTenant,
     RegistroDeConsumidores,
     ProcessadorDeFilas,
+    // O reset diário da demo (D3) usa o agendador de jobs do BullMQ.
+    FilasBullMQ,
     RegistroDoInicio,
   ],
 })

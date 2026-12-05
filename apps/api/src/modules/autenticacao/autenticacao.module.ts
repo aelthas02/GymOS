@@ -72,6 +72,9 @@ import {
   TiposDeAcessoController,
   UsuariosDoPainelController,
 } from './interface/http/tipos-de-acesso.controller';
+import { ContextoDoTenant } from '../platform/infra/contexto/contexto-do-tenant';
+import { simuladoNaDemo } from '../platform/infra/simulado-na-demo';
+import { EnvioDeEmailPorTenant } from './infra/email/envio-de-email.por-tenant';
 
 /**
  * Autenticação da equipe e do aluno, RBAC por permissão e módulos extras por plano (T12, ADR-006).
@@ -112,9 +115,19 @@ import {
     { provide: EnderecosDosApps, useClass: EnderecosDaConfiguracao },
     {
       provide: EnvioDeEmail,
-      useFactory: (config: ConfiguracaoDaAutenticacao): EnvioDeEmail =>
-        config.transporteDeEmail === 'fake' ? new EnvioDeEmailFake() : new EnvioDeEmailSmtp(config),
-      inject: [CONFIGURACAO_DA_AUTENTICACAO],
+      useFactory: (config: ConfiguracaoDaAutenticacao, contexto: ContextoDoTenant): EnvioDeEmail =>
+        config.transporteDeEmail === 'fake'
+          ? new EnvioDeEmailFake()
+          : new EnvioDeEmailPorTenant(
+              simuladoNaDemo<EnvioDeEmail>(
+                'e-mail',
+                new EnvioDeEmailSmtp(config),
+                new EnvioDeEmailFake(),
+                contexto,
+                config.tenantDemoId,
+              ),
+            ),
+      inject: [CONFIGURACAO_DA_AUTENTICACAO, ContextoDoTenant],
     },
     { provide: ConviteDoAdministrador, useClass: ConviteDoAdministradorPorEmail },
     Sessoes,

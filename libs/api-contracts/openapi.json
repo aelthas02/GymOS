@@ -17804,6 +17804,32 @@
         ]
       }
     },
+    "/api/app/demo/restaurar": {
+      "post": {
+        "operationId": "restaurarDadosDaDemo",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "404": {
+            "description": "Demonstração indisponível."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Apaga as escritas da academia demo e volta aos dados originais.",
+        "tags": [
+          "demo"
+        ]
+      }
+    },
     "/api/app/loja/pedidos": {
       "get": {
         "operationId": "meusPedidosDaLoja",

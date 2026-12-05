@@ -3,6 +3,8 @@ import { RouterOutlet } from '@angular/router';
 import { FEATURE_FLAGS } from '@gymos/shared-forms';
 import { BottomTabBar } from '@gymos/ui';
 import { Convites } from '../componentes/convites';
+import { FaixaDaDemo } from '../demo/faixa-da-demo';
+import { ModoDemo } from '../sessao/modo-demo';
 import { FilaDeExecucoes } from '../offline/fila-de-execucoes';
 import { PushDoApp } from '../pwa/push';
 import { AuthStore } from '../sessao/auth.store';
@@ -12,7 +14,7 @@ import { ABAS } from './abas';
 @Component({
   selector: 'app-shell-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, BottomTabBar, Convites],
+  imports: [RouterOutlet, BottomTabBar, Convites, FaixaDaDemo],
   styles: `
     :host {
       display: flex;
@@ -25,6 +27,10 @@ import { ABAS } from './abas';
       overscroll-behavior: contain;
       padding-top: var(--safe-top);
     }
+    /* A faixa da demo já afasta o conteúdo do entalhe. */
+    app-faixa-da-demo + main {
+      --safe-top: 0px;
+    }
     .coluna {
       width: 100%;
       max-width: 640px;
@@ -36,6 +42,9 @@ import { ABAS } from './abas';
     }
   `,
   template: `
+    @if (modoDemo.ativo()) {
+      <app-faixa-da-demo />
+    }
     <main>
       <div class="coluna">
         <app-convites />
@@ -47,6 +56,7 @@ import { ABAS } from './abas';
 })
 export class ShellPage {
   private readonly flags = inject(FEATURE_FLAGS);
+  protected readonly modoDemo = inject(ModoDemo);
 
   protected readonly abas = computed(() =>
     ABAS.filter((aba) => !aba.modulo || this.flags.ativa(aba.modulo)),
