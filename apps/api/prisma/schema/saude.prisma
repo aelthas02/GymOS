@@ -22,6 +22,7 @@ model AvaliacaoFisica {
   restricoes      String?
   mostrarNoApp    Boolean  @map("mostrar_no_app")
   registradaPorId String?  @map("registrada_por_id") @db.Uuid
+  tipo            String?
 
   @@index([tenantId])
   @@index([tenantId, alunoId, data])
@@ -61,6 +62,7 @@ model ConsultaDeNutricao {
   canceladaPor        String?   @map("cancelada_por")
   faltaNoCancelamento Boolean   @default(false) @map("falta_no_cancelamento")
   pagamentoId         String?   @map("pagamento_id") @db.Uuid
+  sala                String?
 
   @@index([tenantId])
   @@index([tenantId, inicio])

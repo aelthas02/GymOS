@@ -20,6 +20,7 @@ model Aula {
   notificarMinutosAntes Int       @map("notificar_minutos_antes")
   cor                   String
   excluidaEm            DateTime? @map("excluida_em") @db.Timestamptz(3)
+  descricao             String?
 
   @@index([tenantId])
   @@index([tenantId, professorId])
@@ -64,6 +65,7 @@ model ReservaDeAula {
   presencaEm           DateTime? @map("presenca_em") @db.Timestamptz(3)
   presencaOrigem       String?   @map("presenca_origem")
   professorId          String?   @map("professor_id") @db.Uuid
+  posto                String?
 
   @@index([tenantId])
   @@index([tenantId, ocorrenciaId])

@@ -75,6 +75,7 @@ describe('runner de seed', () => {
       'personal',
       'leads',
       'marketing',
+      'demo',
       'sonda',
     ]);
     await executarSeed(app, modulos);

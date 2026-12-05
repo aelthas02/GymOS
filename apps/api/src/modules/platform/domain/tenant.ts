@@ -37,6 +37,8 @@ export const SLUGS_RESERVADOS: readonly string[] = [
   'admin',
   'api',
   'app',
+  // A academia de demonstração é criada só pelo seed, nunca por um operador.
+  'demo',
   'docs',
   'mail',
   'painel',

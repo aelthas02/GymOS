@@ -218,6 +218,8 @@ export class MinhaReservaDto {
   @ApiProperty({ type: Number, nullable: true }) posicaoNaFila!: number | null;
   @ApiProperty({ type: String, format: 'date-time', nullable: true })
   confirmarAte!: string | null;
+  @ApiPropertyOptional({ type: String, nullable: true, example: 'Bike 12' })
+  posto?: string | null;
 }
 
 export class CancelamentoDeReservaDto {
@@ -281,6 +283,8 @@ export class ConsultaDeAulasDoAppDto {
 }
 
 export class AulaDoAppDto extends AulaDoDiaDto {
+  @ApiPropertyOptional({ type: String, nullable: true, example: 'Turma da manhã' })
+  descricao?: string | null;
   @ApiProperty({ enum: MODALIDADES_DE_AULA }) modalidade!: ModalidadeDeAula;
   @ApiProperty() duracaoMinutos!: number;
   @ApiProperty() vagasLivres!: number;
@@ -303,6 +307,13 @@ export class AulasDoAppDto {
     description: 'Fim do bloqueio por faltas, se houver.',
   })
   bloqueadoAte!: string | null;
+  @ApiPropertyOptional({
+    example: 2,
+    description: 'Cancelar até quantas horas antes sem contar falta.',
+  })
+  cancelarSemPenalidadeHoras?: number;
+  @ApiPropertyOptional({ example: 2, description: 'Reservas e filas do aluno na semana do dia.' })
+  reservasNaSemana?: number;
   @ApiProperty({ type: [AulaDoAppDto] }) aulas!: AulaDoAppDto[];
 }
 

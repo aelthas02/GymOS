@@ -26,6 +26,9 @@ export function chaveDoIdentificador(identificador: IdentificadorDoAluno): strin
 /** Quem usa a sessão: a equipe no painel ou o aluno no app. Cada um tem cookie e caminho próprios. */
 export type Publico = 'staff' | 'aluno';
 
+/** Papel do aluno da demonstração: um aluno comum com a claim `demo` no token. */
+export const PAPEL_DEMO = 'student_demo';
+
 export const DURACAO_DO_ACESSO_MS = 10 * 60 * 1000;
 export const DURACAO_DO_REFRESH_MS: Readonly<Record<Publico, number>> = {
   staff: 7 * 24 * 60 * 60 * 1000,

@@ -19,6 +19,8 @@ export interface ResumoDaAvaliacao {
 
 export interface Avaliacao extends ResumoDaAvaliacao, Medidas {
   restricoes: string | null;
+  /** Exame que gerou as medidas ("Bioimpedância"). */
+  tipo?: string | null;
 }
 
 export type NovaAvaliacao = Omit<Avaliacao, 'id' | 'temRestricoes'> & {

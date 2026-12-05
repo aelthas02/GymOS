@@ -36,6 +36,7 @@ export interface MinhaReserva {
   situacao: Reserva['situacao'];
   posicaoNaFila: number | null;
   confirmarAte: Date | null;
+  posto?: string | null;
 }
 
 export interface PedidoDeReserva {
@@ -477,6 +478,7 @@ export class Reservas {
       situacao: reserva.situacao,
       posicaoNaFila: posicaoNaFila(atuais, reserva.id),
       confirmarAte: reserva.confirmarAte,
+      posto: reserva.posto ?? null,
     };
   }
 }

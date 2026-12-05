@@ -48,6 +48,7 @@ export async function criarModuloDeEventos(
     .overrideProvider(CONFIGURACAO_DA_AUTENTICACAO)
     .useValue({
       segredoDoJwt: SEGREDO_DO_JWT_DE_TESTE,
+      tenantDemoId: 'de300000-0000-4000-8000-000000000001',
       urlDoRedis: redis.url,
       prefixoDoRedis: `${redis.prefixo}:autenticacao`,
       urlDoApp: 'http://{tenant}.localhost:4300',

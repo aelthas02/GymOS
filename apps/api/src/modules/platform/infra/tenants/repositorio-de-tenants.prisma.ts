@@ -75,8 +75,12 @@ export class RepositorioDeTenantsPrisma extends RepositorioDeTenants {
   async criarComUnidade(dados: NovaAcademia): Promise<{ tenant: Tenant; unidadeId: string }> {
     try {
       return await this.prisma.$transaction(async (cliente) => {
-        const [criado] = await cliente.$queryRaw<Array<{ id: string }>>`
-          SELECT gymos_criar_tenant(${dados.slug}, ${dados.nome}, ${dados.corDestaque}, NULL, 'base') AS id`;
+        const [criado] = dados.id
+          ? await cliente.$queryRaw<Array<{ id: string }>>`
+              SELECT gymos_criar_tenant_com_id(
+                ${dados.id}::uuid, ${dados.slug}, ${dados.nome}, ${dados.corDestaque}) AS id`
+          : await cliente.$queryRaw<Array<{ id: string }>>`
+              SELECT gymos_criar_tenant(${dados.slug}, ${dados.nome}, ${dados.corDestaque}, NULL, 'base') AS id`;
         const tenantId = criado?.id ?? '';
         await cliente.$queryRaw`SELECT set_config('app.tenant_id', ${tenantId}, true)`;
         const unidade = await cliente.unidade.create({

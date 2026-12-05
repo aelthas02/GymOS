@@ -101,6 +101,7 @@ export class RepositorioDeAvaliacoesPrisma extends RepositorioDeAvaliacoes {
         data: paraColunaDeData(avaliacao.data),
         mostrarNoApp: avaliacao.mostrarNoApp,
         registradaPorId: avaliacao.registradaPorId,
+        tipo: avaliacao.tipo ?? null,
         criadoEm: avaliacao.criadaEm,
       },
       select: SEM_DECIFRAR,
@@ -159,6 +160,7 @@ export class RepositorioDeAvaliacoesPrisma extends RepositorioDeAvaliacoes {
       quadrilDecimos: comoNumero(aberta.quadril),
       bracoDecimos: comoNumero(aberta.braco),
       restricoes: aberta.restricoes,
+      tipo: linha.tipo,
     };
   }
 

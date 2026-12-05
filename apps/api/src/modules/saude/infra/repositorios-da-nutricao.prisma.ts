@@ -46,6 +46,7 @@ const consultaDaLinha = (linha: LinhaDaConsulta): Consulta => ({
   canceladaPor: linha.canceladaPor as QuemCancelou | null,
   faltaNoCancelamento: linha.faltaNoCancelamento,
   pagamentoId: linha.pagamentoId,
+  sala: linha.sala,
 });
 
 const EM_ABERTO: Prisma.StringFilter = { in: [...SITUACOES_EM_ABERTO] };

@@ -49,4 +49,5 @@ export const minhaReservaDto = (reserva: MinhaReserva): MinhaReservaDto => ({
   situacao: reserva.situacao,
   posicaoNaFila: reserva.posicaoNaFila,
   confirmarAte: reserva.confirmarAte?.toISOString() ?? null,
+  posto: reserva.posto ?? null,
 });

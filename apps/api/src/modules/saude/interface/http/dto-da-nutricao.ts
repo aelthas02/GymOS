@@ -369,6 +369,7 @@ export class ConsultaNoAppDto {
   @horario() horario!: string;
   @inteiro() duracaoMinutos!: number;
   @ApiProperty() profissionalNome!: string;
+  @ApiPropertyOptional({ type: String, nullable: true, example: 'sala 2' }) sala?: string | null;
   @ApiProperty({ description: 'Cancelar agora gera falta.' }) cancelamentoGeraFalta!: boolean;
   @ApiProperty() podeRemarcar!: boolean;
 }

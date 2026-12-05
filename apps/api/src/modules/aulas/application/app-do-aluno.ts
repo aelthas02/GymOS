@@ -1,6 +1,12 @@
 import { Injectable } from '@nestjs/common';
+import { somarDias } from '../../alunos/domain/datas';
 import { type DataCivil, FUSO_PADRAO, Relogio } from '../../platform/domain/relogio';
-import { type ModalidadeDeAula, planoIncluiAula } from '../domain/aula';
+import {
+  diaDaSemana,
+  instanteEmSaoPaulo,
+  type ModalidadeDeAula,
+  planoIncluiAula,
+} from '../domain/aula';
 import { dentroDaAntecedencia } from '../domain/reserva';
 import { AgendaDasAulas, type ItemDaAgenda } from './agenda';
 import { NaoEncontradoError } from './erros';
@@ -66,11 +72,31 @@ export class AulasDoAluno {
               situacao: minha.situacao,
               posicaoNaFila: posicaoNaFila(item.reservas, minha.id),
               confirmarAte: minha.confirmarAte,
+              posto: minha.posto ?? null,
             }
           : null,
       };
     });
-    return { data, bloqueadoAte: bloqueio?.ate ?? null, aulas };
+    return {
+      data,
+      bloqueadoAte: bloqueio?.ate ?? null,
+      cancelarSemPenalidadeHoras: config.cancelarSemPenalidadeHoras,
+      reservasNaSemana: await this.reservasNaSemanaDe(alunoId, data),
+      aulas,
+    };
+  }
+
+  /** Reservas e filas do aluno na semana (segunda a domingo) do dia, sem canceladas e faltas. */
+  private async reservasNaSemanaDe(alunoId: string, dia: DataCivil): Promise<number> {
+    const segunda = somarDias(dia, 1 - diaDaSemana(dia));
+    const inicio = instanteEmSaoPaulo(segunda, '00:00');
+    const proxima = instanteEmSaoPaulo(somarDias(segunda, 7), '00:00');
+    const daSemana = await this.reservas.doAlunoEntre(
+      alunoId,
+      inicio,
+      new Date(proxima.getTime() - 1),
+    );
+    return daSemana.filter((reserva) => !['cancelada', 'falta'].includes(reserva.situacao)).length;
   }
 
   /** Reservas, filas e vagas chamadas das aulas que ainda vão acontecer, da mais próxima. */

@@ -8,7 +8,7 @@ import {
   GeradorDeSegredos,
   type ReivindicacoesDoAcesso,
 } from '../application/portas';
-import { DURACAO_DO_ACESSO_MS, type Publico } from '../domain/credenciais';
+import { DURACAO_DO_ACESSO_MS, PAPEL_DEMO, type Publico } from '../domain/credenciais';
 import { CONFIGURACAO_DA_AUTENTICACAO, type ConfiguracaoDaAutenticacao } from './configuracao';
 
 const argon2Async = promisify(argon2);
@@ -83,8 +83,14 @@ export class EmissorDeTokensJwt extends EmissorDeTokens {
 
   emitir({ publico, sujeitoId, tenantId }: ReivindicacoesDoAcesso, agora: Date): string {
     const iat = Math.floor(agora.getTime() / 1000);
+    const exp = iat + DURACAO_DO_ACESSO_MS / 1000;
+    // Todo aluno da academia demo é `student_demo`, seja qual for o caminho da entrada.
+    const demo =
+      publico === 'aluno' && tenantId === this.config.tenantDemoId
+        ? { demo: true, papel: PAPEL_DEMO }
+        : {};
     return jwt.sign(
-      { sub: sujeitoId, aud: publico, tid: tenantId, iat, exp: iat + DURACAO_DO_ACESSO_MS / 1000 },
+      { sub: sujeitoId, aud: publico, tid: tenantId, iat, exp, ...demo },
       this.config.segredoDoJwt,
       { algorithm: 'HS256', issuer: EMISSOR },
     );
@@ -100,10 +106,15 @@ export class EmissorDeTokensJwt extends EmissorDeTokens {
       if (typeof conteudo === 'string') {
         return null;
       }
-      const { sub, aud, tid } = conteudo as { sub?: unknown; aud?: unknown; tid?: unknown };
+      const { sub, aud, tid, demo } = conteudo as {
+        sub?: unknown;
+        aud?: unknown;
+        tid?: unknown;
+        demo?: unknown;
+      };
       const publico = aud === 'staff' || aud === 'aluno' ? (aud as Publico) : null;
       return typeof sub === 'string' && typeof tid === 'string' && publico
-        ? { publico, sujeitoId: sub, tenantId: tid }
+        ? { publico, sujeitoId: sub, tenantId: tid, ...(demo === true ? { demo } : {}) }
         : null;
     } catch {
       return null;

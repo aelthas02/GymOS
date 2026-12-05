@@ -32,6 +32,8 @@ export interface DadosDaAula {
 export interface Aula extends DadosDaAula {
   id: string;
   cor: CorDeAula;
+  /** Linha de apoio no app ("Turma da manhã"); sem campo no painel. */
+  descricao?: string | null;
   criadoEm: Date;
   excluidaEm: Date | null;
 }
@@ -165,6 +167,10 @@ export function planoIncluiAula(
 ): boolean {
   const normalizar = (texto: string) => texto.trim().toLocaleLowerCase('pt-BR');
   const doPlano = new Set(modalidadesDoPlano.map(normalizar));
+  // "Aulas coletivas" no plano vale por todas as aulas da grade, lutas inclusive.
+  if (doPlano.has('aulas coletivas')) {
+    return true;
+  }
   return aula.modalidade === 'luta'
     ? doPlano.has('lutas')
     : doPlano.has('aulas') || doPlano.has(normalizar(aula.nome));

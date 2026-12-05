@@ -5152,6 +5152,8 @@ export interface components {
              * @example 2026-11-19
              */
             data: string;
+            /** @example Turma da manhã */
+            descricao?: string | null;
             duracaoMinutos: number;
             exigeReserva: boolean;
             /** @example 18:30 */
@@ -5244,10 +5246,20 @@ export interface components {
              */
             bloqueadoAte: string | null;
             /**
+             * @description Cancelar até quantas horas antes sem contar falta.
+             * @example 2
+             */
+            cancelarSemPenalidadeHoras?: number;
+            /**
              * Format: date
              * @example 2026-11-19
              */
             data: string;
+            /**
+             * @description Reservas e filas do aluno na semana do dia.
+             * @example 2
+             */
+            reservasNaSemana?: number;
         };
         AutorizacaoDoAlunoDto: {
             /** @description O aluno já autorizou o tratamento de dados de saúde. */
@@ -5337,6 +5349,8 @@ export interface components {
             pesoDecimos: number;
             quadrilDecimos: number | null;
             restricoes: string | null;
+            /** @example Bioimpedância */
+            tipo?: string | null;
             /** @description Mudança em relação à avaliação anterior visível no app. */
             variacoes: components["schemas"]["VariacoesDto"];
         };
@@ -5994,6 +6008,8 @@ export interface components {
             id: string;
             podeRemarcar: boolean;
             profissionalNome: string;
+            /** @example sala 2 */
+            sala?: string | null;
             situacao: components["schemas"]["SituacaoDaConsulta"];
             tipo: components["schemas"]["TipoDeConsulta"];
         };
@@ -7705,6 +7721,8 @@ export interface components {
             /** Format: uuid */
             id: string;
             posicaoNaFila: number | null;
+            /** @example Bike 12 */
+            posto?: string | null;
             /** @enum {string} */
             situacao: "reservada" | "aguardando_confirmacao" | "na_fila" | "cancelada" | "presente" | "falta";
         };
@@ -9106,6 +9124,8 @@ export interface components {
             /** @example CrossFit */
             nome: string;
             posicaoNaFila: number | null;
+            /** @example Bike 12 */
+            posto?: string | null;
             /** @enum {string} */
             situacao: "reservada" | "aguardando_confirmacao" | "na_fila" | "cancelada" | "presente" | "falta";
         };

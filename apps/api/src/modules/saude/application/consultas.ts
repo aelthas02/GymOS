@@ -96,6 +96,7 @@ export interface ConsultaDoApp {
   horario: string;
   duracaoMinutos: number;
   profissionalNome: string;
+  sala: string | null;
   /** Cancelar agora gera falta. */
   cancelamentoGeraFalta: boolean;
   podeRemarcar: boolean;
@@ -354,6 +355,7 @@ export class Consultas {
         ...diaEHorarioDe(proxima.inicio),
         duracaoMinutos: (proxima.fim.getTime() - proxima.inicio.getTime()) / 60_000,
         profissionalNome: await this.nomeDoProfissional(proxima.profissionalId),
+        sala: proxima.sala ?? null,
         cancelamentoGeraFalta: geraFalta,
         podeRemarcar: !geraFalta,
       },

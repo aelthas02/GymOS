@@ -93,10 +93,16 @@ export class RepositorioDeAulasPrisma extends RepositorioDeAulas {
     return linha ? paraAula(linha) : null;
   }
 
-  async criar({ cor, criadoEm, ...dados }: NovaAula): Promise<Aula> {
+  async criar({ cor, criadoEm, descricao, ...dados }: NovaAula): Promise<Aula> {
     return paraAula(
       await this.contexto.cliente().aula.create({
-        data: { ...campos(dados), cor, criadoEm, tenantId: this.contexto.tenant().id },
+        data: {
+          ...campos(dados),
+          cor,
+          criadoEm,
+          descricao: descricao ?? null,
+          tenantId: this.contexto.tenant().id,
+        },
       }),
     );
   }

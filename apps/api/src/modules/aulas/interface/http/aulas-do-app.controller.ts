@@ -59,16 +59,20 @@ export class AulasDoAppController {
     @SessaoAtual() sessao: ReivindicacoesDoAcesso,
     @Query() consulta: ConsultaDeAulasDoAppDto,
   ): Promise<AulasDoAppDto> {
-    const { data, bloqueadoAte, aulas } = await this.doAluno.doDia(
-      sessao.sujeitoId,
-      consulta.data as DataCivil | undefined,
-      consulta.modalidade,
-    );
+    const { data, bloqueadoAte, aulas, cancelarSemPenalidadeHoras, reservasNaSemana } =
+      await this.doAluno.doDia(
+        sessao.sujeitoId,
+        consulta.data as DataCivil | undefined,
+        consulta.modalidade,
+      );
     return {
+      cancelarSemPenalidadeHoras,
+      reservasNaSemana,
       data,
       bloqueadoAte: bloqueadoAte?.toISOString() ?? null,
       aulas: aulas.map(({ item, incluidaNoPlano, reservaAberta, minhaReserva }) => ({
         ...aulaDoDiaDto(item),
+        descricao: item.aula.descricao ?? null,
         modalidade: item.aula.modalidade,
         duracaoMinutos: item.aula.duracaoMinutos,
         vagasLivres: Math.max(0, item.aula.vagas - item.ocupadas),
@@ -93,6 +97,7 @@ export class AulasDoAppController {
         situacao: reserva.situacao,
         posicaoNaFila,
         confirmarAte: reserva.confirmarAte?.toISOString() ?? null,
+        posto: reserva.posto ?? null,
         aulaId: reserva.ocorrencia.aulaId,
         nome,
         data: reserva.ocorrencia.data,

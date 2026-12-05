@@ -23,8 +23,8 @@ const AJUDA = `Uso: pnpm gymos <comando>
       Cria o tenant, a primeira unidade e o convite do administrador (imprime o link).
 
   seed
-      Popula a Academia Ritmo com os módulos de seed registrados (só dev e E2E). Pode rodar
-      de novo: não duplica dados.`;
+      Popula a Academia Ritmo e a academia demo com os módulos de seed registrados (só dev, E2E
+      e demonstração). Pode rodar de novo: não duplica dados.`;
 
 const postgres = z.url({ protocol: /^postgres(ql)?$/ });
 
@@ -94,6 +94,11 @@ async function seed(): Promise<void> {
       aoExecutar: (nome) => console.log(`seed: ${nome}`),
     });
     console.log(`Seed concluído (${executados.length} módulos).`);
+    if (!process.env['DEMO_ALUNO_SENHA']) {
+      console.log(
+        'Academia demo sem senha de aluno: defina DEMO_ALUNO_SENHA e rode o seed de novo.',
+      );
+    }
   } finally {
     await app.close();
   }

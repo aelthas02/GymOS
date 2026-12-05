@@ -213,6 +213,8 @@ export class AvaliacaoNoAppDto extends MedidasDto {
   @data() data!: string;
   @ApiProperty() avaliadorNome!: string;
   @textoNulo() restricoes!: string | null;
+  @ApiPropertyOptional({ type: String, nullable: true, example: 'Bioimpedância' })
+  tipo?: string | null;
   @ApiProperty({
     type: VariacoesDto,
     description: 'Mudança em relação à avaliação anterior visível no app.',
