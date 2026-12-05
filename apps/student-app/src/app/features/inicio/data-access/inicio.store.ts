@@ -45,7 +45,7 @@ export class InicioStore {
     const naFila = reserva.posicaoNaFila;
     return {
       titulo: `${reserva.nome}, ${horaCurta(reserva.horario)}`,
-      detalhe: `${quandoSera(reserva.data, new Date())}, ${naFila ? 'na fila de espera' : 'sua vaga está reservada'}`,
+      detalhe: `${quandoSera(reserva.data, new Date())}, ${naFila ? 'na fila de espera' : reserva.posto ? `${reserva.posto} reservada` : 'sua vaga está reservada'}`,
       selo: naFila
         ? `Fila ${naFila}º`
         : reserva.situacao === 'reservada'

@@ -25,7 +25,8 @@ const horaDe = (instante: string): string =>
 
 /** O que o cartão mostra e o que o toque faz. Vagas, prazos e situação vêm da API. */
 function cartaoDa(aula: Aula): Cartao {
-  const professor = aula.professorNome ? `Prof. ${aula.professorNome.split(' ')[0]}` : '';
+  const professor =
+    aula.descricao ?? (aula.professorNome ? `Prof. ${aula.professorNome.split(' ')[0]}` : '');
   const minha = aula.minhaReserva;
   const cartao = (
     texto: string,
@@ -36,13 +37,19 @@ function cartaoDa(aula: Aula): Cartao {
 
   switch (minha?.situacao) {
     case 'reservada':
-      return cartao('Reservado', 'reservado', 'cancelar', 'Vaga reservada');
+      return cartao(
+        'Reservado',
+        'reservado',
+        'cancelar',
+        minha.posto ? `${minha.posto} reservada` : 'Vaga reservada',
+      );
     case 'na_fila':
       return cartao(
         'Na fila',
         'fila',
         'cancelar',
-        minha.posicaoNaFila ? `Posição ${minha.posicaoNaFila} na fila` : professor,
+        aula.descricao ??
+          (minha.posicaoNaFila ? `Posição ${minha.posicaoNaFila} na fila` : professor),
       );
     case 'aguardando_confirmacao':
       return cartao(
@@ -247,6 +254,9 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
       <div class="apagado rodape" data-tutorial="reservas">
         {{ store.reservasDaSemana() }}
         {{ store.reservasDaSemana() === 1 ? 'reserva' : 'reservas' }} esta semana.
+        @if (store.cancelarAteHoras(); as horas) {
+          Cancele até {{ horas }} {{ horas === 1 ? 'hora' : 'horas' }} antes.
+        }
       </div>
     </app-tela>
 
