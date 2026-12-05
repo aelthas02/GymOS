@@ -283,6 +283,8 @@ jobs:
       # Migração de exemplo aplicada e revertida pelo script de rollback (spec do projeto architecture).
       - name: Rollback de migração
         run: pnpm nx test architecture --skip-nx-cache
+        env:
+          RUN_DATABASE_INTEGRATION_TESTS: 'true'
 
   lighthouse:
     name: Lighthouse CI (${{ matrix.app }})

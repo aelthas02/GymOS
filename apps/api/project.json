@@ -19,7 +19,20 @@
       "dependsOn": ["^build", "prisma-generate"]
     },
     "test": {
-      "dependsOn": ["prisma-generate"]
+      "dependsOn": ["prisma-generate"],
+      "options": {
+        "cwd": "{projectRoot}",
+        "command": "vitest run --project api"
+      }
+    },
+    "test-integracao": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": ["prisma-generate"],
+      "options": {
+        "cwd": "{projectRoot}",
+        "command": "vitest run --project api-integracao"
+      }
     },
     "prune-lockfile": {
       "dependsOn": ["build"],

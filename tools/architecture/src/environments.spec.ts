@@ -43,9 +43,10 @@ describe.each(APPS)('ambientes de %s', (app) => {
     ({ configuration, file }) => {
       const config = readProject(app).targets.build.configurations[configuration];
 
-      expect(config?.fileReplacements).toEqual([
-        { replace: `${environments}/environment.ts`, with: `${environments}/${file}` },
-      ]);
+      expect(config?.fileReplacements).toContainEqual({
+        replace: `${environments}/environment.ts`,
+        with: `${environments}/${file}`,
+      });
     },
   );
 

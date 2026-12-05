@@ -57,8 +57,10 @@ temporários ([docs/acesso-de-teste.md](docs/acesso-de-teste.md)).
 
 ### Testes de integração
 
-Os testes `*.int.spec.ts` da API rodam no `pnpm test` contra um Postgres de verdade, sem Docker
-obrigatório: cada execução cria bancos descartáveis `gymos_test_*` com a conta de
+`pnpm nx run api:test` executa os testes unitários da API sem depender de serviços externos.
+Os testes `*.int.spec.ts` rodam em `pnpm nx run api:test-integracao` (também incluído em `pnpm test`)
+contra um Postgres de verdade, sem Docker obrigatório: cada execução cria bancos descartáveis
+`gymos_test_*` com a conta de
 `TEST_DATABASE_ADMIN_URL` (precisa de `CREATEDB` e `CREATEROLE`), aplica as migrações como
 `gymos_migrator`, roda os testes como `gymos_app` e apaga os bancos no fim. Basta o Postgres do compose
 (ou um local) e o `.env`. No CI, o Postgres vem de `services:` do GitHub Actions com as mesmas
@@ -76,6 +78,10 @@ env:
   DATABASE_URL: postgresql://gymos_app:gymos_app@localhost:5432/gymos
   DATABASE_MIGRATOR_URL: postgresql://gymos_migrator:gymos_migrator@localhost:5432/gymos
 ```
+
+O teste de rollback do projeto `architecture` também usa um Postgres temporário. Ele é executado
+quando `RUN_DATABASE_INTEGRATION_TESTS=true`; o job `portoes` do CI ativa essa variável. Para rodá-lo
+localmente, inicie o Postgres e execute `pnpm nx test architecture` com essa variável definida.
 
 O bucket `gymos` do MinIO ainda não é criado automaticamente: quem implementar o armazenamento (T13d)
 cria o bucket na inicialização em dev.
