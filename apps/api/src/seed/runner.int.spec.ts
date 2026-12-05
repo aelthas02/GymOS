@@ -104,6 +104,7 @@ describe('runner de seed', () => {
       );
       return contagens.map((contagem) => contagem.rows[0]?.n);
     });
-    expect(total).toEqual(['1', '4', '6', '8', '8', '8', '25', '34', '5', '7']);
+    // usuario = 5: admin, Carla, João, Diego e a nutricionista do acesso de teste.
+    expect(total).toEqual(['1', '5', '6', '8', '8', '8', '25', '34', '5', '7']);
   });
 });

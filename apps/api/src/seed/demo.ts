@@ -218,13 +218,30 @@ async function semearCredencial(
 }
 
 /**
+ * Os apps de teste dos domínios não registram o ENV; nesse caso valem o padrão do tenant demo e
+ * a senha do processo (sem senha, o seed não cria a credencial, como no app real).
+ */
+function lerEnv(
+  app: Pick<INestApplicationContext, 'get'>,
+): Pick<Env, 'DEMO_TENANT_ID' | 'DEMO_ALUNO_SENHA'> {
+  try {
+    return app.get<Env>(ENV);
+  } catch {
+    return {
+      DEMO_TENANT_ID: process.env['DEMO_TENANT_ID'] ?? 'de300000-0000-4000-8000-000000000001',
+      DEMO_ALUNO_SENHA: process.env['DEMO_ALUNO_SENHA'],
+    };
+  }
+}
+
+/**
  * Aplica a academia demo; o reset (D3) passa o id que o aluno tinha.
  */
 export async function semearDemo(
   app: Pick<INestApplicationContext, 'get'>,
   idDoAlunoAnterior?: string,
 ): Promise<void> {
-  const env = app.get<Env>(ENV);
+  const env = lerEnv(app);
   const relogio = app.get(Relogio);
   const agora = relogio.agora();
   const hoje = relogio.hojeEm(FUSO_PADRAO);
