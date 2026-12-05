@@ -9,6 +9,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { CLIENTE_DA_API, type Schemas } from '@gymos/api-contracts';
 import { forkJoin } from 'rxjs';
+import { type ConfiguracaoDeTutorial, Sparkline } from '@gymos/ui';
 import { Tela } from '../../../core/componentes/tela';
 import { diaEMes } from '../../../core/datas';
 import { criarRecurso } from '../../../core/recurso';
@@ -53,10 +54,18 @@ function medidasDa(avaliacao: Schemas['AvaliacaoNoAppDto']): Medida[] {
   ].filter((item) => item !== null);
 }
 
+const TUTORIAL: ConfiguracaoDeTutorial = {
+  passos: [
+    { alvo: 'consulta', numero: 1, texto: 'Marque ou remarque a consulta' },
+    { alvo: 'avaliacao', numero: 2, texto: 'Sua última medição' },
+    { alvo: 'personal', numero: 3, texto: 'Sessões que restam' },
+  ],
+};
+
 @Component({
   selector: 'app-saude-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Tela, JanelaDaConsulta],
+  imports: [RouterLink, Sparkline, Tela, JanelaDaConsulta],
   styles: `
     .destaque {
       margin-top: 4px;
@@ -98,6 +107,17 @@ function medidasDa(avaliacao: Schemas['AvaliacaoNoAppDto']): Medida[] {
     .variacao--boa {
       color: var(--badge-ok-fg);
     }
+    .grafico {
+      margin-top: 12px;
+      padding-bottom: 4px;
+      --ui-sparkline-altura: 60px;
+    }
+    ui-sparkline {
+      display: block;
+    }
+    .agendar {
+      min-height: 40px;
+    }
     .sessoes {
       margin-top: 4px;
       font-size: 16px;
@@ -106,6 +126,7 @@ function medidasDa(avaliacao: Schemas['AvaliacaoNoAppDto']): Medida[] {
   `,
   template: `
     <app-tela
+      [tutorial]="tutorial"
       titulo="Saúde"
       sobretitulo="Acompanhe seus resultados"
       [estado]="recurso.estado()"
@@ -115,7 +136,7 @@ function medidasDa(avaliacao: Schemas['AvaliacaoNoAppDto']): Medida[] {
         <p class="cartao recado" role="status">{{ recado() }}</p>
       }
 
-      <section class="cartao" aria-label="Próxima consulta">
+      <section class="cartao" aria-label="Próxima consulta" data-tutorial="consulta">
         <div class="rotulo">Próxima consulta</div>
         @if (consulta(); as proxima) {
           <div class="destaque">{{ titulo() }}</div>
@@ -139,9 +160,9 @@ function medidasDa(avaliacao: Schemas['AvaliacaoNoAppDto']): Medida[] {
       </section>
 
       @if (recurso.dados()?.avaliacao?.avaliacao; as avaliacao) {
-        <section class="cartao" aria-label="Última avaliação">
+        <section class="cartao" [attr.aria-label]="tituloDaAvaliacao()" data-tutorial="avaliacao">
           <div class="linha">
-            <div class="rotulo">Última avaliação</div>
+            <div class="rotulo">{{ tituloDaAvaliacao() }}</div>
             <span class="data">{{ diaEMes(avaliacao.data) }}</span>
           </div>
           <div class="medidas">
@@ -155,11 +176,22 @@ function medidasDa(avaliacao: Schemas['AvaliacaoNoAppDto']): Medida[] {
               </div>
             }
           </div>
+          @if (pesos(); as valores) {
+            <div class="grafico">
+              <ui-sparkline
+                [valores]="valores"
+                [bordaABorda]="true"
+                [margem]="2.7"
+                colunaValor="Peso (kg)"
+                resumo="Evolução do peso"
+              />
+            </div>
+          }
         </section>
       }
 
       @if (recurso.dados()?.personal; as personal) {
-        <section class="cartao linha" aria-label="Personal trainer">
+        <section class="cartao linha" aria-label="Personal trainer" data-tutorial="personal">
           <div>
             <div class="rotulo">Personal trainer</div>
             <div class="sessoes">
@@ -167,7 +199,7 @@ function medidasDa(avaliacao: Schemas['AvaliacaoNoAppDto']): Medida[] {
               {{ personal.sessoesRestantes === 1 ? 'sessão restante' : 'sessões restantes' }}
             </div>
           </div>
-          <a class="botao" routerLink="/personal">Agendar</a>
+          <a class="botao agendar" routerLink="/personal">Agendar</a>
         </section>
       }
     </app-tela>
@@ -182,6 +214,7 @@ function medidasDa(avaliacao: Schemas['AvaliacaoNoAppDto']): Medida[] {
   `,
 })
 export class SaudePage implements OnInit {
+  protected readonly tutorial = TUTORIAL;
   private readonly api = inject(CLIENTE_DA_API);
   protected readonly diaEMes = diaEMes;
 
@@ -203,6 +236,22 @@ export class SaudePage implements OnInit {
     return consulta
       ? `Nutricionista, ${quandoEOHorario(consulta.data, consulta.horario, new Date())}`
       : '';
+  });
+
+  /** A API não diz o tipo: com composição corporal, é a bioimpedância da referência. */
+  protected readonly tituloDaAvaliacao = computed(() => {
+    const avaliacao = this.recurso.dados()?.avaliacao.avaliacao;
+    return avaliacao && avaliacao.gorduraDecimos !== null && avaliacao.massaMagraDecimos !== null
+      ? 'Bioimpedância'
+      : 'Última avaliação';
+  });
+
+  /** Peso anterior e atual, em kg. A API não traz a série toda. */
+  protected readonly pesos = computed(() => {
+    const avaliacao = this.recurso.dados()?.avaliacao.avaliacao;
+    const atual = avaliacao?.pesoDecimos ?? null;
+    const variacao = avaliacao?.variacoes.pesoDecimos ?? null;
+    return atual === null || variacao === null ? null : [(atual - variacao) / 10, atual / 10];
   });
 
   protected readonly medidas = computed(() => {

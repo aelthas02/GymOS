@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, type OnInit, signal } from '@angular/core';
-import { EmptyState, Modal } from '@gymos/ui';
+import { type ConfiguracaoDeTutorial, EmptyState, Modal } from '@gymos/ui';
 import { Tela } from '../../../core/componentes/tela';
 import { diaCompleto, diaEmSaoPaulo } from '../../../core/datas';
 import { type Aula, AulasStore } from '../data-access/aulas.store';
@@ -25,7 +25,7 @@ const horaDe = (instante: string): string =>
 
 /** O que o cartão mostra e o que o toque faz. Vagas, prazos e situação vêm da API. */
 function cartaoDa(aula: Aula): Cartao {
-  const professor = aula.professorNome ? `Prof. ${aula.professorNome}` : '';
+  const professor = aula.professorNome ? `Prof. ${aula.professorNome.split(' ')[0]}` : '';
   const minha = aula.minhaReserva;
   const cartao = (
     texto: string,
@@ -36,7 +36,7 @@ function cartaoDa(aula: Aula): Cartao {
 
   switch (minha?.situacao) {
     case 'reservada':
-      return cartao('Reservado', 'reservado', 'cancelar', 'Sua vaga está reservada');
+      return cartao('Reservado', 'reservado', 'cancelar', 'Vaga reservada');
     case 'na_fila':
       return cartao(
         'Na fila',
@@ -74,6 +74,15 @@ function cartaoDa(aula: Aula): Cartao {
   return aula.listaDeEspera ? cartao('Entrar na fila', 'vagas', 'reservar') : cartao('Lotada');
 }
 
+const TUTORIAL: ConfiguracaoDeTutorial = {
+  passos: [
+    { alvo: 'dias', numero: 1, texto: 'Escolha o dia' },
+    { alvo: 'filtros', numero: 2, texto: 'Filtre pela modalidade' },
+    { alvo: 'aula', numero: 3, texto: 'Toque nas vagas para reservar' },
+    { alvo: 'reservas', numero: 4, texto: 'Suas reservas da semana' },
+  ],
+};
+
 @Component({
   selector: 'app-aulas-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -82,8 +91,8 @@ function cartaoDa(aula: Aula): Cartao {
   styles: `
     .dia {
       flex: none;
-      min-width: 48px;
-      min-height: 36px;
+      /* Os seis dias cabem na tela, mesmo na de 360 px. */
+      width: min(50px, calc((100% - 40px) / 6));
       padding: 8px 0;
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -93,13 +102,14 @@ function cartaoDa(aula: Aula): Cartao {
       cursor: pointer;
     }
     .dia[aria-pressed='true'] {
-      border-color: var(--accent);
+      width: min(48px, calc((100% - 40px) / 6));
+      border: 0;
       background: var(--accent);
       color: var(--accent-contrast);
     }
-    .dia:disabled {
-      opacity: 0.6;
-      cursor: default;
+    /* A semana (Seg a Sáb) ocupa a largura do celular; a seguinte fica logo depois, rolando. */
+    .dia--fim {
+      margin-right: 12px;
     }
     .aula {
       display: flex;
@@ -153,17 +163,18 @@ function cartaoDa(aula: Aula): Cartao {
   `,
   template: `
     <app-tela
+      [tutorial]="tutorial"
       titulo="Aulas"
       sobretitulo="Reserve sua vaga em segundos"
       [estado]="store.recurso.estado()"
       (tentar)="store.recurso.carregar()"
     >
-      <div class="chips" role="group" aria-label="Dia">
+      <div class="chips" role="group" aria-label="Dia" data-tutorial="dias">
         @for (dia of store.dias; track dia.data) {
           <button
             type="button"
             class="dia"
-            [disabled]="dia.data < store.hoje"
+            [class.dia--fim]="dia.fimDaSemana"
             [attr.aria-pressed]="dia.data === store.dia()"
             [attr.aria-label]="dia.nome + ', dia ' + dia.numero"
             (click)="store.escolherDia(dia.data)"
@@ -172,7 +183,7 @@ function cartaoDa(aula: Aula): Cartao {
           </button>
         }
       </div>
-      <div class="chips" role="group" aria-label="Modalidade">
+      <div class="chips" role="group" aria-label="Modalidade" data-tutorial="filtros">
         @for (filtro of store.filtros(); track filtro) {
           <button
             type="button"
@@ -198,7 +209,11 @@ function cartaoDa(aula: Aula): Cartao {
 
       @for (aula of store.aulas(); track aula.aulaId + aula.horario) {
         @let cartao = cartaoDa(aula);
-        <section class="cartao aula" [attr.aria-label]="aula.nome + ', ' + aula.horario">
+        <section
+          class="cartao aula"
+          [attr.aria-label]="aula.nome + ', ' + aula.horario"
+          [attr.data-tutorial]="$first ? 'aula' : null"
+        >
           <div class="hora">{{ aula.horario.replace(':', 'h') }}</div>
           <div class="meio">
             <div class="nome">{{ aula.nome }}</div>
@@ -229,9 +244,9 @@ function cartaoDa(aula: Aula): Cartao {
         }
       }
 
-      <div class="apagado rodape">
-        {{ store.proximasReservas() }}
-        {{ store.proximasReservas() === 1 ? 'próxima reserva' : 'próximas reservas' }}.
+      <div class="apagado rodape" data-tutorial="reservas">
+        {{ store.reservasDaSemana() }}
+        {{ store.reservasDaSemana() === 1 ? 'reserva' : 'reservas' }} esta semana.
       </div>
     </app-tela>
 
@@ -257,6 +272,7 @@ function cartaoDa(aula: Aula): Cartao {
   `,
 })
 export class AulasPage implements OnInit {
+  protected readonly tutorial = TUTORIAL;
   protected readonly store = inject(AulasStore);
   protected readonly cancelando = signal<Aula | null>(null);
   protected readonly cartaoDa = cartaoDa;

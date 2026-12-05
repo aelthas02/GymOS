@@ -1,9 +1,18 @@
 import { ChangeDetectionStrategy, Component, inject, type OnInit, signal } from '@angular/core';
-import { EmptyState, Modal } from '@gymos/ui';
+import { type ConfiguracaoDeTutorial, EmptyState, Modal } from '@gymos/ui';
 import { Tela } from '../../../core/componentes/tela';
 import { PlanoStore } from '../data-access/plano.store';
 
 type Janela = 'forma' | 'segunda-via' | 'trancar' | null;
+
+const TUTORIAL: ConfiguracaoDeTutorial = {
+  passos: [
+    { alvo: 'plano', numero: 1, texto: 'Vencimento e renovação' },
+    { alvo: 'pagamentos', numero: 2, texto: 'O que você já pagou' },
+    { alvo: 'forma', numero: 3, texto: 'Troque como você paga' },
+    { alvo: 'acoes', numero: 4, texto: 'Segunda via e trancamento' },
+  ],
+};
 
 @Component({
   selector: 'app-plano-page',
@@ -85,6 +94,7 @@ type Janela = 'forma' | 'segunda-via' | 'trancar' | null;
   `,
   template: `
     <app-tela
+      [tutorial]="tutorial"
       titulo="Meu plano"
       [estado]="store.recurso.estado()"
       (tentar)="store.recurso.carregar()"
@@ -96,7 +106,7 @@ type Janela = 'forma' | 'segunda-via' | 'trancar' | null;
       }
 
       @if (store.plano(); as plano) {
-        <section class="cartao cartao--escuro" aria-label="Seu plano">
+        <section class="cartao cartao--escuro" aria-label="Seu plano" data-tutorial="plano">
           <div class="rotulo">{{ plano.rotulo }}</div>
           <div class="vence">{{ plano.titulo }}</div>
           <div class="resumo">{{ plano.resumo }}</div>
@@ -120,7 +130,7 @@ type Janela = 'forma' | 'segunda-via' | 'trancar' | null;
         </section>
       }
 
-      <section class="cartao" aria-label="Pagamentos">
+      <section class="cartao" aria-label="Pagamentos" data-tutorial="pagamentos">
         <div class="rotulo">Pagamentos</div>
         <ul class="itens">
           @for (pagamento of store.pagamentos(); track pagamento.id) {
@@ -142,7 +152,7 @@ type Janela = 'forma' | 'segunda-via' | 'trancar' | null;
         </ul>
       </section>
 
-      <section class="cartao" aria-label="Forma de pagamento">
+      <section class="cartao" aria-label="Forma de pagamento" data-tutorial="forma">
         <div class="linha">
           <div>
             <div class="rotulo">Forma de pagamento</div>
@@ -152,7 +162,7 @@ type Janela = 'forma' | 'segunda-via' | 'trancar' | null;
         </div>
       </section>
 
-      <div class="acoes">
+      <div class="acoes" data-tutorial="acoes">
         <button type="button" class="botao" (click)="abrir('segunda-via')">Segunda via</button>
         @if (store.plano()?.podeTrancar) {
           <button type="button" class="botao" (click)="abrir('trancar')">Trancar plano</button>
@@ -254,6 +264,7 @@ type Janela = 'forma' | 'segunda-via' | 'trancar' | null;
   `,
 })
 export class PlanoPage implements OnInit {
+  protected readonly tutorial = TUTORIAL;
   protected readonly store = inject(PlanoStore);
   protected readonly janela = signal<Janela>(null);
   protected readonly copiado = signal(false);

@@ -9,10 +9,19 @@ import {
 import { RouterLink } from '@angular/router';
 import { CLIENTE_DA_API } from '@gymos/api-contracts';
 import { FeatureFlag } from '@gymos/shared-forms';
+import type { ConfiguracaoDeTutorial } from '@gymos/ui';
 import { Tela } from '../../../core/componentes/tela';
 import { criarRecurso } from '../../../core/recurso';
 import { AuthStore } from '../../../core/sessao/auth.store';
 import { nomeDoPlano } from '../../plano/data-access/plano.store';
+
+const TUTORIAL: ConfiguracaoDeTutorial = {
+  passos: [
+    { alvo: 'aluno', numero: 1, texto: 'Você e o seu plano' },
+    { alvo: 'telas', numero: 2, texto: 'As outras telas do app' },
+    { alvo: 'sair', numero: 3, texto: 'Sai da conta neste aparelho' },
+  ],
+};
 
 @Component({
   selector: 'app-mais-page',
@@ -61,9 +70,9 @@ import { nomeDoPlano } from '../../plano/data-access/plano.store';
     }
   `,
   template: `
-    <app-tela titulo="Mais">
+    <app-tela [tutorial]="tutorial" titulo="Mais">
       @if (perfil(); as perfil) {
-        <section class="cartao" aria-label="Aluno">
+        <section class="cartao" aria-label="Aluno" data-tutorial="aluno">
           <div class="perfil">
             <span class="inicial" aria-hidden="true">{{ perfil.inicial }}</span>
             <div>
@@ -73,26 +82,33 @@ import { nomeDoPlano } from '../../plano/data-access/plano.store';
           </div>
         </section>
       }
-      <nav class="cartao" aria-label="Outras telas">
+      <nav class="cartao" aria-label="Outras telas" data-tutorial="telas">
         <a routerLink="/plano"><span>Meu plano</span><span aria-hidden="true">›</span></a>
         <a routerLink="/desempenho"><span>Desempenho</span><span aria-hidden="true">›</span></a>
         <a *appFeatureFlag="'saude'" routerLink="/saude">
           <span>Saúde</span><span aria-hidden="true">›</span>
         </a>
         <a routerLink="/avisos"><span>Avisos</span><span aria-hidden="true">›</span></a>
-        <a *appFeatureFlag="'saude'" routerLink="/saude">
+        <a *appFeatureFlag="'saude'" routerLink="/personal">
           <span>Personal trainer</span><span aria-hidden="true">›</span>
         </a>
         <a routerLink="/meus-dados"><span>Meus dados</span><span aria-hidden="true">›</span></a>
         <a routerLink="/ajuda"><span>Ajuda</span><span aria-hidden="true">›</span></a>
       </nav>
-      <button type="button" class="botao botao--largo" [disabled]="saindo()" (click)="sair()">
+      <button
+        type="button"
+        class="botao botao--largo"
+        data-tutorial="sair"
+        [disabled]="saindo()"
+        (click)="sair()"
+      >
         Sair
       </button>
     </app-tela>
   `,
 })
 export class MaisPage implements OnInit {
+  protected readonly tutorial = TUTORIAL;
   private readonly auth = inject(AuthStore);
   private readonly api = inject(CLIENTE_DA_API);
   protected readonly saindo = signal(false);

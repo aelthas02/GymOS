@@ -1,9 +1,18 @@
 import { ChangeDetectionStrategy, Component, computed, inject, type OnInit } from '@angular/core';
 import { CLIENTE_DA_API } from '@gymos/api-contracts';
-import { EmptyState, Sparkline, WeekDots } from '@gymos/ui';
+import { type ConfiguracaoDeTutorial, EmptyState, Sparkline, WeekDots } from '@gymos/ui';
 import { Tela } from '../../../core/componentes/tela';
 import { mesCurto } from '../../../core/datas';
 import { criarRecurso } from '../../../core/recurso';
+
+const TUTORIAL: ConfiguracaoDeTutorial = {
+  passos: [
+    { alvo: 'mes', numero: 1, texto: 'Treinos feitos e meta' },
+    { alvo: 'carga', numero: 2, texto: 'Quanto a carga subiu' },
+    { alvo: 'semana', numero: 3, texto: 'Dias com treino' },
+    { alvo: 'conquista', numero: 4, texto: 'Semanas seguidas' },
+  ],
+};
 
 @Component({
   selector: 'app-desempenho-page',
@@ -106,13 +115,14 @@ import { criarRecurso } from '../../../core/recurso';
   `,
   template: `
     <app-tela
+      [tutorial]="tutorial"
       titulo="Desempenho"
       sobretitulo="Sua evolução"
       [estado]="recurso.estado()"
       (tentar)="recurso.carregar()"
     >
       @if (recurso.dados(); as dados) {
-        <section class="mes" aria-label="Treinos no mês">
+        <section class="mes" aria-label="Treinos no mês" data-tutorial="mes">
           <div class="rotulo">Treinos no mês</div>
           <div class="numero">
             <b>{{ dados.mes.feitos }}</b>
@@ -125,7 +135,7 @@ import { criarRecurso } from '../../../core/recurso';
           </div>
         </section>
 
-        <section class="cartao" aria-label="Evolução de carga">
+        <section class="cartao" aria-label="Evolução de carga" data-tutorial="carga">
           @if (carga(); as carga) {
             <div class="linha">
               <div>
@@ -138,6 +148,7 @@ import { criarRecurso } from '../../../core/recurso';
               <ui-sparkline
                 [valores]="carga.valores"
                 [bordaABorda]="true"
+                [margem]="2"
                 resumo="Evolução de carga"
               />
             </div>
@@ -154,13 +165,13 @@ import { criarRecurso } from '../../../core/recurso';
           }
         </section>
 
-        <section class="cartao" aria-label="Esta semana">
+        <section class="cartao" aria-label="Esta semana" data-tutorial="semana">
           <div class="rotulo">Esta semana</div>
           <ui-week-dots [ativos]="semana()" />
         </section>
 
         @if (conquista(); as texto) {
-          <section class="cartao" aria-label="Conquista">
+          <section class="cartao" aria-label="Conquista" data-tutorial="conquista">
             <div class="conquista">
               <span class="estrela" aria-hidden="true">★</span>
               <div>
@@ -175,6 +186,7 @@ import { criarRecurso } from '../../../core/recurso';
   `,
 })
 export class DesempenhoPage implements OnInit {
+  protected readonly tutorial = TUTORIAL;
   private readonly api = inject(CLIENTE_DA_API);
   protected readonly recurso = criarRecurso(() => this.api.get('/api/app/treino/desempenho'));
 

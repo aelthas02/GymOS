@@ -43,6 +43,22 @@ const minha = (
   confirmarAte: null,
 });
 
+const reserva = (
+  numero: number,
+  nome: string,
+  horario: string,
+  situacao: Schemas['ReservaDoAppDto']['situacao'],
+): Schemas['ReservaDoAppDto'] => ({
+  id: `6b2c3d4e-0000-4000-8000-00000000001${numero}`,
+  situacao,
+  posicaoNaFila: situacao === 'na_fila' ? 1 : null,
+  confirmarAte: null,
+  aulaId: `5b2c3d4e-0000-4000-8000-00000000000${numero}`,
+  nome,
+  data: DIA,
+  horario,
+});
+
 const doDia: Schemas['AulasDoAppDto'] = {
   data: DIA,
   bloqueadoAte: null,
@@ -60,6 +76,12 @@ export default {
   respostas: [
     ...respostasDaSessao(),
     { caminho: `/app/aulas?data=${DIA}`, corpo: doDia },
-    { caminho: '/app/aulas/reservas', corpo: [] },
+    {
+      caminho: '/app/aulas/reservas',
+      corpo: [
+        reserva(2, 'Spinning', '18:30', 'reservada'),
+        reserva(4, 'Jiu-Jitsu', '20:30', 'na_fila'),
+      ],
+    },
   ],
 } satisfies FixtureDeTela;

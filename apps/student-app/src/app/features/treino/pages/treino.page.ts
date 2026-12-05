@@ -1,9 +1,18 @@
 import { ChangeDetectionStrategy, Component, inject, type OnInit, signal } from '@angular/core';
-import { EmptyState, Modal, VideoEmbed } from '@gymos/ui';
+import { type ConfiguracaoDeTutorial, EmptyState, Modal, VideoEmbed } from '@gymos/ui';
 import { Tela } from '../../../core/componentes/tela';
 import { type LinhaDoTreino, TreinoStore } from '../data-access/treino.store';
 
 const NOTAS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+const TUTORIAL: ConfiguracaoDeTutorial = {
+  passos: [
+    { alvo: 'abas', numero: 1, texto: 'Escolha o treino da ficha' },
+    { alvo: 'andamento', numero: 2, texto: 'Quanto já foi feito hoje' },
+    { alvo: 'lista', numero: 3, texto: 'Toque no número ao concluir' },
+    { alvo: 'seguir', numero: 4, texto: 'Siga para o próximo' },
+  ],
+};
 
 @Component({
   selector: 'app-treino-page',
@@ -108,6 +117,8 @@ const NOTAS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
       cursor: pointer;
     }
     .principal {
+      position: sticky;
+      bottom: max(8px, var(--teclado-altura, 0px));
       min-height: 52px;
       font-size: 16px;
     }
@@ -121,9 +132,14 @@ const NOTAS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
     }
   `,
   template: `
-    <app-tela titulo="Treino" [estado]="store.recurso.estado()" (tentar)="store.recurso.carregar()">
+    <app-tela
+      [tutorial]="tutorial"
+      titulo="Treino"
+      [estado]="store.recurso.estado()"
+      (tentar)="store.recurso.carregar()"
+    >
       @if (store.selecionado(); as treino) {
-        <div class="abas" role="group" aria-label="Treinos da ficha">
+        <div class="abas" role="group" aria-label="Treinos da ficha" data-tutorial="abas">
           @for (opcao of store.treinos(); track opcao.nome) {
             <button
               type="button"
@@ -135,7 +151,11 @@ const NOTAS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
           }
         </div>
 
-        <section class="cartao cartao--escuro" aria-label="Andamento do treino">
+        <section
+          class="cartao cartao--escuro"
+          aria-label="Andamento do treino"
+          data-tutorial="andamento"
+        >
           <div class="rotulo">
             {{ store.ehODeHoje() ? 'Treino de hoje' : 'Treino ' + treino.nome }}
           </div>
@@ -148,7 +168,7 @@ const NOTAS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
           </div>
         </section>
 
-        <section class="cartao lista">
+        <section class="cartao lista" data-tutorial="lista">
           <ul class="itens">
             @for (linha of store.linhas(); track linha.nome) {
               <li>
@@ -186,6 +206,7 @@ const NOTAS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
           <button
             type="button"
             class="botao botao--acento botao--largo principal"
+            data-tutorial="seguir"
             (click)="seguir()"
           >
             {{
@@ -245,6 +266,7 @@ const NOTAS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   `,
 })
 export class TreinoPage implements OnInit {
+  protected readonly tutorial = TUTORIAL;
   protected readonly store = inject(TreinoStore);
   protected readonly notas = NOTAS;
   protected readonly vendo = signal<LinhaDoTreino | null>(null);
