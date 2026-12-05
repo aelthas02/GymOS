@@ -16,6 +16,8 @@ import {
 import { armazenamento } from '../armazenamento';
 import { limparDadosDoAluno } from '../offline/dados-locais';
 import { PushDoApp } from '../pwa/push';
+import { TenantStore } from '../tenant/tenant.store';
+import { CABECALHO_DA_DEMO, ModoDemo } from './modo-demo';
 
 export type Perfil = Schemas['PerfilDto'];
 export type Sessao = Schemas['SessaoDto'];
@@ -46,6 +48,8 @@ export class AuthStore {
   private readonly base = inject(URL_BASE_DA_API);
   private readonly router = inject(Router);
   private readonly push = inject(PushDoApp);
+  private readonly modoDemo = inject(ModoDemo);
+  private readonly tenant = inject(TenantStore);
 
   private readonly token = signal<string | null>(null);
   private readonly dadosDoPerfil = signal<Perfil | null>(null);
@@ -76,6 +80,7 @@ export class AuthStore {
   }
 
   entrar(identificador: string, senha: string): Observable<Perfil> {
+    this.sairDaDemo();
     return this.api
       .post('/api/auth/aluno/login', { identificador, senha })
       .pipe(switchMap((sessao) => this.iniciar(sessao)));
@@ -83,9 +88,45 @@ export class AuthStore {
 
   /** Cria a senha com o código da recepção e já entra. */
   primeiroAcesso(identificador: string, codigo: string, senha: string): Observable<Perfil> {
+    this.sairDaDemo();
     return this.api
       .post('/api/auth/aluno/primeiro-acesso', { identificador, codigo, senha })
       .pipe(switchMap((sessao) => this.iniciar(sessao)));
+  }
+
+  /** Botão "Entrar com conta de teste": entra como o aluno fictício da academia demo. */
+  entrarNaDemo(): Observable<Perfil> {
+    return this.entrarNaAcademiaDemo('/api/auth/aluno/demo', null);
+  }
+
+  /** Link mágico `/demo?token=...`: a API confere a assinatura, a validade e a revogação. */
+  entrarPeloLinkDeDemo(token: string): Observable<Perfil> {
+    return this.entrarNaAcademiaDemo('/api/auth/aluno/demo/link', { token });
+  }
+
+  /**
+   * A entrada já vai com o cabeçalho da demo, mas o modo só liga com a sessão aberta: um link
+   * recusado deixa o aparelho como estava.
+   */
+  private entrarNaAcademiaDemo(caminho: string, corpo: object | null): Observable<Perfil> {
+    return this.http
+      .post<Sessao>(`${this.base}${caminho}`, corpo, {
+        headers: CABECALHO_DA_DEMO,
+        withCredentials: true,
+      })
+      .pipe(
+        tap(() => this.modoDemo.ligar()),
+        switchMap((sessao) => this.iniciar(sessao)),
+        tap(() => this.tenant.carregar().subscribe()),
+      );
+  }
+
+  /** Volta à academia do endereço (identidade e tema) antes de entrar com outra conta. */
+  private sairDaDemo(): void {
+    if (this.modoDemo.ativo()) {
+      this.modoDemo.desligar();
+      this.tenant.carregar().subscribe();
+    }
   }
 
   /**
@@ -187,6 +228,7 @@ export class AuthStore {
   }
 
   private limpar(): void {
+    this.sairDaDemo();
     this.token.set(null);
     this.dadosDoPerfil.set(null);
     this.lembranca.set(null);

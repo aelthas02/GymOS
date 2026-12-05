@@ -47,10 +47,6 @@
           "outputHashing": "all",
           "fileReplacements": [
             {
-              "replace": "apps/student-app/src/app/features/entrada/components/acesso-de-teste/perfis.ts",
-              "with": "apps/student-app/src/app/features/entrada/components/acesso-de-teste/perfis.vazio.ts"
-            },
-            {
               "replace": "apps/student-app/src/environments/environment.ts",
               "with": "apps/student-app/src/environments/environment.prod.ts"
             }
@@ -71,10 +67,6 @@
           ],
           "outputHashing": "all",
           "fileReplacements": [
-            {
-              "replace": "apps/student-app/src/app/features/entrada/components/acesso-de-teste/perfis.ts",
-              "with": "apps/student-app/src/app/features/entrada/components/acesso-de-teste/perfis.vazio.ts"
-            },
             {
               "replace": "apps/student-app/src/environments/environment.ts",
               "with": "apps/student-app/src/environments/environment.staging.ts"
@@ -112,10 +104,6 @@
           ],
           "outputHashing": "all",
           "fileReplacements": [
-            {
-              "replace": "apps/student-app/src/app/features/entrada/components/acesso-de-teste/perfis.ts",
-              "with": "apps/student-app/src/app/features/entrada/components/acesso-de-teste/perfis.vazio.ts"
-            },
             {
               "replace": "apps/student-app/src/environments/environment.ts",
               "with": "apps/student-app/src/environments/environment.prod.ts"

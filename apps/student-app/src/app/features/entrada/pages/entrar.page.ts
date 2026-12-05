@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { CLIENTE_DA_API } from '@gymos/api-contracts';
+import { catchError, map, of } from 'rxjs';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
@@ -11,11 +13,6 @@ import {
 import { type ConfiguracaoDeTutorial, Field, FieldControl } from '@gymos/ui';
 import { mensagemDoErro } from '../../../core/mensagem-da-api';
 import { AuthStore } from '../../../core/sessao/auth.store';
-import { environment } from '../../../../environments/environment';
-import {
-  AcessoDeTeste,
-  type CredencialDeTeste,
-} from '../components/acesso-de-teste/acesso-de-teste';
 import { ESTILOS_DA_ENTRADA } from '../components/estilos-da-entrada';
 import { LayoutDeEntrada } from '../components/layout-de-entrada';
 import { destinoDepoisDaEntrada } from '../utils/destino';
@@ -42,7 +39,6 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
     MascaraCpfOuEmail,
     CampoDeSenha,
     KeyboardSafe,
-    AcessoDeTeste,
   ],
   styles: ESTILOS_DA_ENTRADA,
   template: `
@@ -97,10 +93,16 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
         </button>
         <a class="entrada__link" routerLink="/esqueci-senha">Esqueci minha senha</a>
       </form>
-      @if (acessoDeTeste) {
-        @defer (on immediate) {
-          <app-acesso-de-teste [ocupado]="entrando()" (escolhido)="entrarDeTeste($event)" />
-        }
+      @if (demoDisponivel()) {
+        <button
+          type="button"
+          class="entrada__secundario"
+          [disabled]="entrando()"
+          [attr.aria-busy]="entrando()"
+          (click)="entrarNaDemo()"
+        >
+          Entrar com conta de teste
+        </button>
       }
       <ng-container ngProjectAs="[rodape]">
         <div class="entrada__rodape">Primeiro acesso? Use o código que a recepção enviou.</div>
@@ -149,12 +151,31 @@ export class EntrarPage {
     return mensagemVisivel(this.form.controls.senha, this.enviado());
   });
 
-  /** TEMPORÁRIO (docs/acesso-de-teste.md). */
-  protected readonly acessoDeTeste = environment.acessoDeTeste === true;
+  /** O botão da demonstração depende do servidor (DEMO_LOGIN_ENABLED), não do build. */
+  protected readonly demoDisponivel = toSignal(
+    inject(CLIENTE_DA_API)
+      .get('/api/public/demo')
+      .pipe(
+        map((demo) => demo.entradaDisponivel),
+        catchError(() => of(false)),
+      ),
+    { initialValue: false },
+  );
 
-  protected entrarDeTeste({ identificador, senha }: CredencialDeTeste): void {
-    this.form.setValue({ identificador, senha });
-    this.entrar();
+  /** Entra como o aluno fictício da academia demo, sem senha. */
+  protected entrarNaDemo(): void {
+    if (this.entrando()) {
+      return;
+    }
+    this.erro.set(null);
+    this.entrando.set(true);
+    this.auth.entrarNaDemo().subscribe({
+      next: () => void this.router.navigateByUrl('/inicio'),
+      error: (falha: unknown) => {
+        this.entrando.set(false);
+        this.erro.set(mensagemDoErro(falha, { 404: 'A demonstração não está disponível agora.' }));
+      },
+    });
   }
 
   protected entrar(): void {
