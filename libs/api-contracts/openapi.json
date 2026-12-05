@@ -4664,6 +4664,18 @@
         ],
         "type": "object"
       },
+      "DemoPublicaDto": {
+        "properties": {
+          "entradaDisponivel": {
+            "description": "Mostra \"Entrar com conta de teste\" no Entrar (DEMO_LOGIN_ENABLED).",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "entradaDisponivel"
+        ],
+        "type": "object"
+      },
       "DescontoDto": {
         "properties": {
           "pontosBase": {
@@ -5347,6 +5359,18 @@
         "required": [
           "email",
           "senha"
+        ],
+        "type": "object"
+      },
+      "EntrarPeloLinkDto": {
+        "properties": {
+          "token": {
+            "description": "O `token` do link /app/demo?token=...",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
         ],
         "type": "object"
       },
@@ -8233,6 +8257,30 @@
         "required": [
           "linha",
           "situacao",
+          "motivo"
+        ],
+        "type": "object"
+      },
+      "LinkRecusadoDto": {
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "motivo": {
+            "enum": [
+              "expirado",
+              "revogado"
+            ],
+            "type": "string"
+          },
+          "statusCode": {
+            "example": 410,
+            "type": "number"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
           "motivo"
         ],
         "type": "object"
@@ -19587,6 +19635,85 @@
         ]
       }
     },
+    "/api/auth/aluno/demo": {
+      "post": {
+        "operationId": "entrarNaDemo",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessaoDto"
+                }
+              }
+            },
+            "description": "Grava o cookie gymos_rt_aluno."
+          },
+          "404": {
+            "description": "Demonstração indisponível."
+          },
+          "429": {
+            "description": "Muitas tentativas. Tente de novo em alguns minutos."
+          }
+        },
+        "summary": "Botão \"Entrar com conta de teste\": entra como o aluno fictício da academia demo.",
+        "tags": [
+          "demo"
+        ]
+      }
+    },
+    "/api/auth/aluno/demo/link": {
+      "post": {
+        "operationId": "entrarPeloLinkDeDemo",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntrarPeloLinkDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessaoDto"
+                }
+              }
+            },
+            "description": "Grava o cookie gymos_rt_aluno."
+          },
+          "401": {
+            "description": "Link de demonstração inválido."
+          },
+          "404": {
+            "description": "Demonstração indisponível."
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkRecusadoDto"
+                }
+              }
+            },
+            "description": "Link expirado ou revogado."
+          },
+          "429": {
+            "description": "Muitas tentativas. Tente de novo em alguns minutos."
+          }
+        },
+        "summary": "Troca o token do link mágico por uma sessão do aluno fictício e conta o uso.",
+        "tags": [
+          "demo"
+        ]
+      }
+    },
     "/api/auth/aluno/esqueci-senha": {
       "post": {
         "operationId": "esqueciSenhaDoApp",
@@ -26591,6 +26718,28 @@
         "summary": "Marca a academia como configurada: o próximo login vai para o Início.",
         "tags": [
           "primeiros-passos"
+        ]
+      }
+    },
+    "/api/public/demo": {
+      "get": {
+        "operationId": "obterDemoPublica",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoPublicaDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Se o Entrar do app mostra o botão \"Entrar com conta de teste\".",
+        "tags": [
+          "demo"
         ]
       }
     },

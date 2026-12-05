@@ -1665,6 +1665,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/aluno/demo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Botão "Entrar com conta de teste": entra como o aluno fictício da academia demo. */
+        post: operations["entrarNaDemo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/aluno/demo/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Troca o token do link mágico por uma sessão do aluno fictício e conta o uso. */
+        post: operations["entrarPeloLinkDeDemo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/aluno/esqueci-senha": {
         parameters: {
             query?: never;
@@ -3683,6 +3717,23 @@ export interface paths {
         put?: never;
         /** Marca a academia como configurada: o próximo login vai para o Início. */
         post: operations["concluirPrimeirosPassos"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/demo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Se o Entrar do app mostra o botão "Entrar com conta de teste". */
+        get: operations["obterDemoPublica"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6430,6 +6481,10 @@ export interface components {
              */
             tipo: "plano" | "aula" | "reserva" | "ficha" | "comunicado" | "loja" | "saude";
         };
+        DemoPublicaDto: {
+            /** @description Mostra "Entrar com conta de teste" no Entrar (DEMO_LOGIN_ENABLED). */
+            entradaDisponivel: boolean;
+        };
         DescontoDto: {
             pontosBase: number;
             /** @enum {string} */
@@ -6641,6 +6696,10 @@ export interface components {
             /** @example carla@ritmo.com.br */
             email: string;
             senha: string;
+        };
+        EntrarPeloLinkDto: {
+            /** @description O `token` do link /app/demo?token=... */
+            token: string;
         };
         EntregaDoPedidoDto: {
             /**
@@ -7525,6 +7584,13 @@ export interface components {
             motivo: string;
             /** @enum {string} */
             situacao: "pulada" | "para_corrigir";
+        };
+        LinkRecusadoDto: {
+            message: string;
+            /** @enum {string} */
+            motivo: "expirado" | "revogado";
+            /** @example 410 */
+            statusCode: number;
         };
         ListaDeAgentesDto: {
             itens: components["schemas"]["AgenteDto"][];
@@ -13513,6 +13579,94 @@ export interface operations {
             };
             /** @description Reserva recusada; `motivo` diz por quê. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    entrarNaDemo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Grava o cookie gymos_rt_aluno. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessaoDto"];
+                };
+            };
+            /** @description Demonstração indisponível. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Muitas tentativas. Tente de novo em alguns minutos. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    entrarPeloLinkDeDemo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntrarPeloLinkDto"];
+            };
+        };
+        responses: {
+            /** @description Grava o cookie gymos_rt_aluno. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessaoDto"];
+                };
+            };
+            /** @description Link de demonstração inválido. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Demonstração indisponível. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Link expirado ou revogado. */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkRecusadoDto"];
+                };
+            };
+            /** @description Muitas tentativas. Tente de novo em alguns minutos. */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -19570,6 +19724,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    obterDemoPublica: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemoPublicaDto"];
+                };
             };
         };
     };

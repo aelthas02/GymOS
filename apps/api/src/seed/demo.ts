@@ -30,6 +30,7 @@ import {
   semearTreinos,
 } from './demo-conteudo';
 import type { ModuloDeSeed } from './modulo-de-seed';
+import { EMAIL_DO_ALUNO_DEMO } from '../modules/demo/domain/links';
 
 /** A academia de demonstração: isolada por RLS, só com dados fictícios. */
 export const ACADEMIA_DEMO = {
@@ -43,7 +44,7 @@ export const ACADEMIA_DEMO = {
 export const ALUNO_DEMO = {
   nome: 'Pedro Almeida',
   cpf: '12345678909',
-  email: 'pedro.demo@gymos.test',
+  email: EMAIL_DO_ALUNO_DEMO,
 } as const;
 
 const ALUNO_DESDE = new Date('2025-03-10T12:00:00Z');

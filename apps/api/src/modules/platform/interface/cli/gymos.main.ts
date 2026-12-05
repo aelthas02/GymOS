@@ -3,15 +3,20 @@ import { existsSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
 import { AppModule } from '../../../../app/app.module';
+import { loadEnv } from '../../../../config/env';
+import type { ModuloDeSeed } from '../../../../seed/modulo-de-seed';
 import { MODULOS_DE_SEED } from '../../../../seed/modulos';
 import { executarSeed } from '../../../../seed/runner';
+import { LinksDeDemonstracao } from '../../../demo/application/links';
 import { CriarAcademia } from '../../application/casos-de-uso';
+import { ExecutorDeTenant } from '../../infra/contexto/executor-de-tenant';
 import { credenciaisDaUrl, prepararBanco } from '../../infra/database/preparar-banco';
 
 // Comando de operação (dist/apps/api/gymos.js), pela raiz: `pnpm gymos <comando> [opções]`.
 //   preparar-banco   cria gymos_migrator e gymos_app, o banco de DATABASE_URL e os privilégios
 //   criar-academia   --slug --nome --admin-email [--cor] [--unidade]
 //   seed             roda os módulos de seed (T35), em ordem de dependência; idempotente
+//   demo-link        gera ou revoga um link de demonstração do app do aluno (D2)
 const AJUDA = `Uso: pnpm gymos <comando>
 
   preparar-banco
@@ -22,9 +27,15 @@ const AJUDA = `Uso: pnpm gymos <comando>
                  [--cor "#22C98A"] [--unidade "Unidade Centro"]
       Cria o tenant, a primeira unidade e o convite do administrador (imprime o link).
 
-  seed
+  seed [--modulo demo]
       Popula a Academia Ritmo e a academia demo com os módulos de seed registrados (só dev, E2E
-      e demonstração). Pode rodar de novo: não duplica dados.`;
+      e demonstração). Pode rodar de novo: não duplica dados. Com --modulo, só aquele módulo e
+      os de que ele depende.
+
+  demo-link [--horas 24]
+  demo-link --revogar <id>
+      Gera um link de demonstração do app do aluno (imprime o id e o link) ou revoga um. Exige
+      DEMO_LOGIN_ENABLED=true; a validade padrão é DEMO_LINK_TTL_HOURS (máximo 168 h).`;
 
 const postgres = z.url({ protocol: /^postgres(ql)?$/ });
 
@@ -78,7 +89,29 @@ async function criarAcademia(argumentos: string[]): Promise<void> {
   }
 }
 
-async function seed(): Promise<void> {
+/** O módulo pedido e, antes dele, tudo de que depende; sem pedido, todos. */
+function modulosDoSeed(nome: string | undefined): readonly ModuloDeSeed[] {
+  if (!nome) {
+    return MODULOS_DE_SEED;
+  }
+  const porNome = new Map(MODULOS_DE_SEED.map((modulo) => [modulo.nome, modulo]));
+  const escolhidos = new Map<string, ModuloDeSeed>();
+  const incluir = (atual: string): void => {
+    const modulo = porNome.get(atual);
+    if (!modulo) {
+      throw new Error(`Módulo de seed desconhecido: ${atual}.`);
+    }
+    if (!escolhidos.has(atual)) {
+      escolhidos.set(atual, modulo);
+      modulo.dependeDe.forEach(incluir);
+    }
+  };
+  incluir(nome);
+  return [...escolhidos.values()];
+}
+
+async function seed(argumentos: string[]): Promise<void> {
+  const { values } = parseArgs({ args: argumentos, options: { modulo: { type: 'string' } } });
   const ambiente = process.env['APP_ENV'];
   if (
     ambiente === 'production' ||
@@ -90,7 +123,7 @@ async function seed(): Promise<void> {
   process.env['FILAS_PROCESSAR'] = 'false';
   const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error'] });
   try {
-    const executados = await executarSeed(app, MODULOS_DE_SEED, {
+    const executados = await executarSeed(app, modulosDoSeed(values.modulo), {
       aoExecutar: (nome) => console.log(`seed: ${nome}`),
     });
     console.log(`Seed concluído (${executados.length} módulos).`);
@@ -99,6 +132,47 @@ async function seed(): Promise<void> {
         'Academia demo sem senha de aluno: defina DEMO_ALUNO_SENHA e rode o seed de novo.',
       );
     }
+  } finally {
+    await app.close();
+  }
+}
+
+/** Autor das linhas de auditoria dos links gerados ou revogados pela linha de comando. */
+const OPERACAO = { id: null, nome: 'Operação (linha de comando)', papel: 'Sistema' } as const;
+
+async function linkDeDemonstracao(argumentos: string[]): Promise<void> {
+  const { values } = parseArgs({
+    args: argumentos,
+    options: { horas: { type: 'string' }, revogar: { type: 'string' } },
+  });
+  const env = loadEnv(process.env);
+  if (!env.DEMO_LOGIN_ENABLED) {
+    throw new Error('A entrada na demonstração está desligada: defina DEMO_LOGIN_ENABLED=true.');
+  }
+  const horas = values.horas === undefined ? undefined : Number(values.horas);
+  if (horas !== undefined && !(Number.isInteger(horas) && horas >= 1)) {
+    throw new Error(`--horas deve ser um número inteiro de horas.\n\n${AJUDA}`);
+  }
+  process.env['FILAS_PROCESSAR'] = 'false';
+  const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error'] });
+  try {
+    const links = app.get(LinksDeDemonstracao);
+    const tenantId = env.DEMO_TENANT_ID;
+    await app.get(ExecutorDeTenant).runAsTenant(tenantId, async () => {
+      if (values.revogar) {
+        if ((await links.revogar(tenantId, OPERACAO, values.revogar)) !== 'ok') {
+          throw new Error(`Link ${values.revogar} não encontrado na academia demo.`);
+        }
+        console.log(`Link ${values.revogar} revogado.`);
+        return;
+      }
+      const gerado = await links.gerar(tenantId, OPERACAO, horas);
+      if (gerado.tipo !== 'ok') {
+        throw new Error('A demonstração está indisponível neste ambiente.');
+      }
+      console.log(`Link ${gerado.id}, válido até ${gerado.expiraEm.toISOString()}:`);
+      console.log(gerado.url);
+    });
   } finally {
     await app.close();
   }
@@ -114,7 +188,9 @@ async function principal([comando, ...argumentos]: string[]): Promise<void> {
     case 'criar-academia':
       return criarAcademia(argumentos);
     case 'seed':
-      return seed();
+      return seed(argumentos);
+    case 'demo-link':
+      return linkDeDemonstracao(argumentos);
     default:
       console.log(AJUDA);
       if (comando && comando !== '--help') {

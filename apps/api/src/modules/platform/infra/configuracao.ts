@@ -10,6 +10,11 @@ export interface ConfiguracaoDaPlataforma {
   tenantPadrao?: string | undefined;
   /** Demonstração pública (APP_ENV=demo): liga a página de pagamento simulada. */
   demonstracao?: boolean;
+  /**
+   * Academia demo com a entrada ligada (DEMO_LOGIN_ENABLED): o cabeçalho x-gymos-demo escolhe ela
+   * mesmo num domínio só. Ausente, o cabeçalho é ignorado.
+   */
+  academiaDemoAberta?: string | undefined;
   /** Chave do endpoint interno de operação; sem ela, o endpoint responde 404. */
   chaveDeOperacao: string | undefined;
   /** Endereço do painel com `{tenant}` no lugar do slug. */
@@ -25,6 +30,7 @@ export function configuracaoDoAmbiente(env: Env): ConfiguracaoDaPlataforma {
     dominioBase: env.TENANT_BASE_DOMAIN,
     tenantPadrao: env.TENANT_PADRAO,
     demonstracao: env.APP_ENV === 'demo',
+    academiaDemoAberta: env.DEMO_LOGIN_ENABLED ? env.DEMO_TENANT_ID : undefined,
     chaveDeOperacao: env.OPERACAO_API_KEY,
     urlDoPainel: env.STAFF_WEB_URL,
   };

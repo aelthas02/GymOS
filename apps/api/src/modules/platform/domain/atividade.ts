@@ -222,6 +222,22 @@ export const ACOES_DA_AUDITORIA = {
     sensivel: false,
   },
   'exportou-relatorio': { texto: 'Exportou relatório', modulo: 'relatorios', sensivel: true },
+  // Links da academia demo (D2): gerar e revogar (pela operação ou, no D5, pelo painel) e cada uso.
+  'gerou-link-de-demonstracao': {
+    texto: 'Gerou link de demonstração',
+    modulo: 'configuracoes',
+    sensivel: true,
+  },
+  'usou-link-de-demonstracao': {
+    texto: 'Entrou pelo link de demonstração',
+    modulo: 'configuracoes',
+    sensivel: false,
+  },
+  'revogou-link-de-demonstracao': {
+    texto: 'Revogou link de demonstração',
+    modulo: 'configuracoes',
+    sensivel: true,
+  },
   /** O 403 do guard (gancho aoNegarPermissao do T12); o módulo é o da permissão negada. */
   'tentativa-negada': { texto: 'Tentativa negada', modulo: 'permissoes', sensivel: true },
 } as const satisfies Record<string, AcaoDaAuditoria>;

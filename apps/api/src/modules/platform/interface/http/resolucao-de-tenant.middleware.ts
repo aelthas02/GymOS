@@ -11,11 +11,17 @@ import { ContextoDoTenant } from '../../infra/contexto/contexto-do-tenant';
 import { cabecalho } from './cabecalho';
 
 export const CABECALHO_DO_TENANT = 'x-tenant';
+/**
+ * O app do aluno em modo demonstração manda este cabeçalho em toda chamada: a academia demo é
+ * pública e fictícia, e uma sessão de outra academia não vale nela (o guard confere o tenant do
+ * token). Só vale com a entrada na demo ligada; desligada, o cabeçalho é ignorado.
+ */
+export const CABECALHO_DA_DEMO = 'x-gymos-demo';
 export const ACADEMIA_NAO_ENCONTRADA = 'Academia não encontrada.';
 
 /**
- * Resolve o tenant pelo subdomínio do Host (em dev e teste, também pelo x-tenant) antes de tocar no
- * banco com contexto: tenant desconhecido responde 404 sem abrir transação (ADR-004).
+ * Resolve o tenant pelo subdomínio do Host (em dev e teste, também pelo x-tenant; com a demo ligada,
+ * pelo x-gymos-demo) antes de tocar no banco com contexto: tenant desconhecido responde 404 sem abrir transação (ADR-004).
  */
 @Injectable()
 export class ResolucaoDeTenantMiddleware implements NestMiddleware {
@@ -30,8 +36,14 @@ export class ResolucaoDeTenantMiddleware implements NestMiddleware {
     if (!estado) {
       throw new Error('ContextoDaRequisicaoMiddleware precisa rodar antes da resolução do tenant.');
     }
+    const demo = this.config.academiaDemoAberta;
     const slug = this.slugDaRequisicao(req);
-    const tenant = slug ? await this.tenants.porSlug(slug) : null;
+    const tenant =
+      demo && cabecalho(req, CABECALHO_DA_DEMO) === '1'
+        ? await this.tenants.porId(demo)
+        : slug
+          ? await this.tenants.porSlug(slug)
+          : null;
     if (!tenant) {
       throw new NotFoundException(ACADEMIA_NAO_ENCONTRADA);
     }
