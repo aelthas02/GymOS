@@ -36,12 +36,14 @@ describe('catálogo de permissões', () => {
         'configuracoes.catraca',
         'configuracoes.contratos',
         'configuracoes.senha',
+        'configuracoes.demo',
         ...MODULOS_EXTRAS,
       ]),
     );
     expect(new Set(chaves).size).toBe(chaves.length);
     // `saude:avaliacoes` (quem pode ver as avaliações, T30a) só tem a ação "ver".
-    expect(TODAS_AS_PERMISSOES).toHaveLength((chaves.length - 1) * 4 + 1);
+    // `configuracoes.demo` (D5) só tem "ver" e "editar".
+    expect(TODAS_AS_PERMISSOES).toHaveLength((chaves.length - 2) * 4 + 1 + 2);
   });
 
   it.each([
@@ -105,13 +107,14 @@ describe('tipos de acesso padrão', () => {
     expect(tipo('gerente').permissoes.some((p) => p.startsWith('permissoes:'))).toBe(false);
   });
 
-  it('em Configurações, o Gerente edita identidade, catraca, atraso e a própria senha', () => {
+  it('em Configurações, o Gerente edita identidade, catraca, atraso, demonstração e a própria senha', () => {
     const edita = tipo('gerente')
       .permissoes.filter((p) => p.startsWith('configuracoes.') && p.endsWith(':editar'))
       .sort();
     expect(edita).toEqual([
       'configuracoes.catraca:editar',
       'configuracoes.contratos:editar',
+      'configuracoes.demo:editar',
       'configuracoes.identidade:editar',
       'configuracoes.senha:editar',
     ]);

@@ -5,6 +5,7 @@ import { AuthStore } from '../../../core/sessao/auth.store';
 import { BlocoAlertas } from '../components/bloco-alertas';
 import { BlocoCatraca } from '../components/bloco-catraca';
 import { BlocoContratos } from '../components/bloco-contratos';
+import { BlocoDemo } from '../components/bloco-demo';
 import { BlocoFiscal } from '../components/bloco-fiscal';
 import { BlocoIdentidade } from '../components/bloco-identidade';
 import { BlocoRedes } from '../components/bloco-redes';
@@ -30,6 +31,7 @@ import { TUTORIAL_CONFIGURACOES } from '../utils/tutorial';
     BlocoCatraca,
     BlocoContratos,
     BlocoSenha,
+    BlocoDemo,
   ],
   styles: `
     :host {
@@ -93,6 +95,9 @@ import { TUTORIAL_CONFIGURACOES } from '../utils/tutorial';
     @if (visivel.fiscal) {
       <app-bloco-fiscal />
     }
+    @if (visivel.demo) {
+      <app-bloco-demo />
+    }
     @if (visivel.catraca || visivel.contratos || visivel.senha) {
       <div class="colunas">
         @if (visivel.catraca) {
@@ -131,6 +136,7 @@ export class ConfiguracoesPage {
     catraca: this.pode('catraca'),
     contratos: this.pode('contratos'),
     senha: this.trocaDeSenha !== null && this.pode('senha'),
+    demo: this.pode('demo'),
   };
   protected readonly nenhumBloco = !Object.values(this.visivel).includes(true);
 

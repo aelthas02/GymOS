@@ -33,6 +33,8 @@ x-ambiente:
   # teste" e pelo link mágico, mesmo com TENANT_PADRAO=ritmo (o app manda o cabeçalho x-gymos-demo).
   # A senha do aluno fictício é gerada pelo publicar.sh; o link vale DEMO_LINK_TTL_HOURS horas.
   DEMO_LOGIN_ENABLED: 'true'
+  # O painel desta academia gera os links de demonstração (D5).
+  DEMO_TENANTS_VENDEDORES: ritmo
   DEMO_LINK_TTL_HOURS: '24'
   DEMO_ALUNO_SENHA: '${DEMO_ALUNO_SENHA:?}'
   CHAVE_MESTRA_LOCAL: '${CHAVE_MESTRA_LOCAL:?}'
