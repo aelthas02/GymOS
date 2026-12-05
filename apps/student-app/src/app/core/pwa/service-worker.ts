@@ -26,7 +26,7 @@ export class ServiceWorkerDoApp {
     container.addEventListener('message', (evento: MessageEvent) => this.receber(evento.data));
     container.startMessages();
     void container
-      // Relativo ao <base href>: /sw.js na raiz, /aluno/sw.js na demo.
+      // Relativo ao <base href>: /sw.js na raiz, /app/sw.js na demo.
       .register('sw.js', { updateViaCache: 'none' })
       .then(() => container.ready)
       .then((registro) => this.guardarOQueCarregou(registro))

@@ -17,7 +17,7 @@ export const authGuard: CanActivateFn = (_rota, estado) => {
         (ativa) =>
           ativa ||
           router.createUrlTree(['/entrar'], {
-            queryParams: estado.url === '/' ? {} : { voltar: estado.url },
+            queryParams: estado.url === '/inicio' ? {} : { voltar: estado.url },
           }),
       ),
     );
@@ -25,5 +25,5 @@ export const authGuard: CanActivateFn = (_rota, estado) => {
 
 /** `featureFlagGuard('loja')`: com o módulo desligado, a aba não existe e a rota leva ao Início. */
 export function featureFlagGuard(flag: string): CanActivateFn {
-  return () => inject(FEATURE_FLAGS).ativa(flag) || inject(Router).parseUrl('/');
+  return () => inject(FEATURE_FLAGS).ativa(flag) || inject(Router).parseUrl('/inicio');
 }

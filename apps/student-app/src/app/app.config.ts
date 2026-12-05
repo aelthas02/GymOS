@@ -1,3 +1,4 @@
+import { APP_BASE_HREF } from '@angular/common';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   ApplicationConfig,
@@ -18,6 +19,10 @@ import { TenantStore } from './core/tenant/tenant.store';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    // As telas vivem em /app/*. Isto só muda o endereço das rotas: os arquivos seguem o <base href>
+    // ("/" ou "/app/" na demo). Um endereço antigo (/entrar, um link de e-mail) abre a mesma rota e o
+    // roteador reescreve a barra para /app/....
+    { provide: APP_BASE_HREF, useValue: '/app/' },
     // Todas as abas são baixadas depois da primeira tela, para abrirem também sem rede.
     provideRouter(appRoutes, withPreloading(PreloadAllModules)),
     provideHttpClient(withInterceptors([correlationIdInterceptor, authInterceptor])),

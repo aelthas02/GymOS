@@ -27,7 +27,7 @@ x-ambiente:
   TENANT_BASE_DOMAIN: gynos.2b.app.br
   TENANT_PADRAO: ritmo
   STAFF_WEB_URL: https://gynos.2b.app.br
-  STUDENT_APP_URL: https://gynos.2b.app.br/aluno
+  STUDENT_APP_URL: https://gynos.2b.app.br/app
   AUTH_JWT_SECRET: '${AUTH_JWT_SECRET:?}'
   CHAVE_MESTRA_LOCAL: '${CHAVE_MESTRA_LOCAL:?}'
   # Sem OPERACAO_API_KEY de propósito: sem ela não existem o endpoint interno nem o painel de filas.

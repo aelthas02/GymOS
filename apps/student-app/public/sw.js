@@ -13,7 +13,7 @@ const CACHE_DE_IMAGENS = `${PREFIXO}imagens-${VERSAO}`;
 /** O mesmo nome em core/offline/dados-locais.ts, que o apaga na saída. */
 const CACHE_DE_DADOS = `${PREFIXO}dados-${VERSAO}`;
 
-/** Onde o app está publicado ("/" ou "/aluno/"): a pasta deste arquivo. */
+/** Onde o app está publicado ("/" ou "/app/" na demo): a pasta deste arquivo. */
 const BASE = new URL('./', self.location.href).pathname;
 const INDEX = `${BASE}index.html`;
 /** Nome com hash de conteúdo (main-QXKT7OLQ.js, chunk-Cua0-_0k.js): nunca muda. */
@@ -246,7 +246,11 @@ self.addEventListener('fetch', (event) => {
   }
   if (request.mode === 'navigate') {
     event.respondWith(navegacao(event));
-  } else if (COM_HASH.test(caminho) || caminho.startsWith('/fonts/')) {
+  } else if (
+    COM_HASH.test(caminho) ||
+    caminho.startsWith('/fonts/') ||
+    caminho.startsWith(`${BASE}fonts/`)
+  ) {
     event.respondWith(cachePrimeiro(event, CACHE_DO_SHELL));
   } else if (request.destination === 'image') {
     event.respondWith(revalidarImagem(event));
