@@ -64,6 +64,7 @@ export async function criarAppDeTeste(
     .overrideProvider(CONFIGURACAO_DA_AUTENTICACAO)
     .useValue({
       segredoDoJwt: SEGREDO_DO_JWT_DE_TESTE,
+      tenantDemoId: 'de300000-0000-4000-8000-000000000001',
       urlDoRedis: process.env['REDIS_URL'] ?? 'redis://localhost:6379',
       prefixoDoRedis: `gymos-teste-${randomBytes(4).toString('hex')}`,
       urlDoApp: 'http://{tenant}.localhost:4300',

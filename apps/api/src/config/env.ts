@@ -34,6 +34,12 @@ export const envSchema = z
     AUTH_JWT_SECRET: z.string().min(32),
     // Endereço do app do aluno de cada academia, usado nos links de e-mail; {tenant} vira o slug.
     STUDENT_APP_URL: required.default('http://{tenant}.localhost:4300'),
+    // Id fixo da academia de demonstração (slug demo). O seed a cria com este id e o guard recusa
+    // sessão `demo` em qualquer outra.
+    DEMO_TENANT_ID: z.uuid().default('de300000-0000-4000-8000-000000000001'),
+    // Senha do aluno fictício da demonstração, usada pelo seed; vazia, não há login por senha.
+    // Não vale em produção. Nunca commite uma senha.
+    DEMO_ALUNO_SENHA: optional(z.string().min(8)),
     // Chave mestra local da cifra de campos (T13c, ADR-015): 32 bytes em base64. Só em dev, teste e
     // staging; produção usa o KMS. Gere com `node -e "console.log(crypto.randomBytes(32).toString('base64'))"`.
     CHAVE_MESTRA_LOCAL: optional(
@@ -102,6 +108,13 @@ export const envSchema = z
       ctx.addIssue({
         code: 'custom',
         path: ['TENANT_PADRAO'],
+        message: 'não vale em produção',
+      });
+    }
+    if (env.DEMO_ALUNO_SENHA && env.APP_ENV === 'production') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['DEMO_ALUNO_SENHA'],
         message: 'não vale em produção',
       });
     }

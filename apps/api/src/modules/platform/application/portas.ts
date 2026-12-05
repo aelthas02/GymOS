@@ -5,6 +5,8 @@ export interface NovaAcademia {
   nome: string;
   corDestaque: string;
   nomeDaUnidade: string;
+  /** Id fixo, só para a academia de demonstração (DEMO_TENANT_ID); sem ele o banco gera. */
+  id?: string;
 }
 
 /** Leitura e escrita de tenants, só pelas funções gymos_* do banco. */

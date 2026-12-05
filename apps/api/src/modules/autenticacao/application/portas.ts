@@ -171,6 +171,8 @@ export interface ReivindicacoesDoAcesso {
   publico: Publico;
   sujeitoId: string;
   tenantId: string;
+  /** Sessão de demonstração (papel `student_demo`): só vale na academia demo. */
+  demo?: true;
 }
 
 export abstract class EmissorDeTokens {

@@ -2,6 +2,7 @@ import {
   type CanActivate,
   type ExecutionContext,
   ForbiddenException,
+  Inject,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -20,6 +21,10 @@ import {
 } from '../../application/portas';
 import type { ModuloExtra, Permissao } from '../../domain/permissoes';
 import {
+  CONFIGURACAO_DA_AUTENTICACAO,
+  type ConfiguracaoDaAutenticacao,
+} from '../../infra/configuracao';
+import {
   MODULO_EXIGIDO,
   PERMISSAO_EXIGIDA,
   type RequisicaoComSessao,
@@ -33,13 +38,15 @@ type Alternativas = readonly [Permissao, ...Permissao[]];
 type Decisao =
   | { tipo: 'liberado'; sessao?: ReivindicacoesDoAcesso }
   | { tipo: 'modulo-desligado' }
+  | { tipo: 'fora-da-demo' }
   | { tipo: 'sem-sessao' }
   | { tipo: 'negado'; sessao: ReivindicacoesDoAcesso; permissao: Permissao };
 
 /**
  * Guard global de `@RequireModule`, `@Autenticado` e `@RequirePermission`. Roda antes do
  * interceptor de transação, por isso abre a própria transação do tenant para ler o banco. A ordem
- * é: módulo desligado (404), sessão (401) e permissão (403, com o gancho aoNegarPermissao).
+ * é: módulo desligado (404), sessão (401) e permissão (403, com o gancho aoNegarPermissao). Uma
+ * sessão `demo` fora da academia demo recebe 404.
  */
 @Injectable()
 export class AcessoGuard implements CanActivate {
@@ -52,6 +59,7 @@ export class AcessoGuard implements CanActivate {
     private readonly autorizar: AutorizarPermissao,
     private readonly aoNegar: AoNegarPermissao,
     private readonly relogio: Relogio,
+    @Inject(CONFIGURACAO_DA_AUTENTICACAO) private readonly config: ConfiguracaoDaAutenticacao,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -75,6 +83,7 @@ export class AcessoGuard implements CanActivate {
     );
     switch (decisao.tipo) {
       case 'modulo-desligado':
+      case 'fora-da-demo':
         throw new NotFoundException();
       case 'sem-sessao':
         throw new UnauthorizedException();
@@ -104,8 +113,15 @@ export class AcessoGuard implements CanActivate {
     if (!exige.publico) {
       return { tipo: 'liberado' };
     }
-    const sessao = this.sessaoDoCabecalho(req, tenant);
-    if (!sessao || (exige.publico !== 'qualquer' && sessao.publico !== exige.publico)) {
+    const sessao = this.sessaoDoCabecalho(req);
+    if (sessao?.demo && (tenant.id !== this.config.tenantDemoId || sessao.tenantId !== tenant.id)) {
+      return { tipo: 'fora-da-demo' };
+    }
+    if (
+      !sessao ||
+      sessao.tenantId !== tenant.id ||
+      (exige.publico !== 'qualquer' && sessao.publico !== exige.publico)
+    ) {
       return { tipo: 'sem-sessao' };
     }
     if (!exige.permissoes) {
@@ -120,13 +136,12 @@ export class AcessoGuard implements CanActivate {
       : { tipo: 'negado', sessao, permissao: exige.permissoes[0] };
   }
 
-  /** Bearer válido e do tenant do Host: token de outra academia não vale aqui. */
-  private sessaoDoCabecalho(req: Request, tenant: Tenant): ReivindicacoesDoAcesso | null {
+  /** Bearer válido; o tenant do token é conferido com o do Host em `decidir`. */
+  private sessaoDoCabecalho(req: Request): ReivindicacoesDoAcesso | null {
     const [esquema, token] = (req.headers.authorization ?? '').split(' ');
     if (esquema?.toLowerCase() !== 'bearer' || !token) {
       return null;
     }
-    const sessao = this.emissor.verificar(token, this.relogio.agora());
-    return sessao?.tenantId === tenant.id ? sessao : null;
+    return this.emissor.verificar(token, this.relogio.agora());
   }
 }
