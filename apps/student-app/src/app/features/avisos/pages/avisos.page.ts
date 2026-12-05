@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { CLIENTE_DA_API, type Schemas } from '@gymos/api-contracts';
-import { EmptyState } from '@gymos/ui';
+import { type ConfiguracaoDeTutorial, EmptyState } from '@gymos/ui';
 import { firstValueFrom } from 'rxjs';
 import { Tela } from '../../../core/componentes/tela';
 import { quandoFoi } from '../../../core/datas';
@@ -16,6 +16,13 @@ import { ehLinkInterno } from '../../../core/link-interno';
 import { criarRecurso } from '../../../core/recurso';
 
 type Aviso = Schemas['AvisoDto'];
+
+const TUTORIAL: ConfiguracaoDeTutorial = {
+  passos: [
+    { alvo: 'filtros', numero: 1, texto: 'Veja só os não lidos' },
+    { alvo: 'lista', numero: 2, texto: 'Toque para abrir e marcar como lido' },
+  ],
+};
 
 @Component({
   selector: 'app-avisos-page',
@@ -36,7 +43,7 @@ type Aviso = Schemas['AvisoDto'];
       cursor: pointer;
     }
     .filtros button[aria-pressed='true'] {
-      border-color: var(--ink);
+      border-width: 0;
       background: var(--ink);
       color: var(--on-ink);
     }
@@ -89,8 +96,13 @@ type Aviso = Schemas['AvisoDto'];
     }
   `,
   template: `
-    <app-tela titulo="Avisos" [estado]="recurso.estado()" (tentar)="recurso.carregar()">
-      <div class="filtros" role="group" aria-label="Filtro dos avisos">
+    <app-tela
+      [tutorial]="tutorial"
+      titulo="Avisos"
+      [estado]="recurso.estado()"
+      (tentar)="recurso.carregar()"
+    >
+      <div class="filtros" role="group" aria-label="Filtro dos avisos" data-tutorial="filtros">
         <button type="button" [attr.aria-pressed]="!soNaoLidos()" (click)="filtrar(false)">
           Todos
         </button>
@@ -100,7 +112,7 @@ type Aviso = Schemas['AvisoDto'];
       </div>
 
       @if (linhas().length) {
-        <section class="cartao lista">
+        <section class="cartao lista" data-tutorial="lista">
           <ul class="itens">
             @for (linha of linhas(); track linha.aviso.id) {
               <li>
@@ -134,6 +146,7 @@ type Aviso = Schemas['AvisoDto'];
   `,
 })
 export class AvisosPage implements OnInit {
+  protected readonly tutorial = TUTORIAL;
   private readonly api = inject(CLIENTE_DA_API);
   private readonly router = inject(Router);
 

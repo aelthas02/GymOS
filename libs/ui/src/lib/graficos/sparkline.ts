@@ -70,6 +70,8 @@ export class Sparkline {
   readonly colunaValor = input('Valor');
   /** A linha vai de uma borda à outra, como nas telas do app do aluno. */
   readonly bordaABorda = input(false);
+  /** Folga acima e abaixo da linha, em unidades do desenho (40 de altura). */
+  readonly margem = input(MARGEM);
 
   protected readonly largura = LARGURA;
   protected readonly altura = ALTURA;
@@ -78,7 +80,7 @@ export class Sparkline {
     const pontos = pontosDaLinha(this.valores(), {
       largura: LARGURA,
       altura: ALTURA,
-      margem: MARGEM,
+      margem: this.margem(),
       baseZero: false,
     });
     return this.bordaABorda() && pontos.length > 1

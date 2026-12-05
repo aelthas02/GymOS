@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Front da demonstração: painel em / e app do aluno em /aluno/ num nginx só. Contexto: raiz do repo.
+# Front da demonstração: painel em / e app do aluno em /app/ num nginx só. Contexto: raiz do repo.
 #   docker build -f deploy/demo/web.Dockerfile --build-arg RELEASE=abc1234 -t gymosapp-web:abc1234 .
 
 FROM node:26-slim AS build
@@ -21,6 +21,6 @@ RUN pnpm nx build student-app --configuration=demo --skip-nx-cache \
 FROM nginx:1.29-alpine AS runtime
 COPY deploy/demo/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /repo/dist/apps/staff-web/browser /usr/share/nginx/html
-COPY --from=build /repo/dist/apps/student-app/browser /usr/share/nginx/html/aluno
+COPY --from=build /repo/dist/apps/student-app/browser /usr/share/nginx/html/app
 EXPOSE 80
 HEALTHCHECK --interval=15s --timeout=3s CMD wget -qO- http://127.0.0.1/healthz || exit 1

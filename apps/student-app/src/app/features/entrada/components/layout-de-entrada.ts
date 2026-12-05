@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { Modal } from '@gymos/ui';
+import { type ConfiguracaoDeTutorial, Modal, TutorialOverlay } from '@gymos/ui';
 import { TenantStore } from '../../../core/tenant/tenant.store';
 
 /**
@@ -9,7 +9,7 @@ import { TenantStore } from '../../../core/tenant/tenant.store';
 @Component({
   selector: 'app-layout-de-entrada',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Modal],
+  imports: [Modal, TutorialOverlay],
   styles: `
     :host {
       display: flex;
@@ -122,7 +122,12 @@ import { TenantStore } from '../../../core/tenant/tenant.store';
   `,
   template: `
     <header>
-      <button type="button" class="ajuda" aria-label="Ajuda" (click)="ajudaAberta.set(true)">
+      <button
+        type="button"
+        class="ajuda"
+        aria-label="Ajuda"
+        (click)="tutorial() ? explicando.set(true) : ajudaAberta.set(true)"
+      >
         ?
       </button>
     </header>
@@ -141,6 +146,9 @@ import { TenantStore } from '../../../core/tenant/tenant.store';
       </div>
       <div class="rodape"><ng-content select="[rodape]" /></div>
     </main>
+    @if (tutorial(); as passos) {
+      <ui-tutorial-overlay [config]="passos" [(open)]="explicando" />
+    }
     <ui-modal heading="Como entrar" [(open)]="ajudaAberta">
       <p class="ajuda-texto">
         Use o seu CPF (com ou sem pontos) ou o e-mail do cadastro e a sua senha.
@@ -155,9 +163,12 @@ export class LayoutDeEntrada {
   /** Sem título, o nome da academia (a tela Entrar). */
   readonly heading = input<string>();
   readonly texto = input.required<string>();
+  /** Com tutorial, o "?" aponta os campos; sem ele, abre o texto de como entrar. */
+  readonly tutorial = input<ConfiguracaoDeTutorial>();
 
   private readonly tenant = inject(TenantStore);
   protected readonly nomeDaAcademia = computed(() => this.tenant.identidade()?.nome ?? '');
   protected readonly logotipo = computed(() => this.tenant.identidade()?.logotipoUrl ?? null);
   protected readonly ajudaAberta = signal(false);
+  protected readonly explicando = signal(false);
 }

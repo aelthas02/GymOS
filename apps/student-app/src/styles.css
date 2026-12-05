@@ -161,7 +161,7 @@ app-root:has(app-aviso-sem-conexao div) > router-outlet ~ * {
 }
 
 .chip[aria-pressed='true'] {
-  border-color: var(--ink);
+  border: 0;
   background: var(--ink);
   color: var(--on-ink);
 }

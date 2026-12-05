@@ -1,10 +1,20 @@
 import { ChangeDetectionStrategy, Component, inject, type OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { EmptyState, Icon, Sparkline, WeekDots } from '@gymos/ui';
+import { type ConfiguracaoDeTutorial, EmptyState, Icon, Sparkline, WeekDots } from '@gymos/ui';
 import { Tela } from '../../../core/componentes/tela';
 import { TenantStore } from '../../../core/tenant/tenant.store';
 import { QrDeCheckin } from '../components/qr-de-checkin';
 import { InicioStore } from '../data-access/inicio.store';
+
+const TUTORIAL: ConfiguracaoDeTutorial = {
+  passos: [
+    { alvo: 'checkin', numero: 1, texto: 'Toque aqui para entrar na academia' },
+    { alvo: 'treino', numero: 2, texto: 'Seu treino de hoje' },
+    { alvo: 'aula', numero: 3, texto: 'A próxima aula reservada' },
+    { alvo: 'desempenho', numero: 4, texto: 'Treinos do mês e carga' },
+    { alvo: 'plano', numero: 5, texto: 'Renove antes de vencer' },
+  ],
+};
 
 @Component({
   selector: 'app-inicio-page',
@@ -134,13 +144,14 @@ import { InicioStore } from '../data-access/inicio.store';
   `,
   template: `
     <app-tela
+      [tutorial]="tutorial"
       [titulo]="store.primeiroNome() ? 'Olá, ' + store.primeiroNome() : 'Olá'"
       [sobretitulo]="tenant.identidade()?.nome"
       [sino]="true"
       [estado]="store.recurso.estado()"
       (tentar)="store.recurso.carregar()"
     >
-      <button type="button" class="checkin" (click)="mostrandoQr.set(true)">
+      <button type="button" class="checkin" data-tutorial="checkin" (click)="mostrandoQr.set(true)">
         <span>
           <span class="rotulo">Check-in</span>
           <span class="checkin__titulo">Toque para entrar</span>
@@ -150,7 +161,7 @@ import { InicioStore } from '../data-access/inicio.store';
       </button>
 
       @if (store.treinoDeHoje(); as treino) {
-        <section class="cartao" aria-label="Treino de hoje">
+        <section class="cartao" aria-label="Treino de hoje" data-tutorial="treino">
           <div class="rotulo">Treino de hoje</div>
           <div class="linha treino">
             <div>
@@ -170,7 +181,7 @@ import { InicioStore } from '../data-access/inicio.store';
       }
 
       @if (store.proximaAula(); as aula) {
-        <section class="cartao aula" aria-label="Próxima aula">
+        <section class="cartao aula" aria-label="Próxima aula" data-tutorial="aula">
           <div class="linha">
             <div>
               <div class="rotulo">Próxima aula</div>
@@ -183,7 +194,7 @@ import { InicioStore } from '../data-access/inicio.store';
       }
 
       @if (store.desempenho(); as desempenho) {
-        <section class="cartao" aria-label="Meu desempenho">
+        <section class="cartao" aria-label="Meu desempenho" data-tutorial="desempenho">
           <div class="linha">
             <div class="rotulo">Meu desempenho</div>
             <a class="ver-tudo" routerLink="/desempenho">Ver tudo</a>
@@ -222,7 +233,7 @@ import { InicioStore } from '../data-access/inicio.store';
       }
 
       @if (store.avisoDoPlano(); as aviso) {
-        <section class="aviso" aria-label="Aviso do plano">
+        <section class="aviso" aria-label="Aviso do plano" data-tutorial="plano">
           <div>
             <b>{{ aviso }}</b> Renove em Mais, Meu plano.
           </div>
@@ -237,6 +248,7 @@ import { InicioStore } from '../data-access/inicio.store';
   `,
 })
 export class InicioPage implements OnInit {
+  protected readonly tutorial = TUTORIAL;
   protected readonly store = inject(InicioStore);
   protected readonly tenant = inject(TenantStore);
   protected readonly mostrandoQr = signal(false);

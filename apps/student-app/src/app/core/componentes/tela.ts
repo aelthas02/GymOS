@@ -1,16 +1,24 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ErrorState, Icon, NoPermissionState, Skeleton } from '@gymos/ui';
+import {
+  type ConfiguracaoDeTutorial,
+  ErrorState,
+  Icon,
+  NoPermissionState,
+  Skeleton,
+  TutorialOverlay,
+} from '@gymos/ui';
 import type { EstadoDoRecurso } from '../recurso';
 
 /**
- * Moldura das telas do app: o cabeçalho (com o "?" que leva à Ajuda) e os estados de carregando,
- * erro e sem permissão. O conteúdo só aparece com a tela pronta.
+ * Moldura das telas do app: o cabeçalho (com o "?") e os estados de carregando, erro e sem
+ * permissão. Com `tutorial`, o "?" desenha os passos sobre os blocos marcados com `data-tutorial`;
+ * sem ele (telas sem referência), leva à Ajuda. O conteúdo só aparece com a tela pronta.
  */
 @Component({
   selector: 'app-tela',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Icon, Skeleton, ErrorState, NoPermissionState],
+  imports: [RouterLink, Icon, Skeleton, ErrorState, NoPermissionState, TutorialOverlay],
   styles: `
     :host {
       display: block;
@@ -34,7 +42,8 @@ import type { EstadoDoRecurso } from '../recurso';
       display: flex;
       gap: 8px;
     }
-    .acoes a {
+    .acoes a,
+    .acoes button {
       display: flex;
       align-items: center;
       justify-content: center;
@@ -44,9 +53,9 @@ import type { EstadoDoRecurso } from '../recurso';
       border-radius: 14px;
       background: var(--surface);
       color: var(--ink);
-      font-size: 16px;
-      font-weight: var(--font-weight-semibold);
+      font: var(--font-weight-semibold) 16px var(--font);
       text-decoration: none;
+      cursor: pointer;
     }
     .corpo {
       display: flex;
@@ -65,9 +74,11 @@ import type { EstadoDoRecurso } from '../recurso';
       </div>
       <div class="acoes">
         @if (sino()) {
-          <a routerLink="/avisos" aria-label="Avisos"><ui-icon name="bell" [size]="20" /></a>
+          <a routerLink="/avisos" aria-label="Avisos"><ui-icon name="sino" [size]="20" /></a>
         }
-        @if (ajuda()) {
+        @if (tutorial()) {
+          <button type="button" aria-label="Ajuda" (click)="explicando.set(true)">?</button>
+        } @else if (ajuda()) {
           <a routerLink="/ajuda" aria-label="Ajuda">?</a>
         }
       </div>
@@ -96,6 +107,9 @@ import type { EstadoDoRecurso } from '../recurso';
         }
       }
     </div>
+    @if (tutorial(); as passos) {
+      <ui-tutorial-overlay [config]="passos" [(open)]="explicando" />
+    }
   `,
 })
 export class Tela {
@@ -104,5 +118,8 @@ export class Tela {
   readonly estado = input<EstadoDoRecurso>('pronto');
   readonly sino = input(false);
   readonly ajuda = input(true);
+  readonly tutorial = input<ConfiguracaoDeTutorial>();
   readonly tentar = output<void>();
+
+  protected readonly explicando = signal(false);
 }

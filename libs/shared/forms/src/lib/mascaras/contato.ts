@@ -121,6 +121,11 @@ export class CampoDeSenha extends CampoDeTexto {
   providers: [provedorDeMascara(() => CampoDeCodigo)],
 })
 export class CampoDeCodigo extends CampoDeTexto {
+  /** O código colado com espaços ou traços entra limpo (a API compara em maiúsculas). */
+  protected override formatar(texto: string): string {
+    return texto.replace(/[\s-]/g, '').toUpperCase();
+  }
+
   protected readonly padrao = {
     inputmode: 'text',
     autocomplete: 'one-time-code',

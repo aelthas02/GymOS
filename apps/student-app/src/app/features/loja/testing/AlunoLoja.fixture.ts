@@ -53,6 +53,7 @@ export default {
   respostas: [
     ...respostasDaSessao(),
     { caminho: '/app/loja/vitrine', corpo: vitrine },
+    { caminho: '/app/loja/pedidos', corpo: [] },
     {
       caminho: '/loja/carrinho/cotacao',
       metodo: 'POST',

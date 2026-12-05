@@ -8,11 +8,19 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CLIENTE_DA_API } from '@gymos/api-contracts';
-import { EmptyState } from '@gymos/ui';
+import { type ConfiguracaoDeTutorial, EmptyState } from '@gymos/ui';
 import { Tela } from '../../../core/componentes/tela';
 import { reais } from '../../../core/dinheiro';
 import { criarRecurso } from '../../../core/recurso';
 import { CarrinhoStore } from '../data-access/carrinho.store';
+
+const TUTORIAL: ConfiguracaoDeTutorial = {
+  passos: [
+    { alvo: 'categorias', numero: 1, texto: 'Filtre pela categoria' },
+    { alvo: 'produtos', numero: 2, texto: 'Toque em + para comprar' },
+    { alvo: 'carrinho', numero: 3, texto: 'Pague e retire na recepção' },
+  ],
+};
 
 @Component({
   selector: 'app-loja-page',
@@ -71,7 +79,7 @@ import { CarrinhoStore } from '../data-access/carrinho.store';
     }
     .carrinho {
       position: sticky;
-      bottom: 8px;
+      bottom: max(8px, var(--teclado-altura, 0px));
       padding: 14px 16px;
       border-radius: 18px;
     }
@@ -93,12 +101,13 @@ import { CarrinhoStore } from '../data-access/carrinho.store';
   `,
   template: `
     <app-tela
+      [tutorial]="tutorial"
       titulo="Loja"
       sobretitulo="Retire na recepção"
       [estado]="vitrine.estado()"
       (tentar)="vitrine.carregar()"
     >
-      <div class="chips" role="group" aria-label="Categoria">
+      <div class="chips" role="group" aria-label="Categoria" data-tutorial="categorias">
         <button
           type="button"
           class="chip"
@@ -119,7 +128,7 @@ import { CarrinhoStore } from '../data-access/carrinho.store';
         }
       </div>
 
-      <div class="grade">
+      <div class="grade" data-tutorial="produtos">
         @for (produto of produtos(); track produto.id) {
           <section class="cartao produto" [attr.aria-label]="produto.nome">
             @if (produto.fotoUrl) {
@@ -157,7 +166,11 @@ import { CarrinhoStore } from '../data-access/carrinho.store';
       }
 
       @if (carrinho.quantidade(); as quantidade) {
-        <section class="cartao cartao--escuro linha carrinho" aria-label="Carrinho">
+        <section
+          class="cartao cartao--escuro linha carrinho"
+          aria-label="Carrinho"
+          data-tutorial="carrinho"
+        >
           <div aria-live="polite">
             <div class="itens-do-carrinho">
               Carrinho, {{ quantidade }} {{ quantidade === 1 ? 'item' : 'itens' }}
@@ -174,15 +187,20 @@ import { CarrinhoStore } from '../data-access/carrinho.store';
         </section>
       }
 
-      <a class="pedidos" routerLink="/loja/pedidos">Meus pedidos</a>
+      <!-- Fora da referência: só aparece para quem já tem pedido. -->
+      @if (pedidos.dados()?.length) {
+        <a class="pedidos" routerLink="/loja/pedidos">Meus pedidos</a>
+      }
     </app-tela>
   `,
 })
 export class LojaPage implements OnInit {
+  protected readonly tutorial = TUTORIAL;
   private readonly api = inject(CLIENTE_DA_API);
   protected readonly carrinho = inject(CarrinhoStore);
   protected readonly reais = reais;
   protected readonly vitrine = criarRecurso(() => this.api.get('/api/app/loja/vitrine'));
+  protected readonly pedidos = criarRecurso(() => this.api.get('/api/app/loja/pedidos'));
   protected readonly categoria = signal<string | null>(null);
 
   protected readonly categorias = computed(() => this.vitrine.dados()?.categorias ?? []);
@@ -196,6 +214,7 @@ export class LojaPage implements OnInit {
 
   ngOnInit(): void {
     void this.vitrine.carregar();
+    void this.pedidos.carregar();
     // Preços e estoque podem ter mudado desde a última visita.
     void this.carrinho.cotar();
   }

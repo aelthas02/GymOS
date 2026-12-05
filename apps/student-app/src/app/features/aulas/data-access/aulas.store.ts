@@ -13,10 +13,23 @@ const UM_DIA_MS = 86_400_000;
 const DIAS_NA_FAIXA = 14;
 const NOMES_DOS_DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
+/** A segunda da semana de um dia (AAAA-MM-DD), em milissegundos. */
+function segundaDe(dia: string): number {
+  const base = Date.parse(dia);
+  return base - ((new Date(base).getUTCDay() + 6) % 7) * UM_DIA_MS;
+}
+
+interface DiaDaFaixa {
+  data: string;
+  nome: string;
+  numero: string;
+  /** Sábado: o último chip da semana. */
+  fimDaSemana: boolean;
+}
+
 /** Da segunda desta semana em diante, sem os domingos (a não ser o de hoje). */
-function faixaDeDias(hoje: string): { data: string; nome: string; numero: string }[] {
-  const base = Date.parse(hoje);
-  const segunda = base - ((new Date(base).getUTCDay() + 6) % 7) * UM_DIA_MS;
+function faixaDeDias(hoje: string): DiaDaFaixa[] {
+  const segunda = segundaDe(hoje);
   return Array.from({ length: DIAS_NA_FAIXA }, (_, i) => new Date(segunda + i * UM_DIA_MS))
     .map((dia) => ({ data: dia.toISOString().slice(0, 10), semana: dia.getUTCDay() }))
     .filter(({ data, semana }) => semana !== 0 || data === hoje)
@@ -24,6 +37,7 @@ function faixaDeDias(hoje: string): { data: string; nome: string; numero: string
       data,
       nome: NOMES_DOS_DIAS[semana] ?? '',
       numero: data.slice(8),
+      fimDaSemana: semana === 6,
     }));
 }
 
@@ -70,10 +84,12 @@ export class AulasStore {
     );
   });
 
-  readonly proximasReservas = computed(
+  /** Reservas e filas da semana de hoje (a API só devolve as que ainda vão acontecer). */
+  readonly reservasDaSemana = computed(
     () =>
-      (this.recurso.dados()?.reservas ?? []).filter((reserva) => reserva.situacao === 'reservada')
-        .length,
+      (this.recurso.dados()?.reservas ?? []).filter(
+        (reserva) => segundaDe(reserva.data) === segundaDe(this.hoje),
+      ).length,
   );
 
   filtrar(filtro: string): void {

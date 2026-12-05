@@ -82,7 +82,7 @@
           ]
         },
         "demo": {
-          "baseHref": "/aluno/",
+          "baseHref": "/app/",
           "outputHashing": "all",
           "fileReplacements": [
             {

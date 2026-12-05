@@ -39,12 +39,8 @@ export const appRoutes: Route[] = [
     canActivate: [authGuard],
     loadComponent: () => import('./core/shell/shell.page').then((m) => m.ShellPage),
     children: [
-      {
-        path: '',
-        pathMatch: 'full',
-        loadChildren: () => import('./features/inicio/inicio.routes'),
-      },
-      { path: 'inicio', redirectTo: '' },
+      { path: '', pathMatch: 'full', redirectTo: 'inicio' },
+      { path: 'inicio', loadChildren: () => import('./features/inicio/inicio.routes') },
       {
         path: 'meus-dados',
         title: 'Meus dados',
@@ -89,7 +85,7 @@ export const appRoutes: Route[] = [
         loadComponent: () =>
           import('./features/saude/pages/personal.page').then((m) => m.PersonalPage),
       },
-      { path: '**', redirectTo: '' },
+      { path: '**', redirectTo: 'inicio' },
     ],
   },
 ];

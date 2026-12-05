@@ -40,6 +40,11 @@ export const icons = {
   // Traços das telas do app do aluno (Aluno*.html).
   inicio: ['M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z'],
   sacola: ['M6 7h12l1 13H5z', 'M9 7a3 3 0 0 1 6 0'],
+  agenda: [
+    'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z',
+    'M16 3v4M8 3v4M3 11h18',
+  ],
+  sino: ['M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7', 'M10 20a2 2 0 0 0 4 0'],
   checkin: ['M3 3h7v7H3Z', 'M14 3h7v7h-7Z', 'M3 14h7v7H3Z', 'M14 14h3v3M21 14v7h-4'],
   plus: ['M12 5v14', 'M5 12h14'],
   search: [circle(11, 11, 7), 'M21 21l-4.3-4.3'],

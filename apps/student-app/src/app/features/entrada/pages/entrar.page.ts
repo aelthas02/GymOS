@@ -8,7 +8,7 @@ import {
   MascaraCpfOuEmail,
   mensagemVisivel,
 } from '@gymos/shared-forms';
-import { Field, FieldControl } from '@gymos/ui';
+import { type ConfiguracaoDeTutorial, Field, FieldControl } from '@gymos/ui';
 import { mensagemDoErro } from '../../../core/mensagem-da-api';
 import { AuthStore } from '../../../core/sessao/auth.store';
 import { environment } from '../../../../environments/environment';
@@ -21,7 +21,15 @@ import { LayoutDeEntrada } from '../components/layout-de-entrada';
 import { destinoDepoisDaEntrada } from '../utils/destino';
 import { cpfOuEmail } from '../utils/identificador';
 
-/** Entrar no app (`/entrar`, `AlunoLogin.html`). */
+const TUTORIAL: ConfiguracaoDeTutorial = {
+  passos: [
+    { alvo: 'identificador', numero: 1, texto: 'O CPF ou o e-mail do cadastro' },
+    { alvo: 'senha', numero: 2, texto: 'A senha que você criou' },
+    { alvo: 'codigo', numero: 3, texto: 'Primeiro acesso: use o código' },
+  ],
+};
+
+/** Entrar no app (`/app/entrar`, `AlunoLogin.html`). */
 @Component({
   selector: 'app-entrar-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,9 +46,16 @@ import { cpfOuEmail } from '../utils/identificador';
   ],
   styles: ESTILOS_DA_ENTRADA,
   template: `
-    <app-layout-de-entrada texto="Entre para ver seu treino, reservar aulas e cuidar do seu plano.">
+    <app-layout-de-entrada
+      texto="Entre para ver seu treino, reservar aulas e cuidar do seu plano."
+      [tutorial]="tutorial"
+    >
       <form appKeyboardSafe novalidate [formGroup]="form" (ngSubmit)="entrar()">
-        <ui-field label="CPF ou e-mail" [error]="erroDoIdentificador() ?? undefined">
+        <ui-field
+          label="CPF ou e-mail"
+          data-tutorial="identificador"
+          [error]="erroDoIdentificador() ?? undefined"
+        >
           <input
             uiFieldControl
             appCpfOuEmail
@@ -48,8 +63,26 @@ import { cpfOuEmail } from '../utils/identificador';
             formControlName="identificador"
           />
         </ui-field>
-        <ui-field label="Senha" [error]="erroDaSenha() ?? undefined">
-          <input uiFieldControl appSenha class="entrada__campo" formControlName="senha" />
+        <ui-field label="Senha" data-tutorial="senha" [error]="erroDaSenha() ?? undefined">
+          <div class="entrada__senha">
+            <input
+              uiFieldControl
+              appSenha
+              class="entrada__campo"
+              formControlName="senha"
+              [attr.type]="mostrandoSenha() ? 'text' : 'password'"
+            />
+            @if (temSenha()) {
+              <button
+                type="button"
+                class="entrada__mostrar"
+                [attr.aria-pressed]="mostrandoSenha()"
+                (click)="mostrandoSenha.set(!mostrandoSenha())"
+              >
+                {{ mostrandoSenha() ? 'Ocultar' : 'Mostrar' }}
+              </button>
+            }
+          </div>
         </ui-field>
         @if (erro()) {
           <div class="entrada__aviso" role="alert">{{ erro() }}</div>
@@ -71,7 +104,12 @@ import { cpfOuEmail } from '../utils/identificador';
       }
       <ng-container ngProjectAs="[rodape]">
         <div class="entrada__rodape">Primeiro acesso? Use o código que a recepção enviou.</div>
-        <a class="entrada__secundario" routerLink="/primeiro-acesso" queryParamsHandling="preserve">
+        <a
+          class="entrada__secundario"
+          data-tutorial="codigo"
+          routerLink="/primeiro-acesso"
+          queryParamsHandling="preserve"
+        >
           Tenho um código
         </a>
       </ng-container>
@@ -91,6 +129,8 @@ export class EntrarPage {
     senha: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
   });
 
+  protected readonly tutorial = TUTORIAL;
+  protected readonly mostrandoSenha = signal(false);
   protected readonly enviado = signal(false);
   protected readonly entrando = signal(false);
   protected readonly erro = signal<string | null>(null);
@@ -99,6 +139,10 @@ export class EntrarPage {
   protected readonly erroDoIdentificador = computed(() => {
     this.eventos();
     return mensagemVisivel(this.form.controls.identificador, this.enviado());
+  });
+  protected readonly temSenha = computed(() => {
+    this.eventos();
+    return this.form.controls.senha.value !== '';
   });
   protected readonly erroDaSenha = computed(() => {
     this.eventos();

@@ -2,11 +2,13 @@
 
 Demonstração pública em <https://gynos.2b.app.br>, com **dados fictícios**. Não é produção.
 
-| Endereço  | O que é                                      |
-| --------- | -------------------------------------------- |
-| `/`       | Painel da equipe                             |
-| `/aluno/` | App do aluno (build com `base-href /aluno/`) |
-| `/api`    | API; sondas em `/api/health/live` e `/ready` |
+| Endereço | O que é                                      |
+| -------- | -------------------------------------------- |
+| `/`      | Painel da equipe                             |
+| `/app/`  | App do aluno (build com `base-href /app/`)   |
+| `/api`   | API; sondas em `/api/health/live` e `/ready` |
+
+Os endereços antigos em `/aluno/` redirecionam para `/app/`.
 
 Entre pelo bloco "Acesso de teste" do login, ou com `admin@academiaritmo.com` (painel) e
 `pedro.almeida@email.com` (app do aluno), senha `gymos1234`.
