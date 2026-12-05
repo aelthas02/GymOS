@@ -5,7 +5,11 @@ import type { Bloqueio, MotivoDeCancelamento, SituacaoDaReserva } from '../domai
 
 // Portas do domínio aulas. Os repositórios usam o cliente transacional do tenant (RLS).
 
-export type NovaAula = DadosDaAula & { cor: CorDeAula; criadoEm: Date };
+export type NovaAula = DadosDaAula & {
+  cor: CorDeAula;
+  criadoEm: Date;
+  descricao?: string | null;
+};
 
 export abstract class RepositorioDeAulas {
   /** Todas, inclusive as excluídas (o histórico usa), do horário mais cedo ao mais tarde. */
@@ -83,11 +87,13 @@ export interface Reserva {
   presencaOrigem: OrigemDaPresenca | null;
   /** Professor do dia quando a presença foi marcada (receita por professor, T21). */
   professorId: string | null;
+  /** Lugar marcado ("Bike 12"); a reserva pelo app ainda não escolhe um. */
+  posto?: string | null;
 }
 
 export type NovaReserva = Pick<
   Reserva,
-  'ocorrenciaId' | 'alunoId' | 'situacao' | 'origem' | 'entrouEm'
+  'ocorrenciaId' | 'alunoId' | 'situacao' | 'origem' | 'entrouEm' | 'posto'
 >;
 
 export type CamposDaReserva = Partial<Omit<Reserva, 'id' | 'ocorrenciaId' | 'alunoId'>>;

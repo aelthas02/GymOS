@@ -81,6 +81,7 @@ const noAppDto = (avaliacao: AvaliacaoNoApp): AvaliacaoNoAppDto => ({
   quadrilDecimos: avaliacao.quadrilDecimos,
   bracoDecimos: avaliacao.bracoDecimos,
   restricoes: avaliacao.restricoes,
+  tipo: avaliacao.tipo ?? null,
   variacoes: avaliacao.variacoes,
 });
 

@@ -22,11 +22,13 @@ export interface Consulta {
   /** O aluno cancelou fora do prazo. */
   faltaNoCancelamento: boolean;
   pagamentoId: string | null;
+  /** Onde atende ("sala 2"). */
+  sala?: string | null;
 }
 
 export type NovaConsulta = Pick<
   Consulta,
-  'alunoId' | 'profissionalId' | 'tipo' | 'situacao' | 'inicio' | 'fim' | 'origem'
+  'alunoId' | 'profissionalId' | 'tipo' | 'situacao' | 'inicio' | 'fim' | 'origem' | 'sala'
 > & { criadaEm: Date };
 
 export type MudancaDaConsulta = Partial<Omit<Consulta, 'id' | 'alunoId' | 'origem' | 'tipo'>>;
