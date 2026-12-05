@@ -32,6 +32,24 @@ export const ESTILOS_DA_ENTRADA = `
   .entrada__campo[aria-invalid='true'] {
     border-color: var(--badge-late-fg);
   }
+  .entrada__senha {
+    position: relative;
+  }
+  .entrada__senha:has(.entrada__mostrar) input {
+    padding-right: 84px;
+  }
+  .entrada__mostrar {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    min-width: 72px;
+    height: 44px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: var(--font-weight-semibold) 13px var(--font);
+    cursor: pointer;
+  }
   .entrada__botao,
   .entrada__secundario {
     display: flex;
@@ -71,7 +89,8 @@ export const ESTILOS_DA_ENTRADA = `
   .entrada__campo:focus-visible,
   .entrada__botao:focus-visible,
   .entrada__secundario:focus-visible,
-  .entrada__link:focus-visible {
+  .entrada__link:focus-visible,
+  .entrada__mostrar:focus-visible {
     outline: 2px solid var(--accent-text);
     outline-offset: 2px;
   }
