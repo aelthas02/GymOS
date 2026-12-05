@@ -58,7 +58,7 @@ painel são temporários ([docs/acesso-de-teste.md](docs/acesso-de-teste.md)).
 **Demonstração do app do aluno (D2):** com `DEMO_LOGIN_ENABLED` ligada (padrão em development e
 staging), o Entrar do app mostra "Entrar com conta de teste", que entra como o aluno fictício da
 academia `demo`. O link mágico sai de `pnpm gymos demo-link [--horas 24]` e é revogado com
-`pnpm gymos demo-link --revogar <id>`; abrir um link inválido, vencido ou revogado mostra o motivo.
+`pnpm gymos demo-link --revogar <id>`. Pelo painel: Configurações, nas academias de `DEMO_TENANTS_VENDEDORES` (Administrador e Gerente); abrir um link inválido, vencido ou revogado mostra o motivo.
 O app manda o cabeçalho `x-gymos-demo: 1` enquanto está na demo, o que leva a API à academia demo
 mesmo num domínio só.
 

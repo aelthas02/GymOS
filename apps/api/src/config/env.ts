@@ -50,6 +50,9 @@ export const envSchema = z
       .string()
       .regex(/^([\d*/,-]+ ){4}[\d*/,-]+$/, 'deve ser um cron de 5 campos')
       .default('0 4 * * *'),
+    // Slugs, separados por vírgula, das academias cujo painel gera e revoga links de demonstração (D5).
+    // Vazia: o bloco não aparece em nenhuma.
+    DEMO_TENANTS_VENDEDORES: optional(z.string()),
     // Chave mestra local da cifra de campos (T13c, ADR-015): 32 bytes em base64. Só em dev, teste e
     // staging; produção usa o KMS. Gere com `node -e "console.log(crypto.randomBytes(32).toString('base64'))"`.
     CHAVE_MESTRA_LOCAL: optional(
@@ -150,12 +153,19 @@ export const envSchema = z
 
 type EnvLido = z.infer<typeof envSchema>;
 
-export type Env = Omit<EnvLido, 'DEMO_LOGIN_ENABLED'> & { DEMO_LOGIN_ENABLED: boolean };
+export type Env = Omit<EnvLido, 'DEMO_LOGIN_ENABLED' | 'DEMO_TENANTS_VENDEDORES'> & {
+  DEMO_LOGIN_ENABLED: boolean;
+  DEMO_TENANTS_VENDEDORES: string[];
+};
 
 /** Vazia, a entrada na demonstração segue o ambiente: ligada em development e staging. */
-function comPadroes({ DEMO_LOGIN_ENABLED, ...env }: EnvLido): Env {
+function comPadroes({ DEMO_LOGIN_ENABLED, DEMO_TENANTS_VENDEDORES, ...env }: EnvLido): Env {
   return {
     ...env,
+    DEMO_TENANTS_VENDEDORES: (DEMO_TENANTS_VENDEDORES ?? '')
+      .split(',')
+      .map((slug) => slug.trim())
+      .filter(Boolean),
     DEMO_LOGIN_ENABLED:
       DEMO_LOGIN_ENABLED === undefined
         ? env.APP_ENV === 'development' || env.APP_ENV === 'staging'

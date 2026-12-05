@@ -6768,6 +6768,17 @@
         ],
         "type": "object"
       },
+      "GerarLinkDeDemoDto": {
+        "properties": {
+          "horas": {
+            "description": "Validade em horas; sem ela, DEMO_LINK_TTL_HOURS.",
+            "maximum": 168,
+            "minimum": 1,
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
       "GradeDaSemanaDto": {
         "properties": {
           "anterior": {
@@ -8258,6 +8269,65 @@
           "linha",
           "situacao",
           "motivo"
+        ],
+        "type": "object"
+      },
+      "LinkDeDemoDto": {
+        "properties": {
+          "criadoEm": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "criadoPor": {
+            "type": "string"
+          },
+          "expiraEm": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "situacao": {
+            "enum": [
+              "valido",
+              "expirado",
+              "revogado"
+            ],
+            "type": "string"
+          },
+          "usos": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "criadoEm",
+          "expiraEm",
+          "usos",
+          "criadoPor",
+          "situacao"
+        ],
+        "type": "object"
+      },
+      "LinkDeDemoGeradoDto": {
+        "properties": {
+          "expiraEm": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "description": "Só aparece aqui: o token não é guardado.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "expiraEm"
         ],
         "type": "object"
       },
@@ -21104,6 +21174,127 @@
         "summary": "\"Trocar\": envia o certificado A1 ao emissor e guarda só a validade.",
         "tags": [
           "configuracoes"
+        ]
+      }
+    },
+    "/api/demo/links": {
+      "get": {
+        "operationId": "listarLinksDeDemo",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LinkDeDemoDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão configuracoes.demo:ver."
+          },
+          "404": {
+            "description": "O link de demonstração não está disponível nesta academia."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Os últimos links de demonstração.",
+        "tags": [
+          "demo"
+        ]
+      },
+      "post": {
+        "operationId": "gerarLinkDeDemo",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GerarLinkDeDemoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkDeDemoGeradoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão configuracoes.demo:editar."
+          },
+          "404": {
+            "description": "O link de demonstração não está disponível nesta academia."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Gera um link de demonstração.",
+        "tags": [
+          "demo"
+        ]
+      }
+    },
+    "/api/demo/links/{id}/revogar": {
+      "post": {
+        "operationId": "revogarLinkDeDemo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão configuracoes.demo:editar."
+          },
+          "404": {
+            "description": "Link de demonstração não encontrado."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revoga um link de demonstração.",
+        "tags": [
+          "demo"
         ]
       }
     },

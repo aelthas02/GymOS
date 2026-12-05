@@ -4,6 +4,8 @@ import type { LinkDeDemonstracao } from '../domain/links';
 export abstract class RepositorioDeLinksDeDemonstracao {
   abstract criar(dados: { id: string; expiraEm: Date; criadoPor: string }): Promise<void>;
   abstract porId(id: string): Promise<LinkDeDemonstracao | null>;
+  /** Os mais novos primeiro. */
+  abstract recentes(limite: number): Promise<LinkDeDemonstracao[]>;
   /** Conta um uso só se o link ainda vale (não revogado e antes de expirar), numa única escrita. */
   abstract registrarUso(id: string, agora: Date): Promise<LinkDeDemonstracao | null>;
   /** Revoga se ainda não foi; devolve o link (revogado agora ou antes) ou null se não existe. */
@@ -34,6 +36,8 @@ export interface ConfiguracaoDaDemo {
   tenantId: string;
   /** DEMO_LINK_TTL_HOURS: validade padrão do link. */
   validadePadraoHoras: number;
+  /** DEMO_TENANTS_VENDEDORES: slugs das academias cujo painel gera links (D5). */
+  vendedores: readonly string[];
 }
 
 export const CONFIGURACAO_DA_DEMO = Symbol('ConfiguracaoDaDemo');

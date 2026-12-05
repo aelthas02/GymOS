@@ -30,6 +30,14 @@ export class RepositorioDeLinksDeDemonstracaoPrisma extends RepositorioDeLinksDe
     return this.contexto.cliente().linkDeDemonstracao.findFirst({ where: { id }, select: CAMPOS });
   }
 
+  recentes(limite: number): Promise<LinkDeDemonstracao[]> {
+    return this.contexto.cliente().linkDeDemonstracao.findMany({
+      select: CAMPOS,
+      orderBy: { criadoEm: 'desc' },
+      take: limite,
+    });
+  }
+
   async registrarUso(id: string, agora: Date): Promise<LinkDeDemonstracao | null> {
     // A condição e o incremento na mesma escrita: um link revogado no meio não conta uso.
     const { count } = await this.contexto.cliente().linkDeDemonstracao.updateMany({

@@ -106,7 +106,7 @@ let proximo = 0;
             @if (podeEditar()) {
               <div class="cartao__salvar">
                 <ui-button type="submit" variant="accent" size="lg" [loading]="salvando()">
-                  Salvar
+                  {{ rotuloDoBotao() }}
                 </ui-button>
               </div>
             }
@@ -122,6 +122,7 @@ export class CartaoDoBloco {
   readonly podeEditar = input.required<boolean>();
   readonly estado = input<EstadoDoBloco>('pronto');
   readonly salvando = input(false);
+  readonly rotuloDoBotao = input('Salvar');
   readonly erroAoSalvar = input<string | null>(null);
 
   readonly salvar = output<void>();

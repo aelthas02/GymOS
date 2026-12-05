@@ -2231,6 +2231,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/demo/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Os últimos links de demonstração. */
+        get: operations["listarLinksDeDemo"];
+        put?: never;
+        /** Gera um link de demonstração. */
+        post: operations["gerarLinkDeDemo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/demo/links/{id}/revogar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revoga um link de demonstração. */
+        post: operations["revogarLinkDeDemo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/dispositivos": {
         parameters: {
             query?: never;
@@ -7129,6 +7164,10 @@ export interface components {
             /** Format: date */
             validaAte?: string | null;
         };
+        GerarLinkDeDemoDto: {
+            /** @description Validade em horas; sem ela, DEMO_LINK_TTL_HOURS. */
+            horas?: number;
+        };
         GradeDaSemanaDto: {
             /**
              * Format: date
@@ -7601,6 +7640,24 @@ export interface components {
             motivo: string;
             /** @enum {string} */
             situacao: "pulada" | "para_corrigir";
+        };
+        LinkDeDemoDto: {
+            /** Format: date-time */
+            criadoEm: string;
+            criadoPor: string;
+            /** Format: date-time */
+            expiraEm: string;
+            id: string;
+            /** @enum {string} */
+            situacao: "valido" | "expirado" | "revogado";
+            usos: number;
+        };
+        LinkDeDemoGeradoDto: {
+            /** Format: date-time */
+            expiraEm: string;
+            id: string;
+            /** @description Só aparece aqui: o token não é guardado. */
+            url: string;
         };
         LinkRecusadoDto: {
             message: string;
@@ -15018,6 +15075,130 @@ export interface operations {
             };
             /** @description Dados fiscais ausentes ou arquivo vazio. */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listarLinksDeDemo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkDeDemoDto"][];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão configuracoes.demo:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description O link de demonstração não está disponível nesta academia. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    gerarLinkDeDemo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GerarLinkDeDemoDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkDeDemoGeradoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão configuracoes.demo:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description O link de demonstração não está disponível nesta academia. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    revogarLinkDeDemo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão configuracoes.demo:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Link de demonstração não encontrado. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

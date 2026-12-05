@@ -35,6 +35,7 @@ const SECOES_DE_CONFIGURACOES: readonly { readonly chave: string; readonly texto
   { chave: 'configuracoes.fiscal', texto: 'dados fiscais e notas' },
   { chave: 'configuracoes.catraca', texto: 'catraca' },
   { chave: 'configuracoes.contratos', texto: 'tolerância de atraso' },
+  { chave: 'configuracoes.demo', texto: 'link de demonstração' },
   { chave: 'configuracoes.senha', texto: 'alterar a própria senha' },
 ];
 
