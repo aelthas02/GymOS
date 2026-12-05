@@ -41,6 +41,13 @@ export const CATALOGO_DE_MODULOS: readonly ModuloDoCatalogo[] = [
   { chave: 'configuracoes.catraca', nome: 'Catraca', secaoDe: 'configuracoes' },
   { chave: 'configuracoes.contratos', nome: 'Contratos e atraso', secaoDe: 'configuracoes' },
   { chave: 'configuracoes.senha', nome: 'Alterar senha', secaoDe: 'configuracoes' },
+  // Links de demonstração do app do aluno (D5): ver a lista; editar gera e revoga.
+  {
+    chave: 'configuracoes.demo',
+    nome: 'Link de demonstração',
+    secaoDe: 'configuracoes',
+    acoes: ['ver', 'editar'],
+  },
   { chave: 'aulas', nome: 'Aulas', extra: true },
   { chave: 'marketing', nome: 'Marketing', extra: true },
   { chave: 'loja', nome: 'Loja', extra: true },

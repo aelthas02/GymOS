@@ -44,7 +44,7 @@ export const BASE_DA_EQUIPE: readonly Permissao[] = [
 
 /**
  * Tipos padrão da tela Permissões. O Gerente faz tudo menos Permissões (só administrador) e, em
- * Configurações, mexe na identidade visual, na catraca, na tolerância de atraso e na própria senha.
+ * Configurações, mexe na identidade visual, na catraca, na tolerância de atraso, no link de demonstração e na própria senha.
  */
 export const TIPOS_PADRAO: readonly TipoPadrao[] = [
   { chave: 'administrador', nome: 'Administrador', permissoes: TODAS_AS_PERMISSOES },
@@ -73,6 +73,8 @@ export const TIPOS_PADRAO: readonly TipoPadrao[] = [
       'configuracoes.identidade:editar',
       'configuracoes.catraca:editar',
       'configuracoes.contratos:editar',
+      'configuracoes.demo:ver',
+      'configuracoes.demo:editar',
     ],
   },
   {

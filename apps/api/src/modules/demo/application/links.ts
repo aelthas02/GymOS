@@ -4,7 +4,13 @@ import { EnderecosDosApps } from '../../autenticacao/application/portas';
 import { Auditoria } from '../../platform/application/auditoria';
 import type { AutorDaAtividade } from '../../platform/domain/atividade';
 import { Relogio } from '../../platform/domain/relogio';
-import { idCurto, validadeEmHoras } from '../domain/links';
+import {
+  idCurto,
+  type LinkDeDemonstracao,
+  type SituacaoDoLink,
+  situacaoDoLink,
+  validadeEmHoras,
+} from '../domain/links';
 import {
   AssinaturaDeLinks,
   CONFIGURACAO_DA_DEMO,
@@ -14,6 +20,7 @@ import {
 
 /** Slug da academia demo (reservado: só o seed a cria). */
 const SLUG_DA_DEMO = 'demo';
+const LINKS_NA_LISTA = 20;
 
 /** Quem gera ou revoga: uma pessoa da equipe (D5) ou a operação pela linha de comando. */
 export interface AutorDoLink extends AutorDaAtividade {
@@ -58,6 +65,18 @@ export class LinksDeDemonstracao {
     const token = this.assinatura.assinar({ linkId: id, tenantId }, expiraEm, agora);
     const url = `${this.enderecos.app(SLUG_DA_DEMO)}/demo?token=${encodeURIComponent(token)}`;
     return { tipo: 'ok', id, url, expiraEm };
+  }
+
+  /** Se o painel desta academia mostra o bloco do link de demonstração (D5). */
+  disponivelNoPainel(slug: string): boolean {
+    return this.config.habilitada && this.config.vendedores.includes(slug);
+  }
+
+  /** Os últimos links, sem o token (que não é guardado). Na transação da academia demo. */
+  async listar(): Promise<Array<LinkDeDemonstracao & { situacao: SituacaoDoLink }>> {
+    const agora = this.relogio.agora();
+    const links = await this.links.recentes(LINKS_NA_LISTA);
+    return links.map((link) => ({ ...link, situacao: situacaoDoLink(link, agora) }));
   }
 
   /** Revogar de novo não muda nada nem audita outra vez. */

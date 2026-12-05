@@ -12,6 +12,7 @@ import {
 import { AssinaturaDeLinksJwt } from './infra/assinatura-de-links.jwt';
 import { RepositorioDeLinksDeDemonstracaoPrisma } from './infra/links.prisma';
 import { DemoController } from './interface/http/demo.controller';
+import { LinksDoPainelController } from './interface/http/links.controller';
 
 /**
  * Entrada na academia de demonstração (D2): botão "Entrar com conta de teste", link mágico assinado
@@ -19,7 +20,7 @@ import { DemoController } from './interface/http/demo.controller';
  * revogação são da operação (`pnpm gymos demo-link`) e, no D5, do painel.
  */
 @Module({
-  controllers: [DemoController],
+  controllers: [DemoController, LinksDoPainelController],
   providers: [
     {
       provide: CONFIGURACAO_DA_DEMO,
@@ -27,6 +28,7 @@ import { DemoController } from './interface/http/demo.controller';
         habilitada: env.DEMO_LOGIN_ENABLED,
         tenantId: env.DEMO_TENANT_ID,
         validadePadraoHoras: env.DEMO_LINK_TTL_HOURS,
+        vendedores: env.DEMO_TENANTS_VENDEDORES,
       }),
       inject: [ENV],
     },
