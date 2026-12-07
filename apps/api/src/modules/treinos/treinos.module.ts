@@ -7,6 +7,7 @@ import { RegistroDeProvedoresDoTitular } from '../platform/application/direitos-
 import { AutoriaDosTreinos } from './application/autoria';
 import {
   EntradasDoAluno,
+  RepositorioDeCargas,
   RepositorioDeExecucoes,
   RepositorioDeExercicios,
   RepositorioDeFichas,
@@ -17,6 +18,7 @@ import { DadosDoTitularDosTreinos, EntradasDoAlunoDoAcesso } from './infra/adapt
 import { FichasParaAprovarNoInicio } from './infra/inicio';
 import { RegistroDoInicio } from '../platform/application/inicio';
 import {
+  RepositorioDeCargasPrisma,
   RepositorioDeExecucoesPrisma,
   RepositorioDeExerciciosPrisma,
   RepositorioDeFichasPrisma,
@@ -36,6 +38,7 @@ import { TreinoDoAppController, TreinosController } from './interface/http/trein
     { provide: RepositorioDeModelos, useClass: RepositorioDeModelosPrisma },
     { provide: RepositorioDeFichas, useClass: RepositorioDeFichasPrisma },
     { provide: RepositorioDeExecucoes, useClass: RepositorioDeExecucoesPrisma },
+    { provide: RepositorioDeCargas, useClass: RepositorioDeCargasPrisma },
     { provide: EntradasDoAluno, useClass: EntradasDoAlunoDoAcesso },
     AutoriaDosTreinos,
     DadosDoTitularDosTreinos,

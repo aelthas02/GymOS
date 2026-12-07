@@ -1,5 +1,6 @@
 import { diasEntre, somarDias } from '../../alunos/domain/datas';
 import type { DataCivil } from '../../platform/domain/relogio';
+import type { TreinoDaFicha } from './ficha';
 
 // O treino e o desempenho no app do aluno (T33). Regras puras: quem chama traz o "hoje".
 
@@ -30,6 +31,30 @@ export function treinoDoDia(
     return ultimo.treino;
   }
   return nomes[(nomes.indexOf(ultimo.treino) + 1) % nomes.length] ?? null;
+}
+
+/**
+ * Os treinos da ficha com as cargas do aluno por cima. A carga dele vale enquanto for mais nova que a
+ * ficha: quando o professor salva a ficha de novo, volta a valer a prescrita. `cargas` vem do dia
+ * mais antigo ao mais recente.
+ */
+export function comCargasDoAluno(
+  treinos: readonly TreinoDaFicha[],
+  cargas: readonly { exercicio: string; cargaKg: number; registradoEm: Date }[],
+  fichaAtualizadaEm: Date,
+): TreinoDaFicha[] {
+  const doAluno = new Map(
+    cargas
+      .filter((carga) => carga.registradoEm >= fichaAtualizadaEm)
+      .map((carga) => [carga.exercicio, carga.cargaKg]),
+  );
+  return treinos.map((treino) => ({
+    ...treino,
+    exercicios: treino.exercicios.map((exercicio) => ({
+      ...exercicio,
+      cargaKg: doAluno.get(exercicio.nome) ?? exercicio.cargaKg,
+    })),
+  }));
 }
 
 /** Segunda-feira da semana do dia. */

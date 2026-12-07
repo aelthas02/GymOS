@@ -24,6 +24,7 @@ import {
   venceEmBreve,
 } from '../domain/ficha';
 import {
+  comCargasDoAluno,
   semanaDeTreinos,
   sequenciaDeSemanas,
   treinoDoDia,
@@ -41,6 +42,7 @@ import {
   type Ficha,
   type FichaResumida,
   type Modelo,
+  RepositorioDeCargas,
   RepositorioDeExecucoes,
   RepositorioDeExercicios,
   RepositorioDeFichas,
@@ -135,6 +137,7 @@ export class Treinos {
     private readonly modelos: RepositorioDeModelos,
     private readonly fichas: RepositorioDeFichas,
     private readonly execucoes: RepositorioDeExecucoes,
+    private readonly cargas: RepositorioDeCargas,
     private readonly alunos: RepositorioDeAlunos,
     private readonly entradas: EntradasDoAluno,
     private readonly funcionarios: RepositorioDeFuncionarios,
@@ -484,16 +487,60 @@ export class Treinos {
       throw new TreinoInvalidoError('A carga não pode ser negativa.');
     }
     const ficha = await this.fichaAtivaDoAluno(alunoId);
+    const exercicio = registro.exercicio.trim();
+    const realizadoEm = this.momentoDaExecucao(registro.realizadoEm);
+    if (registro.cargaKg !== null) {
+      await this.salvarCarga(alunoId, exercicio, registro.cargaKg, realizadoEm);
+    }
     return this.execucoes.registrar({
       alunoId,
       fichaId: ficha?.id ?? null,
-      exercicio: registro.exercicio.trim(),
+      exercicio,
       cargaKg: registro.cargaKg,
       esforco,
-      realizadoEm: this.momentoDaExecucao(registro.realizadoEm),
+      realizadoEm,
       chave,
       treino: registro.treino?.trim() || null,
     });
+  }
+
+  /** O aluno muda a carga de um exercício da ficha dele. */
+  async registrarCarga(
+    alunoId: string,
+    dados: { exercicio: string; cargaKg: number; realizadoEm?: Date | null },
+  ): Promise<{ dia: DataCivil; cargaKg: number }> {
+    const ficha = await this.fichaAtivaDoAluno(alunoId);
+    const naFicha = ficha?.treinos.some((treino) =>
+      treino.exercicios.some((exercicio) => exercicio.nome === dados.exercicio),
+    );
+    if (!naFicha) {
+      throw new NaoEncontradoError('Exercício da ficha');
+    }
+    const momento = this.momentoDaExecucao(dados.realizadoEm);
+    const dia = await this.salvarCarga(alunoId, dados.exercicio, dados.cargaKg, momento);
+    return { dia, cargaKg: dados.cargaKg };
+  }
+
+  /** Uma carga por dia, do mais antigo ao mais recente. */
+  async historicoDeCarga(alunoId: string, exercicio: string) {
+    const cargas = await this.cargas.doAluno(alunoId, exercicio);
+    return { exercicio, registros: cargas.map(({ dia, cargaKg }) => ({ dia, cargaKg })) };
+  }
+
+  /** Os treinos da ficha como o app os mostra: com a carga que o aluno está usando. */
+  async treinosComCargas(alunoId: string, ficha: FichaResumida): Promise<TreinoDaFicha[]> {
+    return comCargasDoAluno(ficha.treinos, await this.cargas.doAluno(alunoId), ficha.atualizadaEm);
+  }
+
+  private async salvarCarga(
+    alunoId: string,
+    exercicio: string,
+    cargaKg: number,
+    registradoEm: Date,
+  ): Promise<DataCivil> {
+    const dia = dataCivilEm(registradoEm, FUSO_PADRAO);
+    await this.cargas.salvarDoDia({ alunoId, exercicio, dia, cargaKg, registradoEm });
+    return dia;
   }
 
   private momentoDaExecucao(informado: Date | null | undefined): Date {
@@ -550,11 +597,17 @@ export class Treinos {
   /** Evolução de carga, esforço e resumo da ficha, para Acompanhamento (T16) e Desempenho (T33). */
   async acompanhamento(alunoId: string): Promise<AcompanhamentoDeTreino> {
     const hoje = this.hoje();
-    const [execucoes, ficha] = await Promise.all([
+    const [execucoes, cargasPorDia, ficha] = await Promise.all([
       this.execucoes.doAluno(alunoId),
+      this.cargas.doAluno(alunoId),
       this.fichas.ativaDoAluno(alunoId, hoje),
     ]);
-    const porExercicio = new Map<string, { dia: DataCivil; cargaKg: number }[]>();
+    // Um ponto por exercício e dia; a carga guardada do dia vale mais que a das execuções.
+    const porExercicio = new Map<string, Map<DataCivil, number>>();
+    const anotar = (exercicio: string, dia: DataCivil, cargaKg: number) => {
+      const dias = porExercicio.get(exercicio) ?? new Map<DataCivil, number>();
+      porExercicio.set(exercicio, dias.set(dia, cargaKg));
+    };
     const porDia = new Map<DataCivil, number[]>();
     for (const execucao of execucoes) {
       const dia = dataCivilEm(execucao.realizadoEm, FUSO_PADRAO);
@@ -562,16 +615,21 @@ export class Treinos {
         porDia.set(dia, [...(porDia.get(dia) ?? []), execucao.esforco]);
       }
       if (execucao.cargaKg !== null) {
-        porExercicio.set(execucao.exercicio, [
-          ...(porExercicio.get(execucao.exercicio) ?? []),
-          { dia, cargaKg: execucao.cargaKg },
-        ]);
+        anotar(execucao.exercicio, dia, execucao.cargaKg);
       }
     }
+    for (const carga of cargasPorDia) {
+      anotar(carga.exercicio, carga.dia, carga.cargaKg);
+    }
     const cargas = [...porExercicio.entries()]
-      .sort((a, b) => b[1].length - a[1].length)
+      .sort((a, b) => b[1].size - a[1].size)
       .slice(0, TREINOS_NA_EVOLUCAO)
-      .map(([exercicio, pontos]) => evolucaoDeCarga(exercicio, pontos))
+      .map(([exercicio, dias]) =>
+        evolucaoDeCarga(
+          exercicio,
+          [...dias].map(([dia, cargaKg]) => ({ dia, cargaKg })),
+        ),
+      )
       .filter((evolucao): evolucao is EvolucaoDeCarga => evolucao !== null);
     const esforcoPorTreino = [...porDia.entries()]
       .sort((a, b) => a[0].localeCompare(b[0]))

@@ -564,6 +564,49 @@ export class FeitoHojeDto {
   esforco!: number | null;
 }
 
+export class RegistrarCargaDto {
+  @ApiProperty({ example: 'Supino reto', maxLength: 120 })
+  @IsString()
+  @MaxLength(120)
+  exercicio!: string;
+
+  @ApiProperty({ example: 42.5, minimum: 0, maximum: 1000 })
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(1000)
+  cargaKg!: number;
+
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date-time',
+    description: 'Quando o aluno mudou, no relógio do aparelho.',
+  })
+  @IsOptional()
+  @IsISO8601()
+  realizadoEm?: string;
+}
+
+export class ConsultaDeCargaDto {
+  @ApiProperty({ example: 'Supino reto', maxLength: 120 })
+  @IsString()
+  @MaxLength(120)
+  exercicio!: string;
+}
+
+export class CargaDoDiaDto {
+  @ApiProperty({ type: String, format: 'date' })
+  dia!: string;
+  @ApiProperty({ example: 40 })
+  cargaKg!: number;
+}
+
+export class HistoricoDeCargaDto {
+  @ApiProperty({ example: 'Supino reto' })
+  exercicio!: string;
+  @ApiProperty({ type: [CargaDoDiaDto], description: 'Do dia mais antigo ao mais recente.' })
+  registros!: CargaDoDiaDto[];
+}
+
 export class DiaDaSemanaDoAlunoDto {
   @ApiProperty({ type: String, format: 'date' })
   dia!: string;

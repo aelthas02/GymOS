@@ -1372,6 +1372,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/app/treino/cargas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Histórico de carga de um exercício, uma por dia, do mais antigo ao mais recente. */
+        get: operations["meuHistoricoDeCarga"];
+        /** Muda a carga de um exercício da ficha. Fica uma por dia: a última registrada. */
+        put: operations["registrarMinhaCarga"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/app/treino/desempenho": {
         parameters: {
             query?: never;
@@ -5617,6 +5635,12 @@ export interface components {
             /** @example 120 */
             capacidade: number | null;
         };
+        CargaDoDiaDto: {
+            /** @example 40 */
+            cargaKg: number;
+            /** Format: date */
+            dia: string;
+        };
         CarrinhoDto: {
             itens: components["schemas"]["ItemDoCarrinhoDto"][];
         };
@@ -7244,6 +7268,12 @@ export interface components {
             tipo: "aviso_geral" | "aula" | "equipe";
             /** Format: date-time */
             ultimaMensagemEm: string | null;
+        };
+        HistoricoDeCargaDto: {
+            /** @example Supino reto */
+            exercicio: string;
+            /** @description Do dia mais antigo ao mais recente. */
+            registros: components["schemas"]["CargaDoDiaDto"][];
         };
         HojeNaAcademiaDto: {
             /**
@@ -9126,6 +9156,17 @@ export interface components {
         RedefinirSenhaDto: {
             senha: string;
             token: string;
+        };
+        RegistrarCargaDto: {
+            /** @example 42.5 */
+            cargaKg: number;
+            /** @example Supino reto */
+            exercicio: string;
+            /**
+             * Format: date-time
+             * @description Quando o aluno mudou, no relógio do aparelho.
+             */
+            realizadoEm?: string;
         };
         RegistrarExecucaoDto: {
             /**
@@ -12868,6 +12909,71 @@ export interface operations {
                 content?: never;
             };
             /** @description O aluno não tem ficha ativa. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    meuHistoricoDeCarga: {
+        parameters: {
+            query: {
+                exercicio: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoricoDeCargaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    registrarMinhaCarga: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegistrarCargaDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CargaDoDiaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description O exercício não está na ficha ativa. */
             404: {
                 headers: {
                     [name: string]: unknown;
