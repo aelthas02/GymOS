@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { CLIENTE_DA_API } from '@gymos/api-contracts';
 import { catchError, map, of } from 'rxjs';
@@ -161,6 +169,16 @@ export class EntrarPage {
       ),
     { initialValue: false },
   );
+
+  constructor() {
+    // `?demo=1` (link "Aluno (app)" do acesso de teste do painel): entra sozinho na demo.
+    const pediuDemo = this.rota.snapshot.queryParamMap.get('demo') === '1';
+    effect(() => {
+      if (pediuDemo && this.demoDisponivel()) {
+        untracked(() => this.entrarNaDemo());
+      }
+    });
+  }
 
   /** Entra como o aluno fictício da academia demo, sem senha. */
   protected entrarNaDemo(): void {

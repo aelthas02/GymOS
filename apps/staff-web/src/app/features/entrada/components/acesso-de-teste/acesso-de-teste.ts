@@ -43,6 +43,19 @@ export interface CredencialDeTeste {
       font: var(--font-weight-semibold) 13px var(--font);
       cursor: pointer;
     }
+    a {
+      display: grid;
+      place-items: center;
+      min-height: 44px;
+      padding: 4px 8px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--ink);
+      font: var(--font-weight-semibold) 13px var(--font);
+      text-decoration: none;
+    }
+    a:focus-visible,
     button:focus-visible {
       outline: 2px solid var(--accent-text);
       outline-offset: 2px;
@@ -61,6 +74,7 @@ export interface CredencialDeTeste {
             {{ perfil.rotulo }}
           </button>
         }
+        <a [href]="appDoAluno">Aluno (app)</a>
       </div>
     </section>
   `,
@@ -69,6 +83,13 @@ export class AcessoDeTeste {
   readonly ocupado = input(false);
   readonly escolhido = output<CredencialDeTeste>();
   protected readonly perfis = PERFIS;
+  /**
+   * O aluno entra pelo app (conta de teste da academia demo). Em dev o app roda na porta 4300;
+   * na demonstração publicada, no mesmo domínio em /app/. `?demo=1` faz o app entrar sozinho.
+   */
+  protected readonly appDoAluno = /^(.+\.)?localhost$/.test(location.hostname)
+    ? `${location.protocol}//${location.hostname}:4300/entrar?demo=1`
+    : `${location.origin}/app/entrar?demo=1`;
 
   protected escolher({ identificador }: PerfilDeTeste): void {
     this.escolhido.emit({ identificador, senha: SENHA_DO_SEED });
