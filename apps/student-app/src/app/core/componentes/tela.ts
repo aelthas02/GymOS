@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   type ConfiguracaoDeTutorial,
@@ -9,9 +9,10 @@ import {
   TutorialOverlay,
 } from '@gymos/ui';
 import type { EstadoDoRecurso } from '../recurso';
+import { Historico } from '../shell/historico';
 
 /**
- * Moldura das telas do app: o cabeçalho (com o "?") e os estados de carregando, erro e sem
+ * Moldura das telas do app: o cabeçalho (com o "?" e, fora das abas, o "Voltar") e os estados de carregando, erro e sem
  * permissão. Com `tutorial`, o "?" desenha os passos sobre os blocos marcados com `data-tutorial`;
  * sem ele (telas sem referência), leva à Ajuda. O conteúdo só aparece com a tela pronta.
  */
@@ -28,6 +29,25 @@ import type { EstadoDoRecurso } from '../recurso';
       justify-content: space-between;
       align-items: center;
       padding: 28px 20px 14px;
+    }
+    .inicio {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+    .voltar {
+      flex: none;
+      width: 44px;
+      height: 44px;
+      margin-left: -14px;
+      padding: 0 0 4px;
+      border: 0;
+      border-radius: 14px;
+      background: none;
+      color: var(--ink);
+      font: 30px/1 var(--font);
+      cursor: pointer;
     }
     .sobre {
       font-size: 13px;
@@ -66,11 +86,23 @@ import type { EstadoDoRecurso } from '../recurso';
   `,
   template: `
     <header>
-      <div>
-        @if (sobretitulo()) {
-          <div class="sobre">{{ sobretitulo() }}</div>
+      <div class="inicio">
+        @if (voltar(); as origem) {
+          <button
+            type="button"
+            class="voltar"
+            aria-label="Voltar"
+            (click)="historico.voltar(origem)"
+          >
+            ‹
+          </button>
         }
-        <h1>{{ titulo() }}</h1>
+        <div>
+          @if (sobretitulo()) {
+            <div class="sobre">{{ sobretitulo() }}</div>
+          }
+          <h1>{{ titulo() }}</h1>
+        </div>
       </div>
       <div class="acoes">
         @if (sino()) {
@@ -119,7 +151,10 @@ export class Tela {
   readonly sino = input(false);
   readonly ajuda = input(true);
   readonly tutorial = input<ConfiguracaoDeTutorial>();
+  /** Nas telas fora das 5 abas: a aba de origem, para quando não há tela anterior. */
+  readonly voltar = input<string>();
   readonly tentar = output<void>();
 
+  protected readonly historico = inject(Historico);
   protected readonly explicando = signal(false);
 }

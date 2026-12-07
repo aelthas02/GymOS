@@ -49,7 +49,7 @@ type Entrega = Schemas['CompraDto']['entrega'];
     }
   `,
   template: `
-    <app-tela titulo="Carrinho" sobretitulo="Loja">
+    <app-tela titulo="Carrinho" voltar="/loja" sobretitulo="Loja">
       @if (carrinho.itens().length === 0) {
         <section class="cartao">
           <ui-empty-state heading="Carrinho vazio" description="Escolha os produtos na loja." />

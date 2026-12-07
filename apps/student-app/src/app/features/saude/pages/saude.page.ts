@@ -128,6 +128,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
     <app-tela
       [tutorial]="tutorial"
       titulo="Saúde"
+      voltar="/mais"
       sobretitulo="Acompanhe seus resultados"
       [estado]="recurso.estado()"
       (tentar)="recurso.carregar()"

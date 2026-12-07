@@ -44,6 +44,7 @@ const CONSULTA_DO_PAGAMENTO_EM_MS = 4000;
   template: `
     <app-tela
       [titulo]="recurso.dados() ? 'Pedido #' + recurso.dados()?.numero : 'Pedido'"
+      voltar="/loja"
       sobretitulo="Loja"
       [estado]="recurso.estado()"
       (tentar)="recurso.carregar()"

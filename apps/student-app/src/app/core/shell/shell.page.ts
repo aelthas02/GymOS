@@ -9,6 +9,7 @@ import { FilaDeExecucoes } from '../offline/fila-de-execucoes';
 import { PushDoApp } from '../pwa/push';
 import { AuthStore } from '../sessao/auth.store';
 import { ABAS } from './abas';
+import { Historico } from './historico';
 
 /** Moldura do app logado: a tela da rota em cima e a barra de abas embaixo. */
 @Component({
@@ -63,6 +64,8 @@ export class ShellPage {
   );
 
   constructor() {
+    // Injetado aqui para acompanhar as telas desde a primeira do app logado.
+    inject(Historico).recomecar();
     const auth = inject(AuthStore);
     const push = inject(PushDoApp);
     const fila = inject(FilaDeExecucoes);

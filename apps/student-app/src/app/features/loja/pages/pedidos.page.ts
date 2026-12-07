@@ -21,6 +21,7 @@ import { situacaoDoPedido } from '../data-access/pedidos';
   template: `
     <app-tela
       titulo="Meus pedidos"
+      voltar="/loja"
       sobretitulo="Loja"
       [estado]="pedidos.estado()"
       (tentar)="pedidos.carregar()"
