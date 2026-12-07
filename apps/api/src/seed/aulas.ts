@@ -29,9 +29,10 @@ interface AulaDoSeed {
 }
 
 /**
- * As seis aulas de AulasCadastradas.html. A grade do protótipo dá dois horários ao CrossFit (e põe
- * aulas no sábado com outro horário); como a aula tem um horário só, o seed fica com o dos dias úteis
- * (docs/design/inconsistencias.md). "Marcos" não é professor na equipe: as lutas são do Diego.
+ * As seis primeiras são as de AulasCadastradas.html; as demais variam a grade para cada dia, de
+ * segunda a sábado, ser diferente. Segunda e quinta (o dia de referência) ficam como nas telas. Como a
+ * aula tem um horário só, o sábado tem aulas próprias (docs/design/inconsistencias.md). "Marcos" não é
+ * professor na equipe: as lutas são do Diego.
  */
 export const AULAS_DO_SEED: readonly AulaDoSeed[] = [
   aula('CrossFit', 'coletiva', 'Diego Martins', [1, 2, 4], '06:30', 22, 'laranja'),
@@ -40,6 +41,11 @@ export const AULAS_DO_SEED: readonly AulaDoSeed[] = [
   aula('Pilates', 'coletiva', 'Lia Fernandes', [1, 3, 5], '07:30', 14, 'verde'),
   aula('Jiu-Jitsu', 'luta', 'Diego Martins', [2], '19:30', 20, 'amarelo'),
   aula('Muay thai', 'luta', 'Diego Martins', [4], '19:30', 18, 'vermelho'),
+  aula('Funcional', 'coletiva', 'Camila Rocha', [2, 5], '12:00', 20, 'verde'),
+  aula('Yoga', 'coletiva', 'Lia Fernandes', [2], '08:00', 15, 'azul'),
+  aula('Boxe', 'luta', 'Diego Martins', [3, 5], '20:30', 16, 'vermelho'),
+  aula('Cross training', 'coletiva', 'Diego Martins', [6], '09:00', 20, 'laranja'),
+  aula('Ritmos', 'coletiva', 'Camila Rocha', [6], '10:00', 24, 'roxo'),
 ];
 
 function aula(
