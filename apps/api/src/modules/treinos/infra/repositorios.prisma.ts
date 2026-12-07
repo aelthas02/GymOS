@@ -9,6 +9,7 @@ import type { DataCivil } from '../../platform/domain/relogio';
 import { ContextoDoTenant } from '../../platform/infra/contexto/contexto-do-tenant';
 import {
   type CamposDeAtualizacaoDaFicha,
+  type CargaDoDia,
   type DadosDoExercicio,
   type DadosDoModelo,
   type ExecucaoDeTreino,
@@ -19,6 +20,7 @@ import {
   type NovaExecucao,
   type NovaFicha,
   type PaginaDeFichas,
+  RepositorioDeCargas,
   RepositorioDeExecucoes,
   RepositorioDeExercicios,
   RepositorioDeFichas,
@@ -402,6 +404,54 @@ export class RepositorioDeExecucoesPrisma extends RepositorioDeExecucoes {
     const { count } = await this.contexto
       .cliente()
       .execucaoDeTreino.deleteMany({ where: { alunoId } });
+    return count;
+  }
+}
+
+@Injectable()
+export class RepositorioDeCargasPrisma extends RepositorioDeCargas {
+  constructor(private readonly contexto: ContextoDoTenant) {
+    super();
+  }
+
+  async salvarDoDia(carga: CargaDoDia): Promise<void> {
+    const cargas = this.contexto.cliente().cargaDoExercicio;
+    const dia = paraColunaDeData(carga.dia);
+    // Duas gravações em vez de um upsert: a condição da hora impede que a fila offline, atrasada,
+    // desfaça uma carga mais nova do mesmo dia.
+    await cargas.createMany({
+      data: [{ ...carga, dia, tenantId: this.contexto.tenant().id }],
+      skipDuplicates: true,
+    });
+    await cargas.updateMany({
+      where: {
+        alunoId: carga.alunoId,
+        exercicio: carga.exercicio,
+        dia,
+        registradoEm: { lte: carga.registradoEm },
+      },
+      data: { cargaKg: carga.cargaKg, registradoEm: carga.registradoEm },
+    });
+  }
+
+  async doAluno(alunoId: string, exercicio?: string): Promise<CargaDoDia[]> {
+    const linhas = await this.contexto.cliente().cargaDoExercicio.findMany({
+      where: { alunoId, ...(exercicio === undefined ? {} : { exercicio }) },
+      orderBy: [{ dia: 'asc' }, { exercicio: 'asc' }],
+    });
+    return linhas.map((linha) => ({
+      alunoId: linha.alunoId,
+      exercicio: linha.exercicio,
+      dia: daColunaDeData(linha.dia),
+      cargaKg: linha.cargaKg,
+      registradoEm: linha.registradoEm,
+    }));
+  }
+
+  async excluirDoAluno(alunoId: string): Promise<number> {
+    const { count } = await this.contexto
+      .cliente()
+      .cargaDoExercicio.deleteMany({ where: { alunoId } });
     return count;
   }
 }

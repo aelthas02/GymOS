@@ -37,7 +37,11 @@ import {
   CONFIGURACAO_PADRAO_DE_PERSONAL,
   validadeDoPacote,
 } from '../modules/saude/domain/personal';
-import { RepositorioDeExecucoes, RepositorioDeFichas } from '../modules/treinos/application/portas';
+import {
+  RepositorioDeCargas,
+  RepositorioDeExecucoes,
+  RepositorioDeFichas,
+} from '../modules/treinos/application/portas';
 import type { TreinoDaFicha } from '../modules/treinos/domain/ficha';
 import type { ContextoDaDemo } from './demo';
 import {
@@ -174,8 +178,42 @@ const treinosDaFicha = (): TreinoDaFicha[] =>
     })),
   }));
 
+/**
+ * Algumas semanas de carga por exercício, terminando na prescrita. O supino acompanha as execuções
+ * (32, 36 e 40) e tem mais pontos que os outros: continua sendo a evolução em destaque.
+ */
+async function semearCargas({ app, alunoId, agora, hoje }: ContextoDaDemo) {
+  const cargas = app.get(RepositorioDeCargas);
+  const salvar = (exercicio: string, cargaKg: number, dia: DataCivil, registradoEm?: Date) =>
+    cargas.salvarDoDia({
+      alunoId,
+      exercicio,
+      dia,
+      cargaKg,
+      registradoEm: registradoEm ?? instanteEmSaoPaulo(dia, '12:00'),
+    });
+
+  await salvar('Supino reto', 32, noMesAnterior(hoje, 2, 10));
+  await salvar('Supino reto', 34, noMesAnterior(hoje, 2, 28));
+  await salvar('Supino reto', 36, diaDeCargaDoMesAnterior(hoje));
+  await salvar('Supino reto', 38, somarDias(hoje, -7));
+  await salvar('Supino reto', 40, hoje, hojeHa(hoje, agora, 30));
+  await salvar('Supino inclinado', 30, hoje, hojeHa(hoje, agora, 20));
+  for (const { exercicios } of TREINOS) {
+    for (const [nome, , , cargaKg] of exercicios) {
+      if (cargaKg === null || nome === 'Supino reto') {
+        continue;
+      }
+      for (const [indice, diasAtras] of [21, 14, 7].entries()) {
+        await salvar(nome, cargaKg - (2 - indice) * 2, somarDias(hoje, -diasAtras));
+      }
+    }
+  }
+}
+
 /** Ficha A, B e C; A com 2 de 6 feitos hoje, os dias do mês e o supino subindo 8 kg. */
-export async function semearTreinos({ app, alunoId, agora, hoje, equipe }: ContextoDaDemo) {
+export async function semearTreinos(demo: ContextoDaDemo) {
+  const { app, alunoId, agora, hoje, equipe } = demo;
   const fichas = app.get(RepositorioDeFichas);
   if (await fichas.atualDoAluno(alunoId, 'sistema:seed')) {
     return;
@@ -204,13 +242,14 @@ export async function semearTreinos({ app, alunoId, agora, hoje, equipe }: Conte
     cargaKg: number | null,
     treino: string,
     realizadoEm: Date,
+    esforco: number | null = 7,
   ) =>
     execucoes.registrar({
       alunoId,
       fichaId: ficha.id,
       exercicio,
       cargaKg,
-      esforco: 7,
+      esforco,
       chave: null,
       treino,
       realizadoEm,
@@ -223,8 +262,10 @@ export async function semearTreinos({ app, alunoId, agora, hoje, equipe }: Conte
   for (const [indice, dia] of diasDeTreinoAnteriores(hoje).entries()) {
     await registrar('Mergulho', null, indice % 2 === 0 ? 'B' : 'C', aoMeioDia(dia));
   }
-  await registrar('Supino reto', 40, 'A', hojeHa(hoje, agora, 30));
-  await registrar('Supino inclinado', 30, 'A', hojeHa(hoje, agora, 20));
+  // Sem nota de esforço: o treino de hoje está pela metade, não concluído.
+  await registrar('Supino reto', 40, 'A', hojeHa(hoje, agora, 30), null);
+  await registrar('Supino inclinado', 30, 'A', hojeHa(hoje, agora, 20), null);
+  await semearCargas(demo);
 }
 
 interface AulaDaDemo {
@@ -238,11 +279,19 @@ interface AulaDaDemo {
 }
 
 // As vagas são as livres da tela mais os três colegas fictícios; no Jiu-Jitsu, lotado, há fila.
+// As quatro primeiras são as da tela: são a grade de hoje.
 const AULAS: readonly AulaDaDemo[] = [
   aula('CrossFit', 'coletiva', 'Diego Martins', '06:30', 5, 'laranja', 'Turma da manhã'),
   aula('Spinning', 'coletiva', 'Lia Fernandes', '18:30', 14, 'azul', null),
   aula('Zumba', 'coletiva', 'Camila Rocha', '19:30', 6, 'roxo', null),
   aula('Jiu-Jitsu', 'luta', 'Diego Martins', '20:30', 3, 'amarelo', 'Exame de faixa'),
+  aula('Pilates', 'coletiva', 'Lia Fernandes', '07:30', 14, 'verde', null),
+  aula('Yoga', 'coletiva', 'Camila Rocha', '08:00', 15, 'azul', null),
+  aula('Funcional', 'coletiva', 'Camila Rocha', '12:00', 20, 'verde', 'Treino no almoço'),
+  aula('Muay thai', 'luta', 'Diego Martins', '19:00', 18, 'vermelho', null),
+  aula('Boxe', 'luta', 'Diego Martins', '20:00', 16, 'vermelho', null),
+  aula('Cross training', 'coletiva', 'Diego Martins', '09:00', 20, 'laranja', 'Aulão de sábado'),
+  aula('Ritmos', 'coletiva', 'Lia Fernandes', '10:00', 24, 'roxo', null),
 ];
 
 function aula(
@@ -258,6 +307,32 @@ function aula(
 }
 
 const SEGUNDA_A_SABADO = [1, 2, 3, 4, 5, 6];
+const AULAS_DE_HOJE = ['CrossFit', 'Spinning', 'Zumba', 'Jiu-Jitsu'];
+const COM_RESERVA = ['Spinning', 'Jiu-Jitsu'];
+
+/** A semana comum, de segunda (1) a sábado (6). */
+const GRADE_DA_SEMANA: Readonly<Record<number, readonly string[]>> = {
+  1: ['CrossFit', 'Pilates', 'Spinning', 'Zumba'],
+  2: ['Yoga', 'Funcional', 'Muay thai'],
+  3: ['CrossFit', 'Spinning', 'Jiu-Jitsu'],
+  4: ['Pilates', 'Funcional', 'Boxe'],
+  5: ['Yoga', 'Spinning', 'Zumba', 'Muay thai'],
+  6: ['Cross training', 'Ritmos'],
+};
+
+/**
+ * Os dias da semana de uma aula. O dia de hoje (no domingo, a segunda) troca a grade comum pela da
+ * tela; o dia da reserva do Spinning, quando é outro, ganha também o Spinning e o Jiu-Jitsu.
+ */
+function diasDaAulaDemo(nome: string, hoje: number, daReserva: number): number[] {
+  return SEGUNDA_A_SABADO.filter((dia) => {
+    if (dia === hoje) {
+      return AULAS_DE_HOJE.includes(nome);
+    }
+    const naSemana = GRADE_DA_SEMANA[dia]?.includes(nome) ?? false;
+    return naSemana || (dia === daReserva && COM_RESERVA.includes(nome));
+  });
+}
 
 const COLEGAS = [
   { nome: 'Ana Ficta', cpf: '90000000175' },
@@ -305,15 +380,20 @@ export async function semearAulas({ app, alunoId, agora, hoje, equipe }: Context
   const reservas = app.get(RepositorioDeReservas);
   const outros = await colegas(app);
   const doSpinning = diaDoSpinning(hoje, agora);
+  const diaDeHoje = diaDaSemana(hoje) === 7 ? 1 : diaDaSemana(hoje);
   const entrou = (diasAtras: number, ordem: number) =>
     new Date(agora.getTime() - diasAtras * 86_400_000 + ordem * 1000);
 
   for (const dados of AULAS) {
+    const dias = diasDaAulaDemo(dados.nome, diaDeHoje, diaDaSemana(doSpinning));
+    if (dias.length === 0) {
+      continue;
+    }
     const criada = await aulas.criar({
       nome: dados.nome,
       modalidade: dados.modalidade,
       professorId: equipe.get(dados.professor) ?? null,
-      dias: SEGUNDA_A_SABADO,
+      dias,
       horario: dados.horario,
       duracaoMinutos: 50,
       vagas: dados.vagas,
@@ -328,7 +408,7 @@ export async function semearAulas({ app, alunoId, agora, hoje, equipe }: Context
     // A semana que vem pela frente (o dia da reserva está sempre nela).
     for (let adiante = 0; adiante <= 7; adiante += 1) {
       const data = somarDias(hoje, adiante);
-      if (diaDaSemana(data) === 7) {
+      if (!dias.includes(diaDaSemana(data))) {
         continue;
       }
       const inicio = instanteEmSaoPaulo(data, dados.horario);

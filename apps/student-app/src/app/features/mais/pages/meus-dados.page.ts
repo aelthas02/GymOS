@@ -52,7 +52,12 @@ const mascararCpf = (cpf: string): string => `***.${cpf.slice(3, 6)}.${cpf.slice
     }
   `,
   template: `
-    <app-tela titulo="Meus dados" [estado]="recurso.estado()" (tentar)="recurso.carregar()">
+    <app-tela
+      titulo="Meus dados"
+      voltar="/mais"
+      [estado]="recurso.estado()"
+      (tentar)="recurso.carregar()"
+    >
       @if (recado(); as recado) {
         <p class="cartao recado" [class.recado--erro]="recado.erro" role="status">
           {{ recado.texto }}

@@ -1949,6 +1949,23 @@
         ],
         "type": "object"
       },
+      "CargaDoDiaDto": {
+        "properties": {
+          "cargaKg": {
+            "example": 40,
+            "type": "number"
+          },
+          "dia": {
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dia",
+          "cargaKg"
+        ],
+        "type": "object"
+      },
       "CarrinhoDto": {
         "properties": {
           "itens": {
@@ -7008,6 +7025,26 @@
           "membros",
           "ultimaMensagemEm",
           "situacao"
+        ],
+        "type": "object"
+      },
+      "HistoricoDeCargaDto": {
+        "properties": {
+          "exercicio": {
+            "example": "Supino reto",
+            "type": "string"
+          },
+          "registros": {
+            "description": "Do dia mais antigo ao mais recente.",
+            "items": {
+              "$ref": "#/components/schemas/CargaDoDiaDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "exercicio",
+          "registros"
         ],
         "type": "object"
       },
@@ -12964,6 +13001,31 @@
         ],
         "type": "object"
       },
+      "RegistrarCargaDto": {
+        "properties": {
+          "cargaKg": {
+            "example": 42.5,
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "number"
+          },
+          "exercicio": {
+            "example": "Supino reto",
+            "maxLength": 120,
+            "type": "string"
+          },
+          "realizadoEm": {
+            "description": "Quando o aluno mudou, no relógio do aparelho.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "exercicio",
+          "cargaKg"
+        ],
+        "type": "object"
+      },
       "RegistrarExecucaoDto": {
         "properties": {
           "cargaKg": {
@@ -18687,6 +18749,88 @@
           }
         ],
         "summary": "A ficha ativa do aluno da sessão. Rascunho e ficha aguardando aprovação não aparecem.",
+        "tags": [
+          "app"
+        ]
+      }
+    },
+    "/api/app/treino/cargas": {
+      "get": {
+        "operationId": "meuHistoricoDeCarga",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "exercicio",
+            "required": true,
+            "schema": {
+              "example": "Supino reto",
+              "maxLength": 120,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoricoDeCargaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Histórico de carga de um exercício, uma por dia, do mais antigo ao mais recente.",
+        "tags": [
+          "app"
+        ]
+      },
+      "put": {
+        "operationId": "registrarMinhaCarga",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrarCargaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CargaDoDiaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "404": {
+            "description": "O exercício não está na ficha ativa."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Muda a carga de um exercício da ficha. Fica uma por dia: a última registrada.",
         "tags": [
           "app"
         ]

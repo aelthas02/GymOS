@@ -32,6 +32,10 @@ import { LIMITE_PADRAO_DAS_FICHAS, Treinos } from '../../application/treinos';
 import {
   AcompanhamentoDeTreinoDto,
   AvisoDeVencimentoDto,
+  CargaDoDiaDto,
+  ConsultaDeCargaDto,
+  HistoricoDeCargaDto,
+  RegistrarCargaDto,
   ConsultaDeExerciciosDto,
   ConsultaDeFichasDto,
   DadosDoExercicioDto,
@@ -349,7 +353,7 @@ export class TreinoDoAppController {
       frequenciaSemanal: ficha.frequenciaSemanal,
       divisao: ficha.divisao,
       validaAte: ficha.validaAte,
-      treinos: ficha.treinos.map((treino) => ({
+      treinos: (await this.treinos.treinosComCargas(sessao.sujeitoId, ficha)).map((treino) => ({
         ...treino,
         exercicios: [...treino.exercicios],
         duracaoEstimadaMin: duracaoEstimadaEmMinutos(treino.exercicios),
@@ -379,6 +383,38 @@ export class TreinoDoAppController {
       esforco: execucao.esforco,
       realizadoEm: execucao.realizadoEm.toISOString(),
     };
+  }
+
+  @Put('cargas')
+  @Autenticado('aluno')
+  @ApiOperation({
+    operationId: 'registrarMinhaCarga',
+    summary: 'Muda a carga de um exercício da ficha. Fica uma por dia: a última registrada.',
+  })
+  @ApiOkResponse({ type: CargaDoDiaDto })
+  @ApiNotFoundResponse({ description: 'O exercício não está na ficha ativa.' })
+  registrarCarga(
+    @SessaoAtual() sessao: ReivindicacoesDoAcesso,
+    @Body() corpo: RegistrarCargaDto,
+  ): Promise<CargaDoDiaDto> {
+    return this.treinos.registrarCarga(sessao.sujeitoId, {
+      ...corpo,
+      realizadoEm: corpo.realizadoEm ? new Date(corpo.realizadoEm) : null,
+    });
+  }
+
+  @Get('cargas')
+  @Autenticado('aluno')
+  @ApiOperation({
+    operationId: 'meuHistoricoDeCarga',
+    summary: 'Histórico de carga de um exercício, uma por dia, do mais antigo ao mais recente.',
+  })
+  @ApiOkResponse({ type: HistoricoDeCargaDto })
+  historicoDeCarga(
+    @SessaoAtual() sessao: ReivindicacoesDoAcesso,
+    @Query() consulta: ConsultaDeCargaDto,
+  ): Promise<HistoricoDeCargaDto> {
+    return this.treinos.historicoDeCarga(sessao.sujeitoId, consulta.exercicio);
   }
 
   @Get('desempenho')

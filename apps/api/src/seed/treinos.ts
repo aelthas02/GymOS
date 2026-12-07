@@ -2,6 +2,7 @@ import { RepositorioDeAlunos } from '../modules/alunos/application/portas';
 import { somarDias } from '../modules/alunos/domain/datas';
 import { RepositorioDeFuncionarios } from '../modules/funcionarios/application/portas';
 import {
+  RepositorioDeCargas,
   RepositorioDeExecucoes,
   RepositorioDeExercicios,
   RepositorioDeFichas,
@@ -245,6 +246,26 @@ const FOCOS_DA_DIVISAO: Record<Divisao, readonly string[]> = {
 const SUPINO_DO_PEDRO = [32, 34, 36, 36, 38, 40];
 
 /**
+ * Histórico de carga do Pedro (um registro a cada 8 dias, o último há 2). O supino repete as
+ * execuções e tem mais pontos que os outros, para continuar sendo a evolução em destaque.
+ */
+const CARGAS_DO_PEDRO: Readonly<Record<string, readonly number[]>> = {
+  'Supino reto': SUPINO_DO_PEDRO,
+  'Agachamento livre': [50, 55, 55, 60],
+  'Remada curvada': [25, 27.5, 30, 30],
+};
+
+/** A ficha do Pedro prescreve a carga em que o histórico dele parou. */
+const comAsCargasDoPedro = (treinos: TreinoDaFicha[]): TreinoDaFicha[] =>
+  treinos.map((treino) => ({
+    ...treino,
+    exercicios: treino.exercicios.map((item) => ({
+      ...item,
+      cargaKg: CARGAS_DO_PEDRO[item.nome]?.at(-1) ?? item.cargaKg,
+    })),
+  }));
+
+/**
  * Biblioteca, modelos, fichas e as execuções do Pedro (evolução de carga). Idempotente: cada grupo só
  * é criado quando ainda está vazio ou pelo nome. Dia de referência: 19/11/2026.
  */
@@ -256,6 +277,7 @@ export const seedDosTreinos: ModuloDeSeed = {
     const modelos = app.get(RepositorioDeModelos);
     const fichas = app.get(RepositorioDeFichas);
     const execucoes = app.get(RepositorioDeExecucoes);
+    const cargas = app.get(RepositorioDeCargas);
     const alunos = app.get(RepositorioDeAlunos);
     const funcionarios = app.get(RepositorioDeFuncionarios);
     await contexto.noTenant(async () => {
@@ -314,7 +336,10 @@ export const seedDosTreinos: ModuloDeSeed = {
           restricoes: dados.restricoes,
           situacao: dados.situacao,
           origem: dados.origem,
-          treinos: treinosCom(FOCOS_DA_DIVISAO[dados.divisao], dados.exercicios),
+          treinos:
+            dados.aluno === ALUNO_DO_APP.nome
+              ? comAsCargasDoPedro(treinosCom(FOCOS_DA_DIVISAO[dados.divisao], dados.exercicios))
+              : treinosCom(FOCOS_DA_DIVISAO[dados.divisao], dados.exercicios),
           aprovadaPorId: null,
           aprovadaEm: ativa ? agora : null,
           atualizadaEm: agora,
@@ -335,6 +360,21 @@ export const seedDosTreinos: ModuloDeSeed = {
             treino: null,
             realizadoEm: new Date(`${dia}T12:00:00Z`),
           });
+        }
+      }
+      if ((await cargas.doAluno(pedroId)).length === 0) {
+        for (const [nome, valores] of Object.entries(CARGAS_DO_PEDRO)) {
+          for (const [indice, cargaKg] of valores.entries()) {
+            const diasAtras = 2 + (valores.length - 1 - indice) * 8;
+            const dia = somarDias(HOJE_DO_SEED, -diasAtras) as DataCivil;
+            await cargas.salvarDoDia({
+              alunoId: pedroId,
+              exercicio: nome,
+              dia,
+              cargaKg,
+              registradoEm: new Date(`${dia}T12:00:00Z`),
+            });
+          }
         }
       }
     });

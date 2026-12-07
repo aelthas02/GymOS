@@ -92,6 +92,23 @@ export interface ExecucaoDeTreino {
   treino: string | null;
 }
 
+/** A carga de um exercício num dia: só a última registrada nele. */
+export interface CargaDoDia {
+  alunoId: string;
+  exercicio: string;
+  dia: DataCivil;
+  cargaKg: number;
+  registradoEm: Date;
+}
+
+export abstract class RepositorioDeCargas {
+  /** Uma linha por aluno, exercício e dia; um registro mais antigo que o guardado é ignorado. */
+  abstract salvarDoDia(carga: CargaDoDia): Promise<void>;
+  /** Do dia mais antigo ao mais recente. */
+  abstract doAluno(alunoId: string, exercicio?: string): Promise<CargaDoDia[]>;
+  abstract excluirDoAluno(alunoId: string): Promise<number>;
+}
+
 /** Os dias em que o aluno entrou na academia (domínio acesso), para o Desempenho. */
 export abstract class EntradasDoAluno {
   abstract diasComEntrada(alunoId: string): Promise<DataCivil[]>;

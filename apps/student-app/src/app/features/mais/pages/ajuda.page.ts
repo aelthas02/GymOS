@@ -36,7 +36,7 @@ const PERGUNTAS = [
     }
   `,
   template: `
-    <app-tela titulo="Ajuda" [ajuda]="false">
+    <app-tela titulo="Ajuda" voltar="/mais" [ajuda]="false">
       @for (item of perguntas; track item.pergunta) {
         <section class="cartao">
           <h2>{{ item.pergunta }}</h2>
@@ -50,7 +50,6 @@ const PERGUNTAS = [
           {{ tenant.identidade()?.nome ?? 'sua academia' }}.
         </p>
       </section>
-      <a class="botao" routerLink="/mais">Voltar</a>
     </app-tela>
   `,
 })

@@ -30,6 +30,7 @@ type Sessao = Schemas['SessaoNoAppDto'];
   template: `
     <app-tela
       titulo="Personal trainer"
+      voltar="/mais"
       sobretitulo="Saúde"
       [estado]="recurso.estado()"
       (tentar)="recurso.carregar()"

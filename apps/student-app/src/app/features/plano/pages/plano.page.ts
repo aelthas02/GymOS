@@ -96,6 +96,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
     <app-tela
       [tutorial]="tutorial"
       titulo="Meu plano"
+      voltar="/mais"
       [estado]="store.recurso.estado()"
       (tentar)="store.recurso.carregar()"
     >

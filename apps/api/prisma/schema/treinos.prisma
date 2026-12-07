@@ -84,3 +84,20 @@ model ExecucaoDeTreino {
   @@index([tenantId, alunoId, realizadoEm])
   @@map("execucao_de_treino")
 }
+
+/// Carga que o aluno usou num exercício: uma por dia (de São Paulo), a última registrada no dia. É o
+/// histórico da evolução e, enquanto for mais nova que a ficha, a carga que o app mostra.
+model CargaDoExercicio {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  criadoEm     DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  alunoId      String   @map("aluno_id") @db.Uuid
+  exercicio    String
+  dia          DateTime @db.Date
+  cargaKg      Float    @map("carga_kg")
+  registradoEm DateTime @map("registrado_em") @db.Timestamptz(3)
+
+  @@unique([tenantId, alunoId, exercicio, dia])
+  @@index([tenantId])
+  @@map("carga_do_exercicio")
+}
