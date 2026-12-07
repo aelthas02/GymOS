@@ -97,29 +97,27 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
       font: var(--font-weight-bold) 12px var(--font);
       cursor: pointer;
     }
-    .carga {
-      margin: -10px -6px;
-      padding: 10px 6px;
-      border: 0;
-      background: none;
-      color: inherit;
-      font: inherit;
-      text-decoration: underline dotted;
-      text-underline-offset: 3px;
-      cursor: pointer;
-    }
+    /* Ações do exercício: grade de botões iguais (2 colunas no celular, 4 a partir de 420 px). */
     .extras {
-      display: flex;
+      display: grid;
       flex-basis: 100%;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
-      margin-top: 8px;
-      padding-left: 46px;
+      margin-top: 10px;
+    }
+    @media (min-width: 420px) {
+      .extras {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
     }
     .extra {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
       min-height: 44px;
-      padding: 0 14px;
+      padding: 0 10px;
       border: 1px solid var(--border);
       border-radius: 22px;
       background: none;
@@ -127,7 +125,12 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
       font: var(--font-weight-semibold) 12px var(--font);
       font-variant-numeric: tabular-nums;
       text-decoration: none;
+      white-space: nowrap;
       cursor: pointer;
+    }
+    .extra--carga {
+      border-color: var(--accent);
+      font-weight: var(--font-weight-bold);
     }
     .extra--contando {
       border-color: var(--ink);
@@ -206,18 +209,6 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
       font-size: 15px;
       font-weight: var(--font-weight-bold);
     }
-    .video {
-      display: inline-flex;
-      align-items: center;
-      min-height: 38px;
-      padding: 0 12px;
-      border: 1px solid var(--ink);
-      border-radius: 18px;
-      background: none;
-      color: var(--ink);
-      font: var(--font-weight-bold) 12px var(--font);
-      cursor: pointer;
-    }
     .principal {
       position: sticky;
       bottom: max(8px, var(--teclado-altura, 0px));
@@ -295,22 +286,17 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
                 </button>
                 <div class="dados">
                   <div class="nome">{{ linha.nome }}</div>
-                  <div class="apagado">
-                    {{ linha.series }} ·
-                    <button
-                      type="button"
-                      class="carga"
-                      [attr.aria-label]="'Alterar carga de ' + linha.nome + ': ' + linha.carga"
-                      (click)="editarCarga(linha)"
-                    >
-                      {{ linha.carga }}
-                    </button>
-                  </div>
+                  <div class="apagado">{{ linha.series }}</div>
                 </div>
-                @if (linha.videoUrl) {
-                  <button type="button" class="video" (click)="vendo.set(linha)">Vídeo</button>
-                }
                 <div class="extras">
+                  <button
+                    type="button"
+                    class="extra extra--carga"
+                    [attr.aria-label]="'Alterar carga de ' + linha.nome + ': ' + linha.carga"
+                    (click)="editarCarga(linha)"
+                  >
+                    {{ linha.carga }} <span aria-hidden="true">✎</span>
+                  </button>
                   @if (emPausa(linha.nome); as tempo) {
                     <button
                       type="button"
@@ -336,6 +322,9 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
                     [attr.aria-label]="'Evolução de ' + linha.nome"
                     >Evolução</a
                   >
+                  @if (linha.videoUrl) {
+                    <button type="button" class="extra" (click)="vendo.set(linha)">Vídeo</button>
+                  }
                 </div>
               </li>
             }
