@@ -1,9 +1,15 @@
 import { ChangeDetectionStrategy, Component, inject, type OnInit, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { KeyboardSafe } from '@gymos/shared-forms';
 import { type ConfiguracaoDeTutorial, EmptyState, Modal, VideoEmbed } from '@gymos/ui';
 import { Tela } from '../../../core/componentes/tela';
+import { mensagemDoErro } from '../../../core/mensagem-da-api';
+import { Pausa } from '../data-access/pausa';
 import { type LinhaDoTreino, TreinoStore } from '../data-access/treino.store';
 
 const NOTAS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const CONFETES = Array.from({ length: 14 }, (_, indice) => indice);
+const CARGA_VALIDA = /^\d{1,4}([.,]\d{1,2})?$/;
 
 const TUTORIAL: ConfiguracaoDeTutorial = {
   passos: [
@@ -17,7 +23,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
 @Component({
   selector: 'app-treino-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EmptyState, Modal, VideoEmbed, Tela],
+  imports: [EmptyState, KeyboardSafe, Modal, RouterLink, VideoEmbed, Tela],
   providers: [TreinoStore],
   styles: `
     .abas {
@@ -68,9 +74,105 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
     }
     li {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
+      column-gap: 12px;
       padding: 10px 0;
+    }
+    .cabecalho {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .finalizar {
+      flex: none;
+      min-height: 44px;
+      margin: -6px -4px 0 0;
+      padding: 0 14px;
+      border: 1px solid currentcolor;
+      border-radius: 22px;
+      background: none;
+      color: inherit;
+      font: var(--font-weight-bold) 12px var(--font);
+      cursor: pointer;
+    }
+    .carga {
+      margin: -10px -6px;
+      padding: 10px 6px;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-decoration: underline dotted;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+    .extras {
+      display: flex;
+      flex-basis: 100%;
+      gap: 8px;
+      margin-top: 8px;
+      padding-left: 46px;
+    }
+    .extra {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: none;
+      color: var(--ink);
+      font: var(--font-weight-semibold) 12px var(--font);
+      font-variant-numeric: tabular-nums;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .extra--contando {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--on-ink);
+    }
+    /* Vazio, sai do fluxo (sem espaço sobrando) e continua sendo anunciado ao preencher. */
+    .aviso-pausa:empty {
+      position: absolute;
+    }
+    .festa {
+      position: relative;
+      overflow: hidden;
+      padding: 8px 0 4px;
+      text-align: center;
+    }
+    .festa .trofeu {
+      font-size: 48px;
+      line-height: 1.2;
+    }
+    .confete {
+      position: absolute;
+      top: -12px;
+      width: 8px;
+      height: 12px;
+      border-radius: 2px;
+      background: var(--accent);
+      animation: cair 1.4s ease-in both;
+    }
+    .confete:nth-of-type(3n) {
+      background: var(--chart-5);
+    }
+    .confete:nth-of-type(3n + 1) {
+      background: var(--ink);
+    }
+    @keyframes cair {
+      to {
+        transform: translateY(190px) rotate(320deg);
+        opacity: 0;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .confete {
+        display: none;
+      }
     }
     .marca {
       display: flex;
@@ -156,10 +258,19 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
           aria-label="Andamento do treino"
           data-tutorial="andamento"
         >
-          <div class="rotulo">
-            {{ store.ehODeHoje() ? 'Treino de hoje' : 'Treino ' + treino.nome }}
+          <div class="cabecalho">
+            <div>
+              <div class="rotulo">
+                {{ store.ehODeHoje() ? 'Treino de hoje' : 'Treino ' + treino.nome }}
+              </div>
+              <div class="foco">{{ treino.foco }}</div>
+            </div>
+            @if (store.proximo()) {
+              <button type="button" class="finalizar" (click)="finalizando.set(true)">
+                Finalizar treino
+              </button>
+            }
           </div>
-          <div class="foco">{{ treino.foco }}</div>
           <div class="progresso" role="status">
             {{ store.progresso().feitos }} de {{ store.progresso().total }} exercícios feitos
           </div>
@@ -178,17 +289,54 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
                   [class.marca--feito]="linha.feito"
                   [attr.aria-pressed]="linha.feito"
                   [attr.aria-label]="'Marcar ' + linha.nome + ' como feito'"
-                  (click)="store.marcar(linha.nome)"
+                  (click)="marcar(linha)"
                 >
                   {{ linha.feito ? '✓' : linha.numero }}
                 </button>
                 <div class="dados">
                   <div class="nome">{{ linha.nome }}</div>
-                  <div class="apagado">{{ linha.resumo }}</div>
+                  <div class="apagado">
+                    {{ linha.series }} ·
+                    <button
+                      type="button"
+                      class="carga"
+                      [attr.aria-label]="'Alterar carga de ' + linha.nome + ': ' + linha.carga"
+                      (click)="editarCarga(linha)"
+                    >
+                      {{ linha.carga }}
+                    </button>
+                  </div>
                 </div>
                 @if (linha.videoUrl) {
                   <button type="button" class="video" (click)="vendo.set(linha)">Vídeo</button>
                 }
+                <div class="extras">
+                  @if (emPausa(linha.nome); as tempo) {
+                    <button
+                      type="button"
+                      class="extra extra--contando"
+                      [attr.aria-label]="'Cancelar a pausa de ' + linha.nome"
+                      (click)="pausa.cancelar()"
+                    >
+                      <span role="timer">{{ tempo }}</span>&nbsp;· Cancelar
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      class="extra"
+                      [attr.aria-label]="'Pausa de 1 minuto em ' + linha.nome"
+                      (click)="pausa.iniciar(linha.nome)"
+                    >
+                      Pausa 1 min
+                    </button>
+                  }
+                  <a
+                    class="extra"
+                    [routerLink]="['/treino/evolucao', linha.nome]"
+                    [attr.aria-label]="'Evolução de ' + linha.nome"
+                    >Evolução</a
+                  >
+                </div>
               </li>
             }
           </ul>
@@ -200,9 +348,13 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
           </p>
         }
 
-        @if (store.concluido()) {
-          <p class="recado" role="status">Treino concluído. Bom trabalho!</p>
-        } @else {
+        <p class="recado apagado aviso-pausa" role="status">
+          @if (pausa.encerrada(); as exercicio) {
+            Pausa encerrada: {{ exercicio }}.
+          }
+        </p>
+
+        @if (!store.concluido()) {
           <button
             type="button"
             class="botao botao--acento botao--largo principal"
@@ -254,6 +406,74 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
       }
     </ui-modal>
 
+    @if (mudando(); as linha) {
+      <ui-modal [open]="true" (openChange)="mudando.set(null)" [heading]="linha.nome">
+        <form class="pilha" appKeyboardSafe novalidate (submit)="salvarCarga($event, campo.value)">
+          <label class="rotulo" for="carga">Carga em kg</label>
+          <input
+            #campo
+            id="carga"
+            class="campo"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            enterkeyhint="done"
+            [value]="linha.cargaKg === null ? '' : emTexto(linha.cargaKg)"
+          />
+          @if (erro(); as texto) {
+            <p class="recado recado--erro" role="alert">{{ texto }}</p>
+          }
+          <button type="submit" class="botao botao--acento" [disabled]="salvando()">
+            Salvar carga
+          </button>
+        </form>
+      </ui-modal>
+    }
+
+    <ui-modal [(open)]="finalizando" heading="Finalizar treino?">
+      <p class="recado">
+        Os exercícios que faltam ({{ store.progresso().total - store.progresso().feitos }}) serão
+        marcados como feitos.
+      </p>
+      <button footer type="button" class="botao" (click)="finalizando.set(false)">Cancelar</button>
+      <button footer type="button" class="botao botao--acento" (click)="finalizar()">
+        Finalizar
+      </button>
+    </ui-modal>
+
+    <ui-modal [(open)]="comemorando" heading="Parabéns!">
+      <div class="festa">
+        @for (confete of confetes; track confete) {
+          <span
+            class="confete"
+            aria-hidden="true"
+            [style.left.%]="confete * 7 + 2"
+            [style.animation-delay.ms]="(confete % 5) * 120"
+          ></span>
+        }
+        <div class="trofeu" aria-hidden="true">🏆</div>
+        <p class="recado">
+          Você fez os {{ store.progresso().total }} exercícios do treino
+          {{ store.selecionado()?.foco }}.
+        </p>
+      </div>
+      <!-- Um elemento por bloco: com dois, o Angular não os leva para o rodapé do modal. -->
+      @if (!store.concluido()) {
+        <button footer type="button" class="botao" (click)="comemorando.set(false)">
+          Agora não
+        </button>
+      }
+      @if (!store.concluido()) {
+        <button footer type="button" class="botao botao--acento" (click)="avaliar()">
+          Avaliar o esforço
+        </button>
+      } @else {
+        <button footer type="button" class="botao botao--acento" (click)="comemorando.set(false)">
+          Fechar
+        </button>
+      }
+    </ui-modal>
+
     <ui-modal [(open)]="avaliando" heading="Como foi o esforço?">
       <p class="recado">De 0 (muito leve) a 10 (no limite).</p>
       <br />
@@ -272,6 +492,13 @@ export class TreinoPage implements OnInit {
   protected readonly vendo = signal<LinhaDoTreino | null>(null);
   protected readonly fazendo = signal(false);
   protected readonly avaliando = signal(false);
+  protected readonly finalizando = signal(false);
+  protected readonly comemorando = signal(false);
+  protected readonly confetes = CONFETES;
+  protected readonly pausa = inject(Pausa);
+  protected readonly mudando = signal<LinhaDoTreino | null>(null);
+  protected readonly salvando = signal(false);
+  protected readonly erro = signal<string | null>(null);
 
   ngOnInit(): void {
     void this.store.recurso.carregar();
@@ -289,7 +516,66 @@ export class TreinoPage implements OnInit {
     void this.store.marcar(nome);
     if (!this.store.proximo()) {
       this.fazendo.set(false);
-      this.avaliando.set(true);
+      this.comemorando.set(true);
+    }
+  }
+
+  protected marcar(linha: LinhaDoTreino): void {
+    if (!linha.feito) {
+      this.feito(linha.nome);
+    }
+  }
+
+  protected finalizar(): void {
+    this.finalizando.set(false);
+    void this.store.marcarRestantes();
+    this.comemorando.set(true);
+  }
+
+  protected avaliar(): void {
+    this.comemorando.set(false);
+    this.avaliando.set(true);
+  }
+
+  /** "0:59" enquanto o exercício está em pausa. */
+  protected emPausa(nome: string): string | null {
+    const atual = this.pausa.atual();
+    if (atual?.exercicio !== nome) {
+      return null;
+    }
+    const segundos = String(atual.restante % 60).padStart(2, '0');
+    return `${Math.floor(atual.restante / 60)}:${segundos}`;
+  }
+
+  protected emTexto(cargaKg: number): string {
+    return String(cargaKg).replace('.', ',');
+  }
+
+  protected editarCarga(linha: LinhaDoTreino): void {
+    this.erro.set(null);
+    this.mudando.set(linha);
+  }
+
+  protected async salvarCarga(evento: Event, texto: string): Promise<void> {
+    evento.preventDefault();
+    const linha = this.mudando();
+    const digitado = texto.trim();
+    const cargaKg = Number(digitado.replace(',', '.'));
+    if (!linha || this.salvando()) {
+      return;
+    }
+    if (!CARGA_VALIDA.test(digitado) || cargaKg > 1000) {
+      this.erro.set('Digite a carga em kg, de 0 a 1000.');
+      return;
+    }
+    this.salvando.set(true);
+    try {
+      await this.store.mudarCarga(linha.nome, cargaKg);
+      this.mudando.set(null);
+    } catch (erro) {
+      this.erro.set(mensagemDoErro(erro, { 404: 'Este exercício saiu da sua ficha.' }));
+    } finally {
+      this.salvando.set(false);
     }
   }
 

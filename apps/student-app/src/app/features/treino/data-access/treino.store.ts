@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { CLIENTE_DA_API, type Schemas } from '@gymos/api-contracts';
-import { catchError, of, throwError } from 'rxjs';
+import { catchError, firstValueFrom, of, throwError } from 'rxjs';
 import { armazenamento } from '../../../core/armazenamento';
 import { diaEmSaoPaulo } from '../../../core/datas';
 import { FilaDeExecucoes } from '../../../core/offline/fila-de-execucoes';
@@ -22,12 +22,18 @@ interface MarcasDoDia {
   dia: string;
   marcas: Marca[];
   concluidos: string[];
+  /** Cargas mudadas hoje: a ficha guardada pelo service worker pode estar atrasada. */
+  cargas?: Record<string, number>;
 }
 
 export interface LinhaDoTreino {
   numero: number;
   nome: string;
   resumo: string;
+  /** "4 x 10" */
+  series: string;
+  /** "40 kg" ou "peso do corpo" */
+  carga: string;
   cargaKg: number | null;
   videoUrl: string | null;
   feito: boolean;
@@ -35,12 +41,13 @@ export interface LinhaDoTreino {
 
 const CHAVE_DAS_MARCAS = 'gymos.aluno.treino-do-dia';
 
-function resumoDoExercicio(exercicio: Schemas['ExercicioDaFichaDto']): string {
-  const carga =
-    exercicio.cargaKg === null
-      ? 'peso do corpo'
-      : `${exercicio.cargaKg.toLocaleString('pt-BR')} kg`;
-  return `${exercicio.series} x ${exercicio.repeticoes} · ${carga}`;
+const textoDaCarga = (cargaKg: number | null): string =>
+  cargaKg === null ? 'peso do corpo' : `${cargaKg.toLocaleString('pt-BR')} kg`;
+
+/** A aba escolhida sobrevive à ida e volta à evolução de um exercício. */
+@Injectable({ providedIn: 'root' })
+class AbaDoTreino {
+  readonly nome = signal<string | null>(null);
 }
 
 /**
@@ -69,7 +76,7 @@ export class TreinoStore {
   readonly pendentes = this.fila.pendentes;
 
   private readonly guardadas = signal(armazenamento.ler<MarcasDoDia>(CHAVE_DAS_MARCAS));
-  private readonly escolhido = signal<string | null>(null);
+  private readonly escolhido = inject(AbaDoTreino).nome;
 
   private readonly doDia = computed<MarcasDoDia>(() => {
     const alunoId = this.auth.alunoId() ?? '';
@@ -109,14 +116,22 @@ export class TreinoStore {
         .filter((feito) => feito.treino === treino.nome)
         .map((feito) => feito.exercicio),
     );
-    return treino.exercicios.map((exercicio, indice) => ({
-      numero: indice + 1,
-      nome: exercicio.nome,
-      resumo: resumoDoExercicio(exercicio),
-      cargaKg: exercicio.cargaKg,
-      videoUrl: exercicio.videoUrl,
-      feito: feitos.has(exercicio.nome),
-    }));
+    const mudadas = this.doDia().cargas ?? {};
+    return treino.exercicios.map((exercicio, indice) => {
+      const cargaKg = mudadas[exercicio.nome] ?? exercicio.cargaKg;
+      const series = `${exercicio.series} x ${exercicio.repeticoes}`;
+      const carga = textoDaCarga(cargaKg);
+      return {
+        numero: indice + 1,
+        nome: exercicio.nome,
+        resumo: `${series} · ${carga}`,
+        series,
+        carga,
+        cargaKg,
+        videoUrl: exercicio.videoUrl,
+        feito: feitos.has(exercicio.nome),
+      };
+    });
   });
 
   readonly progresso = computed(() => {
@@ -169,6 +184,30 @@ export class TreinoStore {
     const doDia = this.doDia();
     this.guardar({ ...doDia, marcas: [...doDia.marcas, marca] });
     await this.fila.registrar({ ...marca, esforco: null });
+  }
+
+  /** Finalizar treino: marca de uma vez o que falta. */
+  async marcarRestantes(): Promise<void> {
+    await Promise.all(
+      this.linhas()
+        .filter((linha) => !linha.feito)
+        .map((linha) => this.marcar(linha.nome)),
+    );
+  }
+
+  /** Muda a carga no servidor (precisa de rede) e já a mostra aqui. */
+  async mudarCarga(nome: string, cargaKg: number): Promise<void> {
+    await firstValueFrom(
+      this.api.put('/api/app/treino/cargas', {
+        exercicio: nome,
+        cargaKg,
+        realizadoEm: new Date().toISOString(),
+      }),
+    );
+    const doDia = this.doDia();
+    this.guardar({ ...doDia, cargas: { ...doDia.cargas, [nome]: cargaKg } });
+    // Atualiza também a ficha guardada para uso sem rede.
+    void this.recurso.carregar();
   }
 
   /** Concluir: a nota de esforço completa os exercícios marcados (mesma chave, sem duplicar). */

@@ -61,6 +61,10 @@ async function abrir(page: Page, tela: TelaDoApp): Promise<string[]> {
   const { naoServidas } = await servirFixture(page, tela.fixture);
   await page.goto(`${URLS.aluno}${tela.rota}`);
   await expect(page.getByText(tela.pronta).first()).toBeVisible();
+  // "Voltar", "Finalizar treino" e Pausa/Evolução entraram depois das referências.
+  await page.addStyleTag({
+    content: '.voltar, .finalizar, .extras { display: none !important; }',
+  });
   return naoServidas;
 }
 

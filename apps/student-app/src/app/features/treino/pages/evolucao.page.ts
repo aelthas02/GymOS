@@ -1,0 +1,123 @@
+import { ChangeDetectionStrategy, Component, computed, inject, type OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { CLIENTE_DA_API } from '@gymos/api-contracts';
+import { EmptyState, LineChart } from '@gymos/ui';
+import { Tela } from '../../../core/componentes/tela';
+import { diaCompleto } from '../../../core/datas';
+import { criarRecurso } from '../../../core/recurso';
+
+const emKg = (valor: number): string => `${valor.toLocaleString('pt-BR')} kg`;
+
+/** Histórico de carga de um exercício: o gráfico e a lista por data, uma carga por dia. */
+@Component({
+  selector: 'app-evolucao-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [EmptyState, LineChart, Tela],
+  styles: `
+    ui-line-chart {
+      margin-top: 12px;
+      padding: 0 8px;
+    }
+    .variacao {
+      font-size: 13px;
+      font-weight: var(--font-weight-semibold);
+    }
+    .lista {
+      padding: 6px 16px;
+    }
+    li {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      font-size: 14px;
+    }
+    li:first-child {
+      border-top: 0;
+    }
+  `,
+  template: `
+    <app-tela
+      [titulo]="exercicio"
+      sobretitulo="Evolução de carga"
+      voltar="/treino"
+      [estado]="recurso.estado()"
+      (tentar)="recurso.carregar()"
+    >
+      @if (pontos().length) {
+        <section class="cartao" aria-label="Gráfico da carga">
+          <div class="linha">
+            <div class="rotulo">Carga (kg)</div>
+            @if (variacao(); as texto) {
+              <span class="variacao">{{ texto }}</span>
+            }
+          </div>
+          <ui-line-chart
+            [dados]="pontos()"
+            [baseZero]="false"
+            [formatar]="emKg"
+            [resumo]="'Evolução de carga em ' + exercicio"
+            colunaRotulo="Data"
+            colunaValor="Carga"
+          />
+        </section>
+        <section class="cartao lista" aria-label="Cargas por data">
+          <ul class="itens">
+            @for (registro of porData(); track registro.dia) {
+              <li>
+                <span>{{ registro.data }}</span>
+                <b>{{ registro.carga }}</b>
+              </li>
+            }
+          </ul>
+        </section>
+      } @else {
+        <ui-empty-state
+          heading="Sem registros ainda"
+          description="Marque o exercício como feito ou mude a carga para começar o histórico."
+        />
+      }
+    </app-tela>
+  `,
+})
+export class EvolucaoPage implements OnInit {
+  private readonly api = inject(CLIENTE_DA_API);
+  protected readonly exercicio =
+    inject(ActivatedRoute).snapshot.paramMap.get('exercicio') ?? 'Exercício';
+  protected readonly emKg = emKg;
+
+  protected readonly recurso = criarRecurso(() =>
+    this.api.get('/api/app/treino/cargas', { consulta: { exercicio: this.exercicio } }),
+  );
+
+  private readonly registros = computed(() => this.recurso.dados()?.registros ?? []);
+
+  protected readonly pontos = computed(() =>
+    this.registros().map(({ dia, cargaKg }) => ({
+      rotulo: diaCompleto(dia).slice(0, 5),
+      valor: cargaKg,
+    })),
+  );
+
+  protected readonly porData = computed(() =>
+    [...this.registros()].reverse().map(({ dia, cargaKg }) => ({
+      dia,
+      data: diaCompleto(dia),
+      carga: emKg(cargaKg),
+    })),
+  );
+
+  /** "+8 kg desde 10/10/2026", com pelo menos dois dias registrados. */
+  protected readonly variacao = computed(() => {
+    const primeiro = this.registros()[0];
+    const ultimo = this.registros().at(-1);
+    if (!primeiro || !ultimo || primeiro === ultimo) {
+      return null;
+    }
+    const kg = Math.round((ultimo.cargaKg - primeiro.cargaKg) * 100) / 100;
+    return `${kg > 0 ? '+' : ''}${emKg(kg)} desde ${diaCompleto(primeiro.dia)}`;
+  });
+
+  ngOnInit(): void {
+    void this.recurso.carregar();
+  }
+}
