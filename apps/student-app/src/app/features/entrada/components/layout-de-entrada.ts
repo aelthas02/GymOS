@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { type ConfiguracaoDeTutorial, Modal, TutorialOverlay } from '@gymos/ui';
+import { MarcaDaAcademia } from '../../../core/componentes/marca-da-academia';
 import { TenantStore } from '../../../core/tenant/tenant.store';
 
 /**
@@ -9,7 +10,7 @@ import { TenantStore } from '../../../core/tenant/tenant.store';
 @Component({
   selector: 'app-layout-de-entrada',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Modal, TutorialOverlay],
+  imports: [Modal, TutorialOverlay, MarcaDaAcademia],
   styles: `
     :host {
       display: flex;
@@ -29,13 +30,13 @@ import { TenantStore } from '../../../core/tenant/tenant.store';
     header {
       display: flex;
       justify-content: flex-end;
-      padding: max(28px, var(--safe-top) + 8px) 20px 0;
+      padding: max(16px, var(--safe-top) + 8px) 16px 0;
     }
     .ajuda {
       width: 44px;
       height: 44px;
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: var(--radius-control);
       background: var(--surface);
       color: var(--ink);
       font: var(--font-weight-semibold) 16px var(--font);
@@ -49,8 +50,8 @@ import { TenantStore } from '../../../core/tenant/tenant.store';
       flex: 1 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      padding: 0 20px;
+      gap: 16px;
+      padding: 0 16px max(24px, var(--safe-bottom) + 12px);
     }
     .centro {
       flex: 1;
@@ -58,35 +59,35 @@ import { TenantStore } from '../../../core/tenant/tenant.store';
       flex-direction: column;
       justify-content: center;
       gap: 16px;
-      padding-top: 40px;
+      padding: 24px 8px 0;
     }
-    .marca {
-      flex: none;
-      width: 64px;
-      height: 64px;
-      border-radius: 18px;
-      background: var(--accent);
-    }
-    img.marca {
-      background: var(--surface);
-      object-fit: contain;
+    app-marca {
+      --marca-tamanho: 64px;
     }
     h1 {
       margin: 0;
-      font-size: 28px;
+      font-size: 32px;
+      line-height: 40px;
       font-weight: var(--font-weight-bold);
+      letter-spacing: -0.02em;
     }
     .texto {
-      margin: 6px 0 0;
+      margin: 8px 0 0;
       color: var(--muted);
-      font-size: 15px;
-      line-height: 1.5;
+      font-size: 16px;
+      line-height: 24px;
     }
     .rodape {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      padding-bottom: max(28px, var(--safe-bottom) + 12px);
+      gap: 12px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      background: var(--surface);
+    }
+    .rodape:empty {
+      display: none;
     }
     .ajuda-texto {
       margin: 0 0 12px;
@@ -110,13 +111,7 @@ import { TenantStore } from '../../../core/tenant/tenant.store';
       }
       .centro {
         flex: none;
-        padding-top: 0;
-      }
-      .rodape {
-        margin-top: 12px;
-        padding-top: 20px;
-        padding-bottom: 0;
-        border-top: 1px solid var(--border);
+        padding: 0;
       }
     }
   `,
@@ -133,11 +128,7 @@ import { TenantStore } from '../../../core/tenant/tenant.store';
     </header>
     <main>
       <div class="centro">
-        @if (logotipo(); as url) {
-          <img class="marca" [src]="url" alt="" width="64" height="64" />
-        } @else {
-          <div class="marca" aria-hidden="true"></div>
-        }
+        <app-marca />
         <div>
           <h1>{{ heading() ?? nomeDaAcademia() }}</h1>
           <p class="texto">{{ texto() }}</p>
@@ -168,7 +159,6 @@ export class LayoutDeEntrada {
 
   private readonly tenant = inject(TenantStore);
   protected readonly nomeDaAcademia = computed(() => this.tenant.identidade()?.nome ?? '');
-  protected readonly logotipo = computed(() => this.tenant.identidade()?.logotipoUrl ?? null);
   protected readonly ajudaAberta = signal(false);
   protected readonly explicando = signal(false);
 }

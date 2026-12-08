@@ -9,7 +9,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { CLIENTE_DA_API } from '@gymos/api-contracts';
 import { FeatureFlag } from '@gymos/shared-forms';
-import type { ConfiguracaoDeTutorial } from '@gymos/ui';
+import { type ConfiguracaoDeTutorial, Icon } from '@gymos/ui';
 import { Tela } from '../../../core/componentes/tela';
 import { RestaurarDemo } from '../../../core/demo/restaurar-demo';
 import { criarRecurso } from '../../../core/recurso';
@@ -28,12 +28,12 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
 @Component({
   selector: 'app-mais-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, FeatureFlag, Tela, RestaurarDemo],
+  imports: [RouterLink, FeatureFlag, Icon, Tela, RestaurarDemo],
   styles: `
     .perfil {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
     .inicial {
       display: flex;
@@ -49,26 +49,39 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
       font-weight: var(--font-weight-bold);
     }
     nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .grupo {
+      margin: 4px 0 0;
+      padding-left: 4px;
+    }
+    .menu {
       overflow: hidden;
       padding: 0;
     }
-    nav a {
+    .menu a {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      gap: 12px;
       min-height: 52px;
       padding: 0 16px;
       color: var(--ink);
-      font-size: 15px;
+      font-size: 16px;
       font-weight: var(--font-weight-semibold);
       text-decoration: none;
     }
-    nav a ~ a {
-      min-height: 53px;
+    .menu a ~ a {
       border-top: 1px solid var(--divider);
     }
-    nav a span:last-child {
+    .menu a span {
+      flex: 1;
+    }
+    .menu a .seta {
+      flex: none;
       color: var(--muted);
+      font-size: 20px;
     }
   `,
   template: `
@@ -84,18 +97,43 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
           </div>
         </section>
       }
-      <nav class="cartao" aria-label="Outras telas" data-tutorial="telas">
-        <a routerLink="/plano"><span>Meu plano</span><span aria-hidden="true">›</span></a>
-        <a routerLink="/desempenho"><span>Desempenho</span><span aria-hidden="true">›</span></a>
-        <a *appFeatureFlag="'saude'" routerLink="/saude">
-          <span>Saúde</span><span aria-hidden="true">›</span>
-        </a>
-        <a routerLink="/avisos"><span>Avisos</span><span aria-hidden="true">›</span></a>
-        <a *appFeatureFlag="'saude'" routerLink="/personal">
-          <span>Personal trainer</span><span aria-hidden="true">›</span>
-        </a>
-        <a routerLink="/meus-dados"><span>Meus dados</span><span aria-hidden="true">›</span></a>
-        <a routerLink="/ajuda"><span>Ajuda</span><span aria-hidden="true">›</span></a>
+      <nav aria-label="Outras telas" data-tutorial="telas">
+        <div class="rotulo grupo">Minha conta</div>
+        <div class="cartao menu">
+          <a routerLink="/plano">
+            <ui-icon name="cartao" /><span>Meu plano</span>
+            <span class="seta" aria-hidden="true">›</span>
+          </a>
+          <a routerLink="/meus-dados">
+            <ui-icon name="user" /><span>Meus dados</span>
+            <span class="seta" aria-hidden="true">›</span>
+          </a>
+          <a routerLink="/avisos">
+            <ui-icon name="sino" /><span>Avisos</span>
+            <span class="seta" aria-hidden="true">›</span>
+          </a>
+        </div>
+        <div class="rotulo grupo">Treino e saúde</div>
+        <div class="cartao menu">
+          <a routerLink="/desempenho">
+            <ui-icon name="grafico" /><span>Desempenho</span>
+            <span class="seta" aria-hidden="true">›</span>
+          </a>
+          <a *appFeatureFlag="'saude'" routerLink="/saude">
+            <ui-icon name="coracao" /><span>Saúde</span>
+            <span class="seta" aria-hidden="true">›</span>
+          </a>
+          <a *appFeatureFlag="'saude'" routerLink="/personal">
+            <ui-icon name="dumbbell" /><span>Personal trainer</span>
+            <span class="seta" aria-hidden="true">›</span>
+          </a>
+        </div>
+        <div class="cartao menu">
+          <a routerLink="/ajuda">
+            <ui-icon name="help" /><span>Ajuda</span>
+            <span class="seta" aria-hidden="true">›</span>
+          </a>
+        </div>
       </nav>
       @if (modoDemo.ativo()) {
         <app-restaurar-demo />

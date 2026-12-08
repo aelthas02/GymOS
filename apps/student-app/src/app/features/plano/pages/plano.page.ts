@@ -20,32 +20,29 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
   imports: [EmptyState, Modal, Tela],
   providers: [PlanoStore],
   styles: `
-    .cartao--escuro {
-      padding: 18px;
-    }
     .vence {
       margin-top: 4px;
-      font-size: 22px;
+      font-size: 24px;
+      line-height: 32px;
       font-weight: var(--font-weight-bold);
     }
     .resumo {
-      margin-top: 2px;
-      font-size: 13px;
-      color: var(--nav-card-fg);
+      font-size: 14px;
+      color: var(--on-accent-strong-muted);
     }
     .renovar {
-      height: 48px;
-      margin-top: 14px;
+      margin-top: 16px;
     }
     .itens {
-      margin-top: 6px;
+      margin-top: 8px;
     }
     li {
-      padding: 10px 0;
+      padding: 12px 0;
     }
     .mes,
     .forma {
-      font-size: 15px;
+      font-size: 16px;
+      line-height: 24px;
       font-weight: var(--font-weight-bold);
     }
     .forma {
@@ -53,29 +50,23 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
     }
     .valor {
       display: flex;
-      gap: 10px;
+      gap: 12px;
       align-items: center;
       font-size: 14px;
+      font-variant-numeric: tabular-nums;
     }
+    /* "Pago" é um estado: verde de sucesso, qualquer que seja a cor da academia. */
     .situacao {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 20px;
       background: var(--badge-ok-bg);
       color: var(--badge-ok-fg);
-      font-size: 12px;
-      font-weight: var(--font-weight-semibold);
     }
     .situacao--estornado {
-      background: var(--badge-off-bg);
-      color: var(--badge-off-fg);
-    }
-    .trocar {
-      min-height: 40px;
+      background: var(--divider);
+      color: var(--muted);
     }
     .acoes {
       display: flex;
-      gap: 10px;
+      gap: 12px;
     }
     .acoes .botao {
       flex: 1;
@@ -83,10 +74,11 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
     textarea,
     input {
       width: 100%;
+      min-height: 52px;
       box-sizing: border-box;
-      padding: 12px;
+      padding: 12px 16px;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: var(--radius-control);
       background: var(--surface);
       color: var(--ink);
       font: 16px var(--font);
@@ -114,7 +106,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
           @if (plano.podeRenovar) {
             <button
               type="button"
-              class="botao botao--acento botao--largo renovar"
+              class="botao botao--acento botao--largo botao--grande renovar"
               [disabled]="store.ocupado()"
               (click)="store.renovar()"
             >
@@ -142,7 +134,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
               </div>
               <div class="valor">
                 <b>{{ pagamento.valor }}</b>
-                <span class="situacao" [class.situacao--estornado]="pagamento.estornado">
+                <span class="selo situacao" [class.situacao--estornado]="pagamento.estornado">
                   {{ pagamento.estornado ? 'Estornado' : 'Pago' }}
                 </span>
               </div>
@@ -159,7 +151,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
             <div class="rotulo">Forma de pagamento</div>
             <div class="forma">{{ store.forma() }}</div>
           </div>
-          <button type="button" class="botao trocar" (click)="abrir('forma')">Trocar</button>
+          <button type="button" class="botao" (click)="abrir('forma')">Trocar</button>
         </div>
       </section>
 

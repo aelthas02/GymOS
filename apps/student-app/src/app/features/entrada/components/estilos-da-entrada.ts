@@ -15,19 +15,14 @@ export const ESTILOS_DA_ENTRADA = `
   }
   .entrada__campo {
     width: 100%;
-    height: 48px;
-    padding: 0 14px;
+    height: 52px;
+    padding: 0 16px;
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: var(--radius-control);
     background: var(--surface);
     color: var(--ink);
-    font: var(--font-weight-regular) 15px var(--font);
-  }
-  /* O Safari do iPhone dá zoom ao focar um campo com letra menor que 16 px. */
-  @supports (-webkit-touch-callout: none) {
-    .entrada__campo {
-      font-size: 16px;
-    }
+    /* 16 px: o Safari do iPhone dá zoom ao focar um campo com letra menor. */
+    font: var(--font-weight-regular) 16px var(--font);
   }
   .entrada__campo[aria-invalid='true'] {
     border-color: var(--badge-late-fg);
@@ -40,7 +35,7 @@ export const ESTILOS_DA_ENTRADA = `
   }
   .entrada__mostrar {
     position: absolute;
-    top: 2px;
+    top: 4px;
     right: 4px;
     min-width: 72px;
     height: 44px;
@@ -57,9 +52,9 @@ export const ESTILOS_DA_ENTRADA = `
     justify-content: center;
     width: 100%;
     min-height: 44px;
-    padding: 0 18px;
+    padding: 0 16px;
     border: 0;
-    border-radius: 12px;
+    border-radius: var(--radius-control);
     font: var(--font-weight-bold) 14px var(--font);
     text-decoration: none;
     cursor: pointer;
@@ -80,6 +75,10 @@ export const ESTILOS_DA_ENTRADA = `
     color: var(--ink);
   }
   .entrada__link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
     color: var(--ink);
     font-size: 14px;
     font-weight: var(--font-weight-semibold);
@@ -95,9 +94,9 @@ export const ESTILOS_DA_ENTRADA = `
     outline-offset: 2px;
   }
   .entrada__aviso {
-    padding: 12px;
+    padding: 12px 16px;
     border: 1px solid var(--state-error-border);
-    border-radius: 12px;
+    border-radius: var(--radius-control);
     background: var(--badge-late-bg);
     color: var(--badge-late-fg);
     font-size: 13px;

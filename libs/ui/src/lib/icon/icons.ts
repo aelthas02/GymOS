@@ -65,6 +65,18 @@ export const icons = {
   ],
   lock: ['M5 11h14v10H5Z', 'M8 11V7a4 4 0 0 1 8 0v4'],
   user: ['M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2', circle(12, 7, 4)],
+  cartao: [
+    'M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z',
+    'M3 10h18',
+    'M7 15h4',
+  ],
+  grafico: ['M3 3v18h18', 'M7 15l4-5 3 3 5-7'],
+  coracao: ['M12 20s-8-4.8-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6.2-8 11-8 11Z'],
+  relogio: [circle(12, 13, 9), 'M12 9v4l2 2', 'M9 2h6'],
+  video: [
+    'M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z',
+    'M10 9l5 3-5 3Z',
+  ],
 } as const satisfies Record<string, readonly string[]>;
 
 export type IconName = keyof typeof icons;

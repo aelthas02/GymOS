@@ -12,7 +12,7 @@ import { RestaurarDemo } from './restaurar-demo';
       display: block;
       width: 100%;
       min-height: 44px;
-      padding: calc(var(--safe-top) + 6px) 20px 6px;
+      padding: calc(var(--safe-top) + 8px) 16px 8px;
       border: 0;
       border-bottom: 1px solid var(--state-warn-border);
       background: var(--badge-soon-bg);

@@ -46,7 +46,12 @@ const NOVA_TENTATIVA_EM_MS = 3000;
     }
     h2 {
       margin: 0;
-      font-size: 22px;
+      font-size: 24px;
+      line-height: 32px;
+    }
+    .botao {
+      width: min(100%, 320px);
+      min-height: 52px;
     }
     svg {
       width: min(84vw, 60vh, 420px);

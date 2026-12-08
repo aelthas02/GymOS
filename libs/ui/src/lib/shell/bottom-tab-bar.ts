@@ -24,7 +24,7 @@ export interface BottomTab {
     }
     nav {
       display: flex;
-      padding: 8px 8px max(22px, var(--safe-bottom));
+      padding: 8px 8px max(16px, var(--safe-bottom));
       border-top: 1px solid var(--border);
       background: var(--surface);
     }
@@ -34,10 +34,10 @@ export interface BottomTab {
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
+      gap: 4px;
       min-height: 52px;
       color: var(--muted);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: var(--font-weight-medium);
       text-decoration: none;
     }
@@ -50,13 +50,17 @@ export interface BottomTab {
       outline-offset: -2px;
       border-radius: var(--radius-control);
     }
+    /* Mesma altura da pílula, para os rótulos não pularem. */
+    a > ui-icon {
+      margin: 3px 0;
+    }
     .ui-tab-bar__pill {
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 44px;
-      height: 26px;
-      border-radius: 13px;
+      width: 56px;
+      height: 28px;
+      border-radius: var(--radius-pill);
       background: var(--accent);
       color: var(--accent-contrast);
     }

@@ -39,7 +39,7 @@ import { Historico } from './historico';
     }
     app-convites {
       display: block;
-      padding: 16px 20px 0;
+      padding: 16px 16px 0;
     }
   `,
   template: `

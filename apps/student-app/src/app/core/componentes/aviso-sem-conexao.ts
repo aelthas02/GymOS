@@ -7,7 +7,7 @@ import { Conexao } from '../offline/conexao';
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     div {
-      padding: calc(var(--safe-top) + 10px) 20px 10px;
+      padding: calc(var(--safe-top) + 12px) 16px 12px;
       border-bottom: 1px solid var(--state-warn-border);
       background: var(--badge-soon-bg);
       color: var(--state-warn-fg);

@@ -1,3 +1,4 @@
+export * from '../styles/brand';
 export * from '../styles/breakpoints';
 export * from '../styles/contrast';
 export * from '../styles/tokens';

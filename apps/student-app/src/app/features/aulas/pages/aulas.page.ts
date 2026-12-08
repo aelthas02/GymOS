@@ -97,22 +97,35 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
   providers: [AulasStore],
   styles: `
     .dia {
+      display: flex;
       flex: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       /* Os seis dias cabem na tela, mesmo na de 360 px. */
-      width: min(50px, calc((100% - 40px) / 6));
-      padding: 8px 0;
+      width: calc((100% - 40px) / 6);
+      min-height: 60px;
+      padding: 0;
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: var(--radius-control);
       background: var(--surface);
       color: var(--ink);
-      font: var(--font-weight-bold) 13px var(--font);
+      font: var(--font-weight-bold) 18px/24px var(--font);
       cursor: pointer;
     }
+    .dia small {
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: var(--font-weight-semibold);
+      color: var(--muted);
+    }
     .dia[aria-pressed='true'] {
-      width: min(48px, calc((100% - 40px) / 6));
-      border: 0;
-      background: var(--accent);
-      color: var(--accent-contrast);
+      border-color: var(--accent-strong);
+      background: var(--accent-strong);
+      color: var(--on-accent-strong);
+    }
+    .dia[aria-pressed='true'] small {
+      color: var(--on-accent-strong-muted);
     }
     /* A semana (Seg a Sáb) ocupa a largura do celular; a seguinte fica logo depois, rolando. */
     .dia--fim {
@@ -121,13 +134,21 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
     .aula {
       display: flex;
       align-items: center;
-      gap: 14px;
-      padding: 14px 16px;
+      gap: 12px;
+      padding: 12px;
     }
     .hora {
-      min-width: 62px;
-      font-size: 18px;
+      display: flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      width: 64px;
+      height: 56px;
+      border-radius: var(--radius-control);
+      background: var(--accent-soft);
+      font-size: 15px;
       font-weight: var(--font-weight-bold);
+      font-variant-numeric: tabular-nums;
     }
     .meio {
       flex: 1;
@@ -135,34 +156,47 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
     }
     .nome {
       font-size: 16px;
+      line-height: 24px;
       font-weight: var(--font-weight-bold);
     }
+    /* Botão: 44 px, preenchido ou contornado. Informação: pílula baixa, sem contorno. */
     .selo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 96px;
+      max-width: 40%;
+      padding: 4px 12px;
+      border: 2px solid transparent;
+      font: var(--font-weight-bold) 13px var(--font);
+      text-align: center;
+      white-space: normal;
+    }
+    span.selo {
       min-height: 32px;
-      padding: 7px 12px;
-      border: 1px solid transparent;
-      border-radius: 16px;
-      background: none;
-      color: var(--ink);
-      font: var(--font-weight-bold) 12px var(--font);
     }
     button.selo {
+      min-height: 44px;
+      border-radius: var(--radius-control);
       cursor: pointer;
     }
     .selo--vagas {
-      border-color: var(--ink);
+      border-color: var(--accent-strong);
+      background: var(--surface);
+      color: var(--ink);
     }
     .selo--reservado {
       background: var(--accent);
       color: var(--accent-contrast);
     }
     .selo--fila {
-      background: var(--aula-laranja);
+      border-color: var(--state-warn-border);
+      background: var(--badge-soon-bg);
       color: var(--badge-soon-fg);
     }
     .selo--neutro {
-      background: var(--badge-off-bg);
-      color: var(--badge-off-fg);
+      background: var(--divider);
+      color: var(--muted);
     }
     .rodape {
       text-align: center;
@@ -186,7 +220,8 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
             [attr.aria-label]="dia.nome + ', dia ' + dia.numero"
             (click)="store.escolherDia(dia.data)"
           >
-            {{ dia.nome }}
+            <small>{{ dia.nome }}</small>
+            {{ dia.numero }}
           </button>
         }
       </div>
@@ -233,6 +268,9 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
               [disabled]="store.ocupado()"
               (click)="tocar(aula, cartao.acao)"
             >
+              @if (cartao.texto === 'Reservado') {
+                <span aria-hidden="true">✓&nbsp;</span>
+              }
               {{ cartao.texto }}
             </button>
           } @else {

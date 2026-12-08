@@ -28,38 +28,48 @@ import { Historico } from '../shell/historico';
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 28px 20px 14px;
+      gap: 8px;
+      padding: 16px 16px 12px;
     }
     .inicio {
       display: flex;
+      flex: 1;
       align-items: center;
-      gap: 4px;
+      gap: 8px;
       min-width: 0;
     }
     .voltar {
       flex: none;
       width: 44px;
       height: 44px;
-      margin-left: -14px;
+      margin-left: -8px;
       padding: 0 0 4px;
       border: 0;
-      border-radius: 14px;
+      border-radius: var(--radius-control);
       background: none;
       color: var(--ink);
-      font: 30px/1 var(--font);
+      font: 32px/1 var(--font);
       cursor: pointer;
     }
+    .textos {
+      min-width: 0;
+    }
     .sobre {
-      font-size: 13px;
+      font-size: 14px;
+      line-height: 20px;
       color: var(--muted);
     }
     h1 {
-      margin: 2px 0 0;
+      margin: 0;
       font-size: 24px;
+      line-height: 32px;
       font-weight: var(--font-weight-bold);
+      letter-spacing: -0.01em;
+      overflow-wrap: anywhere;
     }
     .acoes {
       display: flex;
+      flex: none;
       gap: 8px;
     }
     .acoes a,
@@ -70,7 +80,7 @@ import { Historico } from '../shell/historico';
       width: 44px;
       height: 44px;
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: var(--radius-control);
       background: var(--surface);
       color: var(--ink);
       font: var(--font-weight-semibold) 16px var(--font);
@@ -81,7 +91,12 @@ import { Historico } from '../shell/historico';
       display: flex;
       flex-direction: column;
       gap: 12px;
-      padding: 0 20px 12px;
+      padding: 0 16px 16px;
+    }
+    .corpo-carregando {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
   `,
   template: `
@@ -97,7 +112,9 @@ import { Historico } from '../shell/historico';
             ‹
           </button>
         }
-        <div>
+        <!-- Só o Início põe o logotipo aqui. -->
+        <ng-content select="[marca]" />
+        <div class="textos">
           @if (sobretitulo()) {
             <div class="sobre">{{ sobretitulo() }}</div>
           }
@@ -120,7 +137,6 @@ import { Historico } from '../shell/historico';
         @case ('carregando') {
           <div role="status" aria-label="Carregando" class="corpo-carregando">
             <ui-skeleton height="96px" />
-            <br />
             <ui-skeleton height="180px" />
           </div>
         }
