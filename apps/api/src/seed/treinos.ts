@@ -246,8 +246,8 @@ const FOCOS_DA_DIVISAO: Record<Divisao, readonly string[]> = {
 const SUPINO_DO_PEDRO = [32, 34, 36, 36, 38, 40];
 
 /**
- * Histórico de carga do Pedro (um registro a cada 8 dias, o último há 2). O supino repete as
- * execuções e tem mais pontos que os outros, para continuar sendo a evolução em destaque.
+ * Histórico de carga do Pedro (um registro a cada 8 dias, o último há 2). O supino vem primeiro em
+ * cada dia, para continuar sendo a evolução em destaque.
  */
 const CARGAS_DO_PEDRO: Readonly<Record<string, readonly number[]>> = {
   'Supino reto': SUPINO_DO_PEDRO,
@@ -264,6 +264,54 @@ const comAsCargasDoPedro = (treinos: TreinoDaFicha[]): TreinoDaFicha[] =>
       cargaKg: CARGAS_DO_PEDRO[item.nome]?.at(-1) ?? item.cargaKg,
     })),
   }));
+
+/**
+ * Treino B do Pedro, há tantos dias: com os do supino (treino A), o Desempenho tem volume e
+ * frequência nas 8 semanas. São menos dias que os do supino, que segue em destaque.
+ */
+const DIAS_DO_B = [50, 36, 23, 15, 3];
+
+interface MarcaDoPedro {
+  diasAtras: number;
+  hora: string;
+  treino: string;
+  exercicio: string;
+  cargaKg: number | null;
+  esforco: number | null;
+}
+
+/** As execuções do Pedro nas 8 semanas, sobre a ficha anterior dele (A/B). */
+function marcasDoPedro(treinos: readonly TreinoDaFicha[]): MarcaDoPedro[] {
+  const [a, b] = treinos;
+  const doA = SUPINO_DO_PEDRO.flatMap((_, dia) =>
+    (a?.exercicios ?? []).map(({ nome, cargaKg }) => {
+      const historico = CARGAS_DO_PEDRO[nome];
+      const anterior = dia < 3 && cargaKg !== null ? cargaKg - 2.5 : cargaKg;
+      return {
+        diasAtras: 42 - dia * 8,
+        // O supino antes dos outros: é o primeiro da lista de evoluções.
+        hora: nome === 'Supino reto' ? '12:00' : '12:05',
+        treino: 'A',
+        exercicio: nome,
+        cargaKg: historico
+          ? (historico[Math.max(0, dia - (SUPINO_DO_PEDRO.length - historico.length))] ?? null)
+          : anterior,
+        esforco: nome === 'Supino reto' ? 6 + (dia % 3) : null,
+      };
+    }),
+  );
+  const doB = DIAS_DO_B.flatMap((diasAtras, dia) =>
+    (b?.exercicios ?? []).map(({ nome, cargaKg }) => ({
+      diasAtras,
+      hora: '12:00',
+      treino: 'B',
+      exercicio: nome,
+      cargaKg: dia < 2 && cargaKg !== null ? cargaKg - 2.5 : cargaKg,
+      esforco: 7,
+    })),
+  );
+  return [...doA, ...doB];
+}
 
 /**
  * Biblioteca, modelos, fichas e as execuções do Pedro (evolução de carga). Idempotente: cada grupo só
@@ -345,34 +393,47 @@ export const seedDosTreinos: ModuloDeSeed = {
           atualizadaEm: agora,
         });
       }
-      // Supino do Pedro: 6 registros semanais, de 8/10 a 19/11 (6 semanas).
+      // Pedro: 8 semanas de treino numa ficha já arquivada (a nova espera aprovação).
       const pedroId = await idDoAluno(ALUNO_DO_APP.nome);
       if ((await execucoes.doAluno(pedroId)).length === 0) {
-        for (const [indice, cargaKg] of SUPINO_DO_PEDRO.entries()) {
-          const dia = somarDias(HOJE_DO_SEED, -42 + indice * 8) as DataCivil;
+        const treinos = comAsCargasDoPedro(treinosCom(FOCOS_DA_DIVISAO.AB, 12));
+        const anterior = await fichas.criar({
+          alunoId: pedroId,
+          professorId: professores.get('Diego Martins') ?? null,
+          nome: 'Adaptação A/B',
+          objetivo: 'Força',
+          nivel: 'intermediario',
+          frequenciaSemanal: 3,
+          divisao: 'AB',
+          validaAte: null,
+          restricoes: null,
+          situacao: 'arquivada',
+          origem: 'manual',
+          treinos,
+          aprovadaPorId: null,
+          aprovadaEm: agora,
+          atualizadaEm: agora,
+        });
+        for (const marca of marcasDoPedro(treinos)) {
+          const dia = somarDias(HOJE_DO_SEED, -marca.diasAtras) as DataCivil;
+          const realizadoEm = new Date(`${dia}T${marca.hora}:00Z`);
           await execucoes.registrar({
             alunoId: pedroId,
-            fichaId: null,
-            exercicio: 'Supino reto',
-            cargaKg,
-            esforco: 6 + (indice % 3),
+            fichaId: anterior.id,
+            exercicio: marca.exercicio,
+            cargaKg: marca.cargaKg,
+            esforco: marca.esforco,
             chave: null,
-            treino: null,
-            realizadoEm: new Date(`${dia}T12:00:00Z`),
+            treino: marca.treino,
+            realizadoEm,
           });
-        }
-      }
-      if ((await cargas.doAluno(pedroId)).length === 0) {
-        for (const [nome, valores] of Object.entries(CARGAS_DO_PEDRO)) {
-          for (const [indice, cargaKg] of valores.entries()) {
-            const diasAtras = 2 + (valores.length - 1 - indice) * 8;
-            const dia = somarDias(HOJE_DO_SEED, -diasAtras) as DataCivil;
+          if (marca.cargaKg !== null) {
             await cargas.salvarDoDia({
               alunoId: pedroId,
-              exercicio: nome,
+              exercicio: marca.exercicio,
               dia,
-              cargaKg,
-              registradoEm: new Date(`${dia}T12:00:00Z`),
+              cargaKg: marca.cargaKg,
+              registradoEm: realizadoEm,
             });
           }
         }

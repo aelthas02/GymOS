@@ -6585,11 +6585,25 @@ export interface components {
         };
         DesempenhoDoAlunoDto: {
             carga: components["schemas"]["EvolucaoDeCargaDto"] | null;
+            /** @description Evolução de carga nas 8 semanas, do maior ganho ao menor. */
+            evolucoes: components["schemas"]["EvolucaoDeCargaDto"][];
             mes: components["schemas"]["TreinosNoMesDto"];
+            /**
+             * @description Nula sem ficha ativa.
+             * @example 4
+             */
+            metaSemanal: number | null;
             /** @description Segunda a domingo. */
             semana: components["schemas"]["DiaDaSemanaDoAlunoDto"][];
+            /** @description 8 semanas; a última é a em curso. */
+            semanas: components["schemas"]["SemanaDeDesempenhoDto"][];
             /** @example 4 */
             sequenciaDeSemanas: number;
+            /**
+             * @description Volume da semana em curso sobre a anterior, em %; nulo se a anterior foi zero.
+             * @example 12
+             */
+            variacaoDoVolume: number | null;
         };
         DesmarcacaoDto: {
             /**
@@ -9569,6 +9583,23 @@ export interface components {
              * @enum {string}
              */
             forma: "pix" | "cartao" | "boleto" | "link";
+        };
+        SemanaDeDesempenhoDto: {
+            /**
+             * Format: date
+             * @description Segunda-feira da semana.
+             */
+            inicio: string;
+            /**
+             * @description Dias com exercício concluído.
+             * @example 4
+             */
+            treinos: number;
+            /**
+             * @description Séries × repetições × carga dos exercícios concluídos, em kg.
+             * @example 8400
+             */
+            volumeKg: number;
         };
         SerieDoBlocoDto: {
             nome: string;

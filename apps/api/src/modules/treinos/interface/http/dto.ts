@@ -650,6 +650,18 @@ export class TreinosNoMesDto {
   percentual!: number;
 }
 
+export class SemanaDeDesempenhoDto {
+  @ApiProperty({ type: String, format: 'date', description: 'Segunda-feira da semana.' })
+  inicio!: string;
+  @ApiProperty({
+    example: 8400,
+    description: 'Séries × repetições × carga dos exercícios concluídos, em kg.',
+  })
+  volumeKg!: number;
+  @ApiProperty({ example: 4, description: 'Dias com exercício concluído.' })
+  treinos!: number;
+}
+
 export class DesempenhoDoAlunoDto {
   @ApiProperty({ type: TreinosNoMesDto })
   mes!: TreinosNoMesDto;
@@ -659,6 +671,22 @@ export class DesempenhoDoAlunoDto {
   sequenciaDeSemanas!: number;
   @ApiProperty({ type: EvolucaoDeCargaDto, nullable: true })
   carga!: EvolucaoDeCargaDto | null;
+  @ApiProperty({ type: [SemanaDeDesempenhoDto], description: '8 semanas; a última é a em curso.' })
+  semanas!: SemanaDeDesempenhoDto[];
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    example: 12,
+    description: 'Volume da semana em curso sobre a anterior, em %; nulo se a anterior foi zero.',
+  })
+  variacaoDoVolume!: number | null;
+  @ApiProperty({ type: Number, nullable: true, example: 4, description: 'Nula sem ficha ativa.' })
+  metaSemanal!: number | null;
+  @ApiProperty({
+    type: [EvolucaoDeCargaDto],
+    description: 'Evolução de carga nas 8 semanas, do maior ganho ao menor.',
+  })
+  evolucoes!: EvolucaoDeCargaDto[];
 }
 
 export class FichaDoAppDto {
