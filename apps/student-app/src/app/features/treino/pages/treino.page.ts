@@ -16,7 +16,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
     { alvo: 'abas', numero: 1, texto: 'Escolha o treino da ficha' },
     { alvo: 'andamento', numero: 2, texto: 'Quanto já foi feito hoje' },
     { alvo: 'lista', numero: 3, texto: 'Toque no número ao concluir' },
-    { alvo: 'seguir', numero: 4, texto: 'Siga para o próximo' },
+    { alvo: 'finalizar', numero: 4, texto: 'Finalize quando terminar' },
   ],
 };
 
@@ -267,7 +267,6 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
       background: var(--accent);
       color: var(--accent-contrast);
       font-size: 18px;
-      cursor: default;
     }
     .dados {
       flex: 1;
@@ -326,8 +325,14 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
               </div>
               <div class="foco">{{ treino.foco }}</div>
             </div>
-            @if (store.proximo()) {
-              <button type="button" class="finalizar" (click)="finalizando.set(true)">
+            <!-- Com tudo marcado e sem nota, é por aqui que se volta à avaliação do esforço. -->
+            @if (store.proximo() || !store.concluido()) {
+              <button
+                type="button"
+                class="finalizar"
+                data-tutorial="finalizar"
+                (click)="pedirParaFinalizar()"
+              >
                 Finalizar treino
               </button>
             }
@@ -419,23 +424,6 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
             Pausa encerrada: {{ exercicio }}.
           }
         </p>
-
-        @if (!store.concluido()) {
-          <button
-            type="button"
-            class="botao botao--acento botao--largo botao--grande botao--preso"
-            data-tutorial="seguir"
-            (click)="seguir()"
-          >
-            {{
-              !store.proximo()
-                ? 'Concluir treino'
-                : store.progresso().feitos === 0
-                  ? 'Começar treino'
-                  : 'Continuar treino'
-            }}
-          </button>
-        }
       } @else {
         <ui-empty-state
           heading="Nenhuma ficha ativa"
@@ -451,26 +439,6 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
         }
       </ui-modal>
     }
-
-    <ui-modal [(open)]="fazendo" heading="Próximo exercício">
-      @if (store.proximo(); as linha) {
-        <div class="pilha">
-          <div>
-            <div class="destaque">{{ linha.nome }}</div>
-            <div class="apagado">{{ linha.resumo }}</div>
-          </div>
-          @if (linha.videoUrl) {
-            <ui-video-embed [video]="linha.videoUrl" [title]="linha.nome" />
-          }
-          <button type="button" class="botao botao--acento" (click)="feito(linha.nome)">
-            Marcar como feito
-          </button>
-          @if (store.progresso().feitos > 0) {
-            <button type="button" class="botao" (click)="pedirEsforco()">Concluir treino</button>
-          }
-        </div>
-      }
-    </ui-modal>
 
     @if (mudando(); as linha) {
       <ui-modal [open]="true" (openChange)="mudando.set(null)" [heading]="linha.nome">
@@ -506,6 +474,18 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
         Finalizar
       </button>
     </ui-modal>
+
+    @if (desmarcando(); as linha) {
+      <ui-modal [open]="true" (openChange)="desmarcando.set(null)" heading="Desmarcar exercício?">
+        <p class="recado">
+          O treino de hoje deixa de contar como concluído e a nota de esforço é apagada.
+        </p>
+        <button footer type="button" class="botao" (click)="desmarcando.set(null)">Cancelar</button>
+        <button footer type="button" class="botao botao--acento" (click)="desmarcar(linha.nome)">
+          Desmarcar
+        </button>
+      </ui-modal>
+    }
 
     <ui-modal [(open)]="comemorando" heading="Parabéns!">
       <div class="festa">
@@ -556,10 +536,10 @@ export class TreinoPage implements OnInit {
   protected readonly store = inject(TreinoStore);
   protected readonly notas = NOTAS;
   protected readonly vendo = signal<LinhaDoTreino | null>(null);
-  protected readonly fazendo = signal(false);
   protected readonly avaliando = signal(false);
   protected readonly finalizando = signal(false);
   protected readonly comemorando = signal(false);
+  protected readonly desmarcando = signal<LinhaDoTreino | null>(null);
   protected readonly confetes = CONFETES;
   protected readonly pausa = inject(Pausa);
   protected readonly mudando = signal<LinhaDoTreino | null>(null);
@@ -570,25 +550,30 @@ export class TreinoPage implements OnInit {
     void this.store.recurso.carregar();
   }
 
-  protected seguir(): void {
-    if (this.store.proximo()) {
-      this.fazendo.set(true);
-    } else {
-      this.avaliando.set(true);
-    }
-  }
-
-  protected feito(nome: string): void {
-    void this.store.marcar(nome);
-    if (!this.store.proximo()) {
-      this.fazendo.set(false);
-      this.comemorando.set(true);
-    }
-  }
-
+  /** Alterna. Só pede confirmação para desfazer um treino já concluído. */
   protected marcar(linha: LinhaDoTreino): void {
     if (!linha.feito) {
-      this.feito(linha.nome);
+      void this.store.marcar(linha.nome);
+      if (!this.store.proximo()) {
+        this.comemorando.set(true);
+      }
+    } else if (this.store.concluido() || !this.store.proximo()) {
+      this.desmarcando.set(linha);
+    } else {
+      this.desmarcar(linha.nome);
+    }
+  }
+
+  protected desmarcar(nome: string): void {
+    this.desmarcando.set(null);
+    void this.store.desmarcar(nome);
+  }
+
+  protected pedirParaFinalizar(): void {
+    if (this.store.proximo()) {
+      this.finalizando.set(true);
+    } else {
+      this.avaliando.set(true);
     }
   }
 
@@ -643,11 +628,6 @@ export class TreinoPage implements OnInit {
     } finally {
       this.salvando.set(false);
     }
-  }
-
-  protected pedirEsforco(): void {
-    this.fazendo.set(false);
-    this.avaliando.set(true);
   }
 
   protected concluir(nota: number): void {

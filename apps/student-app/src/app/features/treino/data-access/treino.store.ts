@@ -22,6 +22,10 @@ interface MarcasDoDia {
   dia: string;
   marcas: Marca[];
   concluidos: string[];
+  /** Desmarcados hoje: escondem o que a ficha guardada, atrasada, ainda diz que foi feito. */
+  desmarcados?: { treino: string; exercicio: string }[];
+  /** Treinos com algo desmarcado: a nota de esforço que a ficha guardada trouxer já não vale. */
+  reabertos?: string[];
   /** Cargas mudadas hoje: a ficha guardada pelo service worker pode estar atrasada. */
   cargas?: Record<string, number>;
 }
@@ -29,7 +33,6 @@ interface MarcasDoDia {
 export interface LinhaDoTreino {
   numero: number;
   nome: string;
-  resumo: string;
   /** "4 x 10" */
   series: string;
   /** "40 kg" ou "peso do corpo" */
@@ -111,8 +114,16 @@ export class TreinoStore {
     if (!treino) {
       return [];
     }
+    const desmarcados = new Set(
+      (this.doDia().desmarcados ?? [])
+        .filter((item) => item.treino === treino.nome)
+        .map((item) => item.exercicio),
+    );
     const feitos = new Set(
-      [...this.doServidor(), ...this.doDia().marcas]
+      [
+        ...this.doServidor().filter((feito) => !desmarcados.has(feito.exercicio)),
+        ...this.doDia().marcas,
+      ]
         .filter((feito) => feito.treino === treino.nome)
         .map((feito) => feito.exercicio),
     );
@@ -124,7 +135,6 @@ export class TreinoStore {
       return {
         numero: indice + 1,
         nome: exercicio.nome,
-        resumo: `${series} · ${carga}`,
         series,
         carga,
         cargaKg,
@@ -144,9 +154,11 @@ export class TreinoStore {
 
   readonly concluido = computed(() => {
     const nome = this.selecionado()?.nome ?? '';
+    const doDia = this.doDia();
     return (
-      this.doDia().concluidos.includes(nome) ||
-      this.doServidor().some((feito) => feito.treino === nome && feito.esforco !== null)
+      doDia.concluidos.includes(nome) ||
+      (!doDia.reabertos?.includes(nome) &&
+        this.doServidor().some((feito) => feito.treino === nome && feito.esforco !== null))
     );
   });
 
@@ -182,8 +194,38 @@ export class TreinoStore {
       cargaKg: linha.cargaKg,
     };
     const doDia = this.doDia();
-    this.guardar({ ...doDia, marcas: [...doDia.marcas, marca] });
+    this.guardar({
+      ...doDia,
+      marcas: [...doDia.marcas, marca],
+      desmarcados: doDia.desmarcados?.filter(
+        (item) => item.treino !== treino.nome || item.exercicio !== nome,
+      ),
+    });
     await this.fila.registrar({ ...marca, esforco: null });
+  }
+
+  /** Desmarca: o treino do dia deixa de estar concluído. A carga mudada continua. */
+  async desmarcar(nome: string): Promise<void> {
+    const treino = this.selecionado();
+    const linha = this.linhas().find((item) => item.nome === nome);
+    if (!treino || !linha?.feito) {
+      return;
+    }
+    this.escolhido.set(treino.nome);
+    const outro = (item: { treino: string; exercicio: string }) =>
+      item.treino !== treino.nome || item.exercicio !== nome;
+    const doDia = this.doDia();
+    this.guardar({
+      ...doDia,
+      marcas: doDia.marcas.filter(outro),
+      desmarcados: [
+        ...(doDia.desmarcados ?? []).filter(outro),
+        { treino: treino.nome, exercicio: nome },
+      ],
+      concluidos: doDia.concluidos.filter((item) => item !== treino.nome),
+      reabertos: [...new Set([...(doDia.reabertos ?? []), treino.nome])],
+    });
+    await this.fila.desmarcar({ treino: treino.nome, exercicio: nome });
   }
 
   /** Finalizar treino: marca de uma vez o que falta. */
@@ -218,9 +260,12 @@ export class TreinoStore {
     }
     const doDia = this.doDia();
     this.guardar({ ...doDia, concluidos: [...doDia.concluidos, treino.nome] });
-    for (const marca of doDia.marcas.filter((item) => item.treino === treino.nome)) {
-      await this.fila.registrar({ ...marca, esforco });
-    }
+    // Todas entram na fila já: uma desmarcação feita durante o envio fica depois delas.
+    await Promise.all(
+      doDia.marcas
+        .filter((item) => item.treino === treino.nome)
+        .map((marca) => this.fila.registrar({ ...marca, esforco })),
+    );
   }
 
   private guardar(marcas: MarcasDoDia): void {

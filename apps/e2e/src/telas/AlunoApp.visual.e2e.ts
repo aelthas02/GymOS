@@ -42,7 +42,16 @@ const TELAS: readonly TelaDoApp[] = [
       });
     },
   },
-  { tela: 'AlunoTreino', rota: '/treino', fixture: treino, pronta: '2 de 6 exercícios feitos' },
+  {
+    tela: 'AlunoTreino',
+    rota: '/treino',
+    fixture: treino,
+    pronta: '2 de 6 exercícios feitos',
+    // O botão preso no rodapé saiu do app: cobria os exercícios.
+    prepararReferencia: async (pagina) => {
+      await pagina.getByText('Continuar treino').evaluate((elemento) => elemento.remove());
+    },
+  },
   {
     tela: 'AlunoDesempenho',
     rota: '/desempenho',
