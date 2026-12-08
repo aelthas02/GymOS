@@ -1441,6 +1441,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/app/treino/execucoes/desmarcar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Desmarca um exercício do dia. Treino concluído deixa de estar, sem a nota. */
+        post: operations["desmarcarExecucaoDeTreino"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/arquivos": {
         parameters: {
             query?: never;
@@ -6573,6 +6590,27 @@ export interface components {
             semana: components["schemas"]["DiaDaSemanaDoAlunoDto"][];
             /** @example 4 */
             sequenciaDeSemanas: number;
+        };
+        DesmarcacaoDto: {
+            /**
+             * @description Zero quando já estava desmarcado.
+             * @example 1
+             */
+            removidas: number;
+        };
+        DesmarcarExecucaoDto: {
+            /** @example Supino reto */
+            exercicio: string;
+            /**
+             * Format: date-time
+             * @description Quando o aluno desmarcou (fila offline): vale o dia dele, e só saem as marcas anteriores.
+             */
+            realizadoEm?: string;
+            /**
+             * @description Treino da ficha.
+             * @example A
+             */
+            treino?: string;
         };
         DespesaPorCategoriaDto: {
             /** @example folha */
@@ -13053,6 +13091,36 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExecucaoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    desmarcarExecucaoDeTreino: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DesmarcarExecucaoDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DesmarcacaoDto"];
                 };
             };
             /** @description Sem sessão válida. */

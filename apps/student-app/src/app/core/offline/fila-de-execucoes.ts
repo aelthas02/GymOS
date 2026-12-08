@@ -7,11 +7,12 @@ import { AuthStore } from '../sessao/auth.store';
 
 export type RegistroDeExecucao = Schemas['RegistrarExecucaoDto'];
 
-interface ExecucaoPendente {
-  id: string;
-  alunoId: string;
-  registro: RegistroDeExecucao;
-}
+export type Desmarcacao = Schemas['DesmarcarExecucaoDto'];
+
+/** Marcar e desmarcar dividem a fila: o servidor recebe na ordem em que o aluno tocou. */
+type ExecucaoPendente = { id: string; alunoId: string } & (
+  { registro: RegistroDeExecucao; desmarcacao?: never } | { desmarcacao: Desmarcacao }
+);
 
 export const CHAVE_DA_FILA = 'gymos.aluno.fila-de-execucoes';
 
@@ -51,21 +52,22 @@ export class FilaDeExecucoes {
   }
 
   /** Entra na fila e tenta enviar já, na ordem em que foram feitas. */
-  async registrar(registro: RegistroDeExecucao): Promise<'enviada' | 'na-fila'> {
-    const alunoId = this.auth.alunoId();
-    if (!alunoId) {
-      throw new Error('Sem aluno na sessão.');
-    }
+  registrar(registro: RegistroDeExecucao): Promise<'enviada' | 'na-fila'> {
     const id = crypto.randomUUID();
     // A chave evita duplicar no reenvio, e o instante é o de agora, mesmo que o envio demore.
-    const pendente: ExecucaoPendente = {
+    return this.enfileirar({
       id,
-      alunoId,
+      alunoId: this.alunoDaSessao(),
       registro: { chave: id, realizadoEm: new Date().toISOString(), ...registro },
-    };
-    this.guardar([...this.itens(), pendente]);
-    await this.sincronizar();
-    return this.itens().some((item) => item.id === pendente.id) ? 'na-fila' : 'enviada';
+    });
+  }
+
+  desmarcar(desmarcacao: Desmarcacao): Promise<'enviada' | 'na-fila'> {
+    return this.enfileirar({
+      id: crypto.randomUUID(),
+      alunoId: this.alunoDaSessao(),
+      desmarcacao: { realizadoEm: new Date().toISOString(), ...desmarcacao },
+    });
   }
 
   sincronizar(): Promise<void> {
@@ -81,9 +83,7 @@ export class FilaDeExecucoes {
         return;
       }
       try {
-        await firstValueFrom(
-          this.api.post('/api/app/treino/execucoes', { chave: proximo.id, ...proximo.registro }),
-        );
+        await this.enviar(proximo);
       } catch (erro) {
         if (ehFalhaPassageira(erro)) {
           return;
@@ -93,6 +93,29 @@ export class FilaDeExecucoes {
       }
       this.guardar(this.itens().filter((item) => item.id !== proximo.id));
     }
+  }
+
+  private alunoDaSessao(): string {
+    const alunoId = this.auth.alunoId();
+    if (!alunoId) {
+      throw new Error('Sem aluno na sessão.');
+    }
+    return alunoId;
+  }
+
+  /** O item entra na fila antes do primeiro `await`: a ordem é a das chamadas. */
+  private async enfileirar(pendente: ExecucaoPendente): Promise<'enviada' | 'na-fila'> {
+    this.guardar([...this.itens(), pendente]);
+    await this.sincronizar();
+    return this.itens().some((item) => item.id === pendente.id) ? 'na-fila' : 'enviada';
+  }
+
+  private enviar(item: ExecucaoPendente): Promise<unknown> {
+    return firstValueFrom<unknown>(
+      item.desmarcacao
+        ? this.api.post('/api/app/treino/execucoes/desmarcar', item.desmarcacao)
+        : this.api.post('/api/app/treino/execucoes', { chave: item.id, ...item.registro }),
+    );
   }
 
   private guardar(itens: ExecucaoPendente[]): void {

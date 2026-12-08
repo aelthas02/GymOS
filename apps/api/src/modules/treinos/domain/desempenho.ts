@@ -33,6 +33,17 @@ export function treinoDoDia(
   return nomes[(nomes.indexOf(ultimo.treino) + 1) % nomes.length] ?? null;
 }
 
+/** Todos os exercícios do treino da ficha estão entre os marcados. */
+export function treinoCompleto(
+  ficha: { treinos: readonly TreinoDaFicha[] } | null,
+  nome: string | null,
+  marcados: readonly string[],
+): boolean {
+  const exercicios = ficha?.treinos.find((treino) => treino.nome === nome)?.exercicios ?? [];
+  const feitos = new Set(marcados);
+  return exercicios.length > 0 && exercicios.every((exercicio) => feitos.has(exercicio.nome));
+}
+
 /**
  * Os treinos da ficha com as cargas do aluno por cima. A carga dele vale enquanto for mais nova que a
  * ficha: quando o professor salva a ficha de novo, volta a valer a prescrita. `cargas` vem do dia

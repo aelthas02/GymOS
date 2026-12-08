@@ -4746,6 +4746,43 @@
         ],
         "type": "object"
       },
+      "DesmarcacaoDto": {
+        "properties": {
+          "removidas": {
+            "description": "Zero quando já estava desmarcado.",
+            "example": 1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "removidas"
+        ],
+        "type": "object"
+      },
+      "DesmarcarExecucaoDto": {
+        "properties": {
+          "exercicio": {
+            "example": "Supino reto",
+            "maxLength": 120,
+            "type": "string"
+          },
+          "realizadoEm": {
+            "description": "Quando o aluno desmarcou (fila offline): vale o dia dele, e só saem as marcas anteriores.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "treino": {
+            "description": "Treino da ficha.",
+            "example": "A",
+            "maxLength": 30,
+            "type": "string"
+          }
+        },
+        "required": [
+          "exercicio"
+        ],
+        "type": "object"
+      },
       "DespesaPorCategoriaDto": {
         "properties": {
           "categoria": {
@@ -18931,6 +18968,46 @@
           }
         ],
         "summary": "Registra um exercício feito: carga e esforço de 0 a 10.",
+        "tags": [
+          "app"
+        ]
+      }
+    },
+    "/api/app/treino/execucoes/desmarcar": {
+      "post": {
+        "operationId": "desmarcarExecucaoDeTreino",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DesmarcarExecucaoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DesmarcacaoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Desmarca um exercício do dia. Treino concluído deixa de estar, sem a nota.",
         "tags": [
           "app"
         ]
