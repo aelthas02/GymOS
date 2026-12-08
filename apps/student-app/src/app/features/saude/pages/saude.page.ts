@@ -10,6 +10,7 @@ import { RouterLink } from '@angular/router';
 import { CLIENTE_DA_API, type Schemas } from '@gymos/api-contracts';
 import { forkJoin } from 'rxjs';
 import { type ConfiguracaoDeTutorial, Sparkline } from '@gymos/ui';
+import { AoAparecer } from '../../../core/animacoes/ao-aparecer';
 import { Tela } from '../../../core/componentes/tela';
 import { diaEMes } from '../../../core/datas';
 import { criarRecurso } from '../../../core/recurso';
@@ -65,7 +66,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
 @Component({
   selector: 'app-saude-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Sparkline, Tela, JanelaDaConsulta],
+  imports: [RouterLink, Sparkline, Tela, JanelaDaConsulta, AoAparecer],
   styles: `
     .destaque {
       margin-top: 4px;
@@ -184,6 +185,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
           @if (pesos(); as valores) {
             <div class="grafico">
               <ui-sparkline
+                appAoAparecer="desenhar"
                 [valores]="valores"
                 [bordaABorda]="true"
                 [margem]="2.7"

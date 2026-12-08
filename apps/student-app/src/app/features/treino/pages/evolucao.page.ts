@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, type OnInit } fro
 import { ActivatedRoute } from '@angular/router';
 import { CLIENTE_DA_API } from '@gymos/api-contracts';
 import { EmptyState, LineChart } from '@gymos/ui';
+import { AoAparecer } from '../../../core/animacoes/ao-aparecer';
 import { Tela } from '../../../core/componentes/tela';
 import { diaCompleto } from '../../../core/datas';
 import { criarRecurso } from '../../../core/recurso';
@@ -12,7 +13,7 @@ const emKg = (valor: number): string => `${valor.toLocaleString('pt-BR')} kg`;
 @Component({
   selector: 'app-evolucao-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EmptyState, LineChart, Tela],
+  imports: [EmptyState, LineChart, Tela, AoAparecer],
   styles: `
     ui-line-chart {
       margin-top: 12px;
@@ -50,6 +51,7 @@ const emKg = (valor: number): string => `${valor.toLocaleString('pt-BR')} kg`;
             }
           </div>
           <ui-line-chart
+            appAoAparecer="desenhar"
             [dados]="pontos()"
             [baseZero]="false"
             [formatar]="emKg"

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, type OnInit, signal } from 
 import { RouterLink } from '@angular/router';
 import { type ConfiguracaoDeTutorial, EmptyState, Icon, Sparkline, WeekDots } from '@gymos/ui';
 import { MarcaDaAcademia } from '../../../core/componentes/marca-da-academia';
+import { AoAparecer } from '../../../core/animacoes/ao-aparecer';
 import { Tela } from '../../../core/componentes/tela';
 import { TenantStore } from '../../../core/tenant/tenant.store';
 import { QrDeCheckin } from '../components/qr-de-checkin';
@@ -20,7 +21,17 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
 @Component({
   selector: 'app-inicio-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Icon, Sparkline, WeekDots, EmptyState, Tela, QrDeCheckin, MarcaDaAcademia],
+  imports: [
+    RouterLink,
+    Icon,
+    Sparkline,
+    WeekDots,
+    EmptyState,
+    Tela,
+    QrDeCheckin,
+    MarcaDaAcademia,
+    AoAparecer,
+  ],
   providers: [InicioStore],
   styles: `
     .checkin {
@@ -200,7 +211,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
           <div class="colunas">
             <div>
               <div class="numero">
-                <b>{{ desempenho.feitos }}</b>
+                <b appAoAparecer="contar">{{ desempenho.feitos }}</b>
                 <span class="apagado">
                   @if (desempenho.meta) {
                     de {{ desempenho.meta }} treinos
@@ -210,7 +221,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
                 </span>
               </div>
               <div class="trilho" aria-hidden="true">
-                <div [style.width.%]="desempenho.percentual"></div>
+                <div appAoAparecer="crescer" [style.width.%]="desempenho.percentual"></div>
               </div>
             </div>
             @if (desempenho.carga; as carga) {
@@ -219,6 +230,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
                   {{ carga.exercicio }} <b>{{ carga.variacao }}</b>
                 </div>
                 <ui-sparkline
+                  appAoAparecer="desenhar"
                   [valores]="carga.valores"
                   [bordaABorda]="true"
                   resumo="Evolução de carga"
@@ -226,7 +238,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
               </div>
             }
           </div>
-          <ui-week-dots [ativos]="desempenho.semana" />
+          <ui-week-dots appAoAparecer="pontos" [ativos]="desempenho.semana" />
         </section>
       }
 

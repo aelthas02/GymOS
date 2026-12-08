@@ -90,6 +90,25 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
     .trilho .passo--feito {
       background: var(--accent-on-strong);
     }
+    @media (prefers-reduced-motion: no-preference) {
+      .trilho .passo--feito {
+        animation: encher 300ms ease-out;
+        transform-origin: left;
+      }
+      .marca--feito {
+        animation: marcar 250ms ease-out;
+      }
+    }
+    @keyframes encher {
+      from {
+        transform: scaleX(0);
+      }
+    }
+    @keyframes marcar {
+      from {
+        transform: scale(0.7);
+      }
+    }
     .cabecalho {
       display: flex;
       align-items: center;
