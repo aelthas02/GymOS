@@ -4723,8 +4723,21 @@
             "nullable": true,
             "type": "object"
           },
+          "evolucoes": {
+            "description": "Evolução de carga nas 8 semanas, do maior ganho ao menor.",
+            "items": {
+              "$ref": "#/components/schemas/EvolucaoDeCargaDto"
+            },
+            "type": "array"
+          },
           "mes": {
             "$ref": "#/components/schemas/TreinosNoMesDto"
+          },
+          "metaSemanal": {
+            "description": "Nula sem ficha ativa.",
+            "example": 4,
+            "nullable": true,
+            "type": "number"
           },
           "semana": {
             "description": "Segunda a domingo.",
@@ -4733,8 +4746,21 @@
             },
             "type": "array"
           },
+          "semanas": {
+            "description": "8 semanas; a última é a em curso.",
+            "items": {
+              "$ref": "#/components/schemas/SemanaDeDesempenhoDto"
+            },
+            "type": "array"
+          },
           "sequenciaDeSemanas": {
             "example": 4,
+            "type": "number"
+          },
+          "variacaoDoVolume": {
+            "description": "Volume da semana em curso sobre o mesmo período da anterior, em %; nulo sem volume num deles.",
+            "example": 12,
+            "nullable": true,
             "type": "number"
           }
         },
@@ -4742,7 +4768,11 @@
           "mes",
           "semana",
           "sequenciaDeSemanas",
-          "carga"
+          "carga",
+          "semanas",
+          "variacaoDoVolume",
+          "metaSemanal",
+          "evolucoes"
         ],
         "type": "object"
       },
@@ -14121,6 +14151,31 @@
         },
         "required": [
           "forma"
+        ],
+        "type": "object"
+      },
+      "SemanaDeDesempenhoDto": {
+        "properties": {
+          "inicio": {
+            "description": "Segunda-feira da semana.",
+            "format": "date",
+            "type": "string"
+          },
+          "treinos": {
+            "description": "Dias com exercício concluído.",
+            "example": 4,
+            "type": "number"
+          },
+          "volumeKg": {
+            "description": "Séries × repetições × carga dos exercícios concluídos, em kg.",
+            "example": 8400,
+            "type": "number"
+          }
+        },
+        "required": [
+          "inicio",
+          "volumeKg",
+          "treinos"
         ],
         "type": "object"
       },

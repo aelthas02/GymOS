@@ -45,13 +45,13 @@ import {
 import type { TreinoDaFicha } from '../modules/treinos/domain/ficha';
 import type { ContextoDaDemo } from './demo';
 import {
-  diaDeCargaDoMesAnterior,
   diasDeTreinoAnteriores,
   hojeHa,
   noMesAnterior,
   nomeDoDia,
   proximoDia,
   segundaDe,
+  semanasAtras,
 } from './demo-datas';
 
 // Conteúdo das telas do app na academia demo. Cada função roda dentro da transação do tenant demo,
@@ -178,37 +178,23 @@ const treinosDaFicha = (): TreinoDaFicha[] =>
     })),
   }));
 
-/**
- * Algumas semanas de carga por exercício, terminando na prescrita. O supino acompanha as execuções
- * (32, 36 e 40) e tem mais pontos que os outros: continua sendo a evolução em destaque.
- */
-async function semearCargas({ app, alunoId, agora, hoje }: ContextoDaDemo) {
-  const cargas = app.get(RepositorioDeCargas);
-  const salvar = (exercicio: string, cargaKg: number, dia: DataCivil, registradoEm?: Date) =>
-    cargas.salvarDoDia({
-      alunoId,
-      exercicio,
-      dia,
-      cargaKg,
-      registradoEm: registradoEm ?? instanteEmSaoPaulo(dia, '12:00'),
-    });
+/** Supino por semana para trás (0 é a em curso): de 32 a 40 kg, "+8 kg". */
+const SUPINO_POR_SEMANA = [40, 38, 38, 37, 36, 34, 33, 32];
 
-  await salvar('Supino reto', 32, noMesAnterior(hoje, 2, 10));
-  await salvar('Supino reto', 34, noMesAnterior(hoje, 2, 28));
-  await salvar('Supino reto', 36, diaDeCargaDoMesAnterior(hoje));
-  await salvar('Supino reto', 38, somarDias(hoje, -7));
-  await salvar('Supino reto', 40, hoje, hojeHa(hoje, agora, 30));
-  await salvar('Supino inclinado', 30, hoje, hojeHa(hoje, agora, 20));
-  for (const { exercicios } of TREINOS) {
-    for (const [nome, , , cargaKg] of exercicios) {
-      if (cargaKg === null || nome === 'Supino reto') {
-        continue;
-      }
-      for (const [indice, diasAtras] of [21, 14, 7].entries()) {
-        await salvar(nome, cargaKg - (2 - indice) * 2, somarDias(hoje, -diasAtras));
-      }
-    }
+/** Quanto cada exercício subiu nas 8 semanas; os que não estão aqui, 2 kg. */
+const GANHOS: Readonly<Record<string, number>> = {
+  'Agachamento livre': 6,
+  'Remada curvada': 5,
+  'Leg press': 4,
+};
+
+/** A carga usada há tantas semanas; desde a semana passada é a prescrita na ficha. */
+function cargaNaSemana(exercicio: string, prescrita: number, semana: number): number {
+  if (exercicio === 'Supino reto') {
+    return SUPINO_POR_SEMANA[Math.min(semana, 7)] ?? prescrita;
   }
+  const ganho = GANHOS[exercicio] ?? 2;
+  return prescrita - Math.round((ganho * Math.max(0, Math.min(semana, 7) - 1)) / 6);
 }
 
 /** Ficha A, B e C; A com 2 de 6 feitos hoje, os dias do mês e o supino subindo 8 kg. */
@@ -254,18 +240,37 @@ export async function semearTreinos(demo: ContextoDaDemo) {
       treino,
       realizadoEm,
     });
+  const cargas = app.get(RepositorioDeCargas);
+  const salvarCarga = (exercicio: string, cargaKg: number, dia: DataCivil, registradoEm: Date) =>
+    cargas.salvarDoDia({ alunoId, exercicio, dia, cargaKg, registradoEm });
   const aoMeioDia = (dia: DataCivil) => instanteEmSaoPaulo(dia, '12:00');
 
-  await registrar('Supino reto', 32, 'A', aoMeioDia(noMesAnterior(hoje, 2, 10)));
-  await registrar('Supino reto', 36, 'A', aoMeioDia(diaDeCargaDoMesAnterior(hoje)));
-  // Sem carga: só marcam o dia treinado, e o supino continua sendo a evolução em destaque.
-  for (const [indice, dia] of diasDeTreinoAnteriores(hoje).entries()) {
-    await registrar('Mergulho', null, indice % 2 === 0 ? 'B' : 'C', aoMeioDia(dia));
+  const anteriores = diasDeTreinoAnteriores(hoje);
+  for (const [indice, dia] of anteriores.entries()) {
+    const treino = TREINOS[indice % TREINOS.length];
+    for (const [nome, , , prescrita] of treino?.exercicios ?? []) {
+      const cargaKg =
+        prescrita === null ? null : cargaNaSemana(nome, prescrita, semanasAtras(dia, hoje));
+      await registrar(nome, cargaKg, treino?.nome ?? 'A', aoMeioDia(dia));
+      if (cargaKg !== null) {
+        await salvarCarga(nome, cargaKg, dia, aoMeioDia(dia));
+      }
+    }
+  }
+  // Um registro a mais no supino, num dia sem o treino A: é a evolução em destaque no Início.
+  const extra = anteriores[1];
+  if (extra) {
+    await salvarCarga('Supino reto', 32, extra, aoMeioDia(extra));
   }
   // Sem nota de esforço: o treino de hoje está pela metade, não concluído.
-  await registrar('Supino reto', 40, 'A', hojeHa(hoje, agora, 30), null);
-  await registrar('Supino inclinado', 30, 'A', hojeHa(hoje, agora, 20), null);
-  await semearCargas(demo);
+  for (const [nome, cargaKg, minutosAtras] of [
+    ['Supino reto', 40, 30],
+    ['Supino inclinado', 30, 20],
+  ] as const) {
+    const feitoEm = hojeHa(hoje, agora, minutosAtras);
+    await registrar(nome, cargaKg, 'A', feitoEm, null);
+    await salvarCarga(nome, cargaKg, hoje, feitoEm);
+  }
 }
 
 interface AulaDaDemo {

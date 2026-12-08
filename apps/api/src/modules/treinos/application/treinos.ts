@@ -24,16 +24,23 @@ import {
   venceEmBreve,
 } from '../domain/ficha';
 import {
+  cargasPorExercicio,
   comCargasDoAluno,
+  type ExercicioFeito,
+  exercicioPrescrito,
+  historicoPorSemana,
   semanaDeTreinos,
+  semanasDoHistorico,
   sequenciaDeSemanas,
   treinoCompleto,
   treinoDoDia,
   treinosNoMes,
+  variacaoDoVolume,
 } from '../domain/desempenho';
 import { AutoriaDosTreinos, type Executor } from './autoria';
 import { ConflitoError, NaoEncontradoError } from './erros';
 import {
+  type CargaDoDia,
   type DadosDaFicha,
   type DadosDoExercicio,
   type DadosDoModelo,
@@ -632,16 +639,29 @@ export class Treinos {
 
   /**
    * Desempenho do aluno: dias com treino (exercício registrado ou entrada na academia) no mês
-   * contra a meta, a semana, a sequência de semanas e a carga em destaque.
+   * contra a meta, a semana, a sequência de semanas e a carga em destaque; e, nas últimas 8
+   * semanas, o volume e os treinos concluídos por semana e a evolução de carga de cada exercício.
    */
   async desempenho(alunoId: string) {
     const hoje = this.hoje();
-    const [execucoes, entradas, ficha, acompanhamento] = await Promise.all([
+    const [execucoes, cargas, entradas, ficha, acompanhamento] = await Promise.all([
       this.execucoes.doAluno(alunoId),
+      this.cargas.doAluno(alunoId),
       this.entradas.diasComEntrada(alunoId),
       this.fichas.ativaDoAluno(alunoId, hoje),
       this.acompanhamento(alunoId),
     ]);
+    const feitos = await this.exerciciosFeitos(execucoes, cargas, ficha);
+    const inicio = semanasDoHistorico(hoje)[0] ?? hoje;
+    const evolucoes = [...cargasPorExercicio(execucoes, cargas)]
+      .map(([exercicio, dias]) =>
+        evolucaoDeCarga(
+          exercicio,
+          [...dias].filter(([dia]) => dia >= inicio).map(([dia, cargaKg]) => ({ dia, cargaKg })),
+        ),
+      )
+      .filter((evolucao): evolucao is EvolucaoDeCarga => evolucao !== null)
+      .sort((a, b) => b.variacaoKg - a.variacaoKg || a.exercicio.localeCompare(b.exercicio));
     const dias = new Set<DataCivil>([
       ...execucoes
         .filter((execucao) => !execucao.reaberta)
@@ -653,7 +673,39 @@ export class Treinos {
       semana: semanaDeTreinos(dias, hoje),
       sequenciaDeSemanas: sequenciaDeSemanas(dias, hoje),
       carga: acompanhamento.cargas[0] ?? null,
+      semanas: historicoPorSemana(feitos, hoje),
+      variacaoDoVolume: variacaoDoVolume(feitos, hoje),
+      metaSemanal: ficha?.frequenciaSemanal ?? null,
+      evolucoes,
     };
+  }
+
+  /**
+   * Os exercícios concluídos (os de treino desfeito não contam) com o volume: séries × repetições
+   * da ficha em que foram feitos × a carga daquele dia.
+   */
+  private async exerciciosFeitos(
+    execucoes: readonly ExecucaoDeTreino[],
+    cargas: readonly CargaDoDia[],
+    ativa: FichaResumida | null,
+  ): Promise<ExercicioFeito[]> {
+    const concluidas = execucoes.filter((execucao) => !execucao.reaberta);
+    const fichas = new Map<string, FichaResumida | null>();
+    for (const id of new Set(concluidas.flatMap((execucao) => execucao.fichaId ?? []))) {
+      fichas.set(id, await this.fichas.resumoPorId(id));
+    }
+    const porDia = cargasPorExercicio(execucoes, cargas);
+    return concluidas.map((execucao) => {
+      const dia = dataCivilEm(execucao.realizadoEm, FUSO_PADRAO);
+      const daExecucao = execucao.fichaId ? fichas.get(execucao.fichaId) : null;
+      const prescrito = exercicioPrescrito([daExecucao, ativa], execucao);
+      const cargaKg = porDia.get(execucao.exercicio)?.get(dia) ?? 0;
+      return {
+        dia,
+        exercicio: execucao.exercicio,
+        volumeKg: prescrito ? prescrito.series * prescrito.repeticoes * cargaKg : 0,
+      };
+    });
   }
 
   /** Evolução de carga, esforço e resumo da ficha, para Acompanhamento (T16) e Desempenho (T33). */
@@ -664,24 +716,13 @@ export class Treinos {
       this.cargas.doAluno(alunoId),
       this.fichas.ativaDoAluno(alunoId, hoje),
     ]);
-    // Um ponto por exercício e dia; a carga guardada do dia vale mais que a das execuções.
-    const porExercicio = new Map<string, Map<DataCivil, number>>();
-    const anotar = (exercicio: string, dia: DataCivil, cargaKg: number) => {
-      const dias = porExercicio.get(exercicio) ?? new Map<DataCivil, number>();
-      porExercicio.set(exercicio, dias.set(dia, cargaKg));
-    };
+    const porExercicio = cargasPorExercicio(execucoes, cargasPorDia);
     const porDia = new Map<DataCivil, number[]>();
     for (const execucao of execucoes) {
       const dia = dataCivilEm(execucao.realizadoEm, FUSO_PADRAO);
       if (execucao.esforco !== null) {
         porDia.set(dia, [...(porDia.get(dia) ?? []), execucao.esforco]);
       }
-      if (execucao.cargaKg !== null) {
-        anotar(execucao.exercicio, dia, execucao.cargaKg);
-      }
-    }
-    for (const carga of cargasPorDia) {
-      anotar(carga.exercicio, carga.dia, carga.cargaKg);
     }
     const cargas = [...porExercicio.entries()]
       .sort((a, b) => b[1].size - a[1].size)

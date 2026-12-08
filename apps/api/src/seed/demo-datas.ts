@@ -5,6 +5,15 @@ import type { DataCivil } from '../modules/platform/domain/relogio';
 // Datas da demonstração, todas relativas a "hoje": a demo nunca fica velha. Funções puras.
 
 const TREINOS_NO_MES = 14;
+/** Dias treinados (0 = segunda) em cada semana passada; a quarta para trás fica vazia. */
+const DIAS_DO_HISTORICO: Readonly<Record<number, readonly number[]>> = {
+  7: [0, 2, 4],
+  6: [0, 1, 3, 4],
+  5: [1, 3],
+  3: [0, 1, 3],
+  2: [0, 1, 3, 4],
+  1: [0, 2, 3, 4],
+};
 const NOMES_DOS_DIAS = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
 
 export const nomeDoDia = (dia: DataCivil): string => NOMES_DOS_DIAS[diaDaSemana(dia) - 1] ?? '';
@@ -20,13 +29,14 @@ export function noMesAnterior(hoje: DataCivil, mesesAtras: number, numero: numbe
 }
 
 /** Quantas semanas antes da semana de `hoje` o dia está (0 é a semana em curso). */
-const semanasAtras = (dia: DataCivil, hoje: DataCivil): number =>
+export const semanasAtras = (dia: DataCivil, hoje: DataCivil): number =>
   Math.round((Date.parse(segundaDe(hoje)) - Date.parse(segundaDe(dia))) / (7 * 86_400_000));
 
 /**
- * Dias de treino anteriores a hoje: os desta semana, um em cada uma das três anteriores e o que
- * faltar para 14 no mês (hoje incluído). A quarta semana para trás fica vazia, para a sequência ser
- * de 4 semanas. Antes do dia 14 o mês não comporta 14 dias: entram todos os que já passaram.
+ * Dias de treino anteriores a hoje: os desta semana, um em cada uma das três anteriores, o que
+ * faltar para 14 no mês (hoje incluído) e, antes do mês em curso, o histórico das 8 semanas dos
+ * gráficos. A quarta semana para trás fica vazia, para a sequência ser de 4 semanas. Antes do dia
+ * 14 o mês não comporta 14 dias: entram todos os que já passaram.
  */
 export function diasDeTreinoAnteriores(hoje: DataCivil): DataCivil[] {
   const mes = hoje.slice(0, 7);
@@ -54,18 +64,15 @@ export function diasDeTreinoAnteriores(hoje: DataCivil): DataCivil[] {
     dias.add(dia);
     noMes += 1;
   }
-  return [...dias].sort();
-}
-
-/** Um dia do mês anterior para o registro de carga, fora da semana que precisa ficar vazia. */
-export function diaDeCargaDoMesAnterior(hoje: DataCivil): DataCivil {
-  for (let numero = 20; numero > 1; numero -= 1) {
-    const dia = noMesAnterior(hoje, 1, numero);
-    if (semanasAtras(dia, hoje) !== 4) {
-      return dia;
+  for (const [semana, daSemana] of Object.entries(DIAS_DO_HISTORICO)) {
+    for (const indice of daSemana) {
+      const dia = somarDias(segunda, indice - 7 * Number(semana));
+      if (!dia.startsWith(mes)) {
+        dias.add(dia);
+      }
     }
   }
-  return noMesAnterior(hoje, 1, 1);
+  return [...dias].sort();
 }
 
 /** O primeiro dia, de hoje em diante, que serve e cujo horário ainda não passou. */
