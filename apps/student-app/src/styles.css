@@ -299,6 +299,10 @@ app-root:has(app-aviso-sem-conexao div) > router-outlet ~ * {
   stroke: var(--accent-graphic);
 }
 
+:root ui-bar-chart .ui-barra--destaque {
+  fill: var(--accent-graphic);
+}
+
 :root ui-week-dots {
   --ui-dia-tamanho: 24px;
   --ui-dia-fonte: 12px;

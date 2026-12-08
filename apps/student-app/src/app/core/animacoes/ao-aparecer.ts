@@ -1,14 +1,14 @@
 import { afterNextRender, DestroyRef, Directive, ElementRef, inject, input } from '@angular/core';
 import { semMovimento, SUAVE } from './movimento';
 
-export type Efeito = 'desenhar' | 'crescer' | 'pontos' | 'contar';
+export type Efeito = 'desenhar' | 'crescer' | 'subir' | 'pontos' | 'contar';
 
 const DURACAO = 350;
 
 /**
  * Anima um gráfico ou número na primeira vez que ele aparece na tela: `desenhar` (linha e área),
- * `crescer` (barra de progresso), `pontos` (dias da semana) e `contar` (número inteiro). Sem
- * movimento no aparelho, o elemento fica como está.
+ * `crescer` (barra de progresso), `subir` (gráfico de barras), `pontos` (dias da semana) e `contar`
+ * (número inteiro). Sem movimento no aparelho, o elemento fica como está.
  */
 @Directive({ selector: '[appAoAparecer]' })
 export class AoAparecer {
@@ -49,6 +49,16 @@ export class AoAparecer {
           ],
           { duration: DURACAO, easing: SUAVE },
         );
+        break;
+      case 'subir':
+        elemento.querySelectorAll<SVGRectElement>('.ui-barra').forEach((barra) => {
+          barra.style.transformBox = 'fill-box';
+          barra.style.transformOrigin = 'bottom';
+          barra.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], {
+            duration: DURACAO,
+            easing: SUAVE,
+          });
+        });
         break;
       case 'pontos':
         elemento.querySelectorAll('li').forEach((ponto, i) =>
