@@ -25,7 +25,11 @@
             "output": "fonts/inter"
           }
         ],
-        "styles": ["libs/ui/styles/index.css", "apps/student-app/src/styles.css"],
+        "styles": [
+          "libs/ui/styles/index.css",
+          "apps/student-app/src/styles.css",
+          "apps/student-app/src/animacoes.css"
+        ],
         "stylePreprocessorOptions": {
           "includePaths": ["libs/ui/styles"]
         }

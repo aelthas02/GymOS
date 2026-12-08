@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, type OnInit } from '@angular/core';
 import { CLIENTE_DA_API } from '@gymos/api-contracts';
 import { type ConfiguracaoDeTutorial, EmptyState, Sparkline, WeekDots } from '@gymos/ui';
+import { AoAparecer } from '../../../core/animacoes/ao-aparecer';
 import { Tela } from '../../../core/componentes/tela';
 import { mesCurto } from '../../../core/datas';
 import { criarRecurso } from '../../../core/recurso';
@@ -17,7 +18,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
 @Component({
   selector: 'app-desempenho-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EmptyState, Sparkline, WeekDots, Tela],
+  imports: [EmptyState, Sparkline, WeekDots, Tela, AoAparecer],
   styles: `
     .mes {
       padding: 16px;
@@ -117,13 +118,13 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
         <section class="mes" aria-label="Treinos no mês" data-tutorial="mes">
           <div class="rotulo">Treinos no mês</div>
           <div class="numero">
-            <b>{{ dados.mes.feitos }}</b>
+            <b appAoAparecer="contar">{{ dados.mes.feitos }}</b>
             @if (dados.mes.meta) {
               <span>de {{ dados.mes.meta }} da sua meta</span>
             }
           </div>
           <div class="trilho" aria-hidden="true">
-            <div [style.width.%]="dados.mes.percentual"></div>
+            <div appAoAparecer="crescer" [style.width.%]="dados.mes.percentual"></div>
           </div>
         </section>
 
@@ -138,6 +139,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
             </div>
             <div class="grafico">
               <ui-sparkline
+                appAoAparecer="desenhar"
                 [valores]="carga.valores"
                 [bordaABorda]="true"
                 [margem]="2"
@@ -159,7 +161,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
 
         <section class="cartao" aria-label="Esta semana" data-tutorial="semana">
           <div class="rotulo">Esta semana</div>
-          <ui-week-dots [ativos]="semana()" />
+          <ui-week-dots appAoAparecer="pontos" [ativos]="semana()" />
         </section>
 
         @if (conquista(); as texto) {

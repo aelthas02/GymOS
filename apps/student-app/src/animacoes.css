@@ -1,0 +1,165 @@
+/*
+ * Movimento do app do aluno: só transform e opacity, de 150 a 350 ms. Tudo fica dentro de
+ * `prefers-reduced-motion: no-preference`; quem pede menos movimento vê as telas paradas.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* Troca de tela (data-transicao: core/animacoes/transicao-de-tela). Só o miolo se move. */
+  :root[data-transicao] app-shell-page main {
+    view-transition-name: tela;
+  }
+
+  /* O toque não espera a transição acabar. */
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 200ms;
+  }
+
+  ::view-transition-old(tela) {
+    animation: sumir 150ms ease-in both;
+  }
+
+  ::view-transition-new(tela) {
+    animation: aparecer 250ms 50ms ease-out both;
+  }
+
+  :root[data-transicao='avanca']::view-transition-old(tela) {
+    animation: sair-para-a-esquerda 150ms ease-in both;
+  }
+
+  :root[data-transicao='avanca']::view-transition-new(tela) {
+    animation: entrar-pela-direita 250ms 50ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+
+  :root[data-transicao='volta']::view-transition-old(tela) {
+    animation: sair-para-a-direita 150ms ease-in both;
+  }
+
+  :root[data-transicao='volta']::view-transition-new(tela) {
+    animation: entrar-pela-esquerda 250ms 50ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+
+  /*
+   * Cartões e itens de lista em cascata (300 ms no total), inclusive na troca do skeleton pelo
+   * conteúdo. `backwards`: depois de entrar não sobra transform no elemento.
+   */
+  app-tela .corpo > *,
+  app-tela .corpo li,
+  app-convites > * {
+    animation: surgir 200ms cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+  }
+
+  app-tela .corpo > :nth-child(2),
+  app-tela .corpo li:nth-child(2) {
+    animation-delay: 25ms;
+  }
+
+  app-tela .corpo > :nth-child(3),
+  app-tela .corpo li:nth-child(3) {
+    animation-delay: 50ms;
+  }
+
+  app-tela .corpo > :nth-child(4),
+  app-tela .corpo li:nth-child(4) {
+    animation-delay: 75ms;
+  }
+
+  app-tela .corpo > :nth-child(n + 5),
+  app-tela .corpo li:nth-child(n + 5) {
+    animation-delay: 100ms;
+  }
+
+  /* Barra do carrinho e a ação presa ("Continuar treino"). */
+  app-tela .corpo > .carrinho,
+  app-tela .corpo > .botao--preso {
+    animation: subir 250ms cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+  }
+
+  /* Janelas: o fundo aparece e o painel sobe. A saída está em core/animacoes/saida. */
+  ui-modal:not([data-saindo]) .ui-modal__backdrop,
+  app-qr-de-checkin {
+    animation: aparecer 200ms ease-out backwards;
+  }
+
+  ui-modal:not([data-saindo]) .ui-modal__panel {
+    animation: subir 250ms cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+  }
+
+  /* Toque nos botões principais. */
+  .botao,
+  .chip,
+  .checkin,
+  ui-button button {
+    transition: transform 150ms ease-out;
+  }
+
+  .botao:active:not(:disabled),
+  .chip:active,
+  .checkin:active,
+  ui-button button:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root ui-skeleton {
+    animation: none;
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sumir {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+@keyframes entrar-pela-direita {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes entrar-pela-esquerda {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+@keyframes sair-para-a-esquerda {
+  to {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+@keyframes sair-para-a-direita {
+  to {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
