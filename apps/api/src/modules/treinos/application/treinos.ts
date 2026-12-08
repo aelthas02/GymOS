@@ -651,7 +651,7 @@ export class Treinos {
       this.fichas.ativaDoAluno(alunoId, hoje),
       this.acompanhamento(alunoId),
     ]);
-    const semanas = historicoPorSemana(await this.exerciciosFeitos(execucoes, cargas, ficha), hoje);
+    const feitos = await this.exerciciosFeitos(execucoes, cargas, ficha);
     const inicio = semanasDoHistorico(hoje)[0] ?? hoje;
     const evolucoes = [...cargasPorExercicio(execucoes, cargas)]
       .map(([exercicio, dias]) =>
@@ -673,8 +673,8 @@ export class Treinos {
       semana: semanaDeTreinos(dias, hoje),
       sequenciaDeSemanas: sequenciaDeSemanas(dias, hoje),
       carga: acompanhamento.cargas[0] ?? null,
-      semanas,
-      variacaoDoVolume: variacaoDoVolume(semanas),
+      semanas: historicoPorSemana(feitos, hoje),
+      variacaoDoVolume: variacaoDoVolume(feitos, hoje),
       metaSemanal: ficha?.frequenciaSemanal ?? null,
       evolucoes,
     };

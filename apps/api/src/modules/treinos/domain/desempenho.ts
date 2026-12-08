@@ -197,9 +197,18 @@ export function historicoPorSemana(
   });
 }
 
-/** Quanto o volume da semana em curso mudou sobre a anterior, em %; nulo se a anterior foi zero. */
-export function variacaoDoVolume(semanas: readonly { volumeKg: number }[]): number | null {
-  const anterior = semanas.at(-2)?.volumeKg ?? 0;
-  const atual = semanas.at(-1)?.volumeKg ?? 0;
-  return anterior > 0 ? Math.round(((atual - anterior) / anterior) * 100) : null;
+/**
+ * Quanto o volume da semana em curso mudou, em %, sobre o mesmo período da anterior (de segunda ao
+ * mesmo dia da semana): semana pela metade não se compara com semana inteira. Nulo enquanto um dos
+ * dois períodos não tem volume.
+ */
+export function variacaoDoVolume(
+  feitos: readonly ExercicioFeito[],
+  hoje: DataCivil,
+): number | null {
+  const limite = somarDias(hoje, -7);
+  const atual = historicoPorSemana(feitos, hoje).at(-1)?.volumeKg ?? 0;
+  const ateOMesmoDia = feitos.filter((feito) => feito.dia <= limite);
+  const anterior = historicoPorSemana(ateOMesmoDia, hoje).at(-2)?.volumeKg ?? 0;
+  return atual > 0 && anterior > 0 ? Math.round(((atual - anterior) / anterior) * 100) : null;
 }

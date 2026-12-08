@@ -82,6 +82,9 @@ const diaCurto = (dia: string): string => `${dia.slice(8, 10)}/${dia.slice(5, 7)
       line-height: 16px;
       color: var(--muted);
     }
+    .variacao {
+      margin-top: 8px;
+    }
     /* No tablet o desenho não dobra de tamanho junto com o cartão. */
     ui-bar-chart {
       max-width: 420px;
@@ -231,15 +234,11 @@ const diaCurto = (dia: string): string => `${dia.slice(8, 10)}/${dia.slice(5, 7)
 
         <section class="cartao" aria-label="Volume semanal" data-tutorial="volume">
           @if (volume(); as volume) {
-            <div class="linha">
-              <div>
-                <div class="titulo">Volume semanal</div>
-                <div class="detalhe">{{ volume.atual }} até agora</div>
-              </div>
-              @if (volume.variacao) {
-                <span class="selo">{{ volume.variacao }}</span>
-              }
-            </div>
+            <div class="titulo">Volume semanal</div>
+            <div class="detalhe">{{ volume.atual }} até agora</div>
+            @if (volume.variacao) {
+              <span class="selo variacao">{{ volume.variacao }}</span>
+            }
             <ui-bar-chart
               appAoAparecer="subir"
               [dados]="volume.pontos"
@@ -409,7 +408,8 @@ export class DesempenhoPage implements OnInit {
     const variacao = dados.variacaoDoVolume;
     return {
       atual: `${emNumero(dados.semanas.at(-1)?.volumeKg ?? 0)} kg`,
-      variacao: variacao === null ? null : `${comSinal(variacao)}% vs. semana anterior`,
+      variacao:
+        variacao === null ? null : `${comSinal(variacao)}% vs. mesmo período da semana passada`,
       pontos: dados.semanas.map(({ inicio, volumeKg }) => ({
         rotulo: diaCurto(inicio),
         valor: volumeKg,

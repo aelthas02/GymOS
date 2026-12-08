@@ -677,7 +677,8 @@ export class DesempenhoDoAlunoDto {
     type: Number,
     nullable: true,
     example: 12,
-    description: 'Volume da semana em curso sobre a anterior, em %; nulo se a anterior foi zero.',
+    description:
+      'Volume da semana em curso sobre o mesmo período da anterior, em %; nulo sem volume num deles.',
   })
   variacaoDoVolume!: number | null;
   @ApiProperty({ type: Number, nullable: true, example: 4, description: 'Nula sem ficha ativa.' })

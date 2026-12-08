@@ -6600,7 +6600,7 @@ export interface components {
             /** @example 4 */
             sequenciaDeSemanas: number;
             /**
-             * @description Volume da semana em curso sobre a anterior, em %; nulo se a anterior foi zero.
+             * @description Volume da semana em curso sobre o mesmo período da anterior, em %; nulo sem volume num deles.
              * @example 12
              */
             variacaoDoVolume: number | null;

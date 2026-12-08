@@ -4758,7 +4758,7 @@
             "type": "number"
           },
           "variacaoDoVolume": {
-            "description": "Volume da semana em curso sobre a anterior, em %; nulo se a anterior foi zero.",
+            "description": "Volume da semana em curso sobre o mesmo período da anterior, em %; nulo sem volume num deles.",
             "example": 12,
             "nullable": true,
             "type": "number"
