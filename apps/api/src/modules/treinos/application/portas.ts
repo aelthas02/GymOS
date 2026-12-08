@@ -90,6 +90,8 @@ export interface ExecucaoDeTreino {
   realizadoEm: Date;
   chave: string | null;
   treino: string | null;
+  /** O treino do dia foi desfeito pelo aluno: a marca continua, mas o dia não conta. */
+  reaberta: boolean;
 }
 
 /** A carga de um exercício num dia: só a última registrada nele. */
@@ -114,7 +116,7 @@ export abstract class EntradasDoAluno {
   abstract diasComEntrada(alunoId: string): Promise<DataCivil[]>;
 }
 
-export type NovaExecucao = Omit<ExecucaoDeTreino, 'id'>;
+export type NovaExecucao = Omit<ExecucaoDeTreino, 'id' | 'reaberta'> & { reaberta?: boolean };
 
 export abstract class RepositorioDeExercicios {
   abstract listar(grupoMuscular?: string): Promise<Exercicio[]>;
@@ -161,6 +163,11 @@ export abstract class RepositorioDeExecucoes {
   abstract registrar(dados: NovaExecucao): Promise<ExecucaoDeTreino>;
   abstract porChave(alunoId: string, chave: string): Promise<ExecucaoDeTreino | null>;
   abstract definirEsforco(id: string, esforco: number): Promise<ExecucaoDeTreino>;
+  /** Desfaz o treino: descarta a nota de esforço e marca como reaberta. */
+  abstract reabrir(ids: readonly string[]): Promise<void>;
+  /** O treino reaberto voltou a ser concluído. */
+  abstract reativar(ids: readonly string[]): Promise<void>;
+  abstract excluir(ids: readonly string[]): Promise<void>;
   /** Do mais antigo ao mais recente. */
   abstract doAluno(alunoId: string): Promise<ExecucaoDeTreino[]>;
   abstract excluirDoAluno(alunoId: string): Promise<number>;

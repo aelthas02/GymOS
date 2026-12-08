@@ -353,6 +353,7 @@ const execucao = (linha: {
   realizadoEm: Date;
   chave: string | null;
   treino: string | null;
+  reaberta: boolean;
 }): ExecucaoDeTreino => ({
   id: linha.id,
   alunoId: linha.alunoId,
@@ -363,6 +364,7 @@ const execucao = (linha: {
   realizadoEm: linha.realizadoEm,
   chave: linha.chave,
   treino: linha.treino,
+  reaberta: linha.reaberta,
 });
 
 @Injectable()
@@ -390,6 +392,23 @@ export class RepositorioDeExecucoesPrisma extends RepositorioDeExecucoes {
       .cliente()
       .execucaoDeTreino.update({ where: { id }, data: { esforco } });
     return execucao(linha);
+  }
+
+  async reabrir(ids: readonly string[]): Promise<void> {
+    await this.contexto.cliente().execucaoDeTreino.updateMany({
+      where: { id: { in: [...ids] } },
+      data: { esforco: null, reaberta: true },
+    });
+  }
+
+  async reativar(ids: readonly string[]): Promise<void> {
+    await this.contexto
+      .cliente()
+      .execucaoDeTreino.updateMany({ where: { id: { in: [...ids] } }, data: { reaberta: false } });
+  }
+
+  async excluir(ids: readonly string[]): Promise<void> {
+    await this.contexto.cliente().execucaoDeTreino.deleteMany({ where: { id: { in: [...ids] } } });
   }
 
   async doAluno(alunoId: string): Promise<ExecucaoDeTreino[]> {

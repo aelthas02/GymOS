@@ -501,6 +501,33 @@ export class ExecucaoDto {
   realizadoEm!: string;
 }
 
+export class DesmarcarExecucaoDto {
+  @ApiProperty({ example: 'Supino reto', maxLength: 120 })
+  @IsString()
+  @MaxLength(120)
+  exercicio!: string;
+
+  @ApiPropertyOptional({ example: 'A', maxLength: 30, description: 'Treino da ficha.' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  treino?: string;
+
+  @ApiPropertyOptional({
+    format: 'date-time',
+    description:
+      'Quando o aluno desmarcou (fila offline): vale o dia dele, e só saem as marcas anteriores.',
+  })
+  @IsOptional()
+  @IsISO8601()
+  realizadoEm?: string;
+}
+
+export class DesmarcacaoDto {
+  @ApiProperty({ example: 1, description: 'Zero quando já estava desmarcado.' })
+  removidas!: number;
+}
+
 export class PontoDeCargaDto {
   @ApiProperty({ type: String, format: 'date' })
   dia!: string;

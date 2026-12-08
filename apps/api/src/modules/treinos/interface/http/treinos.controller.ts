@@ -40,6 +40,8 @@ import {
   ConsultaDeFichasDto,
   DadosDoExercicioDto,
   DadosDoModeloDto,
+  DesmarcacaoDto,
+  DesmarcarExecucaoDto,
   ExecucaoDto,
   ExercicioDto,
   DesempenhoDoAlunoDto,
@@ -383,6 +385,24 @@ export class TreinoDoAppController {
       esforco: execucao.esforco,
       realizadoEm: execucao.realizadoEm.toISOString(),
     };
+  }
+
+  @Post('execucoes/desmarcar')
+  @HttpCode(200)
+  @Autenticado('aluno')
+  @ApiOperation({
+    operationId: 'desmarcarExecucaoDeTreino',
+    summary: 'Desmarca um exercício do dia. Treino concluído deixa de estar, sem a nota.',
+  })
+  @ApiOkResponse({ type: DesmarcacaoDto })
+  desmarcar(
+    @SessaoAtual() sessao: ReivindicacoesDoAcesso,
+    @Body() corpo: DesmarcarExecucaoDto,
+  ): Promise<DesmarcacaoDto> {
+    return this.treinos.desmarcarExecucao(sessao.sujeitoId, {
+      ...corpo,
+      realizadoEm: corpo.realizadoEm ? new Date(corpo.realizadoEm) : null,
+    });
   }
 
   @Put('cargas')

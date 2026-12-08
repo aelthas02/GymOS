@@ -27,6 +27,7 @@ import {
   comCargasDoAluno,
   semanaDeTreinos,
   sequenciaDeSemanas,
+  treinoCompleto,
   treinoDoDia,
   treinosNoMes,
 } from '../domain/desempenho';
@@ -478,9 +479,12 @@ export class Treinos {
       const anterior = await this.execucoes.porChave(alunoId, chave);
       if (anterior) {
         // Reenvio: não duplica. Só a nota de esforço, dada ao concluir, completa o registro.
-        return anterior.esforco === null && esforco !== null
-          ? this.execucoes.definirEsforco(anterior.id, esforco)
-          : anterior;
+        if (anterior.esforco !== null || esforco === null) {
+          return anterior;
+        }
+        const doTreino = await this.doTreinoNoDia(alunoId, anterior.treino, anterior.realizadoEm);
+        await this.execucoes.reativar(doTreino.map((execucao) => execucao.id));
+        return this.execucoes.definirEsforco(anterior.id, esforco);
       }
     }
     if (registro.cargaKg !== null && registro.cargaKg < 0) {
@@ -492,6 +496,15 @@ export class Treinos {
     if (registro.cargaKg !== null) {
       await this.salvarCarga(alunoId, exercicio, registro.cargaKg, realizadoEm);
     }
+    const treino = registro.treino?.trim() || null;
+    // Num treino reaberto, a marca nova só volta a contar quando ele é concluído outra vez.
+    const doTreino = await this.doTreinoNoDia(alunoId, treino, realizadoEm);
+    let reaberta = doTreino.some((execucao) => execucao.reaberta);
+    const marcados = [...doTreino.map((execucao) => execucao.exercicio), exercicio];
+    if (reaberta && (esforco !== null || treinoCompleto(ficha, treino, marcados))) {
+      await this.execucoes.reativar(doTreino.map((execucao) => execucao.id));
+      reaberta = false;
+    }
     return this.execucoes.registrar({
       alunoId,
       fichaId: ficha?.id ?? null,
@@ -500,8 +513,55 @@ export class Treinos {
       esforco,
       realizadoEm,
       chave,
-      treino: registro.treino?.trim() || null,
+      treino,
+      reaberta,
     });
+  }
+
+  /**
+   * O aluno desmarca um exercício do dia. Se o treino estava concluído (nota dada ou todos os
+   * exercícios feitos), deixa de estar: a nota é descartada e o dia sai da contagem. A carga do dia
+   * fica. Repetir não muda nada, e o reenvio atrasado não apaga uma marca feita depois.
+   */
+  async desmarcarExecucao(
+    alunoId: string,
+    dados: { exercicio: string; treino?: string | null; realizadoEm?: Date | null },
+  ): Promise<{ removidas: number }> {
+    const momento = this.momentoDaExecucao(dados.realizadoEm);
+    const exercicio = dados.exercicio.trim();
+    const treino = dados.treino?.trim() || null;
+    const doTreino = await this.doTreinoNoDia(alunoId, treino, momento);
+    const removidas = doTreino.filter(
+      (execucao) => execucao.exercicio === exercicio && execucao.realizadoEm <= momento,
+    );
+    if (removidas.length === 0) {
+      return { removidas: 0 };
+    }
+    const concluido =
+      doTreino.some((execucao) => execucao.esforco !== null) ||
+      treinoCompleto(
+        await this.fichaAtivaDoAluno(alunoId),
+        treino,
+        doTreino.map((execucao) => execucao.exercicio),
+      );
+    await this.execucoes.excluir(removidas.map((execucao) => execucao.id));
+    if (concluido) {
+      const restantes = doTreino.filter((execucao) => !removidas.includes(execucao));
+      await this.execucoes.reabrir(restantes.map((execucao) => execucao.id));
+    }
+    return { removidas: removidas.length };
+  }
+
+  private async doTreinoNoDia(
+    alunoId: string,
+    treino: string | null,
+    momento: Date,
+  ): Promise<ExecucaoDeTreino[]> {
+    const dia = dataCivilEm(momento, FUSO_PADRAO);
+    return (await this.execucoes.doAluno(alunoId)).filter(
+      (execucao) =>
+        execucao.treino === treino && dataCivilEm(execucao.realizadoEm, FUSO_PADRAO) === dia,
+    );
   }
 
   /** O aluno muda a carga de um exercício da ficha dele. */
@@ -583,7 +643,9 @@ export class Treinos {
       this.acompanhamento(alunoId),
     ]);
     const dias = new Set<DataCivil>([
-      ...execucoes.map((execucao) => dataCivilEm(execucao.realizadoEm, FUSO_PADRAO)),
+      ...execucoes
+        .filter((execucao) => !execucao.reaberta)
+        .map((execucao) => dataCivilEm(execucao.realizadoEm, FUSO_PADRAO)),
       ...entradas,
     ]);
     return {

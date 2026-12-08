@@ -78,6 +78,9 @@ model ExecucaoDeTreino {
   chave       String?  @db.Uuid
   /// Nome do treino da ficha ("A"), para "Treino de hoje".
   treino      String?
+  /// O treino do dia foi concluído e depois desmarcado: não conta como dia treinado até voltar a
+  /// ser concluído.
+  reaberta    Boolean  @default(false)
 
   @@unique([tenantId, alunoId, chave])
   @@index([tenantId])
