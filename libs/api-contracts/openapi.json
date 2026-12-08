@@ -2594,6 +2594,37 @@
         ],
         "type": "object"
       },
+      "ComponentesDoIndiceDto": {
+        "properties": {
+          "constancia": {
+            "description": "Semanas seguidas com treino, até 4 (peso 10%).",
+            "example": 100,
+            "type": "number"
+          },
+          "frequencia": {
+            "description": "Treinos contra a meta da ficha (peso 40%).",
+            "example": 75,
+            "type": "number"
+          },
+          "progressao": {
+            "description": "Exercícios com carga maior que há 4 semanas (20%).",
+            "example": 50,
+            "type": "number"
+          },
+          "volume": {
+            "description": "Volume contra a média das 4 semanas (peso 30%).",
+            "example": 100,
+            "type": "number"
+          }
+        },
+        "required": [
+          "frequencia",
+          "volume",
+          "progressao",
+          "constancia"
+        ],
+        "type": "object"
+      },
       "CompraDto": {
         "properties": {
           "entrega": {
@@ -4730,6 +4761,9 @@
             },
             "type": "array"
           },
+          "indice": {
+            "$ref": "#/components/schemas/IndiceDeDesempenhoDto"
+          },
           "mes": {
             "$ref": "#/components/schemas/TreinosNoMesDto"
           },
@@ -4772,7 +4806,8 @@
           "semanas",
           "variacaoDoVolume",
           "metaSemanal",
-          "evolucoes"
+          "evolucoes",
+          "indice"
         ],
         "type": "object"
       },
@@ -7477,6 +7512,36 @@
           "texto",
           "legenda",
           "positivo"
+        ],
+        "type": "object"
+      },
+      "IndiceDeDesempenhoDto": {
+        "properties": {
+          "atual": {
+            "description": "O da semana em curso, 0 a 100.",
+            "example": 78,
+            "type": "number"
+          },
+          "componentes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ComponentesDoIndiceDto"
+              }
+            ],
+            "description": "Da semana em curso, 0 a 100."
+          },
+          "semanas": {
+            "description": "8 semanas; a última é a em curso.",
+            "items": {
+              "$ref": "#/components/schemas/SemanaDoIndiceDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "atual",
+          "semanas",
+          "componentes"
         ],
         "type": "object"
       },
@@ -14176,6 +14241,25 @@
           "inicio",
           "volumeKg",
           "treinos"
+        ],
+        "type": "object"
+      },
+      "SemanaDoIndiceDto": {
+        "properties": {
+          "inicio": {
+            "description": "Segunda-feira da semana.",
+            "format": "date",
+            "type": "string"
+          },
+          "valor": {
+            "description": "0 a 100.",
+            "example": 78,
+            "type": "number"
+          }
+        },
+        "required": [
+          "inicio",
+          "valor"
         ],
         "type": "object"
       },

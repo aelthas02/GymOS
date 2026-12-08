@@ -212,3 +212,112 @@ export function variacaoDoVolume(
   const anterior = historicoPorSemana(ateOMesmoDia, hoje).at(-2)?.volumeKg ?? 0;
   return atual > 0 && anterior > 0 ? Math.round(((atual - anterior) / anterior) * 100) : null;
 }
+
+const PESOS_DO_INDICE = { frequencia: 0.4, volume: 0.3, progressao: 0.2, constancia: 0.1 } as const;
+const SEMANAS_DE_COMPARACAO = 4;
+
+type ComponentesDoIndice = Record<keyof typeof PESOS_DO_INDICE, number>;
+
+/** Quanto do esperado foi feito, até 1; sem nada a esperar vale 1. */
+const parte = (feito: number, esperado: number): number =>
+  esperado > 0 ? Math.min(1, feito / esperado) : 1;
+
+/**
+ * O índice de desempenho (0 a 100) de cada uma das 8 semanas, com os componentes (0 a 100) da semana
+ * em curso. Nela, a frequência e o volume são cobrados na proporção dos dias que já passaram (hoje
+ * ainda não conta), para não punir a semana em andamento.
+ */
+export function indiceDeDesempenho(dados: {
+  hoje: DataCivil;
+  feitos: readonly ExercicioFeito[];
+  /** Dias com treino, os mesmos da sequência de semanas. */
+  dias: ReadonlySet<DataCivil>;
+  cargas: ReadonlyMap<string, ReadonlyMap<DataCivil, number>>;
+  ficha: { frequenciaSemanal: number; treinos: readonly TreinoDaFicha[] } | null;
+}): {
+  atual: number;
+  semanas: { inicio: DataCivil; valor: number }[];
+  componentes: ComponentesDoIndice;
+} {
+  const { hoje, dias, cargas, ficha } = dados;
+  const emCurso = segundaDaSemana(hoje);
+  const unicos = new Map(dados.feitos.map((feito) => [`${feito.dia}|${feito.exercicio}`, feito]));
+  const porSemana = new Map<DataCivil, { volumeKg: number; dias: Set<DataCivil> }>();
+  for (const { dia, volumeKg } of unicos.values()) {
+    const inicio = segundaDaSemana(dia);
+    const semana = porSemana.get(inicio) ?? { volumeKg: 0, dias: new Set<DataCivil>() };
+    semana.volumeKg += volumeKg;
+    semana.dias.add(dia);
+    porSemana.set(inicio, semana);
+  }
+  const primeiraComVolume = [...porSemana]
+    .filter(([, semana]) => semana.volumeKg > 0)
+    .map(([inicio]) => inicio)
+    .sort()[0];
+  const semanasTreinadas = new Set([...dias].map(segundaDaSemana));
+  const daFicha = new Set(
+    ficha?.treinos.flatMap((treino) => treino.exercicios.map((exercicio) => exercicio.nome)),
+  );
+
+  /** A média das 4 semanas anteriores, a contar da primeira em que houve volume. */
+  const volumeEsperado = (inicio: DataCivil): number => {
+    const anteriores = Array.from({ length: SEMANAS_DE_COMPARACAO }, (_, i) =>
+      somarDias(inicio, -7 * (i + 1)),
+    ).filter((semana) => primeiraComVolume !== undefined && semana >= primeiraComVolume);
+    const soma = anteriores.reduce((total, s) => total + (porSemana.get(s)?.volumeKg ?? 0), 0);
+    return anteriores.length ? soma / anteriores.length : 0;
+  };
+
+  /** Dos exercícios da ficha com as duas cargas, quantos subiram em 4 semanas; sem dados, metade. */
+  const progressao = (ate: DataCivil): number => {
+    const antes = somarDias(ate, -7 * SEMANAS_DE_COMPARACAO);
+    const subiu = [...daFicha].flatMap((exercicio) => {
+      const pontos = [...(cargas.get(exercicio) ?? [])].sort(([a], [b]) => a.localeCompare(b));
+      const entao = pontos.filter(([dia]) => dia <= antes).at(-1);
+      const agora = pontos.filter(([dia]) => dia <= ate).at(-1);
+      return entao && agora ? [agora[1] > entao[1]] : [];
+    });
+    return subiu.length ? subiu.filter(Boolean).length / subiu.length : 0.5;
+  };
+
+  /** Semanas seguidas com treino; a em curso, ainda vazia, não quebra a sequência. */
+  const constancia = (inicio: DataCivil): number => {
+    let semana =
+      inicio === emCurso && !semanasTreinadas.has(inicio) ? somarDias(inicio, -7) : inicio;
+    let seguidas = 0;
+    while (seguidas < SEMANAS_DE_COMPARACAO && semanasTreinadas.has(semana)) {
+      seguidas += 1;
+      semana = somarDias(semana, -7);
+    }
+    return seguidas / SEMANAS_DE_COMPARACAO;
+  };
+
+  const calcular = (inicio: DataCivil) => {
+    const decorrido = inicio === emCurso ? diasEntre(inicio, hoje) / 7 : 1;
+    const semana = porSemana.get(inicio);
+    const componentes: ComponentesDoIndice = {
+      // Sem ficha não há meta: neutro.
+      frequencia: ficha ? parte(semana?.dias.size ?? 0, ficha.frequenciaSemanal * decorrido) : 0.5,
+      volume: parte(semana?.volumeKg ?? 0, volumeEsperado(inicio) * decorrido),
+      progressao: progressao(inicio === emCurso ? hoje : somarDias(inicio, 6)),
+      constancia: constancia(inicio),
+    };
+    const nomes = Object.keys(PESOS_DO_INDICE) as (keyof ComponentesDoIndice)[];
+    const soma = nomes.reduce((s, nome) => s + componentes[nome] * PESOS_DO_INDICE[nome], 0);
+    return { inicio, valor: Math.round(soma * 100), componentes };
+  };
+
+  const semanas = semanasDoHistorico(hoje).map(calcular);
+  const { valor, componentes } = calcular(emCurso);
+  const emPercentual = (fracao: number) => Math.round(fracao * 100);
+  return {
+    atual: valor,
+    semanas: semanas.map((semana) => ({ inicio: semana.inicio, valor: semana.valor })),
+    componentes: {
+      frequencia: emPercentual(componentes.frequencia),
+      volume: emPercentual(componentes.volume),
+      progressao: emPercentual(componentes.progressao),
+      constancia: emPercentual(componentes.constancia),
+    },
+  };
+}

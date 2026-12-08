@@ -29,6 +29,7 @@ import {
   type ExercicioFeito,
   exercicioPrescrito,
   historicoPorSemana,
+  indiceDeDesempenho,
   semanaDeTreinos,
   semanasDoHistorico,
   sequenciaDeSemanas,
@@ -677,6 +678,13 @@ export class Treinos {
       variacaoDoVolume: variacaoDoVolume(feitos, hoje),
       metaSemanal: ficha?.frequenciaSemanal ?? null,
       evolucoes,
+      indice: indiceDeDesempenho({
+        hoje,
+        feitos,
+        dias,
+        cargas: cargasPorExercicio(execucoes, cargas),
+        ficha,
+      }),
     };
   }
 
