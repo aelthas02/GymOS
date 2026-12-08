@@ -5889,6 +5889,28 @@ export interface components {
             pixCopiaECola: string | null;
             url: string | null;
         };
+        ComponentesDoIndiceDto: {
+            /**
+             * @description Semanas seguidas com treino, até 4 (peso 10%).
+             * @example 100
+             */
+            constancia: number;
+            /**
+             * @description Treinos contra a meta da ficha (peso 40%).
+             * @example 75
+             */
+            frequencia: number;
+            /**
+             * @description Exercícios com carga maior que há 4 semanas (20%).
+             * @example 50
+             */
+            progressao: number;
+            /**
+             * @description Volume contra a média das 4 semanas (peso 30%).
+             * @example 100
+             */
+            volume: number;
+        };
         CompraDto: {
             /** @enum {string} */
             entrega: "retirada" | "entrega";
@@ -6587,6 +6609,7 @@ export interface components {
             carga: components["schemas"]["EvolucaoDeCargaDto"] | null;
             /** @description Evolução de carga nas 8 semanas, do maior ganho ao menor. */
             evolucoes: components["schemas"]["EvolucaoDeCargaDto"][];
+            indice: components["schemas"]["IndiceDeDesempenhoDto"];
             mes: components["schemas"]["TreinosNoMesDto"];
             /**
              * @description Nula sem ficha ativa.
@@ -7455,6 +7478,17 @@ export interface components {
             texto: string | null;
             /** @description Centavos, contagem ou pontos-base, conforme o formato. */
             valor: number;
+        };
+        IndiceDeDesempenhoDto: {
+            /**
+             * @description O da semana em curso, 0 a 100.
+             * @example 78
+             */
+            atual: number;
+            /** @description Da semana em curso, 0 a 100. */
+            componentes: components["schemas"]["ComponentesDoIndiceDto"];
+            /** @description 8 semanas; a última é a em curso. */
+            semanas: components["schemas"]["SemanaDoIndiceDto"][];
         };
         IniciarConexaoDto: {
             /**
@@ -9600,6 +9634,18 @@ export interface components {
              * @example 8400
              */
             volumeKg: number;
+        };
+        SemanaDoIndiceDto: {
+            /**
+             * Format: date
+             * @description Segunda-feira da semana.
+             */
+            inicio: string;
+            /**
+             * @description 0 a 100.
+             * @example 78
+             */
+            valor: number;
         };
         SerieDoBlocoDto: {
             nome: string;

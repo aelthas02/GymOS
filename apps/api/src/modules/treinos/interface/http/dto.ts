@@ -662,6 +662,33 @@ export class SemanaDeDesempenhoDto {
   treinos!: number;
 }
 
+export class SemanaDoIndiceDto {
+  @ApiProperty({ type: String, format: 'date', description: 'Segunda-feira da semana.' })
+  inicio!: string;
+  @ApiProperty({ example: 78, description: '0 a 100.' })
+  valor!: number;
+}
+
+export class ComponentesDoIndiceDto {
+  @ApiProperty({ example: 75, description: 'Treinos contra a meta da ficha (peso 40%).' })
+  frequencia!: number;
+  @ApiProperty({ example: 100, description: 'Volume contra a média das 4 semanas (peso 30%).' })
+  volume!: number;
+  @ApiProperty({ example: 50, description: 'Exercícios com carga maior que há 4 semanas (20%).' })
+  progressao!: number;
+  @ApiProperty({ example: 100, description: 'Semanas seguidas com treino, até 4 (peso 10%).' })
+  constancia!: number;
+}
+
+export class IndiceDeDesempenhoDto {
+  @ApiProperty({ example: 78, description: 'O da semana em curso, 0 a 100.' })
+  atual!: number;
+  @ApiProperty({ type: [SemanaDoIndiceDto], description: '8 semanas; a última é a em curso.' })
+  semanas!: SemanaDoIndiceDto[];
+  @ApiProperty({ type: ComponentesDoIndiceDto, description: 'Da semana em curso, 0 a 100.' })
+  componentes!: ComponentesDoIndiceDto;
+}
+
 export class DesempenhoDoAlunoDto {
   @ApiProperty({ type: TreinosNoMesDto })
   mes!: TreinosNoMesDto;
@@ -688,6 +715,8 @@ export class DesempenhoDoAlunoDto {
     description: 'Evolução de carga nas 8 semanas, do maior ganho ao menor.',
   })
   evolucoes!: EvolucaoDeCargaDto[];
+  @ApiProperty({ type: IndiceDeDesempenhoDto })
+  indice!: IndiceDeDesempenhoDto;
 }
 
 export class FichaDoAppDto {

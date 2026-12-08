@@ -13,7 +13,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
     { alvo: 'checkin', numero: 1, texto: 'Toque aqui para entrar na academia' },
     { alvo: 'treino', numero: 2, texto: 'Seu treino de hoje' },
     { alvo: 'aula', numero: 3, texto: 'A próxima aula reservada' },
-    { alvo: 'desempenho', numero: 4, texto: 'Treinos do mês e carga' },
+    { alvo: 'desempenho', numero: 4, texto: 'Treinos do mês e índice' },
     { alvo: 'plano', numero: 5, texto: 'Renove antes de vencer' },
   ],
 };
@@ -122,12 +122,11 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
     ui-sparkline {
       display: block;
     }
-    .carga {
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .carga b {
-      color: var(--accent-text);
+    .colunas > .indice {
+      flex: 1;
+      min-width: 0;
+      color: inherit;
+      text-decoration: none;
     }
     ui-week-dots {
       display: block;
@@ -224,19 +223,18 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
                 <div appAoAparecer="crescer" [style.width.%]="desempenho.percentual"></div>
               </div>
             </div>
-            @if (desempenho.carga; as carga) {
-              <div>
-                <div class="carga">
-                  {{ carga.exercicio }} <b>{{ carga.variacao }}</b>
-                </div>
-                <ui-sparkline
-                  appAoAparecer="desenhar"
-                  [valores]="carga.valores"
-                  [bordaABorda]="true"
-                  resumo="Evolução de carga"
-                />
-              </div>
-            }
+            <a class="indice" routerLink="/desempenho">
+              <span class="numero">
+                <b appAoAparecer="contar">{{ desempenho.indice.atual }}</b>
+                <span class="apagado">índice</span>
+              </span>
+              <ui-sparkline
+                appAoAparecer="desenhar"
+                [valores]="desempenho.indice.valores"
+                [bordaABorda]="true"
+                resumo="Índice de desempenho por semana"
+              />
+            </a>
           </div>
           <ui-week-dots appAoAparecer="pontos" [ativos]="desempenho.semana" />
         </section>

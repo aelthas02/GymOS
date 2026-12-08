@@ -34,6 +34,14 @@ export const desempenhoDoPedro: Schemas['DesempenhoDoAlunoDto'] = {
   variacaoDoVolume: -53,
   metaSemanal: 4,
   evolucoes: [carga],
+  indice: {
+    atual: 78,
+    semanas: [62, 70, 55, 41, 68, 80, 86, 78].map((valor, i) => ({
+      inicio: new Date(Date.UTC(2026, 8, 28 + 7 * i)).toISOString().slice(0, 10),
+      valor,
+    })),
+    componentes: { frequencia: 75, volume: 80, progressao: 70, constancia: 100 },
+  },
 };
 
 /** Fixture de `/desempenho`. */
