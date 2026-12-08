@@ -20,24 +20,23 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
   imports: [EmptyState, Sparkline, WeekDots, Tela],
   styles: `
     .mes {
-      border-radius: 20px;
       padding: 16px;
+      border-radius: var(--radius-card);
       background: var(--accent);
       color: var(--accent-contrast);
     }
     .mes .rotulo {
       color: inherit;
-      font-weight: 800;
     }
     .numero {
       display: flex;
       align-items: baseline;
       gap: 8px;
-      margin-top: 2px;
+      margin-top: 4px;
     }
     .numero b {
-      font-size: 44px;
-      line-height: 1.1;
+      font-size: 48px;
+      line-height: 56px;
     }
     .numero span {
       font-size: 14px;
@@ -47,33 +46,24 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
       height: 8px;
       margin-top: 8px;
       border-radius: 4px;
-      background: color-mix(in srgb, var(--ink) 25%, transparent);
+      background: color-mix(in srgb, var(--accent-contrast) 25%, transparent);
     }
     .trilho div {
       height: 8px;
       border-radius: 4px;
-      background: var(--ink);
+      background: var(--accent-contrast);
     }
     .titulo {
-      font-size: 15px;
+      font-size: 16px;
+      line-height: 24px;
       font-weight: var(--font-weight-bold);
     }
     .exercicio {
       font-size: 12px;
       color: var(--muted);
     }
-    .variacao {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 20px;
-      background: var(--badge-ok-bg);
-      color: var(--badge-ok-fg);
-      font-size: 12px;
-      font-weight: var(--font-weight-semibold);
-      white-space: nowrap;
-    }
     .grafico {
-      margin-top: 10px;
+      margin-top: 12px;
       --ui-sparkline-altura: 80px;
     }
     ui-sparkline {
@@ -83,19 +73,18 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
     .meses {
       display: flex;
       justify-content: space-between;
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
     }
     ui-week-dots {
       display: block;
-      margin-top: 10px;
-      --ui-dia-tamanho: 28px;
-      --ui-dia-fonte: 11px;
+      margin-top: 12px;
+      --ui-dia-tamanho: 32px;
     }
     .conquista {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
     .estrela {
       display: flex;
@@ -105,11 +94,13 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      background: var(--chart-5);
+      background: var(--accent-soft);
+      color: var(--accent-text);
       font-size: 20px;
     }
     .conquista__texto {
       font-size: 16px;
+      line-height: 24px;
       font-weight: var(--font-weight-bold);
     }
   `,
@@ -143,7 +134,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
                 <div class="titulo">Evolução de carga</div>
                 <div class="exercicio">{{ carga.exercicio }}</div>
               </div>
-              <span class="variacao">{{ carga.variacao }}</span>
+              <span class="selo">{{ carga.variacao }}</span>
             </div>
             <div class="grafico">
               <ui-sparkline

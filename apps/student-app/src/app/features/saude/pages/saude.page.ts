@@ -84,24 +84,29 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
     }
     .medidas {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       margin-top: 12px;
     }
     .medidas > div {
       flex: 1;
       min-width: 0;
+      padding: 12px 8px;
+      border-radius: var(--radius-control);
+      background: var(--accent-softer);
     }
     .numero {
-      font-size: 22px;
+      font-size: 24px;
+      line-height: 32px;
       font-weight: var(--font-weight-bold);
     }
     .medida,
     .variacao {
       font-size: 12px;
+      line-height: 16px;
       color: var(--muted);
     }
     .variacao {
-      margin-top: 2px;
+      margin-top: 4px;
       font-weight: var(--font-weight-bold);
     }
     .variacao--boa {
@@ -110,17 +115,15 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
     .grafico {
       margin-top: 12px;
       padding-bottom: 4px;
-      --ui-sparkline-altura: 60px;
+      --ui-sparkline-altura: 64px;
     }
     ui-sparkline {
       display: block;
     }
-    .agendar {
-      min-height: 40px;
-    }
     .sessoes {
       margin-top: 4px;
       font-size: 16px;
+      line-height: 24px;
       font-weight: var(--font-weight-bold);
     }
   `,
@@ -200,7 +203,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
               {{ personal.sessoesRestantes === 1 ? 'sessão restante' : 'sessões restantes' }}
             </div>
           </div>
-          <a class="botao agendar" routerLink="/personal">Agendar</a>
+          <a class="botao" routerLink="/personal">Agendar</a>
         </section>
       }
     </app-tela>

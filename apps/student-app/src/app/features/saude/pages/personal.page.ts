@@ -19,12 +19,21 @@ type Sessao = Schemas['SessaoNoAppDto'];
     li {
       padding: 12px 0;
     }
+    .destaque {
+      margin: 4px 0 8px;
+    }
     .nome {
-      font-size: 15px;
+      font-size: 16px;
+      line-height: 24px;
       font-weight: var(--font-weight-bold);
     }
     .pagar {
       margin-top: 8px;
+    }
+    label {
+      margin-bottom: -4px;
+      font-size: 14px;
+      font-weight: var(--font-weight-semibold);
     }
   `,
   template: `

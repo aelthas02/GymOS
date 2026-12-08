@@ -18,18 +18,16 @@ const emKg = (valor: number): string => `${valor.toLocaleString('pt-BR')} kg`;
       margin-top: 12px;
       padding: 0 8px;
     }
-    .variacao {
-      font-size: 13px;
-      font-weight: var(--font-weight-semibold);
-    }
     .lista {
-      padding: 6px 16px;
+      padding: 0 16px;
     }
     li {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      padding: 12px 0;
-      font-size: 14px;
+      min-height: 52px;
+      font-size: 16px;
+      font-variant-numeric: tabular-nums;
     }
     li:first-child {
       border-top: 0;
@@ -48,7 +46,7 @@ const emKg = (valor: number): string => `${valor.toLocaleString('pt-BR')} kg`;
           <div class="linha">
             <div class="rotulo">Carga (kg)</div>
             @if (variacao(); as texto) {
-              <span class="variacao">{{ texto }}</span>
+              <span class="selo">{{ texto }}</span>
             }
           </div>
           <ui-line-chart

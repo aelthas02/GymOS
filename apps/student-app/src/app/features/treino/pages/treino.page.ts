@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, type OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { KeyboardSafe } from '@gymos/shared-forms';
-import { type ConfiguracaoDeTutorial, EmptyState, Modal, VideoEmbed } from '@gymos/ui';
+import { type ConfiguracaoDeTutorial, EmptyState, Icon, Modal, VideoEmbed } from '@gymos/ui';
 import { Tela } from '../../../core/componentes/tela';
 import { mensagemDoErro } from '../../../core/mensagem-da-api';
 import { Pausa } from '../data-access/pausa';
@@ -23,119 +23,171 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
 @Component({
   selector: 'app-treino-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EmptyState, KeyboardSafe, Modal, RouterLink, VideoEmbed, Tela],
+  imports: [EmptyState, Icon, KeyboardSafe, Modal, RouterLink, VideoEmbed, Tela],
   providers: [TreinoStore],
   styles: `
     .abas {
-      display: flex;
-      gap: 8px;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(104px, 1fr);
+      gap: 4px;
       overflow-x: auto;
       scrollbar-width: none;
+      padding: 4px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      background: var(--surface);
     }
     .abas button {
-      flex: none;
-      padding: 9px 14px;
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 4px;
+      border: 0;
+      border-radius: var(--radius-control);
+      background: none;
       color: var(--ink);
-      font: var(--font-weight-semibold) 13px var(--font);
-      white-space: nowrap;
+      font: var(--font-weight-semibold) 13px/16px var(--font);
       cursor: pointer;
     }
+    .abas small {
+      font-size: 12px;
+      font-weight: var(--font-weight-medium);
+      color: var(--muted);
+    }
     .abas button[aria-pressed='true'] {
-      border-width: 0;
-      background: var(--ink);
-      color: var(--on-ink);
+      background: var(--accent-strong);
+      color: var(--on-accent-strong);
+    }
+    .abas button[aria-pressed='true'] small {
+      color: var(--on-accent-strong-muted);
     }
     .foco {
       margin-top: 4px;
       font-size: 20px;
+      line-height: 24px;
       font-weight: var(--font-weight-bold);
     }
     .progresso {
-      margin-top: 2px;
-      font-size: 13px;
-      color: var(--nav-card-fg);
+      margin-top: 12px;
+      font-size: 14px;
+      color: var(--on-accent-strong-muted);
     }
     .trilho {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 4px;
+      margin-top: 8px;
+    }
+    .trilho span {
       height: 8px;
-      margin-top: 12px;
       border-radius: 4px;
-      background: var(--trilho-escuro);
+      background: var(--accent-strong-track);
     }
-    .trilho div {
-      height: 8px;
-      border-radius: 4px;
-      background: var(--accent);
-    }
-    .lista {
-      padding: 6px 16px;
-    }
-    li {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      column-gap: 12px;
-      padding: 10px 0;
+    .trilho .passo--feito {
+      background: var(--accent-on-strong);
     }
     .cabecalho {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
     .finalizar {
       flex: none;
       min-height: 44px;
-      margin: -6px -4px 0 0;
-      padding: 0 14px;
-      border: 1px solid currentcolor;
-      border-radius: 22px;
+      padding: 0 16px;
+      border: 1px solid var(--on-accent-strong-muted);
+      border-radius: var(--radius-control);
       background: none;
       color: inherit;
-      font: var(--font-weight-bold) 12px var(--font);
+      font: var(--font-weight-bold) 13px var(--font);
       cursor: pointer;
     }
-    /* Ações do exercício: grade de botões iguais (2 colunas no celular, 4 a partir de 420 px). */
+    .exercicios {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    li {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      background: var(--surface);
+    }
+    .proximo {
+      border-color: var(--accent-strong);
+      box-shadow: inset 0 0 0 1px var(--accent-strong);
+    }
+    .cima {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+    }
+    .carga {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 88px;
+      max-width: 45%;
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--accent-soft-border);
+      border-radius: var(--radius-control);
+      background: var(--accent-soft);
+      color: var(--ink);
+      font: var(--font-weight-bold) 14px var(--font);
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+    /* Ações do exercício: uma linha só, com colunas iguais. */
     .extras {
       display: grid;
-      flex-basis: 100%;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin-top: 10px;
-    }
-    @media (min-width: 420px) {
-      .extras {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      border-top: 1px solid var(--divider);
     }
     .extra {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 8px;
       min-width: 0;
       min-height: 44px;
-      padding: 0 10px;
-      border: 1px solid var(--border);
-      border-radius: 22px;
+      padding: 0 4px;
+      border: 0;
       background: none;
       color: var(--ink);
-      font: var(--font-weight-semibold) 12px var(--font);
+      font: var(--font-weight-semibold) 13px var(--font);
       font-variant-numeric: tabular-nums;
       text-decoration: none;
       white-space: nowrap;
       cursor: pointer;
     }
-    .extra--carga {
-      border-color: var(--accent);
-      font-weight: var(--font-weight-bold);
+    .extra ~ .extra {
+      border-left: 1px solid var(--divider);
     }
     .extra--contando {
-      border-color: var(--ink);
-      background: var(--ink);
-      color: var(--on-ink);
+      background: var(--accent-strong);
+      color: var(--on-accent-strong);
+    }
+    .extra:focus-visible {
+      outline: 2px solid var(--accent-text);
+      outline-offset: -4px;
+    }
+    @media (max-width: 359px) {
+      .extra ui-icon {
+        display: none;
+      }
     }
     /* Vazio, sai do fluxo (sem espaço sobrando) e continua sendo anunciado ao preencher. */
     .aviso-pausa:empty {
@@ -147,9 +199,8 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
       padding: 8px 0 4px;
       text-align: center;
     }
-    .festa .trofeu {
+    .trofeu {
       font-size: 48px;
-      line-height: 1.2;
     }
     .confete {
       position: absolute;
@@ -161,10 +212,10 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
       animation: cair 1.4s ease-in both;
     }
     .confete:nth-of-type(3n) {
-      background: var(--chart-5);
+      background: var(--accent-graphic);
     }
     .confete:nth-of-type(3n + 1) {
-      background: var(--ink);
+      background: var(--accent-strong);
     }
     @keyframes cair {
       to {
@@ -182,23 +233,21 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
       flex: none;
       align-items: center;
       justify-content: center;
-      width: 34px;
-      height: 34px;
+      width: 44px;
+      height: 44px;
       padding: 0;
-      border: 2px solid var(--border);
+      border: 2px solid var(--border-dashed);
       border-radius: 50%;
-      background: none;
+      background: var(--surface);
       color: var(--muted);
-      font: var(--font-weight-bold) 13px var(--font);
+      font: var(--font-weight-bold) 14px var(--font);
       cursor: pointer;
     }
     .marca--feito {
-      width: 30px;
-      height: 30px;
       border: 0;
       background: var(--accent);
       color: var(--accent-contrast);
-      font-size: 14px;
+      font-size: 18px;
       cursor: default;
     }
     .dados {
@@ -206,14 +255,14 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
       min-width: 0;
     }
     .nome {
-      font-size: 15px;
+      font-size: 16px;
+      line-height: 24px;
       font-weight: var(--font-weight-bold);
     }
-    .principal {
-      position: sticky;
-      bottom: max(8px, var(--teclado-altura, 0px));
-      min-height: 52px;
-      font-size: 16px;
+    .peso {
+      min-height: 64px;
+      font-size: 32px;
+      font-weight: var(--font-weight-bold);
     }
     .notas {
       display: grid;
@@ -237,9 +286,11 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
             <button
               type="button"
               [attr.aria-pressed]="opcao.nome === treino.nome"
+              [attr.aria-label]="opcao.nome + ': ' + opcao.foco"
               (click)="store.escolher(opcao.nome)"
             >
-              {{ opcao.nome }}: {{ opcao.foco }}
+              <small>{{ opcao.nome }}</small>
+              {{ opcao.foco }}
             </button>
           }
         </div>
@@ -266,37 +317,41 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
             {{ store.progresso().feitos }} de {{ store.progresso().total }} exercícios feitos
           </div>
           <div class="trilho" aria-hidden="true">
-            <div [style.width.%]="store.progresso().percentual"></div>
+            @for (linha of store.linhas(); track linha.nome) {
+              <span [class.passo--feito]="$index < store.progresso().feitos"></span>
+            }
           </div>
         </section>
 
-        <section class="cartao lista" data-tutorial="lista">
-          <ul class="itens">
+        <section data-tutorial="lista">
+          <ul class="exercicios">
             @for (linha of store.linhas(); track linha.nome) {
-              <li>
-                <button
-                  type="button"
-                  class="marca"
-                  [class.marca--feito]="linha.feito"
-                  [attr.aria-pressed]="linha.feito"
-                  [attr.aria-label]="'Marcar ' + linha.nome + ' como feito'"
-                  (click)="marcar(linha)"
-                >
-                  {{ linha.feito ? '✓' : linha.numero }}
-                </button>
-                <div class="dados">
-                  <div class="nome">{{ linha.nome }}</div>
-                  <div class="apagado">{{ linha.series }}</div>
-                </div>
-                <div class="extras">
+              <li [class.proximo]="linha.nome === store.proximo()?.nome">
+                <div class="cima">
                   <button
                     type="button"
-                    class="extra extra--carga"
+                    class="marca"
+                    [class.marca--feito]="linha.feito"
+                    [attr.aria-pressed]="linha.feito"
+                    [attr.aria-label]="'Marcar ' + linha.nome + ' como feito'"
+                    (click)="marcar(linha)"
+                  >
+                    {{ linha.feito ? '✓' : linha.numero }}
+                  </button>
+                  <div class="dados">
+                    <div class="nome">{{ linha.nome }}</div>
+                    <div class="apagado">{{ linha.series }}</div>
+                  </div>
+                  <button
+                    type="button"
+                    class="carga"
                     [attr.aria-label]="'Alterar carga de ' + linha.nome + ': ' + linha.carga"
                     (click)="editarCarga(linha)"
                   >
-                    {{ linha.carga }} <span aria-hidden="true">✎</span>
+                    {{ linha.carga }} <ui-icon name="edit" [size]="16" />
                   </button>
+                </div>
+                <div class="extras">
                   @if (emPausa(linha.nome); as tempo) {
                     <button
                       type="button"
@@ -304,7 +359,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
                       [attr.aria-label]="'Cancelar a pausa de ' + linha.nome"
                       (click)="pausa.cancelar()"
                     >
-                      <span role="timer">{{ tempo }}</span>&nbsp;· Cancelar
+                      <span role="timer">{{ tempo }}</span> · Cancelar
                     </button>
                   } @else {
                     <button
@@ -313,17 +368,20 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
                       [attr.aria-label]="'Pausa de 1 minuto em ' + linha.nome"
                       (click)="pausa.iniciar(linha.nome)"
                     >
-                      Pausa 1 min
+                      <ui-icon name="relogio" [size]="16" />Pausa 1 min
                     </button>
                   }
                   <a
                     class="extra"
                     [routerLink]="['/treino/evolucao', linha.nome]"
                     [attr.aria-label]="'Evolução de ' + linha.nome"
-                    >Evolução</a
                   >
+                    <ui-icon name="grafico" [size]="16" />Evolução
+                  </a>
                   @if (linha.videoUrl) {
-                    <button type="button" class="extra" (click)="vendo.set(linha)">Vídeo</button>
+                    <button type="button" class="extra" (click)="vendo.set(linha)">
+                      <ui-icon name="video" [size]="16" />Vídeo
+                    </button>
                   }
                 </div>
               </li>
@@ -346,7 +404,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
         @if (!store.concluido()) {
           <button
             type="button"
-            class="botao botao--acento botao--largo principal"
+            class="botao botao--acento botao--largo botao--grande botao--preso"
             data-tutorial="seguir"
             (click)="seguir()"
           >
@@ -402,7 +460,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
           <input
             #campo
             id="carga"
-            class="campo"
+            class="campo peso"
             type="text"
             inputmode="decimal"
             autocomplete="off"
@@ -412,7 +470,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
           @if (erro(); as texto) {
             <p class="recado recado--erro" role="alert">{{ texto }}</p>
           }
-          <button type="submit" class="botao botao--acento" [disabled]="salvando()">
+          <button type="submit" class="botao botao--acento botao--grande" [disabled]="salvando()">
             Salvar carga
           </button>
         </form>

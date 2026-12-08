@@ -26,14 +26,20 @@ type Entrega = Schemas['CompraDto']['entrega'];
     li {
       padding: 12px 0;
     }
+    li:first-child {
+      border-top: 0;
+    }
     .nome {
-      font-size: 15px;
+      font-size: 16px;
+      line-height: 24px;
       font-weight: var(--font-weight-bold);
     }
     .quantidade {
       display: flex;
+      flex: none;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+      font-variant-numeric: tabular-nums;
     }
     .quantidade .botao {
       width: 44px;
@@ -42,6 +48,8 @@ type Entrega = Schemas['CompraDto']['entrega'];
     }
     .total {
       margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--divider);
       font-size: 18px;
     }
     .opcoes {
@@ -154,7 +162,7 @@ type Entrega = Schemas['CompraDto']['entrega'];
         @if (forma() && entrega()) {
           <button
             type="button"
-            class="botao botao--acento botao--largo"
+            class="botao botao--acento botao--largo botao--grande botao--preso"
             [disabled]="!cotacao.podeFinalizar || enviando()"
             (click)="finalizar()"
           >

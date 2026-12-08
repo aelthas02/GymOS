@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CLIENTE_DA_API } from '@gymos/api-contracts';
-import { type ConfiguracaoDeTutorial, EmptyState } from '@gymos/ui';
+import { type ConfiguracaoDeTutorial, EmptyState, Icon } from '@gymos/ui';
 import { Tela } from '../../../core/componentes/tela';
 import { reais } from '../../../core/dinheiro';
 import { criarRecurso } from '../../../core/recurso';
@@ -25,7 +25,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
 @Component({
   selector: 'app-loja-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, EmptyState, Tela],
+  imports: [RouterLink, EmptyState, Icon, Tela],
   styles: `
     .grade {
       display: grid;
@@ -38,65 +38,80 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
       justify-content: space-between;
       gap: 8px;
       min-width: 0;
-      padding: 10px;
-      border-radius: 18px;
+      padding: 8px;
     }
     .foto {
+      display: flex;
+      align-items: center;
+      justify-content: center;
       width: 100%;
-      height: 96px;
-      border-radius: 12px;
+      height: 112px;
+      border-radius: var(--radius-control);
+      background: var(--accent-soft);
+      color: var(--accent-text);
       object-fit: cover;
     }
     .nome {
+      padding: 0 4px;
       font-size: 14px;
-      font-weight: var(--font-weight-bold);
-      line-height: 1.3;
+      line-height: 20px;
+      font-weight: var(--font-weight-semibold);
+    }
+    .produto .linha {
+      gap: 8px;
+      padding-left: 4px;
     }
     .preco {
-      font-size: 14px;
+      font-size: 16px;
     }
     .preco s {
       display: block;
       font-size: 12px;
-      font-weight: normal;
+      font-weight: var(--font-weight-regular);
       color: var(--muted);
     }
     .mais {
       flex: none;
-      width: 36px;
-      height: 36px;
+      width: 44px;
+      height: 44px;
       border: 0;
-      border-radius: 50%;
+      border-radius: var(--radius-control);
       background: var(--accent);
       color: var(--accent-contrast);
-      font: var(--font-weight-bold) 18px var(--font);
+      font: var(--font-weight-semibold) 24px var(--font);
       cursor: pointer;
     }
     .mais:disabled {
-      background: var(--badge-off-bg);
-      color: var(--badge-off-fg);
+      background: var(--divider);
+      color: var(--muted);
       cursor: default;
     }
     .carrinho {
       position: sticky;
       bottom: max(8px, var(--teclado-altura, 0px));
-      padding: 14px 16px;
-      border-radius: 18px;
+      padding: 12px 12px 12px 16px;
     }
     .carrinho .itens-do-carrinho {
-      font-size: 13px;
-      color: var(--nav-card-fg);
+      font-size: 14px;
+      color: var(--on-accent-strong-muted);
     }
     .carrinho b {
-      font-size: 18px;
+      font-size: 20px;
     }
     .pedidos {
-      align-self: center;
-      min-height: 44px;
-      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 52px;
+      padding: 0 16px;
       color: var(--ink);
-      font-size: 13px;
-      font-weight: var(--font-weight-bold);
+      font-size: 16px;
+      font-weight: var(--font-weight-semibold);
+      text-decoration: none;
+    }
+    .pedidos span {
+      color: var(--muted);
+      font-size: 20px;
     }
   `,
   template: `
@@ -134,7 +149,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
             @if (produto.fotoUrl) {
               <img class="foto" [src]="produto.fotoUrl" alt="" />
             } @else {
-              <div class="foto" [style.background]="'var(--aula-' + produto.cor + ')'"></div>
+              <div class="foto"><ui-icon name="sacola" [size]="32" /></div>
             }
             <div class="nome">{{ produto.nome }}</div>
             <div class="linha">
@@ -189,7 +204,9 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
 
       <!-- Fora da referência: só aparece para quem já tem pedido. -->
       @if (pedidos.dados()?.length) {
-        <a class="pedidos" routerLink="/loja/pedidos">Meus pedidos</a>
+        <a class="cartao pedidos" routerLink="/loja/pedidos">
+          Meus pedidos <span aria-hidden="true">›</span>
+        </a>
       }
     </app-tela>
   `,
@@ -209,7 +226,7 @@ export class LojaPage implements OnInit {
     const escolhida = this.categoria();
     return this.categorias()
       .filter((item) => escolhida === null || item.id === escolhida)
-      .flatMap((item) => item.produtos.map((produto) => ({ ...produto, cor: item.cor })));
+      .flatMap((item) => item.produtos);
   });
 
   ngOnInit(): void {

@@ -34,12 +34,14 @@ const mascararCpf = (cpf: string): string => `***.${cpf.slice(3, 6)}.${cpf.slice
       margin: 8px 0 0;
     }
     dt {
-      font-size: 13px;
+      font-size: 14px;
+      line-height: 20px;
       color: var(--muted);
     }
     dd {
-      margin: 0 0 10px;
-      font-size: 15px;
+      margin: 0 0 12px;
+      font-size: 16px;
+      line-height: 24px;
       font-weight: var(--font-weight-semibold);
       overflow-wrap: anywhere;
     }
@@ -47,8 +49,11 @@ const mascararCpf = (cpf: string): string => `***.${cpf.slice(3, 6)}.${cpf.slice
       margin-top: 8px;
     }
     li {
-      padding: 12px 0;
+      padding: 8px 0;
       text-align: left;
+    }
+    li:first-child {
+      border-top: 0;
     }
   `,
   template: `

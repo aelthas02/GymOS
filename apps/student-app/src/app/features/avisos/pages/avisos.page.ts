@@ -29,31 +29,17 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [EmptyState, Tela],
   styles: `
-    .filtros {
-      display: flex;
-      gap: 8px;
-    }
-    .filtros button {
-      padding: 9px 14px;
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      background: var(--surface);
-      color: var(--ink);
-      font: var(--font-weight-semibold) 13px var(--font);
-      cursor: pointer;
-    }
-    .filtros button[aria-pressed='true'] {
-      border-width: 0;
-      background: var(--ink);
-      color: var(--on-ink);
-    }
     .lista {
       padding: 4px 16px;
+    }
+    li:first-child {
+      border-top: 0;
     }
     li button {
       display: flex;
       gap: 12px;
       width: 100%;
+      min-height: 56px;
       padding: 12px 0;
       border: 0;
       background: none;
@@ -64,13 +50,13 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
     }
     .ponto {
       flex: none;
-      width: 10px;
-      height: 10px;
-      margin-top: 6px;
+      width: 12px;
+      height: 12px;
+      margin-top: 4px;
       border-radius: 50%;
     }
     .ponto--novo {
-      background: var(--accent);
+      background: var(--accent-graphic);
     }
     .conteudo {
       flex: 1;
@@ -82,7 +68,8 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
       gap: 8px;
     }
     .topo b {
-      font-size: 15px;
+      font-size: 16px;
+      line-height: 20px;
     }
     .quando {
       font-size: 12px;
@@ -91,8 +78,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
     }
     .texto {
       display: block;
-      margin-top: 2px;
-      line-height: 1.4;
+      margin-top: 4px;
     }
   `,
   template: `
@@ -103,11 +89,21 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
       [estado]="recurso.estado()"
       (tentar)="recurso.carregar()"
     >
-      <div class="filtros" role="group" aria-label="Filtro dos avisos" data-tutorial="filtros">
-        <button type="button" [attr.aria-pressed]="!soNaoLidos()" (click)="filtrar(false)">
+      <div class="chips" role="group" aria-label="Filtro dos avisos" data-tutorial="filtros">
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="!soNaoLidos()"
+          (click)="filtrar(false)"
+        >
           Todos
         </button>
-        <button type="button" [attr.aria-pressed]="soNaoLidos()" (click)="filtrar(true)">
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="soNaoLidos()"
+          (click)="filtrar(true)"
+        >
           Não lidos {{ recurso.dados()?.naoLidos || '' }}
         </button>
       </div>

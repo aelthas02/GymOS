@@ -13,9 +13,15 @@ import { situacaoDoPedido } from '../data-access/pedidos';
   imports: [RouterLink, EmptyState, Tela],
   styles: `
     a.cartao {
-      display: block;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
       color: var(--ink);
       text-decoration: none;
+    }
+    a.cartao .linha {
+      align-self: stretch;
     }
   `,
   template: `
@@ -33,7 +39,7 @@ import { situacaoDoPedido } from '../data-access/pedidos';
             <b>Pedido #{{ pedido.numero }}</b>
             <b>{{ reais(pedido.totalCentavos) }}</b>
           </div>
-          <div class="rotulo">{{ situacao.texto }}</div>
+          <span class="selo">{{ situacao.texto }}</span>
           <div class="apagado">{{ situacao.detalhe }}</div>
         </a>
       } @empty {

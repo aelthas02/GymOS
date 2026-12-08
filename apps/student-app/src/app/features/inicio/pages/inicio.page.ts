@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, type OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { type ConfiguracaoDeTutorial, EmptyState, Icon, Sparkline, WeekDots } from '@gymos/ui';
+import { MarcaDaAcademia } from '../../../core/componentes/marca-da-academia';
 import { Tela } from '../../../core/componentes/tela';
 import { TenantStore } from '../../../core/tenant/tenant.store';
 import { QrDeCheckin } from '../components/qr-de-checkin';
@@ -19,16 +20,17 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
 @Component({
   selector: 'app-inicio-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Icon, Sparkline, WeekDots, EmptyState, Tela, QrDeCheckin],
+  imports: [RouterLink, Icon, Sparkline, WeekDots, EmptyState, Tela, QrDeCheckin, MarcaDaAcademia],
   providers: [InicioStore],
   styles: `
     .checkin {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 18px;
+      gap: 12px;
+      padding: 16px;
       border: 0;
-      border-radius: 22px;
+      border-radius: var(--radius-card);
       background: var(--accent);
       color: var(--accent-contrast);
       font-family: var(--font);
@@ -44,47 +46,44 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
     .checkin__titulo {
       margin-top: 4px;
       font-size: 20px;
+      line-height: 24px;
       font-weight: var(--font-weight-bold);
     }
     .checkin__texto {
       margin-top: 4px;
-      font-size: 13px;
+      font-size: 14px;
     }
     .checkin .checkin__icone {
       display: flex;
+      flex: none;
       align-items: center;
       justify-content: center;
       width: 64px;
       height: 64px;
-      border-radius: 16px;
-      background: var(--ink);
-      color: var(--on-ink);
+      border-radius: var(--radius-control);
+      background: var(--accent-strong);
+      color: var(--on-accent-strong);
     }
-    .treino {
-      margin-top: 6px;
-    }
+    .treino,
     .aula .destaque {
-      margin-top: 6px;
-    }
-    .selo {
-      padding: 6px 12px;
-      border-radius: 20px;
-      background: var(--accent);
-      color: var(--accent-contrast);
-      font-size: 12px;
-      font-weight: var(--font-weight-bold);
+      margin-top: 4px;
     }
     .ver-tudo {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
       color: var(--ink);
-      font-size: 13px;
+      font-size: 14px;
       font-weight: var(--font-weight-bold);
       text-decoration: underline;
+    }
+    .desempenho {
+      padding-top: 4px;
     }
     .colunas {
       display: flex;
       gap: 16px;
-      align-items: center;
-      margin-top: 8px;
+      align-items: flex-end;
     }
     .colunas > div {
       flex: 1;
@@ -93,53 +92,51 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
     .numero {
       display: flex;
       align-items: baseline;
-      gap: 6px;
+      gap: 8px;
     }
     .numero b {
-      font-size: 34px;
-      line-height: 1.1;
+      font-size: 32px;
+      line-height: 40px;
     }
     .trilho {
       height: 8px;
-      margin-top: 6px;
       border-radius: 4px;
       background: var(--divider);
     }
     .trilho div {
       height: 8px;
       border-radius: 4px;
-      background: var(--accent);
+      background: var(--accent-graphic);
     }
     ui-sparkline {
       display: block;
-      padding-bottom: 4px;
     }
     .carga {
-      margin-bottom: 2px;
       font-size: 12px;
       color: var(--muted);
     }
     .carga b {
-      color: var(--badge-ok-fg);
+      color: var(--accent-text);
     }
     ui-week-dots {
       display: block;
-      margin-top: 10px;
+      margin-top: 12px;
     }
     .aviso {
       display: flex;
       gap: 12px;
       align-items: center;
-      justify-content: space-between;
-      padding: 14px 16px;
-      border: 1px solid var(--aviso-plano-border);
-      border-radius: 20px;
-      background: var(--aviso-plano-bg);
-      font-size: 13px;
-      line-height: 1.4;
+      padding: 12px 16px;
+      border: 1px solid var(--state-warn-border);
+      border-radius: var(--radius-card);
+      background: var(--badge-soon-bg);
+      color: var(--state-warn-fg);
+      font-size: 14px;
+      line-height: 20px;
     }
-    .aviso .botao {
-      min-height: 40px;
+    .aviso div {
+      flex: 1;
+      min-width: 0;
     }
   `,
   template: `
@@ -151,6 +148,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
       [estado]="store.recurso.estado()"
       (tentar)="store.recurso.carregar()"
     >
+      <app-marca marca />
       <button type="button" class="checkin" data-tutorial="checkin" (click)="mostrandoQr.set(true)">
         <span>
           <span class="rotulo">Check-in</span>
@@ -194,7 +192,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
       }
 
       @if (store.desempenho(); as desempenho) {
-        <section class="cartao" aria-label="Meu desempenho" data-tutorial="desempenho">
+        <section class="cartao desempenho" aria-label="Meu desempenho" data-tutorial="desempenho">
           <div class="linha">
             <div class="rotulo">Meu desempenho</div>
             <a class="ver-tudo" routerLink="/desempenho">Ver tudo</a>
@@ -234,6 +232,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
 
       @if (store.avisoDoPlano(); as aviso) {
         <section class="aviso" aria-label="Aviso do plano" data-tutorial="plano">
+          <ui-icon name="alert" [size]="24" />
           <div>
             <b>{{ aviso }}</b> Renove em Mais, Meu plano.
           </div>

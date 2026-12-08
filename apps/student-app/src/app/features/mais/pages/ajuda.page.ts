@@ -31,8 +31,9 @@ const PERGUNTAS = [
   imports: [RouterLink, Tela],
   styles: `
     h2 {
-      margin: 0 0 4px;
-      font-size: 15px;
+      margin: 0 0 8px;
+      font-size: 16px;
+      line-height: 24px;
     }
   `,
   template: `

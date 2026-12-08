@@ -27,7 +27,8 @@ const CONSULTA_DO_PAGAMENTO_EM_MS = 4000;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+      text-align: center;
     }
     svg {
       width: min(70vw, 240px);
@@ -38,7 +39,10 @@ const CONSULTA_DO_PAGAMENTO_EM_MS = 4000;
       resize: none;
     }
     li {
-      padding: 10px 0;
+      padding: 12px 0;
+    }
+    li:first-child {
+      border-top: 0;
     }
   `,
   template: `
@@ -72,7 +76,7 @@ const CONSULTA_DO_PAGAMENTO_EM_MS = 4000;
             <textarea id="pix" class="campo" rows="4" readonly [value]="pix.copiaECola"></textarea>
             <button
               type="button"
-              class="botao botao--escuro botao--largo"
+              class="botao botao--acento botao--largo botao--grande"
               (click)="copiar(pix.copiaECola)"
             >
               {{ copiado() ? 'Copiado' : 'Copiar código' }}
