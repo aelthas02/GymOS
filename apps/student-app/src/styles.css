@@ -261,6 +261,15 @@ app-root:has(app-aviso-sem-conexao div) > router-outlet ~ * {
   grid-auto-columns: 1fr;
 }
 
+:root ui-modal ui-icon-button button {
+  width: 44px;
+  height: 44px;
+}
+
+:root ui-toggle button {
+  text-align: left;
+}
+
 :root app-tela ui-skeleton {
   border-radius: var(--radius-card);
 }

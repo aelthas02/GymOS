@@ -95,9 +95,10 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
       background: var(--accent-softer);
     }
     .numero {
-      font-size: 24px;
+      font-size: 20px;
       line-height: 32px;
       font-weight: var(--font-weight-bold);
+      white-space: nowrap;
     }
     .medida,
     .variacao {
