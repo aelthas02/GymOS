@@ -17,12 +17,13 @@ import { criarRecurso } from '../../../core/recurso';
 const TUTORIAL: ConfiguracaoDeTutorial = {
   passos: [
     { alvo: 'mes', numero: 1, texto: 'Treinos feitos e meta' },
-    { alvo: 'volume', numero: 2, texto: 'Quanto você levantou' },
-    { alvo: 'frequencia', numero: 3, texto: 'Treinos por semana' },
-    { alvo: 'evolucoes', numero: 4, texto: 'Onde a carga mais subiu' },
-    { alvo: 'carga', numero: 5, texto: 'Escolha o exercício' },
-    { alvo: 'semana', numero: 6, texto: 'Dias com treino' },
-    { alvo: 'conquista', numero: 7, texto: 'Semanas seguidas' },
+    { alvo: 'indice', numero: 2, texto: 'Sua nota da semana' },
+    { alvo: 'volume', numero: 3, texto: 'Quanto você levantou' },
+    { alvo: 'frequencia', numero: 4, texto: 'Treinos por semana' },
+    { alvo: 'evolucoes', numero: 5, texto: 'Onde a carga mais subiu' },
+    { alvo: 'carga', numero: 6, texto: 'Escolha o exercício' },
+    { alvo: 'semana', numero: 7, texto: 'Dias com treino' },
+    { alvo: 'conquista', numero: 8, texto: 'Semanas seguidas' },
   ],
 };
 
@@ -71,6 +72,22 @@ const diaCurto = (dia: string): string => `${dia.slice(8, 10)}/${dia.slice(5, 7)
       height: 8px;
       border-radius: 4px;
       background: var(--accent-contrast);
+    }
+    .componentes {
+      display: grid;
+      gap: 12px;
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: 14px;
+      line-height: 20px;
+    }
+    .componentes .trilho {
+      margin-top: 4px;
+      background: var(--divider);
+    }
+    .componentes .trilho div {
+      background: var(--accent-graphic);
     }
     .titulo {
       font-size: 16px;
@@ -229,6 +246,51 @@ const diaCurto = (dia: string): string => `${dia.slice(8, 10)}/${dia.slice(5, 7)
           </div>
           <div class="trilho" aria-hidden="true">
             <div appAoAparecer="crescer" [style.width.%]="dados.mes.percentual"></div>
+          </div>
+        </section>
+
+        <section class="cartao" aria-label="Índice de desempenho" data-tutorial="indice">
+          <div class="titulo">Índice de desempenho</div>
+          <div class="numero">
+            <b appAoAparecer="contar">{{ dados.indice.atual }}</b>
+            <span>de 100 nesta semana</span>
+          </div>
+          <div class="grafico">
+            <ui-sparkline
+              appAoAparecer="desenhar"
+              [valores]="indice().valores"
+              [rotulos]="indice().rotulos"
+              [bordaABorda]="true"
+              [margem]="2"
+              resumo="Índice de desempenho por semana"
+              colunaRotulo="Semana de"
+              colunaValor="Índice"
+            />
+          </div>
+          <div class="meses">
+            <span>{{ indice().rotulos[0] }}</span>
+            <span>esta semana</span>
+          </div>
+          <ul class="componentes">
+            @for (componente of indice().componentes; track componente.nome) {
+              <li>
+                <div class="linha">
+                  <span>
+                    {{ componente.nome }} <span class="detalhe">peso {{ componente.peso }}%</span>
+                  </span>
+                  <b>{{ componente.valor }}%</b>
+                </div>
+                <div class="trilho" aria-hidden="true">
+                  <div appAoAparecer="crescer" [style.width.%]="componente.valor"></div>
+                </div>
+              </li>
+            }
+          </ul>
+          <div class="detalhe legenda">
+            Frequência: treinos contra a meta da ficha. Volume: contra a média das 4 semanas
+            anteriores. Progressão: exercícios com mais carga que há 4 semanas. Constância: semanas
+            seguidas com treino (4 valem 100%). Na semana em curso, contam só os dias que já
+            passaram.
           </div>
         </section>
 
@@ -399,6 +461,22 @@ export class DesempenhoPage implements OnInit {
   protected readonly semana = computed(
     () => this.recurso.dados()?.semana.map((dia) => dia.treinou) ?? [],
   );
+
+  protected readonly indice = computed(() => {
+    const indice = this.recurso.dados()?.indice;
+    const semanas = indice?.semanas ?? [];
+    const componentes = indice?.componentes;
+    return {
+      valores: semanas.map((semana) => semana.valor),
+      rotulos: semanas.map((semana) => diaCurto(semana.inicio)),
+      componentes: [
+        { nome: 'Frequência', peso: 40, valor: componentes?.frequencia ?? 0 },
+        { nome: 'Volume', peso: 30, valor: componentes?.volume ?? 0 },
+        { nome: 'Progressão de carga', peso: 20, valor: componentes?.progressao ?? 0 },
+        { nome: 'Constância', peso: 10, valor: componentes?.constancia ?? 0 },
+      ],
+    };
+  });
 
   protected readonly volume = computed(() => {
     const dados = this.recurso.dados();

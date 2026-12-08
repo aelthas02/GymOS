@@ -59,19 +59,15 @@ export class InicioStore {
     if (!desempenho) {
       return null;
     }
-    const carga = desempenho.carga;
     return {
       feitos: desempenho.mes.feitos,
       meta: desempenho.mes.meta,
       percentual: desempenho.mes.percentual,
       semana: desempenho.semana.map((dia) => dia.treinou),
-      carga: carga
-        ? {
-            exercicio: carga.exercicio,
-            variacao: `${carga.variacaoKg > 0 ? '+' : ''}${carga.variacaoKg.toLocaleString('pt-BR')} kg`,
-            valores: carga.pontos.map((ponto) => ponto.cargaKg),
-          }
-        : null,
+      indice: {
+        atual: desempenho.indice.atual,
+        valores: desempenho.indice.semanas.map((semana) => semana.valor),
+      },
     };
   });
 
