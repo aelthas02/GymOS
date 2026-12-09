@@ -147,6 +147,8 @@ import { EnvioDeEmailPorTenant } from './infra/email/envio-de-email.por-tenant';
     { provide: APP_GUARD, useClass: AcessoGuard },
   ],
   exports: [
+    // O login único (LoginUnicoModule) assina o token de escolha com o mesmo segredo.
+    CONFIGURACAO_DA_AUTENTICACAO,
     ConcessaoDeAcesso,
     ConviteDoAdministrador,
     ConvidarParaEquipe,
@@ -157,10 +159,14 @@ import { EnvioDeEmailPorTenant } from './infra/email/envio-de-email.por-tenant';
     LimiteDeTentativas,
     ModulosDoTenant,
     ObterPerfil,
+    PortaoDeEntrada,
+    PrimeiroAcessoDoAluno,
+    RepositorioDeCredenciaisDeAluno,
     RepositorioDeRefresh,
     RepositorioDeTiposDeAcesso,
     RepositorioDeUsuarios,
     Sessoes,
+    SolicitarRedefinicaoDeSenha,
     TiposDeAcesso,
   ],
 })

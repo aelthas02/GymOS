@@ -1717,6 +1717,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/aluno/academias": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** As academias em que o mesmo e-mail ou CPF tem cadastro (para trocar sem sair). */
+        get: operations["academiasDoAluno"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/aluno/demo": {
         parameters: {
             query?: never;
@@ -1751,6 +1768,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/aluno/escolher": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Escolha da academia depois do login com 2+ academias (token de 5 min, uso único). */
+        post: operations["escolherAcademiaNoApp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/aluno/esqueci-senha": {
         parameters: {
             query?: never;
@@ -1777,7 +1811,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Login do aluno (CPF ou e-mail e senha). */
+        /** Login do aluno (CPF ou e-mail e senha). Sem academia no endereço, usa o login único: uma academia entra direto; duas ou mais devolvem `escolha` (POST /auth/aluno/escolher). */
         post: operations["entrarNoApp"];
         delete?: never;
         options?: never;
@@ -1853,6 +1887,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/aluno/trocar-academia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Troca de academia com a sessão aberta; a senha é conferida na academia de destino. */
+        post: operations["trocarAcademiaDoApp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/staff/academias": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** As academias em que o mesmo e-mail tem acesso ao painel (para trocar sem sair). */
+        get: operations["academiasDaEquipe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/staff/convites/aceitar": {
         parameters: {
             query?: never;
@@ -1870,6 +1938,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/staff/escolher": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Escolha da academia depois do login com 2+ academias (token de 5 min, uso único). */
+        post: operations["escolherAcademiaNoPainel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/staff/esqueci-senha": {
         parameters: {
             query?: never;
@@ -1879,7 +1964,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Envia o link de redefinição se o e-mail tiver conta (a resposta é sempre 204). */
+        /** Envia o link de redefinição se o e-mail tiver conta (a resposta é sempre 204). Sem academia no endereço, um link por academia em que o e-mail tem acesso. */
         post: operations["esqueciSenhaDoPainel"];
         delete?: never;
         options?: never;
@@ -1896,7 +1981,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Login da equipe (e-mail e senha). */
+        /** Login da equipe (e-mail e senha). Sem academia no endereço, usa o login único: uma academia entra direto; duas ou mais devolvem `escolha` (POST /auth/staff/escolher). */
         post: operations["entrarNoPainel"];
         delete?: never;
         options?: never;
@@ -1949,6 +2034,23 @@ export interface paths {
         put?: never;
         /** Troca o refresh do cookie por um novo par (rotativo; reuso revoga a família). */
         post: operations["renovarSessaoDoPainel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/staff/trocar-academia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Troca de academia com a sessão aberta; a senha é conferida na academia de destino. */
+        post: operations["trocarAcademiaDoPainel"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5018,6 +5120,45 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AcademiaDaPessoaDto: {
+            /** @example #22C98A */
+            corDestaque: string;
+            /** Format: uuid */
+            id: string;
+            /** @description Já com ?academia=<id> no logotipo enviado. */
+            logotipoUrl: string | null;
+            /** @example Academia Ritmo */
+            nome: string;
+            /**
+             * @description Tipo de acesso na equipe, ou "Aluno".
+             * @example Aluno
+             */
+            papel: string;
+            /** @example ritmo */
+            slug: string;
+            /** @example Centro */
+            unidade: string | null;
+        };
+        AcademiaDaSessaoDto: {
+            /** @example #22C98A */
+            corDestaque: string;
+            /** Format: uuid */
+            id: string;
+            /** @description Já com ?academia=<id> no logotipo enviado. */
+            logotipoUrl: string | null;
+            /** @example Academia Ritmo */
+            nome: string;
+            /** @example ritmo */
+            slug: string;
+        };
+        AcademiasDaPessoaDto: {
+            academias: components["schemas"]["AcademiaDaPessoaDto"][];
+            /**
+             * Format: uuid
+             * @description A academia da sessão atual.
+             */
+            atualId: string;
+        };
         AcaoDaPendenciaDto: {
             parametros?: {
                 [key: string]: string;
@@ -6835,6 +6976,13 @@ export interface components {
             /** @example 11900 */
             valorCentavos: number;
         };
+        EntradaDto: {
+            academia?: components["schemas"]["AcademiaDaSessaoDto"];
+            accessToken?: string;
+            escolha?: components["schemas"]["EscolhaDeAcademiaDto"];
+            /** Format: date-time */
+            expiraEm?: string;
+        };
         EntrarNoAppDto: {
             /**
              * @description CPF (com ou sem pontuação) ou e-mail.
@@ -6917,6 +7065,24 @@ export interface components {
             /** @enum {string} */
             situacao: "agendado" | "enviando" | "enviado" | "cancelado";
             texto: string;
+        };
+        EscolhaDeAcademiaDto: {
+            academias: components["schemas"]["AcademiaDaPessoaDto"][];
+            /** Format: date-time */
+            expiraEm: string;
+            /**
+             * @description Primeiro nome, para o "Olá" da tela.
+             * @example Lucas
+             */
+            nome: string;
+            /** @description Token de escolha: 5 minutos, uso único. */
+            token: string;
+        };
+        EscolherAcademiaDto: {
+            /** Format: uuid */
+            academiaId: string;
+            /** @description O token de escolha devolvido pelo login. */
+            token: string;
         };
         EsforcoDoDiaDto: {
             /** Format: date */
@@ -9713,6 +9879,7 @@ export interface components {
             situacao: components["schemas"]["SituacaoDaSessaoDePersonal"];
         };
         SessaoDto: {
+            academia?: components["schemas"]["AcademiaDaSessaoDto"];
             /** @description JWT de acesso, válido por 10 minutos (Authorization: Bearer). */
             accessToken: string;
             /** Format: date-time */
@@ -9920,6 +10087,12 @@ export interface components {
             nome?: string;
             /** @example 1.0.0 */
             versao?: string;
+        };
+        TrocarDeAcademiaDto: {
+            /** Format: uuid */
+            academiaId: string;
+            /** @description A senha de novo, conferida na academia de destino. */
+            senha: string;
         };
         TrocarMinhaFormaDto: {
             /** @enum {string} */
@@ -13942,6 +14115,32 @@ export interface operations {
             };
         };
     };
+    academiasDoAluno: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcademiasDaPessoaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     entrarNaDemo: {
         parameters: {
             query?: never;
@@ -14030,6 +14229,37 @@ export interface operations {
             };
         };
     };
+    escolherAcademiaNoApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EscolherAcademiaDto"];
+            };
+        };
+        responses: {
+            /** @description Grava o cookie gymos_rt_aluno. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntradaDto"];
+                };
+            };
+            /** @description A escolha da academia expirou. Entre de novo. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     esqueciSenhaDoApp: {
         parameters: {
             query?: never;
@@ -14064,13 +14294,13 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Grava o cookie gymos_rt_aluno. */
+            /** @description Com sessão, grava o cookie gymos_rt_aluno. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SessaoDto"];
+                    "application/json": components["schemas"]["EntradaDto"];
                 };
             };
             /** @description E-mail, CPF ou senha incorretos. */
@@ -14204,6 +14434,81 @@ export interface operations {
             };
         };
     };
+    trocarAcademiaDoApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrocarDeAcademiaDto"];
+            };
+        };
+        responses: {
+            /** @description Grava o cookie gymos_rt_aluno da nova academia. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessaoDto"];
+                };
+            };
+            /**
+             * @description E-mail, CPF ou senha incorretos.
+             *
+             *     Sem sessão válida.
+             */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Academia não encontrada entre as suas. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Muitas tentativas erradas. Tente de novo em alguns minutos. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    academiasDaEquipe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcademiasDaPessoaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     aceitarConvite: {
         parameters: {
             query?: never;
@@ -14248,6 +14553,37 @@ export interface operations {
             };
         };
     };
+    escolherAcademiaNoPainel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EscolherAcademiaDto"];
+            };
+        };
+        responses: {
+            /** @description Grava o cookie gymos_rt_staff. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntradaDto"];
+                };
+            };
+            /** @description A escolha da academia expirou. Entre de novo. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     esqueciSenhaDoPainel: {
         parameters: {
             query?: never;
@@ -14282,13 +14618,13 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Grava o cookie gymos_rt_staff. */
+            /** @description Com sessão, grava o cookie gymos_rt_staff. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SessaoDto"];
+                    "application/json": components["schemas"]["EntradaDto"];
                 };
             };
             /** @description E-mail, CPF ou senha incorretos. */
@@ -14378,6 +14714,51 @@ export interface operations {
             };
             /** @description Sem o cabeçalho x-gymos-csrf ou de outra origem. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    trocarAcademiaDoPainel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrocarDeAcademiaDto"];
+            };
+        };
+        responses: {
+            /** @description Grava o cookie gymos_rt_staff da nova academia. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessaoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Academia não encontrada entre as suas. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Muitas tentativas erradas. Tente de novo em alguns minutos. */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

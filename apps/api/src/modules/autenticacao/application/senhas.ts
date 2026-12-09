@@ -8,6 +8,7 @@ import {
   interpretarIdentificador,
   normalizarEmail,
   type Publico,
+  tokenDaAcademia,
   usoUnicoDisponivel,
 } from '../domain/credenciais';
 import { CredencialPeloIdentificador } from './entrada';
@@ -43,7 +44,7 @@ export class SolicitarRedefinicaoDeSenha {
     if (!destino) {
       return;
     }
-    const token = this.segredos.token();
+    const token = tokenDaAcademia(tenant.id, this.segredos.token());
     await this.redefinicoes.criar({
       publico,
       sujeitoId: destino.sujeitoId,

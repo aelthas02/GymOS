@@ -238,6 +238,14 @@ export const ACOES_DA_AUDITORIA = {
     modulo: 'configuracoes',
     sensivel: true,
   },
+  // Login único sem subdomínio: a entrada numa academia pelo login (ou pela escolha) e a troca de
+  // academia com a sessão aberta (registrada na academia de origem e na de destino).
+  'entrou-na-academia': {
+    texto: 'Entrou pelo login único',
+    modulo: 'permissoes',
+    sensivel: false,
+  },
+  'trocou-de-academia': { texto: 'Trocou de academia', modulo: 'permissoes', sensivel: true },
   /** O 403 do guard (gancho aoNegarPermissao do T12); o módulo é o da permissão negada. */
   'tentativa-negada': { texto: 'Tentativa negada', modulo: 'permissoes', sensivel: true },
 } as const satisfies Record<string, AcaoDaAuditoria>;

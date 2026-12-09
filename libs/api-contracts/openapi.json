@@ -1,6 +1,104 @@
 {
   "components": {
     "schemas": {
+      "AcademiaDaPessoaDto": {
+        "properties": {
+          "corDestaque": {
+            "example": "#22C98A",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "logotipoUrl": {
+            "description": "Já com ?academia=<id> no logotipo enviado.",
+            "nullable": true,
+            "type": "string"
+          },
+          "nome": {
+            "example": "Academia Ritmo",
+            "type": "string"
+          },
+          "papel": {
+            "description": "Tipo de acesso na equipe, ou \"Aluno\".",
+            "example": "Aluno",
+            "type": "string"
+          },
+          "slug": {
+            "example": "ritmo",
+            "type": "string"
+          },
+          "unidade": {
+            "example": "Centro",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "nome",
+          "corDestaque",
+          "logotipoUrl",
+          "papel",
+          "unidade"
+        ],
+        "type": "object"
+      },
+      "AcademiaDaSessaoDto": {
+        "properties": {
+          "corDestaque": {
+            "example": "#22C98A",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "logotipoUrl": {
+            "description": "Já com ?academia=<id> no logotipo enviado.",
+            "nullable": true,
+            "type": "string"
+          },
+          "nome": {
+            "example": "Academia Ritmo",
+            "type": "string"
+          },
+          "slug": {
+            "example": "ritmo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "nome",
+          "corDestaque",
+          "logotipoUrl"
+        ],
+        "type": "object"
+      },
+      "AcademiasDaPessoaDto": {
+        "properties": {
+          "academias": {
+            "items": {
+              "$ref": "#/components/schemas/AcademiaDaPessoaDto"
+            },
+            "type": "array"
+          },
+          "atualId": {
+            "description": "A academia da sessão atual.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "atualId",
+          "academias"
+        ],
+        "type": "object"
+      },
       "AcaoDaPendenciaDto": {
         "properties": {
           "parametros": {
@@ -5445,6 +5543,24 @@
         ],
         "type": "object"
       },
+      "EntradaDto": {
+        "properties": {
+          "academia": {
+            "$ref": "#/components/schemas/AcademiaDaSessaoDto"
+          },
+          "accessToken": {
+            "type": "string"
+          },
+          "escolha": {
+            "$ref": "#/components/schemas/EscolhaDeAcademiaDto"
+          },
+          "expiraEm": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "EntrarNoAppDto": {
         "properties": {
           "identificador": {
@@ -5681,6 +5797,53 @@
           "semConsentimento",
           "destinatarios",
           "criadoEm"
+        ],
+        "type": "object"
+      },
+      "EscolhaDeAcademiaDto": {
+        "properties": {
+          "academias": {
+            "items": {
+              "$ref": "#/components/schemas/AcademiaDaPessoaDto"
+            },
+            "type": "array"
+          },
+          "expiraEm": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "nome": {
+            "description": "Primeiro nome, para o \"Olá\" da tela.",
+            "example": "Lucas",
+            "type": "string"
+          },
+          "token": {
+            "description": "Token de escolha: 5 minutos, uso único.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "expiraEm",
+          "nome",
+          "academias"
+        ],
+        "type": "object"
+      },
+      "EscolherAcademiaDto": {
+        "properties": {
+          "academiaId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "token": {
+            "description": "O token de escolha devolvido pelo login.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "academiaId"
         ],
         "type": "object"
       },
@@ -14461,6 +14624,9 @@
       },
       "SessaoDto": {
         "properties": {
+          "academia": {
+            "$ref": "#/components/schemas/AcademiaDaSessaoDto"
+          },
           "accessToken": {
             "description": "JWT de acesso, válido por 10 minutos (Authorization: Bearer).",
             "type": "string"
@@ -15127,6 +15293,24 @@
         },
         "required": [
           "codigo"
+        ],
+        "type": "object"
+      },
+      "TrocarDeAcademiaDto": {
+        "properties": {
+          "academiaId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "senha": {
+            "description": "A senha de novo, conferida na academia de destino.",
+            "maxLength": 128,
+            "type": "string"
+          }
+        },
+        "required": [
+          "academiaId",
+          "senha"
         ],
         "type": "object"
       },
@@ -20091,6 +20275,36 @@
         ]
       }
     },
+    "/api/auth/aluno/academias": {
+      "get": {
+        "operationId": "academiasDoAluno",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcademiasDaPessoaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "As academias em que o mesmo e-mail ou CPF tem cadastro (para trocar sem sair).",
+        "tags": [
+          "autenticacao"
+        ]
+      }
+    },
     "/api/auth/aluno/demo": {
       "post": {
         "operationId": "entrarNaDemo",
@@ -20170,6 +20384,41 @@
         ]
       }
     },
+    "/api/auth/aluno/escolher": {
+      "post": {
+        "operationId": "escolherAcademiaNoApp",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EscolherAcademiaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntradaDto"
+                }
+              }
+            },
+            "description": "Grava o cookie gymos_rt_aluno."
+          },
+          "401": {
+            "description": "A escolha da academia expirou. Entre de novo."
+          }
+        },
+        "summary": "Escolha da academia depois do login com 2+ academias (token de 5 min, uso único).",
+        "tags": [
+          "autenticacao"
+        ]
+      }
+    },
     "/api/auth/aluno/esqueci-senha": {
       "post": {
         "operationId": "esqueciSenhaDoApp",
@@ -20214,11 +20463,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SessaoDto"
+                  "$ref": "#/components/schemas/EntradaDto"
                 }
               }
             },
-            "description": "Grava o cookie gymos_rt_aluno."
+            "description": "Com sessão, grava o cookie gymos_rt_aluno."
           },
           "401": {
             "description": "E-mail, CPF ou senha incorretos."
@@ -20227,7 +20476,7 @@
             "description": "Muitas tentativas erradas. Tente de novo em alguns minutos."
           }
         },
-        "summary": "Login do aluno (CPF ou e-mail e senha).",
+        "summary": "Login do aluno (CPF ou e-mail e senha). Sem academia no endereço, usa o login único: uma academia entra direto; duas ou mais devolvem `escolha` (POST /auth/aluno/escolher).",
         "tags": [
           "autenticacao"
         ]
@@ -20342,6 +20591,82 @@
         ]
       }
     },
+    "/api/auth/aluno/trocar-academia": {
+      "post": {
+        "operationId": "trocarAcademiaDoApp",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrocarDeAcademiaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessaoDto"
+                }
+              }
+            },
+            "description": "Grava o cookie gymos_rt_aluno da nova academia."
+          },
+          "401": {
+            "description": "E-mail, CPF ou senha incorretos.\n\nSem sessão válida."
+          },
+          "404": {
+            "description": "Academia não encontrada entre as suas."
+          },
+          "429": {
+            "description": "Muitas tentativas erradas. Tente de novo em alguns minutos."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Troca de academia com a sessão aberta; a senha é conferida na academia de destino.",
+        "tags": [
+          "autenticacao"
+        ]
+      }
+    },
+    "/api/auth/staff/academias": {
+      "get": {
+        "operationId": "academiasDaEquipe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcademiasDaPessoaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "As academias em que o mesmo e-mail tem acesso ao painel (para trocar sem sair).",
+        "tags": [
+          "autenticacao"
+        ]
+      }
+    },
     "/api/auth/staff/convites/aceitar": {
       "post": {
         "operationId": "aceitarConvite",
@@ -20383,6 +20708,41 @@
         ]
       }
     },
+    "/api/auth/staff/escolher": {
+      "post": {
+        "operationId": "escolherAcademiaNoPainel",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EscolherAcademiaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntradaDto"
+                }
+              }
+            },
+            "description": "Grava o cookie gymos_rt_staff."
+          },
+          "401": {
+            "description": "A escolha da academia expirou. Entre de novo."
+          }
+        },
+        "summary": "Escolha da academia depois do login com 2+ academias (token de 5 min, uso único).",
+        "tags": [
+          "autenticacao"
+        ]
+      }
+    },
     "/api/auth/staff/esqueci-senha": {
       "post": {
         "operationId": "esqueciSenhaDoPainel",
@@ -20402,7 +20762,7 @@
             "description": ""
           }
         },
-        "summary": "Envia o link de redefinição se o e-mail tiver conta (a resposta é sempre 204).",
+        "summary": "Envia o link de redefinição se o e-mail tiver conta (a resposta é sempre 204). Sem academia no endereço, um link por academia em que o e-mail tem acesso.",
         "tags": [
           "autenticacao"
         ]
@@ -20427,11 +20787,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SessaoDto"
+                  "$ref": "#/components/schemas/EntradaDto"
                 }
               }
             },
-            "description": "Grava o cookie gymos_rt_staff."
+            "description": "Com sessão, grava o cookie gymos_rt_staff."
           },
           "401": {
             "description": "E-mail, CPF ou senha incorretos."
@@ -20440,7 +20800,7 @@
             "description": "Muitas tentativas erradas. Tente de novo em alguns minutos."
           }
         },
-        "summary": "Login da equipe (e-mail e senha).",
+        "summary": "Login da equipe (e-mail e senha). Sem academia no endereço, usa o login único: uma academia entra direto; duas ou mais devolvem `escolha` (POST /auth/staff/escolher).",
         "tags": [
           "autenticacao"
         ]
@@ -20512,6 +20872,52 @@
           }
         },
         "summary": "Troca o refresh do cookie por um novo par (rotativo; reuso revoga a família).",
+        "tags": [
+          "autenticacao"
+        ]
+      }
+    },
+    "/api/auth/staff/trocar-academia": {
+      "post": {
+        "operationId": "trocarAcademiaDoPainel",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrocarDeAcademiaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessaoDto"
+                }
+              }
+            },
+            "description": "Grava o cookie gymos_rt_staff da nova academia."
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "404": {
+            "description": "Academia não encontrada entre as suas."
+          },
+          "429": {
+            "description": "Muitas tentativas erradas. Tente de novo em alguns minutos."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Troca de academia com a sessão aberta; a senha é conferida na academia de destino.",
         "tags": [
           "autenticacao"
         ]
