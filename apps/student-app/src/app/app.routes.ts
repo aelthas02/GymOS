@@ -13,6 +13,14 @@ export const appRoutes: Route[] = [
     loadComponent: () => import('./features/entrada/pages/entrar.page').then((m) => m.EntrarPage),
   },
   {
+    // Login único: o e-mail ou CPF tem cadastro em 2+ academias.
+    path: 'escolher-academia',
+    title: 'Escolha a academia',
+    data: { semReferencia: true },
+    loadComponent: () =>
+      import('./features/entrada/pages/escolher-academia.page').then((m) => m.EscolherAcademiaPage),
+  },
+  {
     // Link mágico da demonstração: `/app/demo?token=...` (D2).
     path: 'demo',
     title: 'Demonstração',
@@ -48,6 +56,13 @@ export const appRoutes: Route[] = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'inicio' },
       { path: 'inicio', loadChildren: () => import('./features/inicio/inicio.routes') },
+      {
+        path: 'trocar-academia',
+        title: 'Trocar de academia',
+        data: { semReferencia: true },
+        loadComponent: () =>
+          import('./features/mais/pages/trocar-academia.page').then((m) => m.TrocarAcademiaPage),
+      },
       {
         path: 'meus-dados',
         title: 'Meus dados',

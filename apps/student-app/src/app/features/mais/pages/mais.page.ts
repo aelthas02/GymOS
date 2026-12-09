@@ -128,6 +128,14 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
             <span class="seta" aria-hidden="true">›</span>
           </a>
         </div>
+        @if (temOutrasAcademias()) {
+          <div class="cartao menu">
+            <a routerLink="/trocar-academia">
+              <ui-icon name="home" /><span>Trocar de academia</span>
+              <span class="seta" aria-hidden="true">›</span>
+            </a>
+          </div>
+        }
         <div class="cartao menu">
           <a routerLink="/ajuda">
             <ui-icon name="help" /><span>Ajuda</span>
@@ -172,8 +180,17 @@ export class MaisPage implements OnInit {
     };
   });
 
+  /** Login único: "Trocar de academia" só aparece com cadastro em 2+ academias (nunca na demo). */
+  protected readonly temOutrasAcademias = signal(false);
+
   ngOnInit(): void {
     void this.recurso.carregar();
+    if (!this.modoDemo.ativo()) {
+      this.auth.academias().subscribe({
+        next: ({ academias }) => this.temOutrasAcademias.set(academias.length > 1),
+        error: () => this.temOutrasAcademias.set(false),
+      });
+    }
   }
 
   protected sair(): void {

@@ -9,12 +9,15 @@ import { inject } from '@angular/core';
 import { catchError, type Observable, of, switchMap, throwError } from 'rxjs';
 import { AuthStore, ehSessaoRecusada } from './auth.store';
 
+/** Login único: a lista de academias da pessoa e a troca usam a sessão atual. */
+const ROTAS_DE_AUTH_COM_SESSAO = /^\/api\/auth\/(staff|aluno)\/(academias|trocar-academia)$/;
+
 /** Rotas da API que usam o token de acesso; login, refresh e tenant público ficam de fora. */
 function usaToken(url: string): boolean {
-  const caminho = url.replace(/^https?:\/\/[^/]+/, '');
+  const caminho = url.replace(/^https?:\/\/[^/]+/, '').split('?')[0] ?? '';
   return (
     caminho.startsWith('/api/') &&
-    !caminho.startsWith('/api/auth/') &&
+    (!caminho.startsWith('/api/auth/') || ROTAS_DE_AUTH_COM_SESSAO.test(caminho)) &&
     !caminho.startsWith('/api/public/')
   );
 }

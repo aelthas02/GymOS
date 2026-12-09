@@ -158,7 +158,8 @@ export class LayoutDeEntrada {
   readonly tutorial = input<ConfiguracaoDeTutorial>();
 
   private readonly tenant = inject(TenantStore);
-  protected readonly nomeDaAcademia = computed(() => this.tenant.identidade()?.nome ?? '');
+  /** Sem academia no endereço (login único), a marca GymOS neutra. */
+  protected readonly nomeDaAcademia = computed(() => this.tenant.identidade()?.nome ?? 'GymOS');
   protected readonly ajudaAberta = signal(false);
   protected readonly explicando = signal(false);
 }

@@ -47,9 +47,9 @@ export class MarcaDaAcademia {
   private readonly tenant = inject(TenantStore);
 
   protected readonly logotipo = computed(() => this.tenant.identidade()?.logotipoUrl ?? null);
-  /** "Academia Ritmo" vira "AR". */
+  /** "Academia Ritmo" vira "AR"; sem academia (login único, antes de entrar), "G" do GymOS. */
   protected readonly iniciais = computed(() =>
-    (this.tenant.identidade()?.nome ?? '')
+    (this.tenant.identidade()?.nome ?? 'G')
       .split(/\s+/)
       .filter(Boolean)
       .slice(0, 2)
