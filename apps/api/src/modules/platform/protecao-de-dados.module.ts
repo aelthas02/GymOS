@@ -24,6 +24,7 @@ import {
   ConsentimentosDoTitular,
   ConsentimentosPrisma,
 } from './infra/protecao-de-dados/consentimentos.prisma';
+import { IndiceDeAcesso } from './infra/protecao-de-dados/indice-de-acesso';
 import { ProvedorDeChavesLocal } from './infra/protecao-de-dados/provedor-de-chaves.local';
 
 /** Sem chave local, o provedor seria o KMS, que ainda não tem adapter (staging e produção). */
@@ -50,6 +51,7 @@ export function provedorDeChaves(config: ConfiguracaoDaCifra): ProvedorDeChaves 
     },
     { provide: ProvedorDeChaves, useFactory: provedorDeChaves, inject: [CONFIGURACAO_DA_CIFRA] },
     ChavesDoTenant,
+    IndiceDeAcesso,
     { provide: CifraDeCampos, useClass: CifraDeCamposAesGcm },
     { provide: RegistroDeAcessoSensivel, useClass: RegistroDeAcessoSensivelPrisma },
     { provide: Consentimentos, useClass: ConsentimentosPrisma },
@@ -61,6 +63,7 @@ export function provedorDeChaves(config: ConfiguracaoDaCifra): ProvedorDeChaves 
     CifraDeCampos,
     Consentimentos,
     ChavesDoTenant,
+    IndiceDeAcesso,
     RegistroDeProvedoresDoTitular,
     DireitosDoTitular,
     RegistroDeAcessoSensivel,
