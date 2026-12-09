@@ -164,6 +164,39 @@ requisição → contexto (AsyncLocalStorage) → tenant pelo Host (404 se desco
 Integrações externas (emissor fiscal, pagamentos, catraca, Meta, IA, armazenamento) ficam atrás de
 portas com adapter fake determinístico (ADRs 008 a 012).
 
+#### Resolução do tenant e login único (sem subdomínio)
+
+O middleware resolve o tenant nesta ordem: `x-gymos-demo: 1` (só com `DEMO_LOGIN_ENABLED`), `x-tenant`
+(só fora de produção), a academia escolhida no login único (`x-gymos-academia: <id>`, ou
+`?academia=<id>` nas imagens, que não levam cabeçalho), o subdomínio do Host e, por último, o
+`TENANT_PADRAO` opcional. Escolher a academia pelo cabeçalho equivale a escolher o subdomínio: o
+guard continua conferindo o `tid` do token. Rotas sem tenant respondem 404, exceto as do login único
+(`ROTAS_COM_TENANT_OPCIONAL`: login, escolher, primeiro acesso, esqueci/redefinir senha, convite,
+refresh, logout e `public/demo`).
+
+- **Índice global de acesso** (`indice_de_acesso`, fora do RLS, como `tenant`): HMAC-SHA256 do e-mail
+  e do CPF com a chave global de login (`chave_global`, envelopada pela chave mestra; não é a chave
+  de índice do tenant, que não liga academias) → `(tenant, público staff|aluno, sujeito, ativo)`. O
+  `gymos_app` não tem acesso às tabelas: usa as funções `gymos_indice_de_acesso_*` (busca por hash,
+  "da mesma pessoa" por sujeito, escrita só no `app.tenant_id` da transação) e
+  `gymos_chave_global`/`gymos_criar_chave_global`. Os repositórios de usuários e de alunos mantêm o
+  índice na transação do caso de uso (cadastro, edição, inativação, exclusão e LGPD); o backfill é
+  `pnpm gymos indexar-acessos`. A academia `demo` nunca entra (código e função SQL).
+- **Login** sem academia no pedido (`LoginUnico`, em `autenticacao/infra/entrada-unica.ts`): o índice
+  dá as candidatas; a senha é conferida em todas em paralelo (hash fictício sem candidata), com a
+  mesma mensagem de erro e limite de tentativas global por conta e por IP. Uma academia: sessão
+  direta. Duas ou mais: `escolha` com as opções e um JWT de 5 min (`aud=gymos-escolha`), de uso único
+  no Redis, trocado em `POST /auth/{staff,aluno}/escolher` pela sessão normal da academia.
+- **Troca de academia**: `GET /auth/{publico}/academias` e `POST /auth/{publico}/trocar-academia`
+  com a sessão atual; a senha é pedida de novo e conferida na academia de destino (um token de acesso
+  roubado não passa para outra academia, e a senha pode ser outra). Auditoria `entrou-na-academia` e
+  `trocou-de-academia`.
+- **Tokens com a academia no prefixo** (`<tenantId>.<segredo>`): refresh, convite e redefinição de
+  senha. Sem Host nem cabeçalho, a API acha o tenant pelo prefixo; o hash guardado é o do token todo.
+- **Fronts**: guardam a academia da sessão só em memória (vem do login, da escolha, da troca e do
+  refresh) e mandam `x-gymos-academia`; "Lembrar a última academia" guarda só o id dela. Antes de
+  entrar, sem subdomínio, a marca GymOS neutra.
+
 ### Eventos, filas, cache e tempo real
 
 O `EventosModule` (`modules/platform/eventos.module.ts`, ADR-007, T13a) é global. As portas ficam em
@@ -409,6 +442,8 @@ Quem grava cada ação do `Log.html` (o dono chama `registrarAtividade` no caso 
 | `salvou-relatorio`                | Salvou relatório                | Relatórios    | não      | salvar filtros (T22)                           |
 | `excluiu-relatorio-salvo`         | Excluiu relatório salvo         | Relatórios    | não      | excluir filtros salvos (T22)                   |
 | `exportou-relatorio`              | Exportou relatório              | Relatórios    | sim      | pedir PDF ou Excel (T22)                       |
+| `entrou-na-academia`              | Entrou pelo login único         | Permissões    | não      | login único, escolha e troca (destino)         |
+| `trocou-de-academia`              | Trocou de academia              | Permissões    | sim      | troca de academia (na academia de origem)      |
 | `tentativa-negada`                | Tentativa negada                | da permissão  | sim      | gancho `aoNegarPermissao` (T13b)               |
 
 ### Alunos, planos e contratos
