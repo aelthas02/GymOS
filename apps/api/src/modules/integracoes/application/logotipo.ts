@@ -7,6 +7,7 @@ import {
   SVG_DE_LOGOTIPO,
   TIPOS_PERMITIDOS,
 } from '../domain/armazenamento';
+import { LOGOTIPOS_DE_EXEMPLO } from '../domain/logotipos-de-exemplo';
 import { Armazenamento } from './armazenamento';
 import { TenantDoContexto } from './portas';
 
@@ -38,8 +39,11 @@ export class Logotipo {
   }
 
   /** Só abre a pasta do logotipo do próprio tenant; `arquivo` já vem validado pela rota. */
-  ler(arquivo: string): Promise<Buffer | null> {
+  async ler(arquivo: string): Promise<Buffer | null> {
     const [id = '', extensao = ''] = arquivo.split('.');
-    return this.armazenamento.ler(chaveDoObjeto(this.tenant.id(), PASTA, id, extensao));
+    const enviado = await this.armazenamento.ler(
+      chaveDoObjeto(this.tenant.id(), PASTA, id, extensao),
+    );
+    return enviado ?? LOGOTIPOS_DE_EXEMPLO[arquivo] ?? null;
   }
 }

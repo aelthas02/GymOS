@@ -23,14 +23,15 @@ x-ambiente:
   REDIS_URL: 'redis://:${REDIS_SENHA:?}@gymosapp-redis:6379'
   REDIS_PREFIXO: gymosapp
   FILAS_PROCESSAR: 'true'
-  # Um domínio só, sem subdomínio de academia: toda requisição é da academia do seed.
+  # Um domínio só, sem subdomínio de academia: o login único acha a academia pelo e-mail ou CPF
+  # (índice global de acesso) e, depois de entrar, os apps mandam o cabeçalho x-gymos-academia.
+  # Sem TENANT_PADRAO: o mesmo domínio atende todas as academias (Ritmo, Forja...).
   TENANT_BASE_DOMAIN: gynos.2b.app.br
-  TENANT_PADRAO: ritmo
   STAFF_WEB_URL: https://gynos.2b.app.br
   STUDENT_APP_URL: https://gynos.2b.app.br/app
   AUTH_JWT_SECRET: '${AUTH_JWT_SECRET:?}'
-  # Academia demo (slug demo, D1 e D2): o app do aluno entra nela pelo botão "Entrar com conta de
-  # teste" e pelo link mágico, mesmo com TENANT_PADRAO=ritmo (o app manda o cabeçalho x-gymos-demo).
+  # Academia demo (slug demo, D1 e D2): o app do aluno entra nela só pelo botão "Entrar com conta
+  # de teste" e pelo link mágico (o app manda o cabeçalho x-gymos-demo); fica fora do login único.
   # A senha do aluno fictício é gerada pelo publicar.sh; o link vale DEMO_LINK_TTL_HOURS horas.
   DEMO_LOGIN_ENABLED: 'true'
   # O painel desta academia gera os links de demonstração (D5).
