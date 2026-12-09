@@ -13,9 +13,15 @@ import {
   tap,
   throwError,
 } from 'rxjs';
+import { TenantStore } from '../tenant/tenant.store';
+import { AcademiaAtual, type AcademiaDaPessoa, type EscolhaDeAcademia } from './academia-atual';
 
 export type Perfil = Schemas['PerfilDto'];
 export type Sessao = Schemas['SessaoDto'];
+type Entrada = Schemas['EntradaDto'];
+
+/** O login entrou direto (uma academia) ou pede a escolha (duas ou mais, login único). */
+export type ResultadoDaEntrada = 'entrou' | 'escolher';
 
 /** Exigido pela API no refresh e no logout (CSRF); o cookie `gymos_rt_staff` vai junto. */
 const CABECALHO_CSRF = { 'x-gymos-csrf': '1' } as const;
@@ -30,18 +36,58 @@ export class AuthStore {
   private readonly api = inject(CLIENTE_DA_API);
   private readonly base = inject(URL_BASE_DA_API);
   private readonly router = inject(Router);
+  private readonly tenant = inject(TenantStore);
+  private readonly academiaAtual = inject(AcademiaAtual);
 
   private readonly token = signal<string | null>(null);
   private readonly dadosDoPerfil = signal<Perfil | null>(null);
   private renovacao: Observable<string> | null = null;
+  /** As opções do login com 2+ academias, até a tela de escolha usar o token. */
+  private readonly escolha = signal<EscolhaDeAcademia | null>(null);
 
   readonly accessToken = this.token.asReadonly();
+  readonly escolhaPendente = this.escolha.asReadonly();
   readonly perfil = this.dadosDoPerfil.asReadonly();
   readonly autenticado = computed(() => this.token() !== null && this.dadosDoPerfil() !== null);
 
-  entrar(email: string, senha: string): Observable<Perfil> {
+  /**
+   * Login. Sem academia no endereço vale o login único: com 2+ academias, a API devolve as opções;
+   * se a academia lembrada neste aparelho estiver entre elas, entra nela direto.
+   */
+  entrar(email: string, senha: string): Observable<ResultadoDaEntrada> {
+    return this.api.post('/api/auth/staff/login', { email, senha }).pipe(
+      switchMap((entrada: Entrada): Observable<ResultadoDaEntrada> => {
+        const escolha = entrada.escolha;
+        if (!escolha) {
+          return this.iniciar(entrada as Sessao).pipe(map(() => 'entrou' as const));
+        }
+        const lembrada = this.academiaAtual.lembrada();
+        if (lembrada && escolha.academias.some((academia) => academia.id === lembrada)) {
+          return this.escolher(escolha.token, lembrada).pipe(map(() => 'entrou' as const));
+        }
+        this.escolha.set(escolha);
+        return of('escolher' as const);
+      }),
+    );
+  }
+
+  /** A escolha da tela "Escolha a academia" (token de 5 minutos, uso único). */
+  escolher(token: string, academiaId: string): Observable<Perfil> {
+    return this.api.post('/api/auth/staff/escolher', { token, academiaId }).pipe(
+      tap(() => this.escolha.set(null)),
+      switchMap((entrada: Entrada) => this.iniciar(entrada as Sessao)),
+    );
+  }
+
+  /** As academias em que o mesmo e-mail tem acesso ao painel ("Trocar de academia"). */
+  academias(): Observable<{ atualId: string; academias: AcademiaDaPessoa[] }> {
+    return this.api.get('/api/auth/staff/academias');
+  }
+
+  /** Troca de academia sem sair: a senha é conferida na academia de destino. */
+  trocarDeAcademia(academiaId: string, senha: string): Observable<Perfil> {
     return this.api
-      .post('/api/auth/staff/login', { email, senha })
+      .post('/api/auth/staff/trocar-academia', { academiaId, senha })
       .pipe(switchMap((sessao) => this.iniciar(sessao)));
   }
 
@@ -81,6 +127,7 @@ export class AuthStore {
         withCredentials: true,
       })
       .pipe(
+        tap((sessao) => this.usarAcademia(sessao)),
         map((sessao) => sessao.accessToken),
         tap((token) => this.token.set(token)),
         finalize(() => (this.renovacao = null)),
@@ -110,8 +157,21 @@ export class AuthStore {
   }
 
   private iniciar(sessao: Sessao): Observable<Perfil> {
+    this.usarAcademia(sessao);
     this.token.set(sessao.accessToken);
     return this.carregarPerfil();
+  }
+
+  /** A academia da sessão (login único): cabeçalho das chamadas e, se mudou, as cores dela. */
+  private usarAcademia(sessao: Sessao): void {
+    if (!sessao.academia) {
+      return;
+    }
+    const mudou = this.academiaAtual.academia()?.id !== sessao.academia.id;
+    this.academiaAtual.definir(sessao.academia);
+    if (mudou) {
+      this.tenant.carregar().subscribe();
+    }
   }
 
   private carregarPerfil(): Observable<Perfil> {
@@ -123,5 +183,10 @@ export class AuthStore {
   private limpar(): void {
     this.token.set(null);
     this.dadosDoPerfil.set(null);
+    if (this.academiaAtual.academia()) {
+      // Sem a academia da sessão, volta a marca do endereço (ou a neutra do GymOS).
+      this.academiaAtual.limpar();
+      this.tenant.carregar().subscribe();
+    }
   }
 }

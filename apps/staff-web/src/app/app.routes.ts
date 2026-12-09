@@ -13,6 +13,13 @@ export const appRoutes: Route[] = [
     loadComponent: () => import('./features/entrada/pages/entrar.page').then((m) => m.EntrarPage),
   },
   {
+    // Login único: o e-mail tem acesso ao painel em 2+ academias.
+    path: 'escolher-academia',
+    title: 'Escolha a academia',
+    loadComponent: () =>
+      import('./features/entrada/pages/escolher-academia.page').then((m) => m.EscolherAcademiaPage),
+  },
+  {
     path: 'esqueci-senha',
     title: 'Esqueci minha senha',
     data: { semReferencia: true },
@@ -123,6 +130,12 @@ export const appRoutes: Route[] = [
         path: 'saude',
         canActivate: [featureFlagGuard('saude'), permissionGuard('saude:ver')],
         loadChildren: () => import('./features/saude/saude.routes'),
+      },
+      {
+        path: 'trocar-academia',
+        title: 'Trocar de academia',
+        loadComponent: () =>
+          import('./features/entrada/pages/trocar-academia.page').then((m) => m.TrocarAcademiaPage),
       },
       {
         path: 'sair',

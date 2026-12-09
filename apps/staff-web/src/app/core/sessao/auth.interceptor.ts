@@ -11,13 +11,16 @@ import { AuthStore } from './auth.store';
 
 /** Rotas da API que usam o token de acesso; login, refresh, convite e tenant público ficam de fora. */
 function usaToken(url: string): boolean {
-  const caminho = url.replace(/^https?:\/\/[^/]+/, '');
+  const caminho = url.replace(/^https?:\/\/[^/]+/, '').split('?')[0] ?? '';
   return (
     caminho.startsWith('/api/') &&
-    !caminho.startsWith('/api/auth/') &&
+    (!caminho.startsWith('/api/auth/') || ROTAS_DE_AUTH_COM_SESSAO.test(caminho)) &&
     !caminho.startsWith('/api/public/')
   );
 }
+
+/** Login único: a lista de academias da pessoa e a troca usam a sessão atual. */
+const ROTAS_DE_AUTH_COM_SESSAO = /^\/api\/auth\/(staff|aluno)\/(academias|trocar-academia)$/;
 
 function comToken(req: HttpRequest<unknown>, token: string | null): HttpRequest<unknown> {
   return token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;

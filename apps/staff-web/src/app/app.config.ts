@@ -11,6 +11,7 @@ import { environment } from '../environments/environment';
 import { appRoutes } from './app.routes';
 import { providePrimeirosPassos } from './core/primeiros-passos';
 import { provideAcesso } from './core/sessao/acesso';
+import { academiaInterceptor } from './core/sessao/academia-atual';
 import { authInterceptor } from './core/sessao/auth.interceptor';
 import { TenantStore } from './core/tenant/tenant.store';
 
@@ -18,7 +19,9 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(appRoutes),
-    provideHttpClient(withInterceptors([correlationIdInterceptor, authInterceptor])),
+    provideHttpClient(
+      withInterceptors([correlationIdInterceptor, academiaInterceptor, authInterceptor]),
+    ),
     ...provideSentry(environment),
     ...provideAcesso(),
     providePrimeirosPassos(),

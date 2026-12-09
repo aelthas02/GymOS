@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   CampoDeEmail,
   CampoDeSenha,
@@ -69,6 +69,7 @@ import { mensagemDoErro } from '../utils/erro-da-api';
 export class EntrarPage {
   private readonly auth = inject(AuthStore);
   private readonly posLogin = inject(PosLogin);
+  private readonly router = inject(Router);
 
   protected readonly form = new FormGroup({
     email: new FormControl('', {
@@ -109,7 +110,11 @@ export class EntrarPage {
     this.entrando.set(true);
     const { email, senha } = this.form.getRawValue();
     this.auth.entrar(email.trim(), senha).subscribe({
-      next: () => this.posLogin.ir(),
+      // Login único: 2+ academias levam à tela "Escolha a academia".
+      next: (resultado) =>
+        resultado === 'escolher'
+          ? void this.router.navigateByUrl('/escolher-academia')
+          : this.posLogin.ir(),
       error: (falha: unknown) => {
         this.entrando.set(false);
         // Mensagem única para e-mail inexistente ou senha errada: não revela se a conta existe.

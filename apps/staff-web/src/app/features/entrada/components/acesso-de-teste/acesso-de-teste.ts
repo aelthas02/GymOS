@@ -74,7 +74,9 @@ export interface CredencialDeTeste {
             {{ perfil.rotulo }}
           </button>
         }
-        <a [href]="appDoAluno">Aluno (app)</a>
+        <a [href]="appDoAluno + '?demo=1'">Aluno (app)</a>
+        <!-- Login único: o Lucas do seed tem cadastro na Ritmo e na Forja e cai na escolha. -->
+        <a [href]="appDoAluno + '?teste=duas-academias'">Aluno em 2 academias</a>
       </div>
     </section>
   `,
@@ -85,11 +87,12 @@ export class AcessoDeTeste {
   protected readonly perfis = PERFIS;
   /**
    * O aluno entra pelo app (conta de teste da academia demo). Em dev o app roda na porta 4300;
-   * na demonstração publicada, no mesmo domínio em /app/. `?demo=1` faz o app entrar sozinho.
+   * na demonstração publicada, no mesmo domínio em /app/. `?demo=1` faz o app entrar sozinho na
+   * demo; `?teste=duas-academias` entra como o aluno com cadastro em 2 academias (login único).
    */
   protected readonly appDoAluno = /^(.+\.)?localhost$/.test(location.hostname)
-    ? `${location.protocol}//${location.hostname}:4300/entrar?demo=1`
-    : `${location.origin}/app/entrar?demo=1`;
+    ? `${location.protocol}//${location.hostname}:4300/entrar`
+    : `${location.origin}/app/entrar`;
 
   protected escolher({ identificador }: PerfilDeTeste): void {
     this.escolhido.emit({ identificador, senha: SENHA_DO_SEED });
