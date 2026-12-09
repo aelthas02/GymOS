@@ -71,3 +71,26 @@ export function avaliarRefresh(refresh: EstadoDoRefresh, agora: Date): UsoDoRefr
 export function emMs(instante: Date, ms: number): Date {
   return new Date(instante.getTime() + ms);
 }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Login único sem subdomínio: refresh, convite e redefinição de senha levam a academia à frente do
+ * segredo (`<tenantId>.<segredo>`), para a API achar o tenant sem Host nem cabeçalho. O hash
+ * guardado é o do token inteiro; trocar o prefixo leva a outra academia, onde o hash não existe.
+ */
+export function tokenDaAcademia(tenantId: string, segredo: string): string {
+  return `${tenantId}.${segredo}`;
+}
+
+/** A academia do prefixo do token, ou null (token antigo, sem prefixo). */
+export function academiaDoToken(token: string | null | undefined): string | null {
+  const ponto = token?.indexOf('.') ?? -1;
+  const id = token && ponto > 0 ? token.slice(0, ponto) : '';
+  return UUID.test(id) ? id.toLowerCase() : null;
+}
+
+/** O token de escolha da academia (login com 2+ academias) vale 5 minutos e uma vez só. */
+export const DURACAO_DA_ESCOLHA_MS = 5 * 60 * 1000;
+/** Mais do que isso de academias para o mesmo e-mail ou CPF é ignorado (a função SQL corta em 20). */
+export const MAXIMO_DE_ACADEMIAS = 20;

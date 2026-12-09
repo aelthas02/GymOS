@@ -41,14 +41,19 @@ existe no servidor (rede externa `peconnet`, entrypoint `websecure`, resolver
 
 - `gymosapp-db` (Postgres 16) e `gymosapp-redis` (Redis 7): volumes próprios, só na rede interna.
 - `gymosapp-migrar`: cria papéis e banco, aplica as migrações e roda o seed na primeira subida; nas
-  seguintes, só o da academia demo (idempotente). Termina e fica em `0/1`; é o esperado.
+  seguintes, só o da academia demo e o da Forja Fitness (idempotentes). Em toda subida refaz o índice
+  global de acesso do login único (`gymos indexar-acessos`). Termina e fica em `0/1`; é o esperado.
 - `gymosapp-api`: API com as filas no mesmo processo (`FILAS_PROCESSAR=true`).
 - `gymosapp-web`: nginx com o painel e o app do aluno.
 
 **Perfil `APP_ENV=demo`** (com `NODE_ENV=production`): aceita os adapters fake, a chave mestra local,
-o seed e a página de pagamento simulada. `TENANT_PADRAO=ritmo` escolhe a academia, porque o domínio
-não tem subdomínio; o app do aluno em modo demonstração manda o cabeçalho `x-gymos-demo: 1`, que a
-API só aceita com `DEMO_LOGIN_ENABLED=true` e que leva à academia `demo`. O `x-tenant`, o `x-relogio` e a API de teste do E2E continuam fechados. Sem
+o seed e a página de pagamento simulada. O domínio não tem subdomínio de academia e **não fixa mais
+`TENANT_PADRAO`**: vale o login único (a API acha a academia pelo e-mail ou CPF no índice global de
+acesso; com duas ou mais, o app mostra "Escolha a academia"), e depois de entrar os apps mandam o
+cabeçalho `x-gymos-academia`. O mesmo domínio atende a Ritmo, a Forja e as próximas academias. O app
+do aluno em modo demonstração manda o cabeçalho `x-gymos-demo: 1`, que a API só aceita com
+`DEMO_LOGIN_ENABLED=true` e que leva à academia `demo`; ela fica fora do login único (só pelo botão
+"Entrar com conta de teste" e pelo link). O `x-tenant`, o `x-relogio` e a API de teste do E2E continuam fechados. Sem
 `OPERACAO_API_KEY`, não há endpoint interno de operação nem painel de filas.
 
 **Limites:** nada é enviado de verdade (e-mail, push, WhatsApp, redes, cobrança, nota fiscal), e os

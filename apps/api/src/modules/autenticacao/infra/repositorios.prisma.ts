@@ -1,5 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { ContextoDoTenant } from '../../platform/infra/contexto/contexto-do-tenant';
+import { IndiceDeAcesso } from '../../platform/infra/protecao-de-dados/indice-de-acesso';
 import {
   type Convite,
   type CredencialDoAluno,
@@ -43,7 +44,14 @@ const comTipo = { tipoDeAcesso: true } as const;
 
 @Injectable()
 export class RepositorioDeUsuariosPrisma extends RepositorioDeUsuarios {
-  constructor(private readonly contexto: ContextoDoTenant) {
+  /**
+   * O índice global de acesso (login único) acompanha o cadastro e a inativação na mesma transação.
+   * Opcional só para os módulos de teste da plataforma, que sobem sem a proteção de dados.
+   */
+  constructor(
+    private readonly contexto: ContextoDoTenant,
+    @Optional() private readonly indice?: IndiceDeAcesso,
+  ) {
     super();
   }
 
@@ -71,6 +79,7 @@ export class RepositorioDeUsuariosPrisma extends RepositorioDeUsuarios {
       data: { ...dados, tenantId: this.contexto.tenant().id },
       include: comTipo,
     });
+    await this.indice?.definir('staff', linha.id, { email: linha.email }, linha.ativo);
     return { ...linha, tipoDeAcesso: tipoDaLinha(linha.tipoDeAcesso) };
   }
 
@@ -80,6 +89,7 @@ export class RepositorioDeUsuariosPrisma extends RepositorioDeUsuarios {
 
   async definirAtivo(id: string, ativo: boolean): Promise<void> {
     await this.contexto.cliente().usuario.updateMany({ where: { id }, data: { ativo } });
+    await this.indice?.definirAtivo('staff', id, ativo);
   }
 
   async definirTipoDeAcesso(id: string, tipoDeAcessoId: string): Promise<void> {

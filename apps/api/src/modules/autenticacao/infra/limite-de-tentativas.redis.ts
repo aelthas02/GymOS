@@ -50,6 +50,17 @@ export class LimiteDeTentativasRedis extends LimiteDeTentativas implements OnMod
     await this.redis.del(this.chave(contador));
   }
 
+  async consumir(chave: string, validadeMs: number): Promise<boolean> {
+    const resposta = await this.redis.set(
+      `${this.config.prefixoDoRedis}:uso-unico:${chave}`,
+      '1',
+      'PX',
+      validadeMs,
+      'NX',
+    );
+    return resposta === 'OK';
+  }
+
   onModuleDestroy(): void {
     this.redis.disconnect();
   }

@@ -7,6 +7,7 @@ import {
   DURACAO_DO_REFRESH_MS,
   emMs,
   type Publico,
+  tokenDaAcademia,
 } from '../domain/credenciais';
 import { podeEntrarNoPainel } from '../domain/tipos-de-acesso';
 import {
@@ -48,7 +49,7 @@ export class Sessoes {
     familiaId: string = randomUUID(),
   ): Promise<SessaoAberta> {
     const agora = this.relogio.agora();
-    const refresh = this.segredos.token();
+    const refresh = tokenDaAcademia(tenantId, this.segredos.token());
     const refreshExpiraEm = emMs(agora, DURACAO_DO_REFRESH_MS[publico]);
     await this.refresh.criar({
       familiaId,

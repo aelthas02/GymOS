@@ -20,6 +20,7 @@ import { aoTrocarDeTela } from './core/animacoes/transicao-de-tela';
 import { InstalacaoDoApp } from './core/pwa/instalacao';
 import { ServiceWorkerDoApp } from './core/pwa/service-worker';
 import { provideAcesso } from './core/sessao/acesso';
+import { academiaInterceptor } from './core/sessao/academia-atual';
 import { authInterceptor } from './core/sessao/auth.interceptor';
 import { modoDemoInterceptor } from './core/sessao/modo-demo';
 import { TenantStore } from './core/tenant/tenant.store';
@@ -38,7 +39,12 @@ export const appConfig: ApplicationConfig = {
       withViewTransitions({ skipInitialTransition: true, onViewTransitionCreated: aoTrocarDeTela }),
     ),
     provideHttpClient(
-      withInterceptors([correlationIdInterceptor, modoDemoInterceptor, authInterceptor]),
+      withInterceptors([
+        correlationIdInterceptor,
+        modoDemoInterceptor,
+        academiaInterceptor,
+        authInterceptor,
+      ]),
     ),
     ...provideSentry(environment),
     ...provideAcesso(),

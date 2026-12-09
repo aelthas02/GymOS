@@ -3,7 +3,13 @@
 // isolamento por app.tenant_id e DML concedido ao gymos_app. Políticas permissivas extras para o
 // público ou para o gymos_app são proibidas: abririam o isolamento.
 
-export const TABELAS_FORA_DA_CONVENCAO: readonly string[] = ['tenant', '_prisma_migrations'];
+// chave_global e indice_de_acesso (login único) são globais como o tenant: só pelas funções gymos_*.
+export const TABELAS_FORA_DA_CONVENCAO: readonly string[] = [
+  'tenant',
+  'chave_global',
+  'indice_de_acesso',
+  '_prisma_migrations',
+];
 
 export const EXPRESSAO_DA_POLITICA =
   "tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid";

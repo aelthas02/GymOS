@@ -3,6 +3,7 @@ import { seedDosAlunos } from './alunos';
 import { seedDasAulas } from './aulas';
 import { seedDosAvisos } from './avisos';
 import { seedDaDemo } from './demo';
+import { seedDaForja } from './forja';
 import { seedDosLancamentos } from './lancamentos';
 import { seedDaLoja } from './loja';
 import { seedDoMarketing } from './marketing';
@@ -23,7 +24,7 @@ import { seedDaPlataforma } from './plataforma';
  * Módulos de seed registrados (T35). O dono de cada domínio acrescenta o seu aqui, ao criar
  * `seed/<dominio>.ts`, declarando `dependeDe`. O runner ordena (`pnpm seed`).
  *
- * O módulo `alunos` (T15a) cria também os planos e os contratos; `parcelas` e `pagamentos` são da cobrança (T19); `funcionarios` é do T26a; `notas` é do fiscal (T20); `treinos` é do T25; `lancamentos` é do financeiro (T21); `aulas` é do T28; `loja`, do T29; `saude`, do T30a; `nutricao`, do T30b; `personal`, do T30c; `leads`, do T22; `marketing`, do T31a; `demo` (academia de demonstração, isolada da Ritmo), do D1.
+ * O módulo `alunos` (T15a) cria também os planos e os contratos; `parcelas` e `pagamentos` são da cobrança (T19); `funcionarios` é do T26a; `notas` é do fiscal (T20); `treinos` é do T25; `lancamentos` é do financeiro (T21); `aulas` é do T28; `loja`, do T29; `saude`, do T30a; `nutricao`, do T30b; `personal`, do T30c; `leads`, do T22; `marketing`, do T31a; `demo` (academia de demonstração, isolada da Ritmo), do D1; `forja` (2ª academia de exemplo do login único, com o Lucas nas duas).
  */
 export const MODULOS_DE_SEED: readonly ModuloDeSeed[] = [
   seedDaPlataforma,
@@ -45,4 +46,5 @@ export const MODULOS_DE_SEED: readonly ModuloDeSeed[] = [
   seedDosLeads,
   seedDoMarketing,
   seedDaDemo,
+  seedDaForja,
 ];

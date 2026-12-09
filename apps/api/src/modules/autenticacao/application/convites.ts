@@ -5,6 +5,7 @@ import {
   DURACAO_DO_CONVITE_MS,
   emMs,
   normalizarEmail,
+  tokenDaAcademia,
   usoUnicoDisponivel,
 } from '../domain/credenciais';
 import { ConcessaoDeAcesso } from './concessao-de-acesso';
@@ -77,7 +78,7 @@ export class ConvidarParaEquipe {
     if (existente && !usuarioPendente(existente)) {
       return { tipo: 'email-em-uso' };
     }
-    const token = this.segredos.token();
+    const token = tokenDaAcademia(tenant.id, this.segredos.token());
     const convite = await this.convites.criar({
       email,
       nome: dados.nome,

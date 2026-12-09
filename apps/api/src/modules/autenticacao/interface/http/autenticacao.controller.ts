@@ -7,6 +7,7 @@ import {
   HttpException,
   HttpStatus,
   NotFoundException,
+  Optional,
   Post,
   Req,
   Res,
@@ -25,8 +26,11 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
+import type { Tenant } from '../../../platform/domain/tenant';
 import { ContextoDoTenant } from '../../../platform/infra/contexto/contexto-do-tenant';
+import { ExecutorDeTenant } from '../../../platform/infra/contexto/executor-de-tenant';
 import { Publica } from '../../../platform/interface/http/acesso-publico';
+import { ACADEMIA_NAO_ENCONTRADA } from '../../../platform/interface/http/resolucao-de-tenant.middleware';
 import { AceitarConvite } from '../../application/convites';
 import {
   EntrarComoAluno,
@@ -35,12 +39,19 @@ import {
   type ResultadoDaEntrada,
   type Tentativa,
 } from '../../application/entrada';
+import {
+  LoginUnico,
+  logotipoDaAcademia,
+  type ResultadoDoLoginUnico,
+} from '../../infra/entrada-unica';
 import { RedefinirSenha, SolicitarRedefinicaoDeSenha } from '../../application/senhas';
 import { type SessaoAberta, Sessoes } from '../../application/sessoes';
-import type { Publico } from '../../domain/credenciais';
+import { academiaDoToken, type Publico } from '../../domain/credenciais';
 import { apagarRefresh, exigirMesmaOrigem, gravarRefresh, lerRefresh } from './cookies';
 import {
+  type AcademiaDaSessaoDto,
   AceitarConviteDto,
+  EntradaDto,
   EntrarNoAppDto,
   EntrarNoPainelDto,
   EsqueciSenhaDoAppDto,
@@ -54,9 +65,28 @@ export const CREDENCIAIS_INVALIDAS = 'E-mail, CPF ou senha incorretos.';
 export const MUITAS_TENTATIVAS = 'Muitas tentativas erradas. Tente de novo em alguns minutos.';
 const SESSAO_ENCERRADA = 'Sessão encerrada. Entre de novo.';
 
-function responder(res: Response, publico: Publico, sessao: SessaoAberta): SessaoDto {
+export function academiaDaSessao(tenant: Tenant): AcademiaDaSessaoDto {
+  return {
+    id: tenant.id,
+    slug: tenant.slug,
+    nome: tenant.nome,
+    corDestaque: tenant.corDestaque,
+    logotipoUrl: logotipoDaAcademia(tenant),
+  };
+}
+
+export function responder(
+  res: Response,
+  publico: Publico,
+  sessao: SessaoAberta,
+  tenant: Tenant,
+): SessaoDto {
   gravarRefresh(res, publico, sessao);
-  return { accessToken: sessao.accessToken, expiraEm: sessao.expiraEm.toISOString() };
+  return {
+    accessToken: sessao.accessToken,
+    expiraEm: sessao.expiraEm.toISOString(),
+    academia: academiaDaSessao(tenant),
+  };
 }
 
 /** Login com resultado: inválido 401, bloqueado 429 (o limite fica no Redis, nada a desfazer). */
@@ -64,6 +94,7 @@ function sessaoDaEntrada(
   res: Response,
   publico: Publico,
   resultado: ResultadoDaEntrada,
+  tenant: Tenant,
 ): SessaoDto {
   if (resultado.tipo === 'bloqueado') {
     throw new HttpException(MUITAS_TENTATIVAS, HttpStatus.TOO_MANY_REQUESTS);
@@ -71,25 +102,91 @@ function sessaoDaEntrada(
   if (resultado.tipo === 'invalido') {
     throw new UnauthorizedException(CREDENCIAIS_INVALIDAS);
   }
-  return responder(res, publico, resultado.sessao);
+  return responder(res, publico, resultado.sessao, tenant);
 }
 
-/** Renovação e saída comuns aos dois apps; cada um só lê o próprio cookie. */
+/** Login único: a sessão (uma academia) ou a lista para a tela "Escolha a academia". */
+export function entradaUnica(
+  res: Response,
+  publico: Publico,
+  resultado: ResultadoDoLoginUnico,
+): EntradaDto {
+  switch (resultado.tipo) {
+    case 'bloqueado':
+      throw new HttpException(MUITAS_TENTATIVAS, HttpStatus.TOO_MANY_REQUESTS);
+    case 'invalido':
+      throw new UnauthorizedException(CREDENCIAIS_INVALIDAS);
+    case 'sessao':
+      return responder(res, publico, resultado.sessao, resultado.tenant);
+    case 'escolha':
+      return {
+        escolha: { ...resultado.escolha, expiraEm: resultado.escolha.expiraEm.toISOString() },
+      };
+  }
+}
+
+export function ipDaRequisicao(req: Request): string {
+  return req.ip ?? req.socket.remoteAddress ?? 'desconhecido';
+}
+
+/**
+ * Renovação, saída, convite e senha comuns aos dois apps; cada um só lê o próprio cookie. Sem
+ * academia no endereço (login único), o tenant vem do prefixo do token (`<tenantId>.<segredo>`).
+ */
 abstract class SessaoDoApp {
   protected abstract readonly publico: Publico;
 
   constructor(
     protected readonly contexto: ContextoDoTenant,
+    private readonly executor: ExecutorDeTenant,
     private readonly sessoes: Sessoes,
     private readonly solicitar: SolicitarRedefinicaoDeSenha,
     private readonly redefinir: RedefinirSenha,
+    private readonly unico: LoginUnico | undefined,
   ) {}
 
+  protected comAcademia(): Tenant | null {
+    return this.contexto.estado()?.tenant ?? null;
+  }
+
   protected tentativa(req: Request): Tentativa {
-    return {
-      tenantId: this.contexto.tenant().id,
-      ip: req.ip ?? req.socket.remoteAddress ?? 'desconhecido',
-    };
+    return { tenantId: this.contexto.tenant().id, ip: ipDaRequisicao(req) };
+  }
+
+  /** O login único só existe com o LoginUnicoModule (a API completa; não nos módulos de teste). */
+  protected loginUnico(): LoginUnico {
+    if (!this.unico) {
+      throw new NotFoundException(ACADEMIA_NAO_ENCONTRADA);
+    }
+    return this.unico;
+  }
+
+  /**
+   * Roda na academia da requisição (transação do interceptor) ou, sem ela, na do prefixo do token.
+   * Devolve null quando não há academia nenhuma.
+   */
+  protected async naAcademiaDoToken<T>(
+    token: string | null,
+    fn: () => Promise<T>,
+  ): Promise<{ valor: T; tenant: Tenant } | null> {
+    if (this.comAcademia()) {
+      return { valor: await fn(), tenant: this.contexto.tenant() };
+    }
+    const tenantId = academiaDoToken(token);
+    if (!tenantId) {
+      return null;
+    }
+    try {
+      return await this.executor.runAsTenant(tenantId, async () => ({
+        valor: await fn(),
+        tenant: this.contexto.tenant(),
+      }));
+    } catch (error) {
+      if (error instanceof Error && error.name === 'TenantDesconhecidoError') {
+        return null;
+      }
+      throw error;
+    }
   }
 
   /**
@@ -100,10 +197,12 @@ abstract class SessaoDoApp {
     exigirMesmaOrigem(req);
     const token = lerRefresh(req, this.publico);
     const resultado = token
-      ? await this.sessoes.renovar(this.publico, this.contexto.tenant().id, token)
-      : ({ tipo: 'recusado' } as const);
-    if (resultado.tipo === 'ok') {
-      return responder(res, this.publico, resultado.sessao);
+      ? await this.naAcademiaDoToken(token, () =>
+          this.sessoes.renovar(this.publico, this.contexto.tenant().id, token),
+        )
+      : null;
+    if (resultado?.valor.tipo === 'ok') {
+      return responder(res, this.publico, resultado.valor.sessao, resultado.tenant);
     }
     apagarRefresh(res, this.publico);
     res.status(HttpStatus.UNAUTHORIZED);
@@ -114,17 +213,23 @@ abstract class SessaoDoApp {
     exigirMesmaOrigem(req);
     const token = lerRefresh(req, this.publico);
     if (token) {
-      await this.sessoes.encerrar(this.publico, token);
+      await this.naAcademiaDoToken(token, () => this.sessoes.encerrar(this.publico, token));
     }
     apagarRefresh(res, this.publico);
   }
 
   protected solicitarRedefinicao(identificador: string): Promise<void> {
-    return this.solicitar.executar(this.contexto.tenant(), this.publico, identificador);
+    const tenant = this.comAcademia();
+    return tenant
+      ? this.solicitar.executar(tenant, this.publico, identificador)
+      : this.loginUnico().solicitarRedefinicaoDeSenha(this.publico, identificador);
   }
 
   protected async redefinirSenha(dados: RedefinirSenhaDto): Promise<void> {
-    if ((await this.redefinir.executar(this.publico, dados)) !== 'ok') {
+    const resultado = await this.naAcademiaDoToken(dados.token, () =>
+      this.redefinir.executar(this.publico, dados),
+    );
+    if (resultado?.valor !== 'ok') {
       throw new GoneException('Link de redefinição expirado ou já usado.');
     }
   }
@@ -138,31 +243,40 @@ export class AutenticacaoDaEquipeController extends SessaoDoApp {
 
   constructor(
     contexto: ContextoDoTenant,
+    executor: ExecutorDeTenant,
     sessoes: Sessoes,
     solicitar: SolicitarRedefinicaoDeSenha,
     redefinir: RedefinirSenha,
     private readonly entrar: EntrarComoEquipe,
     private readonly aceitarConvite: AceitarConvite,
+    @Optional() unico?: LoginUnico,
   ) {
-    super(contexto, sessoes, solicitar, redefinir);
+    super(contexto, executor, sessoes, solicitar, redefinir, unico);
   }
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ operationId: 'entrarNoPainel', summary: 'Login da equipe (e-mail e senha).' })
-  @ApiOkResponse({ type: SessaoDto, description: 'Grava o cookie gymos_rt_staff.' })
+  @ApiOperation({
+    operationId: 'entrarNoPainel',
+    summary:
+      'Login da equipe (e-mail e senha). Sem academia no endereço, usa o login único: uma academia ' +
+      'entra direto; duas ou mais devolvem `escolha` (POST /auth/staff/escolher).',
+  })
+  @ApiOkResponse({ type: EntradaDto, description: 'Com sessão, grava o cookie gymos_rt_staff.' })
   @ApiUnauthorizedResponse({ description: CREDENCIAIS_INVALIDAS })
   @ApiTooManyRequestsResponse({ description: MUITAS_TENTATIVAS })
   async login(
     @Body() corpo: EntrarNoPainelDto,
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
-  ): Promise<SessaoDto> {
-    return sessaoDaEntrada(
-      res,
-      this.publico,
-      await this.entrar.executar(this.tentativa(req), corpo),
-    );
+  ): Promise<EntradaDto> {
+    const tenant = this.comAcademia();
+    if (!tenant) {
+      const resultado = await this.loginUnico().entrarComoEquipe(ipDaRequisicao(req), corpo);
+      return entradaUnica(res, this.publico, resultado);
+    }
+    const resultado = await this.entrar.executar(this.tentativa(req), corpo);
+    return sessaoDaEntrada(res, this.publico, resultado, tenant);
   }
 
   @Post('refresh')
@@ -203,7 +317,10 @@ export class AutenticacaoDaEquipeController extends SessaoDoApp {
     @Body() corpo: AceitarConviteDto,
     @Res({ passthrough: true }) res: Response,
   ): Promise<SessaoDto> {
-    const resultado = await this.aceitarConvite.executar(this.contexto.tenant().id, corpo);
+    const aceite = await this.naAcademiaDoToken(corpo.token, () =>
+      this.aceitarConvite.executar(this.contexto.tenant().id, corpo),
+    );
+    const resultado = aceite?.valor ?? ({ tipo: 'inexistente' } as const);
     switch (resultado.tipo) {
       case 'inexistente':
         throw new NotFoundException('Convite não encontrado.');
@@ -212,7 +329,7 @@ export class AutenticacaoDaEquipeController extends SessaoDoApp {
       case 'email-em-uso':
         throw new ConflictException('Já existe um usuário com este e-mail.');
       case 'ok':
-        return responder(res, this.publico, resultado.sessao);
+        return responder(res, this.publico, resultado.sessao, aceite?.tenant as Tenant);
     }
   }
 
@@ -220,7 +337,9 @@ export class AutenticacaoDaEquipeController extends SessaoDoApp {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     operationId: 'esqueciSenhaDoPainel',
-    summary: 'Envia o link de redefinição se o e-mail tiver conta (a resposta é sempre 204).',
+    summary:
+      'Envia o link de redefinição se o e-mail tiver conta (a resposta é sempre 204). Sem academia ' +
+      'no endereço, um link por academia em que o e-mail tem acesso.',
   })
   @ApiNoContentResponse()
   esqueci(@Body() corpo: EsqueciSenhaDoPainelDto): Promise<void> {
@@ -245,31 +364,40 @@ export class AutenticacaoDoAlunoController extends SessaoDoApp {
 
   constructor(
     contexto: ContextoDoTenant,
+    executor: ExecutorDeTenant,
     sessoes: Sessoes,
     solicitar: SolicitarRedefinicaoDeSenha,
     redefinir: RedefinirSenha,
     private readonly entrar: EntrarComoAluno,
     private readonly primeiroAcesso: PrimeiroAcessoDoAluno,
+    @Optional() unico?: LoginUnico,
   ) {
-    super(contexto, sessoes, solicitar, redefinir);
+    super(contexto, executor, sessoes, solicitar, redefinir, unico);
   }
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ operationId: 'entrarNoApp', summary: 'Login do aluno (CPF ou e-mail e senha).' })
-  @ApiOkResponse({ type: SessaoDto, description: 'Grava o cookie gymos_rt_aluno.' })
+  @ApiOperation({
+    operationId: 'entrarNoApp',
+    summary:
+      'Login do aluno (CPF ou e-mail e senha). Sem academia no endereço, usa o login único: uma ' +
+      'academia entra direto; duas ou mais devolvem `escolha` (POST /auth/aluno/escolher).',
+  })
+  @ApiOkResponse({ type: EntradaDto, description: 'Com sessão, grava o cookie gymos_rt_aluno.' })
   @ApiUnauthorizedResponse({ description: CREDENCIAIS_INVALIDAS })
   @ApiTooManyRequestsResponse({ description: MUITAS_TENTATIVAS })
   async login(
     @Body() corpo: EntrarNoAppDto,
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
-  ): Promise<SessaoDto> {
-    return sessaoDaEntrada(
-      res,
-      this.publico,
-      await this.entrar.executar(this.tentativa(req), corpo),
-    );
+  ): Promise<EntradaDto> {
+    const tenant = this.comAcademia();
+    if (!tenant) {
+      const resultado = await this.loginUnico().entrarComoAluno(ipDaRequisicao(req), corpo);
+      return entradaUnica(res, this.publico, resultado);
+    }
+    const resultado = await this.entrar.executar(this.tentativa(req), corpo);
+    return sessaoDaEntrada(res, this.publico, resultado, tenant);
   }
 
   @Post('primeiro-acesso')
@@ -286,8 +414,13 @@ export class AutenticacaoDoAlunoController extends SessaoDoApp {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<SessaoDto> {
+    const tenant = this.comAcademia();
+    if (!tenant) {
+      const resultado = await this.loginUnico().primeiroAcesso(ipDaRequisicao(req), corpo);
+      return entradaUnica(res, this.publico, resultado) as SessaoDto;
+    }
     const resultado = await this.primeiroAcesso.executar(this.tentativa(req), corpo);
-    return sessaoDaEntrada(res, this.publico, resultado);
+    return sessaoDaEntrada(res, this.publico, resultado, tenant);
   }
 
   @Post('refresh')

@@ -70,12 +70,111 @@ export class PrimeiroAcessoDto {
   senha!: string;
 }
 
+/** A academia da sessão: o front guarda o id (cabeçalho x-gymos-academia) e aplica as cores. */
+export class AcademiaDaSessaoDto {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty({ example: 'ritmo' })
+  slug!: string;
+
+  @ApiProperty({ example: 'Academia Ritmo' })
+  nome!: string;
+
+  @ApiProperty({ example: '#22C98A' })
+  corDestaque!: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Já com ?academia=<id> no logotipo enviado.',
+  })
+  logotipoUrl!: string | null;
+}
+
 export class SessaoDto {
   @ApiProperty({ description: 'JWT de acesso, válido por 10 minutos (Authorization: Bearer).' })
   accessToken!: string;
 
   @ApiProperty({ format: 'date-time' })
   expiraEm!: string;
+
+  @ApiProperty({ type: AcademiaDaSessaoDto, required: false })
+  academia?: AcademiaDaSessaoDto;
+}
+
+/** Cartão da tela "Escolha a academia" e da troca de academia. */
+export class AcademiaDaPessoaDto extends AcademiaDaSessaoDto {
+  @ApiProperty({ example: 'Aluno', description: 'Tipo de acesso na equipe, ou "Aluno".' })
+  papel!: string;
+
+  @ApiProperty({ type: String, nullable: true, example: 'Centro' })
+  unidade!: string | null;
+}
+
+export class EscolhaDeAcademiaDto {
+  @ApiProperty({ description: 'Token de escolha: 5 minutos, uso único.' })
+  token!: string;
+
+  @ApiProperty({ format: 'date-time' })
+  expiraEm!: string;
+
+  @ApiProperty({ description: 'Primeiro nome, para o "Olá" da tela.', example: 'Lucas' })
+  nome!: string;
+
+  @ApiProperty({ type: [AcademiaDaPessoaDto] })
+  academias!: AcademiaDaPessoaDto[];
+}
+
+/**
+ * Resposta do login: com a academia conhecida (subdomínio, x-tenant ou uma só academia no índice),
+ * a sessão; com duas ou mais academias, só `escolha` (o cookie de refresh não é gravado).
+ */
+export class EntradaDto {
+  @ApiProperty({ required: false })
+  accessToken?: string;
+
+  @ApiProperty({ format: 'date-time', required: false })
+  expiraEm?: string;
+
+  @ApiProperty({ type: AcademiaDaSessaoDto, required: false })
+  academia?: AcademiaDaSessaoDto;
+
+  @ApiProperty({ type: EscolhaDeAcademiaDto, required: false })
+  escolha?: EscolhaDeAcademiaDto;
+}
+
+export class EscolherAcademiaDto {
+  @ApiProperty({ description: 'O token de escolha devolvido pelo login.' })
+  @IsString()
+  @MaxLength(4096)
+  token!: string;
+
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  academiaId!: string;
+}
+
+export class TrocarDeAcademiaDto {
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  academiaId!: string;
+
+  @ApiProperty({
+    maxLength: 128,
+    description: 'A senha de novo, conferida na academia de destino.',
+  })
+  @IsString()
+  @MaxLength(128)
+  senha!: string;
+}
+
+export class AcademiasDaPessoaDto {
+  @ApiProperty({ format: 'uuid', description: 'A academia da sessão atual.' })
+  atualId!: string;
+
+  @ApiProperty({ type: [AcademiaDaPessoaDto] })
+  academias!: AcademiaDaPessoaDto[];
 }
 
 export class AceitarConviteDto {

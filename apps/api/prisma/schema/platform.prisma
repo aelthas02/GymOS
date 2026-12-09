@@ -11,6 +11,7 @@ model Tenant {
   criadoEm            DateTime            @default(now()) @map("criado_em") @db.Timestamptz(3)
   unidades            Unidade[]
   referenciasExternas ReferenciaExterna[]
+  indiceDeAcesso      IndiceDeAcesso[]
 
   @@map("tenant")
 }
@@ -131,4 +132,31 @@ model PrimeirosPassos {
   @@unique([tenantId])
   @@index([tenantId])
   @@map("primeiros_passos")
+}
+
+/// Chaves globais (fora de tenant), envelopadas pela chave mestra. Hoje só a do índice de login.
+/// Fora da convenção de RLS: o gymos_app lê e cria só pelas funções gymos_*chave_global.
+model ChaveGlobal {
+  nome            String   @id
+  envelope        String
+  idDaChaveMestra String   @map("id_da_chave_mestra")
+  criadoEm        DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  @@map("chave_global")
+}
+
+/// Índice global de acesso (login único): HMAC do e-mail ou CPF com a chave global → academia,
+/// público e sujeito. Fora da convenção de RLS; só pelas funções gymos_indice_de_acesso_*.
+model IndiceDeAcesso {
+  hash         String
+  tenantId     String   @map("tenant_id") @db.Uuid
+  publico      String
+  sujeitoId    String   @map("sujeito_id") @db.Uuid
+  ativo        Boolean  @default(true)
+  atualizadoEm DateTime @default(now()) @map("atualizado_em") @db.Timestamptz(3)
+  tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@id([hash, tenantId, publico, sujeitoId])
+  @@index([tenantId, publico, sujeitoId])
+  @@map("indice_de_acesso")
 }

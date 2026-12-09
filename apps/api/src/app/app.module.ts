@@ -19,6 +19,7 @@ import { SaudeModule } from '../modules/saude/saude.module';
 import { TreinosModule } from '../modules/treinos/treinos.module';
 import { AuditoriaModule } from '../modules/platform/auditoria.module';
 import { AutenticacaoModule } from '../modules/autenticacao/autenticacao.module';
+import { LoginUnicoModule } from '../modules/autenticacao/login-unico.module';
 import { PlatformModule } from '../modules/platform/platform.module';
 import { TesteModule } from '../modules/platform/teste.module';
 import { EventosModule } from '../modules/platform/eventos.module';
@@ -36,6 +37,7 @@ import { ObservabilidadeModule } from '../observabilidade/observabilidade.module
     EventosModule,
     ProtecaoDeDadosModule,
     AuditoriaModule,
+    LoginUnicoModule,
     PrimeirosPassosModule,
     AlunosModule,
     FuncionariosModule,

@@ -1,5 +1,5 @@
 import { RepositorioDeSolicitacoesDeExclusao } from '../application/portas';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { somenteDigitos, validarCpf } from '@gymos/shared-validation';
 import type { Prisma } from '../../../generated/prisma/client';
 import {
@@ -8,6 +8,7 @@ import {
 } from '../../platform/application/protecao-de-dados';
 import type { DataCivil } from '../../platform/domain/relogio';
 import { ContextoDoTenant } from '../../platform/infra/contexto/contexto-do-tenant';
+import { IndiceDeAcesso } from '../../platform/infra/protecao-de-dados/indice-de-acesso';
 import {
   type Aluno,
   type ContatoDoAlunoParaMensagem,
@@ -411,9 +412,11 @@ const camposDaLinhaDoAluno = {
 
 @Injectable()
 export class RepositorioDeAlunosPrisma extends RepositorioDeAlunos {
+  /** O índice global de acesso (login único) acompanha cadastro, edição e exclusão. */
   constructor(
     private readonly contexto: ContextoDoTenant,
     private readonly cifra: CifraDeCampos,
+    @Optional() private readonly indice?: IndiceDeAcesso,
   ) {
     super();
   }
@@ -433,6 +436,7 @@ export class RepositorioDeAlunosPrisma extends RepositorioDeAlunos {
       data: { tenantId: this.contexto.tenant().id, ...(await this.colunas(dados)) },
       select: { id: true, criadoEm: true },
     });
+    await this.indice?.definir('aluno', linha.id, dados);
     return { ...dados, id: linha.id, criadoEm: linha.criadoEm };
   }
 
@@ -442,6 +446,7 @@ export class RepositorioDeAlunosPrisma extends RepositorioDeAlunos {
       data: await this.colunas(dados),
       select: { id: true, criadoEm: true, unidadeId: true },
     });
+    await this.indice?.definir('aluno', id, dados);
     return { ...dados, ...linha };
   }
 
@@ -644,6 +649,7 @@ export class RepositorioDeAlunosPrisma extends RepositorioDeAlunos {
     const contratos = await cliente.contrato.deleteMany({ where: { alunoId: id } });
     const credenciais = await cliente.credencialAluno.deleteMany({ where: { alunoId: id } });
     const alunos = await cliente.aluno.deleteMany({ where: { id } });
+    await this.indice?.remover('aluno', id);
     return renovacoes.count + contratos.count + credenciais.count + alunos.count;
   }
 

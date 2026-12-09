@@ -194,6 +194,8 @@ export abstract class LimiteDeTentativas {
   abstract bloqueado(contadores: readonly Contador[], agora: Date): Promise<boolean>;
   abstract registrarFalha(contadores: readonly Contador[], agora: Date): Promise<void>;
   abstract limpar(contador: Contador): Promise<void>;
+  /** Marca a chave como usada; true só na primeira vez dentro do prazo (token de uso único). */
+  abstract consumir(chave: string, validadeMs: number): Promise<boolean>;
 }
 
 export interface Email {
@@ -226,4 +228,36 @@ export abstract class AoNegarPermissao {
 export abstract class EnderecosDosApps {
   abstract painel(slug: string): string;
   abstract app(slug: string): string;
+}
+
+/** Academia e sujeito de uma opção do login único (o mesmo par do índice global de acesso). */
+export interface OpcaoDeAcademia {
+  tenantId: string;
+  sujeitoId: string;
+}
+
+export interface ConteudoDaEscolha {
+  publico: Publico;
+  opcoes: OpcaoDeAcademia[];
+}
+
+/**
+ * Token curto da tela "Escolha a academia": assinado, 5 minutos, com as opções em que a senha
+ * conferiu. O uso único fica no `LimiteDeTentativas.consumir` pelo `id`.
+ */
+export abstract class AssinaturaDaEscolha {
+  abstract emitir(conteudo: ConteudoDaEscolha, agora: Date): { token: string; expiraEm: Date };
+  abstract verificar(token: string, agora: Date): (ConteudoDaEscolha & { id: string }) | null;
+}
+
+/** Como a pessoa aparece no cartão da academia; roda no tenant do contexto. */
+export interface DescricaoDoAcesso {
+  nome: string;
+  /** Tipo de acesso da equipe (Gerente, Professor...) ou "Aluno". */
+  papel: string;
+  unidade: string | null;
+}
+
+export abstract class DescricaoDosAcessos {
+  abstract descrever(publico: Publico, sujeitoId: string): Promise<DescricaoDoAcesso | null>;
 }

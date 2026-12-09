@@ -20,7 +20,9 @@ import {
 } from '@gymos/shared-forms';
 import { type ConfiguracaoDeTutorial, Field, FieldControl } from '@gymos/ui';
 import { mensagemDoErro } from '../../../core/mensagem-da-api';
-import { AuthStore } from '../../../core/sessao/auth.store';
+import { environment } from '../../../../environments/environment';
+import { AuthStore, type ResultadoDaEntrada } from '../../../core/sessao/auth.store';
+import { CONTA_EM_DUAS_ACADEMIAS } from '../components/acesso-de-teste/conta-em-duas-academias';
 import { ESTILOS_DA_ENTRADA } from '../components/estilos-da-entrada';
 import { LayoutDeEntrada } from '../components/layout-de-entrada';
 import { destinoDepoisDaEntrada } from '../utils/destino';
@@ -112,6 +114,17 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
           Entrar com conta de teste
         </button>
       }
+      @if (contaEmDuasAcademias; as conta) {
+        <!-- TEMPORÁRIO, REMOVER ANTES DA PRODUÇÃO (docs/acesso-de-teste.md). -->
+        <button
+          type="button"
+          class="entrada__secundario"
+          [disabled]="entrando()"
+          (click)="entrarComo(conta.identificador, conta.senha)"
+        >
+          Aluno em 2 academias
+        </button>
+      }
       <ng-container ngProjectAs="[rodape]">
         <div class="entrada__rodape">Primeiro acesso? Use o código que a recepção enviou.</div>
         <a
@@ -170,7 +183,17 @@ export class EntrarPage {
     { initialValue: false },
   );
 
+  /** TEMPORÁRIO (docs/acesso-de-teste.md): o Lucas do seed, com cadastro na Ritmo e na Forja. */
+  protected readonly contaEmDuasAcademias = environment.acessoDeTeste
+    ? CONTA_EM_DUAS_ACADEMIAS
+    : null;
+
   constructor() {
+    // `?teste=duas-academias` (botão do acesso de teste do painel): entra como o Lucas.
+    const conta = this.contaEmDuasAcademias;
+    if (conta && this.rota.snapshot.queryParamMap.get('teste') === 'duas-academias') {
+      queueMicrotask(() => this.entrarComo(conta.identificador, conta.senha));
+    }
     // `?demo=1` (link "Aluno (app)" do acesso de teste do painel): entra sozinho na demo.
     const pediuDemo = this.rota.snapshot.queryParamMap.get('demo') === '1';
     effect(() => {
@@ -202,13 +225,25 @@ export class EntrarPage {
     if (this.form.invalid || this.entrando()) {
       return;
     }
-    this.entrando.set(true);
     const { identificador, senha } = this.form.getRawValue();
-    this.auth.entrar(identificador.trim(), senha).subscribe({
-      next: () =>
-        void this.router.navigateByUrl(
-          destinoDepoisDaEntrada(this.rota.snapshot.queryParamMap.get('voltar')),
-        ),
+    this.entrarComo(identificador.trim(), senha);
+  }
+
+  /** O login normal (também o do botão de teste): 2+ academias levam à escolha. */
+  protected entrarComo(identificador: string, senha: string): void {
+    if (this.entrando()) {
+      return;
+    }
+    this.erro.set(null);
+    this.entrando.set(true);
+    const voltar = this.rota.snapshot.queryParamMap.get('voltar');
+    this.auth.entrar(identificador, senha).subscribe({
+      next: (resultado: ResultadoDaEntrada) =>
+        void (resultado === 'escolher'
+          ? this.router.navigate(['/escolher-academia'], {
+              queryParams: voltar ? { voltar } : {},
+            })
+          : this.router.navigateByUrl(destinoDepoisDaEntrada(voltar))),
       error: (falha: unknown) => {
         this.entrando.set(false);
         // Mensagem única para conta inexistente ou senha errada: não revela se a conta existe.

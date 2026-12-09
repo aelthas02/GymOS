@@ -7,6 +7,7 @@ import { loadEnv } from '../../../../config/env';
 import type { ModuloDeSeed } from '../../../../seed/modulo-de-seed';
 import { MODULOS_DE_SEED } from '../../../../seed/modulos';
 import { executarSeed } from '../../../../seed/runner';
+import { ReindexacaoDeAcessos } from '../../../autenticacao/infra/login-unico';
 import { LinksDeDemonstracao } from '../../../demo/application/links';
 import { CriarAcademia } from '../../application/casos-de-uso';
 import { ExecutorDeTenant } from '../../infra/contexto/executor-de-tenant';
@@ -17,6 +18,7 @@ import { credenciaisDaUrl, prepararBanco } from '../../infra/database/preparar-b
 //   criar-academia   --slug --nome --admin-email [--cor] [--unidade]
 //   seed             roda os módulos de seed (T35), em ordem de dependência; idempotente
 //   demo-link        gera ou revoga um link de demonstração do app do aluno (D2)
+//   indexar-acessos  refaz o índice global de acesso do login único (backfill; idempotente)
 const AJUDA = `Uso: pnpm gymos <comando>
 
   preparar-banco
@@ -35,7 +37,11 @@ const AJUDA = `Uso: pnpm gymos <comando>
   demo-link [--horas 24]
   demo-link --revogar <id>
       Gera um link de demonstração do app do aluno (imprime o id e o link) ou revoga um. Exige
-      DEMO_LOGIN_ENABLED=true; a validade padrão é DEMO_LINK_TTL_HOURS (máximo 168 h).`;
+      DEMO_LOGIN_ENABLED=true; a validade padrão é DEMO_LINK_TTL_HOURS (máximo 168 h).
+
+  indexar-acessos
+      Refaz o índice global de acesso do login único (e-mail e CPF da equipe e dos alunos de
+      todas as academias, fora a demo). Idempotente: rode depois de migrar um banco existente.`;
 
 const postgres = z.url({ protocol: /^postgres(ql)?$/ });
 
@@ -178,6 +184,20 @@ async function linkDeDemonstracao(argumentos: string[]): Promise<void> {
   }
 }
 
+async function indexarAcessos(): Promise<void> {
+  process.env['FILAS_PROCESSAR'] = 'false';
+  const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error'] });
+  try {
+    const total = await app.get(ReindexacaoDeAcessos).executar();
+    console.log(
+      `Índice de acesso refeito: ${total.academias} academias, ${total.equipe} da equipe e ` +
+        `${total.alunos} alunos.`,
+    );
+  } finally {
+    await app.close();
+  }
+}
+
 async function principal([comando, ...argumentos]: string[]): Promise<void> {
   if (existsSync('.env')) {
     process.loadEnvFile('.env');
@@ -191,6 +211,8 @@ async function principal([comando, ...argumentos]: string[]): Promise<void> {
       return seed(argumentos);
     case 'demo-link':
       return linkDeDemonstracao(argumentos);
+    case 'indexar-acessos':
+      return indexarAcessos();
     default:
       console.log(AJUDA);
       if (comando && comando !== '--help') {

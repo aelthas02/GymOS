@@ -34,11 +34,13 @@ const EXTRAS: readonly ItemDoMenu[] = [
 
 /**
  * Menu lateral: o item aparece com a permissão `modulo:ver`; os extras, também com o módulo ativo
- * para a academia. O "Sair" fecha o menu (o protótipo não tem outro lugar para ele).
+ * para a academia. "Trocar de academia" (login único) e "Sair" fecham o menu (o protótipo não
+ * tem outro lugar para eles).
  */
 export function montarMenu(
   pode: (permissao: string) => boolean,
   moduloAtivo: (modulo: string) => boolean,
+  temOutrasAcademias = false,
 ): NavSection[] {
   return [
     { items: BASE.map((item) => ({ ...item, visible: pode(`${item.modulo}:ver`) })) },
@@ -49,6 +51,17 @@ export function montarMenu(
         visible: moduloAtivo(item.modulo) && pode(`${item.modulo}:ver`),
       })),
     },
-    { items: [{ label: 'Sair', link: '/sair', icon: 'close' }] },
+    {
+      items: [
+        // Login único: só com acesso ao painel em 2+ academias.
+        {
+          label: 'Trocar de academia',
+          link: '/trocar-academia',
+          icon: 'home',
+          visible: temOutrasAcademias,
+        },
+        { label: 'Sair', link: '/sair', icon: 'close' },
+      ],
+    },
   ];
 }
