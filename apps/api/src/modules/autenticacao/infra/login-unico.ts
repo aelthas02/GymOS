@@ -152,6 +152,14 @@ export class ReindexacaoDeAcessos {
           email: aluno.email ? await this.cifra.decifrar('aluno.email', aluno.email) : null,
         });
       }
+      await this.indice.podar(
+        'staff',
+        usuarios.map((usuario) => usuario.id),
+      );
+      await this.indice.podar(
+        'aluno',
+        alunos.map((aluno) => aluno.id),
+      );
       total.academias += 1;
       total.equipe += usuarios.length;
       total.alunos += alunos.length;

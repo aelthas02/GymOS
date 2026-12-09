@@ -74,6 +74,12 @@ export class IndiceDeAcesso {
       SELECT gymos_indice_de_acesso_ativo(${publico}, ${sujeitoId}::uuid, ${ativo})`;
   }
 
+  /** Backfill: apaga as linhas do tenant do contexto cujo sujeito não está mais na lista. */
+  async podar(publico: PublicoDoIndice, sujeitosAtuais: readonly string[]): Promise<void> {
+    await this.contexto.cliente().$executeRaw`
+      SELECT gymos_indice_de_acesso_podar(${publico}, ${[...sujeitosAtuais]}::uuid[])`;
+  }
+
   /** Exclusão e LGPD: sem hashes, as linhas do sujeito somem. */
   remover(publico: PublicoDoIndice, sujeitoId: string): Promise<void> {
     return this.definir(publico, sujeitoId, {}, false);

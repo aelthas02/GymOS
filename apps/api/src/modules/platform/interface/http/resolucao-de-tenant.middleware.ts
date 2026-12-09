@@ -29,10 +29,11 @@ export const ACADEMIA_NAO_ENCONTRADA = 'Academia não encontrada.';
 /**
  * Rotas que funcionam sem academia no pedido (login único): login, escolha, primeiro acesso,
  * esqueci a senha, e as que levam a academia no prefixo do token (refresh, logout, convite e
- * redefinição de senha). Com academia no pedido, seguem como antes.
+ * redefinição de senha), mais o "tem demonstração?" do Entrar do app (não usa a academia). Com
+ * academia no pedido, seguem como antes.
  */
 const ROTAS_COM_TENANT_OPCIONAL =
-  /^(?:\/api)?\/auth\/(?:staff|aluno)\/(?:login|escolher|primeiro-acesso|refresh|logout|esqueci-senha|redefinir-senha|convites\/aceitar)\/?$/;
+  /^(?:\/api)?\/(?:auth\/(?:staff|aluno)\/(?:login|escolher|primeiro-acesso|refresh|logout|esqueci-senha|redefinir-senha|convites\/aceitar)|public\/demo)\/?$/;
 
 /**
  * Resolve o tenant antes de tocar no banco com contexto (ADR-004), nesta ordem: a demo (x-gymos-demo,
