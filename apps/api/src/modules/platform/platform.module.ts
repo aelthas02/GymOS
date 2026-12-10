@@ -9,6 +9,7 @@ import { APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import type { Env } from '../../config/env';
 import { ENV } from '../../config/env.module';
 import { AtualizarIdentidadeDoTenant, CriarAcademia } from './application/casos-de-uso';
+import { ContatosDaAcademiaCasos, RepositorioDeContatos } from './application/contatos';
 import { PROVEDORES_DE_WEBHOOK, RepositorioDeTenants } from './application/portas';
 import { Relogio } from './domain/relogio';
 import {
@@ -26,6 +27,7 @@ import { ProvedorDeWebhookFake } from './infra/webhooks/provedor-fake';
 import { ContextoDaRequisicaoMiddleware } from './interface/http/contexto.middleware';
 import { ChaveDeOperacaoGuard, InternoController } from './interface/http/interno.controller';
 import { ResolucaoDeTenantMiddleware } from './interface/http/resolucao-de-tenant.middleware';
+import { RepositorioDeContatosPrisma } from './infra/tenants/contatos.prisma';
 import { TenantController } from './interface/http/tenant.controller';
 import { TransacaoPorRequisicaoInterceptor } from './interface/http/transacao.interceptor';
 import { WebhooksController } from './interface/http/webhooks.controller';
@@ -70,6 +72,8 @@ export const ROTAS_SEM_TENANT = [
       inject: [CONFIGURACAO_DA_PLATAFORMA, ProvedorDeWebhookFake],
     },
     AtualizarIdentidadeDoTenant,
+    { provide: RepositorioDeContatos, useClass: RepositorioDeContatosPrisma },
+    ContatosDaAcademiaCasos,
     CriarAcademia,
     ChaveDeOperacaoGuard,
     { provide: APP_INTERCEPTOR, useClass: TransacaoPorRequisicaoInterceptor },

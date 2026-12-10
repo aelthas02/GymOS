@@ -160,3 +160,22 @@ model IndiceDeAcesso {
   @@index([tenantId, publico, sujeitoId])
   @@map("indice_de_acesso")
 }
+
+/// Contatos da academia (E1): o que a tela Ajuda do app mostra e Configurações edita. Uma linha por
+/// tenant; `telefone` e `whatsapp` só com dígitos, `instagram` sem o "@".
+model ContatosDaAcademia {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  criadoEm     DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  telefone     String?
+  whatsapp     String?
+  email        String?
+  endereco     String?
+  horario      String?
+  site         String?
+  instagram    String?
+  atualizadoEm DateTime @default(now()) @map("atualizado_em") @db.Timestamptz(3)
+
+  @@unique([tenantId])
+  @@map("contatos_da_academia")
+}

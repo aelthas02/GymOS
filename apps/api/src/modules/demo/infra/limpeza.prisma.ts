@@ -3,11 +3,13 @@ import { ContextoDoTenant } from '../../platform/infra/contexto/contexto-do-tena
 import { LimpezaDaDemo } from '../application/portas';
 
 /**
- * O que o reset não apaga: a unidade (nasce com o tenant), a chave da cifra, os links mágicos, a
- * auditoria e as sessões abertas, para quem está testando continuar dentro.
+ * O que o reset não apaga: a unidade (nasce com o tenant), os contatos da academia (configuração),
+ * a chave da cifra, os links mágicos, a auditoria e as sessões abertas, para quem está testando
+ * continuar dentro.
  */
 const PRESERVADAS = [
   'unidade',
+  'contatos_da_academia',
   'chave_do_tenant',
   'link_de_demonstracao',
   'atividade',

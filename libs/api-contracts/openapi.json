@@ -3892,6 +3892,60 @@
         ],
         "type": "object"
       },
+      "ContatosDaAcademiaDto": {
+        "properties": {
+          "email": {
+            "example": "contato@academia.com.br",
+            "nullable": true,
+            "type": "string"
+          },
+          "endereco": {
+            "maxLength": 200,
+            "nullable": true,
+            "type": "string"
+          },
+          "horario": {
+            "description": "Texto livre; uma linha por período.",
+            "maxLength": 300,
+            "nullable": true,
+            "type": "string"
+          },
+          "instagram": {
+            "description": "Nome do perfil; o \"@\" é opcional.",
+            "example": "academiaritmo",
+            "nullable": true,
+            "type": "string"
+          },
+          "site": {
+            "format": "uri",
+            "maxLength": 300,
+            "nullable": true,
+            "type": "string"
+          },
+          "telefone": {
+            "description": "Só dígitos, com DDD.",
+            "example": "1133334444",
+            "nullable": true,
+            "type": "string"
+          },
+          "whatsapp": {
+            "description": "Só dígitos, com DDD.",
+            "example": "11999998888",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "telefone",
+          "whatsapp",
+          "email",
+          "endereco",
+          "horario",
+          "site",
+          "instagram"
+        ],
+        "type": "object"
+      },
       "ContratoDto": {
         "properties": {
           "alunoId": {
@@ -18601,6 +18655,39 @@
         ]
       }
     },
+    "/api/app/academia/contatos": {
+      "get": {
+        "operationId": "obterContatosDaMinhaAcademia",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContatosDaAcademiaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "404": {
+            "description": "Academia não encontrada."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Contatos da academia para a tela Ajuda do app (campos vazios são nulos).",
+        "tags": [
+          "tenant"
+        ]
+      }
+    },
     "/api/app/acesso/qr": {
       "post": {
         "operationId": "emitirMeuQrDeCheckin",
@@ -31464,6 +31551,89 @@
         "summary": "A sessão passa a \"Realizada\".",
         "tags": [
           "saude"
+        ]
+      }
+    },
+    "/api/tenant/contatos": {
+      "get": {
+        "operationId": "obterContatosDaAcademia",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContatosDaAcademiaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão configuracoes.identidade:ver."
+          },
+          "404": {
+            "description": "Academia não encontrada."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Telefone, WhatsApp, e-mail, endereço, horário, site e Instagram (Configurações).",
+        "tags": [
+          "tenant"
+        ]
+      },
+      "put": {
+        "operationId": "atualizarContatosDaAcademia",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContatosDaAcademiaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContatosDaAcademiaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "Campos inválidos."
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão configuracoes.identidade:editar."
+          },
+          "404": {
+            "description": "Academia não encontrada."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Grava os contatos da academia; texto vazio vira nulo.",
+        "tags": [
+          "tenant"
         ]
       }
     },
