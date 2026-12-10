@@ -89,6 +89,22 @@ export class RepositorioDeAcessosPrisma extends RepositorioDeAcessos {
     return criados[0] ? acesso(criados[0]) : null;
   }
 
+  async criarEmLote(novos: readonly NovoAcesso[]): Promise<number> {
+    if (novos.length === 0) {
+      return 0;
+    }
+    const tenantId = this.contexto.tenant().id;
+    const { count } = await this.contexto.cliente().acesso.createMany({
+      data: novos.map((novo) => ({
+        tenantId,
+        ...novo,
+        dia: paraColunaDeData(diaEmSaoPaulo(novo.registradoEm) as DataCivil),
+      })),
+      skipDuplicates: true,
+    });
+    return count;
+  }
+
   async porIdDeOrigem(idDeOrigem: string): Promise<Acesso | null> {
     const linha = await this.contexto.cliente().acesso.findFirst({ where: { idDeOrigem } });
     return linha ? acesso(linha) : null;

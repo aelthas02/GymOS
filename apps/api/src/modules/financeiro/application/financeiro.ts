@@ -934,7 +934,13 @@ export class Financeiro {
         ),
         media === null
           ? this.indicador('Ocupação média', 'texto', 0, 'Das vagas oferecidas', { texto: '—' })
-          : this.indicador('Ocupação média', 'percentual', media, 'Das vagas oferecidas'),
+          : // Como na tabela: percentual inteiro, não pontos-base (saía 2484%).
+            this.indicador(
+              'Ocupação média',
+              'percentual',
+              Math.round(media / 100),
+              'Das vagas oferecidas',
+            ),
         this.indicador(
           'Melhor aula',
           'texto',
