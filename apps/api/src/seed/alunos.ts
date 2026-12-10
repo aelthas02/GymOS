@@ -66,6 +66,7 @@ interface AlunoDoSeed {
   inicio: string;
   vencimentoEmAtraso?: string;
   proximoVencimento?: string;
+  objetivos?: string;
 }
 
 /**
@@ -90,6 +91,7 @@ export const ALUNOS_DO_SEED: readonly AlunoDoSeed[] = [
   {
     ...ALUNO_DO_APP,
     telefone: '11988887777',
+    objetivos: 'Reduzir o percentual de gordura e ganhar condicionamento para correr 10 km.',
     plano: 'Mensal',
     inicio: '2026-11-14',
     proximoVencimento: '2026-12-14',
@@ -104,6 +106,7 @@ export const ALUNOS_DO_SEED: readonly AlunoDoSeed[] = [
   {
     nome: 'Bruno Lima',
     cpf: '87654321007',
+    objetivos: 'Hipertrofia, com foco em membros superiores.',
     plano: 'Trimestral',
     inicio: '2026-10-05',
     proximoVencimento: '2026-12-05',
@@ -162,7 +165,7 @@ export const seedDosAlunos: ModuloDeSeed = {
           email: dados.email ?? null,
           dataNascimento: null,
           professorId: null,
-          meta: null,
+          objetivos: dados.objetivos ?? null,
           restricoes: null,
           leadId: null,
           consentimentos: [{ finalidade: 'marketing', decisao: 'aceite' }],

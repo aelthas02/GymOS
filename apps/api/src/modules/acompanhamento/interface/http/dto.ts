@@ -19,6 +19,8 @@ import {
   type TipoDeMeta,
 } from '../../domain/meta';
 
+/** O mesmo limite dos objetivos no cadastro do aluno. */
+const TAMANHO_MAXIMO_DO_OBJETIVO = 500;
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
 
 export class DefinirMetaDto {
@@ -188,6 +190,13 @@ export class PreviaDoPdfDto {
   @ApiProperty({ type: [String], description: 'Próximos passos sugeridos pelas regras.' })
   passos!: string[];
 
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Objetivos do cadastro do aluno: o valor inicial do campo "Objetivo" do PDF.',
+  })
+  objetivo!: string | null;
+
   @ApiProperty()
   temMeta!: boolean;
 
@@ -206,6 +215,18 @@ export class GerarPdfDto {
   @IsString({ each: true })
   @MaxLength(TAMANHO_MAXIMO_DO_PASSO, { each: true })
   passos!: string[];
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    maxLength: TAMANHO_MAXIMO_DO_OBJETIVO,
+    description:
+      'Objetivo impresso no PDF. Ausente: os objetivos do cadastro do aluno; vazio: sem objetivo.',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(TAMANHO_MAXIMO_DO_OBJETIVO)
+  objetivo?: string | null;
 }
 
 export class PdfProntoDto extends GeracaoDoPdfDto {

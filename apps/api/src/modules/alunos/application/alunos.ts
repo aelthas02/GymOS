@@ -64,7 +64,7 @@ export function normalizarDadosPessoais(dados: DadosPessoaisDoAluno): DadosPesso
     cpf: somenteDigitos(dados.cpf),
     email,
     telefone: telefone === null ? null : somenteDigitos(telefone),
-    meta: vazioParaNulo(dados.meta),
+    objetivos: vazioParaNulo(dados.objetivos),
     restricoes: vazioParaNulo(dados.restricoes),
   };
 }

@@ -63,7 +63,7 @@ describe('Notas fiscais (emissão idempotente, rejeição, estorno e exportaçã
             email: null,
             dataNascimento: null,
             professorId: null,
-            meta: null,
+            objetivos: null,
             restricoes: null,
             leadId: null,
           })

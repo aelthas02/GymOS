@@ -5487,8 +5487,8 @@ export interface components {
             id: string;
             /** Format: uuid */
             leadId: string | null;
-            meta: string | null;
             nome: string;
+            objetivos: string | null;
             /** Format: uuid */
             professorId: string | null;
             restricoes: string | null;
@@ -5885,9 +5885,10 @@ export interface components {
              * @description Lead de origem.
              */
             leadId?: string | null;
-            meta?: string | null;
             /** @example Pedro Almeida */
             nome: string;
+            /** @description Objetivos do aluno, em texto livre. */
+            objetivos?: string | null;
             /**
              * Format: uuid
              * @description Com plano, o cadastro já cria o contrato.
@@ -6748,9 +6749,10 @@ export interface components {
              * @description Lead de origem.
              */
             leadId?: string | null;
-            meta?: string | null;
             /** @example Pedro Almeida */
             nome: string;
+            /** @description Objetivos do aluno, em texto livre. */
+            objetivos?: string | null;
             /** Format: uuid */
             professorId?: string | null;
             /** @description Dado de saúde: cifrado, e cada leitura vai para o log de acesso. */
@@ -7697,6 +7699,8 @@ export interface components {
             horas?: number;
         };
         GerarPdfDto: {
+            /** @description Objetivo impresso no PDF. Ausente: os objetivos do cadastro do aluno; vazio: sem objetivo. */
+            objetivo?: string | null;
             /** @description Os próximos passos, como o professor deixou (até 180 caracteres cada). */
             passos: string[];
         };
@@ -9568,6 +9572,8 @@ export interface components {
         };
         PreviaDoPdfDto: {
             geracoes: components["schemas"]["GeracaoDoPdfDto"][];
+            /** @description Objetivos do cadastro do aluno: o valor inicial do campo "Objetivo" do PDF. */
+            objetivo: string | null;
             /** @description Próximos passos sugeridos pelas regras. */
             passos: string[];
             temMeta: boolean;

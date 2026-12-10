@@ -40,7 +40,8 @@ export interface DadosPessoaisDoAluno {
   email: string | null;
   dataNascimento: DataCivil | null;
   professorId: string | null;
-  meta: string | null;
+  /** Objetivos do aluno, em texto livre ("Hipertrofia e voltar a correr"). */
+  objetivos: string | null;
   /** Dado de saúde: cifrado e com log de leitura. */
   restricoes: string | null;
   leadId: string | null;
@@ -86,6 +87,8 @@ export abstract class RepositorioDeAlunos {
   /** Revela os campos cifrados; a leitura das restrições vai para o log de acesso em nome de `quem`. */
   abstract porId(id: string, quem: string): Promise<Aluno | null>;
   abstract nome(id: string): Promise<string | null>;
+  /** Os objetivos do aluno (texto livre, não cifrado); nulo sem objetivos ou sem aluno. */
+  abstract objetivos(id: string): Promise<string | null>;
   /** Nome e professor responsável dos alunos (sem revelar campos cifrados): listas e alertas do T23a. */
   abstract resumos(
     ids: readonly string[],

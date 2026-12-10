@@ -122,7 +122,7 @@ async function semearLucas(app: App, hoje: DataCivil, nomeDoPlano: string): Prom
         telefone: null,
         dataNascimento: null,
         professorId: null,
-        meta: 'Hipertrofia',
+        objetivos: 'Hipertrofia',
         restricoes: null,
         leadId: null,
         unidadeId: await alunos.unidadePadrao(),

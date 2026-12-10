@@ -53,6 +53,8 @@ export interface DocumentoDoAcompanhamento {
   kpis: KpiDoDocumento[];
   cargas: TabelaDoDocumento;
   avaliacao: TabelaDoDocumento;
+  /** O objetivo informado na geração (por padrão, os objetivos do cadastro do aluno). */
+  objetivoDoAluno: string | null;
   objetivoDaFicha: string | null;
   meta: MetaNoDocumento | null;
   /** A meta é de composição corporal e quem gera não vê dado de saúde. */

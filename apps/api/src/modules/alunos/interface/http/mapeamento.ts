@@ -45,7 +45,7 @@ export function dadosPessoais(corpo: DadosDoAlunoDto): DadosPessoaisDoAluno {
     email: corpo.email ?? null,
     dataNascimento: dia(corpo.dataNascimento, 'dataNascimento'),
     professorId: corpo.professorId ?? null,
-    meta: corpo.meta ?? null,
+    objetivos: corpo.objetivos ?? null,
     restricoes: corpo.restricoes ?? null,
     leadId: corpo.leadId ?? null,
   };

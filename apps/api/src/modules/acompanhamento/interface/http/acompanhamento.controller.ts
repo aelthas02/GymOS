@@ -266,7 +266,12 @@ export class AcompanhamentoController {
     @Body() corpo: GerarPdfDto,
   ): Promise<PdfProntoDto> {
     return prontoDto(
-      await this.acompanhamento.gerarPdf(await this.leitor(sessao), alunoId, corpo.passos),
+      await this.acompanhamento.gerarPdf(
+        await this.leitor(sessao),
+        alunoId,
+        corpo.passos,
+        corpo.objetivo,
+      ),
     );
   }
 
