@@ -14,6 +14,14 @@ import { VISOES_DO_FINANCEIRO } from '../utils/financeiro';
     :host {
       display: contents;
     }
+    /* Botões da tela e "Ver relatório financeiro" em linha, com o vão padrão do cabeçalho. */
+    .cabecalho__acoes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: flex-end;
+    }
     .cabecalho__visualizar {
       margin-bottom: -8px;
       font-size: 13px;
@@ -22,7 +30,7 @@ import { VISOES_DO_FINANCEIRO } from '../utils/financeiro';
   `,
   template: `
     <ui-page-header heading="Financeiro" [subtitle]="subtitulo()" (helpClick)="ajuda.emit()">
-      <div actions>
+      <div actions class="cabecalho__acoes">
         <ng-content select="[acoes]" />
         <ui-button (click)="relatorio.emit()">Ver relatório financeiro</ui-button>
       </div>
