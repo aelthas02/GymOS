@@ -44,6 +44,7 @@ import {
 } from '../modules/treinos/application/portas';
 import type { TreinoDaFicha } from '../modules/treinos/domain/ficha';
 import type { ContextoDaDemo } from './demo';
+import { semearBiblioteca } from './biblioteca';
 import {
   diasDeTreinoAnteriores,
   hojeHa,
@@ -200,6 +201,8 @@ function cargaNaSemana(exercicio: string, prescrita: number, semana: number): nu
 /** Ficha A, B e C; A com 2 de 6 feitos hoje, os dias do mês e o supino subindo 8 kg. */
 export async function semearTreinos(demo: ContextoDaDemo) {
   const { app, alunoId, agora, hoje, equipe } = demo;
+  // A biblioteca com as alternativas (máquina ocupada) de todos os exercícios da ficha.
+  await semearBiblioteca(app);
   const fichas = app.get(RepositorioDeFichas);
   if (await fichas.atualDoAluno(alunoId, 'sistema:seed')) {
     return;
@@ -242,7 +245,7 @@ export async function semearTreinos(demo: ContextoDaDemo) {
     });
   const cargas = app.get(RepositorioDeCargas);
   const salvarCarga = (exercicio: string, cargaKg: number, dia: DataCivil, registradoEm: Date) =>
-    cargas.salvarDoDia({ alunoId, exercicio, dia, cargaKg, registradoEm });
+    cargas.salvarDoDia({ alunoId, exercicio, dia, cargaKg, pesoDoCorpo: false, registradoEm });
   const aoMeioDia = (dia: DataCivil) => instanteEmSaoPaulo(dia, '12:00');
 
   const anteriores = diasDeTreinoAnteriores(hoje);

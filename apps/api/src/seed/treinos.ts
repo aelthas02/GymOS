@@ -4,7 +4,6 @@ import { RepositorioDeFuncionarios } from '../modules/funcionarios/application/p
 import {
   RepositorioDeCargas,
   RepositorioDeExecucoes,
-  RepositorioDeExercicios,
   RepositorioDeFichas,
   RepositorioDeModelos,
 } from '../modules/treinos/application/portas';
@@ -16,9 +15,10 @@ import type {
 } from '../modules/treinos/domain/ficha';
 import type { DataCivil } from '../modules/platform/domain/relogio';
 import { ALUNO_DO_APP, ALUNOS_DO_SEED, HOJE_DO_SEED } from './alunos';
+import { semearBiblioteca } from './biblioteca';
 import type { ModuloDeSeed } from './modulo-de-seed';
 
-/** Biblioteca de TreinosBiblioteca.html. */
+/** Biblioteca de TreinosBiblioteca.html (a do seed, com as alternativas, está em `biblioteca.ts`). */
 export const EXERCICIOS_DO_SEED = [
   { nome: 'Supino reto', grupoMuscular: 'Peito', equipamento: 'Barra', video: 'rT7DgCr-3pg' },
   {
@@ -321,7 +321,6 @@ export const seedDosTreinos: ModuloDeSeed = {
   nome: 'treinos',
   dependeDe: ['funcionarios', 'alunos'],
   async executar(app, contexto) {
-    const exercicios = app.get(RepositorioDeExercicios);
     const modelos = app.get(RepositorioDeModelos);
     const fichas = app.get(RepositorioDeFichas);
     const execucoes = app.get(RepositorioDeExecucoes);
@@ -329,17 +328,7 @@ export const seedDosTreinos: ModuloDeSeed = {
     const alunos = app.get(RepositorioDeAlunos);
     const funcionarios = app.get(RepositorioDeFuncionarios);
     await contexto.noTenant(async () => {
-      for (const dados of EXERCICIOS_DO_SEED) {
-        if (!(await exercicios.porNome(dados.nome))) {
-          await exercicios.criar({
-            nome: dados.nome,
-            grupoMuscular: dados.grupoMuscular,
-            equipamento: dados.equipamento,
-            videoUrl: `https://youtu.be/${dados.video}`,
-            instrucoes: null,
-          });
-        }
-      }
+      await semearBiblioteca(app);
       for (const dados of MODELOS_DO_SEED) {
         if (!(await modelos.porNome(dados.nome))) {
           await modelos.criar({
@@ -433,6 +422,7 @@ export const seedDosTreinos: ModuloDeSeed = {
               exercicio: marca.exercicio,
               dia,
               cargaKg: marca.cargaKg,
+              pesoDoCorpo: false,
               registradoEm: realizadoEm,
             });
           }
