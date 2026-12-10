@@ -94,7 +94,7 @@ const aberto = (lead: Lead): boolean => lead.situacao === 'novo' || lead.situaca
     :host {
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 24px;
     }
     .filtros {
       display: flex;

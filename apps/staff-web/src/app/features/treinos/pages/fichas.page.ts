@@ -57,7 +57,7 @@ const COLUNAS: readonly TableColumn[] = [
     :host {
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 24px;
     }
     /* Janelas e tutorial não ocupam lugar no fluxo (o gap do host não abre vazio ao fim da tela). */
     ui-modal,
@@ -189,23 +189,10 @@ const COLUNAS: readonly TableColumn[] = [
     }
     :host ::ng-deep .acoes ui-button button {
       min-height: 34px;
-      padding: 0 11px;
-    }
-    :host ::ng-deep .acoes ui-button button.ui-button--outline {
       padding: 0 12px;
     }
     :host ::ng-deep .sugerida__acoes ui-button button {
       min-height: 36px;
-      padding: 0 15px;
-    }
-    :host ::ng-deep .sugerida__acoes ui-button button.ui-button--outline {
-      padding: 0 16px;
-    }
-    :host ::ng-deep ui-page-header ui-button button {
-      min-height: 44px;
-      padding: 0 15px;
-    }
-    :host ::ng-deep ui-page-header ui-button button.ui-button--outline {
       padding: 0 16px;
     }
   `,

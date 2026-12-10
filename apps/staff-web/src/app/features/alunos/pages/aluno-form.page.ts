@@ -74,7 +74,7 @@ const FINALIDADES: readonly { finalidade: Finalidade; rotulo: string }[] = [
     :host {
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 24px;
     }
     form {
       display: flex;

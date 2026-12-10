@@ -1,4 +1,15 @@
-import { ChangeDetectionStrategy, Component, Directive, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  Directive,
+  ElementRef,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import {
   type FormatarValor,
   type PontoGrafico,
@@ -98,8 +109,32 @@ export abstract class GraficoDeSerie {
   /** Cabeçalhos da tabela acessível. */
   readonly colunaRotulo = input('Item');
   readonly colunaValor = input('Valor');
+  /**
+   * Altura do desenho em px. Com ela, o viewBox acompanha a largura real do gráfico (1 unidade = 1 px)
+   * e cartões de larguras diferentes ficam com a mesma altura; sem ela, vale a proporção de `largura`.
+   */
+  readonly alturaFixa = input<number | null>(null);
 
   protected abstract readonly nome: string;
+  private readonly larguraMedida = signal<number | null>(null);
+
+  constructor() {
+    const elemento = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const medir = (largura: number): void => {
+      if (this.alturaFixa() !== null && largura > 0) this.larguraMedida.set(Math.round(largura));
+    };
+    // Primeira medida logo depois de desenhar; o observador acompanha as mudanças de largura.
+    afterNextRender(() => medir(elemento.getBoundingClientRect().width));
+    if (typeof ResizeObserver === 'undefined') return;
+    const observador = new ResizeObserver(([medida]) => medir(medida?.contentRect.width ?? 0));
+    observador.observe(elemento);
+    inject(DestroyRef).onDestroy(() => observador.disconnect());
+  }
+
+  /** Largura do viewBox: a medida na tela quando há `alturaFixa`; senão, a `largura` pedida. */
+  protected larguraDoViewBox(pedida: number): number {
+    return (this.alturaFixa() !== null && this.larguraMedida()) || pedida;
+  }
 
   /** `formatar` à prova de dado inválido; é o que os gráficos usam para exibir. */
   protected readonly formato = computed(() => formatarSeguro(this.formatar()));

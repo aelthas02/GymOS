@@ -39,12 +39,12 @@ export interface ColunasCheias {
       <svg
         role="img"
         [attr.aria-label]="textoAlternativo()"
-        [attr.viewBox]="'0 0 ' + largura() + ' ' + altura()"
+        [attr.viewBox]="'0 0 ' + larguraDoDesenho() + ' ' + alturaDoDesenho()"
       >
         @if (!colunasCheias()) {
           <line
             x1="0"
-            [attr.x2]="largura()"
+            [attr.x2]="larguraDoDesenho()"
             [attr.y1]="base()"
             [attr.y2]="base()"
             stroke="var(--divider)"
@@ -75,7 +75,7 @@ export interface ColunasCheias {
               class="ui-eixo"
               text-anchor="middle"
               [attr.x]="barra.x + barra.largura / 2"
-              [attr.y]="altura() - rodapeDoRotulo()"
+              [attr.y]="alturaDoDesenho() - rodapeDoRotulo()"
             >
               {{ barra.rotulo }}
             </text>
@@ -105,7 +105,9 @@ export class BarChart extends GraficoDeSerie {
 
   /** Colunas cheias: o rótulo encosta no fim do desenho e a barra termina 4 unidades acima dele. */
   private readonly rodape = computed(() => (this.colunasCheias() ? 17 : RODAPE));
-  protected readonly base = computed(() => this.altura() - this.rodape());
+  protected readonly larguraDoDesenho = computed(() => this.larguraDoViewBox(this.largura()));
+  protected readonly alturaDoDesenho = computed(() => this.alturaFixa() ?? this.altura());
+  protected readonly base = computed(() => this.alturaDoDesenho() - this.rodape());
   protected readonly rodapeDoRotulo = computed(() => (this.colunasCheias() ? 3 : 4));
 
   protected readonly barras = computed(() => {
@@ -116,10 +118,10 @@ export class BarChart extends GraficoDeSerie {
     const hs = alturas(valores, base - (cheias ? 5 : RODAPE));
     const pico = this.destaque() ?? indiceDestaque(valores);
     const passo = this.passoDosRotulos() ?? passoDeRotulos(dados.length);
-    const faixa = this.largura() / dados.length;
+    const faixa = this.larguraDoDesenho() / dados.length;
     // Nas colunas cheias não há folga nas pontas: a primeira e a última barra encostam na borda.
     const vao = cheias?.espaco ?? 0;
-    const passoX = cheias ? (this.largura() + vao) / dados.length : faixa;
+    const passoX = cheias ? (this.larguraDoDesenho() + vao) / dados.length : faixa;
     const largura = cheias ? passoX - vao : Math.min(faixa * 0.72, 32);
     const formatar = this.formato();
 

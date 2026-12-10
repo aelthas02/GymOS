@@ -22,9 +22,9 @@ import { TUTORIAL_RESULTADOS } from '../utils/tutorial';
 const COLUNAS: readonly TableColumn[] = [
   { key: 'publicacao', label: 'Publicação', width: 'minmax(0, 1.6fr)' },
   { key: 'canal', label: 'Canal', width: 'minmax(0, 1fr)' },
-  { key: 'alcance', label: 'Alcance', width: 'minmax(0, 1fr)' },
-  { key: 'cliques', label: 'Cliques', width: 'minmax(0, 1fr)' },
-  { key: 'contatos', label: 'Novos contatos', width: 'minmax(0, 1fr)' },
+  { key: 'alcance', label: 'Alcance', width: 'minmax(0, 1fr)', align: 'end' },
+  { key: 'cliques', label: 'Cliques', width: 'minmax(0, 1fr)', align: 'end' },
+  { key: 'contatos', label: 'Novos contatos', width: 'minmax(0, 1fr)', align: 'end' },
 ];
 
 /** Calendário e resultados (`/marketing/resultados`, `MktResultados.html`). */

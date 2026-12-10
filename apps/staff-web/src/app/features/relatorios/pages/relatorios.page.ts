@@ -72,7 +72,7 @@ const CLASSE_DA_GAVETA_IMPRESSA = 'imprimindo-gaveta';
     :host {
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 24px;
     }
     /* Fechadas, as janelas não podem ocupar um lugar no espaçamento da página. */
     app-gaveta-do-relatorio,

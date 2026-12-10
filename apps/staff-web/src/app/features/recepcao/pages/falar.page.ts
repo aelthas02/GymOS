@@ -49,25 +49,11 @@ import { TUTORIAL_DE_FALAR } from '../utils/tutorial';
     :host {
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 24px;
     }
     ui-modal,
     ui-tutorial-overlay {
       display: contents;
-    }
-    /* A trilha de RecepcaoFalar.html: toda em cinza e com mais folga até o título. */
-    :host ::ng-deep ui-page-header .ui-page-header {
-      gap: 22px;
-    }
-    :host ::ng-deep ui-page-header .ui-page-header ol {
-      gap: 0.28em;
-    }
-    :host ::ng-deep ui-page-header .ui-page-header ol a {
-      text-decoration: none;
-    }
-    :host ::ng-deep ui-page-header .ui-page-header ol [aria-current='page'] {
-      color: var(--muted);
-      font-weight: var(--font-weight-regular);
     }
     .colunas {
       display: flex;
@@ -102,7 +88,6 @@ import { TUTORIAL_DE_FALAR } from '../utils/tutorial';
     <ui-page-header
       heading="Falar com aluno"
       subtitle="Cobranças, lembretes e conversas pelo WhatsApp, num só lugar."
-      breadcrumbSeparator="›"
       [breadcrumb]="trilha"
       (helpClick)="tutorialAberto.set(true)"
     />

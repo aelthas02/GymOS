@@ -36,9 +36,8 @@ const COLUNAS: readonly TableColumn[] = [
       align-items: center;
       gap: 8px;
     }
-    /* O protótipo não tem a borda transparente do botão: 13 px + 1 px de borda dão os 14 px da tela. */
     :host ::ng-deep .acoes ui-button button {
-      padding: 0 13px;
+      padding: 0 14px;
     }
     :host ::ng-deep .ui-table__footer {
       padding-block: 14px;

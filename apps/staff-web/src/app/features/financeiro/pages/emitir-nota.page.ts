@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   KeyboardSafe,
   MascaraBrl,
@@ -48,7 +48,6 @@ const FALHA = 'Não foi possível emitir agora. Tente de novo em instantes.';
   providers: [EmitirNotaStore],
   imports: [
     ReactiveFormsModule,
-    RouterLink,
     PageHeader,
     Button,
     Field,
@@ -68,17 +67,6 @@ const FALHA = 'Não foi possível emitir agora. Tente de novo em instantes.';
     ${ESTILOS_DO_FINANCEIRO}
     form {
       display: contents;
-    }
-    .emitir__trilha {
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .emitir__trilha a {
-      color: inherit;
-      text-decoration: none;
-    }
-    .emitir__trilha b {
-      color: var(--ink);
     }
     .emitir__principal {
       flex: 2 1 520px;
@@ -240,12 +228,8 @@ const FALHA = 'Não foi possível emitir agora. Tente de novo em instantes.';
     }
   `,
   template: `
-    <nav class="emitir__trilha" aria-label="Você está em">
-      <a routerLink="/financeiro">Financeiro</a> &#8250;
-      <a routerLink="/financeiro/notas-fiscais">Notas fiscais</a> &#8250;
-      <b aria-current="page">Emitir nota</b>
-    </nav>
     <ui-page-header
+      [breadcrumb]="trilha"
       heading="Emitir nota fiscal"
       subtitle="Confira os dados e emita a nota em poucos cliques."
     >
@@ -478,6 +462,11 @@ export class EmitirNotaPage {
   private readonly rota = inject(ActivatedRoute);
   private readonly toast = inject(ToastService);
 
+  protected readonly trilha = [
+    { label: 'Financeiro', link: '/financeiro' },
+    { label: 'Notas fiscais', link: '/financeiro/notas-fiscais' },
+    { label: 'Emitir nota' },
+  ];
   protected readonly podeEmitir = inject(PERMISSION_CHECKER).pode('financeiro:criar');
   protected readonly tipos = TIPOS;
 

@@ -47,7 +47,7 @@ interface Exclusao {
     :host {
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 24px;
     }
     .planos__busca {
       display: flex;

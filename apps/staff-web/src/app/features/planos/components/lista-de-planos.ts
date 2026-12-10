@@ -8,11 +8,11 @@ import { textoDaDuracao, textoDasParcelas, textoDoQueInclui } from '../utils/apr
 /** Colunas de `Planos.html` (as larguras são as da grade do protótipo). */
 const COLUNAS: readonly TableColumn[] = [
   { key: 'nome', label: 'Plano', width: 'minmax(100px, 1fr)' },
-  { key: 'valorTotal', label: 'Valor total', width: 'minmax(100px, 0.9fr)' },
+  { key: 'valorTotal', label: 'Valor total', width: 'minmax(100px, 0.9fr)', align: 'end' },
   { key: 'duracao', label: 'Duração', width: '80px' },
   { key: 'parcelas', label: 'Parcelas', width: 'minmax(120px, 1fr)' },
   { key: 'inclui', label: 'Inclui', width: 'minmax(120px, 1.1fr)' },
-  { key: 'alunos', label: 'Alunos', width: '56px' },
+  { key: 'alunos', label: 'Alunos', width: '56px', align: 'end' },
   { key: 'status', label: 'Status', width: '76px' },
   { key: 'acoes', label: 'Ações', width: 'minmax(150px, 1fr)' },
 ];

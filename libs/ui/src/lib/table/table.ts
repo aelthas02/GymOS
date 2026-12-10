@@ -20,6 +20,8 @@ export interface TableColumn {
   readonly sortable?: boolean;
   /** Largura da coluna na grade, como no protótipo: `minmax(190px, 1.4fr)`. */
   readonly width?: string;
+  /** `end` encosta o conteúdo à direita (valores, quantidades), com algarismos de largura fixa. */
+  readonly align?: 'start' | 'end';
 }
 
 export type SortDirection = 'asc' | 'desc';
@@ -112,6 +114,13 @@ const ariaSort = { asc: 'ascending', desc: 'descending' } as const;
       min-width: 0;
       font-size: 14px;
     }
+    .ui-table__fim {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
     cdk-virtual-scroll-viewport {
       height: var(--ui-table-max-height, 520px);
     }
@@ -164,7 +173,11 @@ const ariaSort = { asc: 'ascending', desc: 'descending' } as const;
       >
         <div class="ui-table__row ui-table__row--head" role="row">
           @for (coluna of columns(); track coluna.key) {
-            <div role="columnheader" [attr.aria-sort]="ordem(coluna)">
+            <div
+              role="columnheader"
+              [class.ui-table__fim]="coluna.align === 'end'"
+              [attr.aria-sort]="ordem(coluna)"
+            >
               @if (coluna.sortable) {
                 <button type="button" class="ui-table__sort" (click)="ordenar(coluna.key)">
                   {{ coluna.label }}
@@ -195,7 +208,7 @@ const ariaSort = { asc: 'ascending', desc: 'descending' } as const;
 
     <ng-template #celulas let-linha>
       @for (coluna of columns(); track coluna.key) {
-        <div class="ui-table__cell" role="cell">
+        <div class="ui-table__cell" role="cell" [class.ui-table__fim]="coluna.align === 'end'">
           @if (slots().get(coluna.key); as slot) {
             <ng-container
               *ngTemplateOutlet="slot; context: { $implicit: linha, value: linha[coluna.key] }"
@@ -212,18 +225,20 @@ const ariaSort = { asc: 'ascending', desc: 'descending' } as const;
         <span
           >Mostrando {{ de() }} a {{ ate() }} de {{ total() }}{{ unit() ? ' ' + unit() : '' }}</span
         >
-        <div class="ui-table__pager">
-          <button type="button" [disabled]="page() <= 1" (click)="pageChange.emit(page() - 1)">
-            Anterior
-          </button>
-          <button
-            type="button"
-            [disabled]="ate() >= (total() ?? 0)"
-            (click)="pageChange.emit(page() + 1)"
-          >
-            Próxima
-          </button>
-        </div>
+        @if ((total() ?? 0) > pageSize() || page() > 1) {
+          <div class="ui-table__pager">
+            <button type="button" [disabled]="page() <= 1" (click)="pageChange.emit(page() - 1)">
+              Anterior
+            </button>
+            <button
+              type="button"
+              [disabled]="ate() >= (total() ?? 0)"
+              (click)="pageChange.emit(page() + 1)"
+            >
+              Próxima
+            </button>
+          </div>
+        }
       </div>
     }
   `,

@@ -68,55 +68,15 @@ import { TUTORIAL_FICHA } from '../utils/tutorial';
     :host {
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 24px;
     }
     /* Janelas e tutorial não ocupam lugar no fluxo (o gap do host não abre vazio ao fim da tela). */
     ui-modal,
     ui-tutorial-overlay {
       display: contents;
     }
-    /* Trilha como no protótipo: texto simples com "›", a 22 px do título. */
-    :host ::ng-deep .cabecalho .ui-page-header {
-      gap: 22px;
-    }
-    :host ::ng-deep .cabecalho ol {
-      gap: 4px;
-    }
-    :host ::ng-deep .cabecalho ol a {
-      text-decoration: none;
-    }
-    :host ::ng-deep .cabecalho ol [aria-current='page'] {
-      color: var(--muted);
-      font-weight: var(--font-weight-regular);
-    }
-    :host ::ng-deep .cabecalho ol span[aria-hidden] {
-      display: none;
-    }
-    :host ::ng-deep .cabecalho ol li:not(:last-child)::after {
-      content: '›';
-      margin-left: 4px;
-    }
     ui-select {
       min-width: 0;
-    }
-    :host ::ng-deep .acoes-do-cabecalho button,
-    :host ::ng-deep ui-page-header ui-button button {
-      padding: 0 15px;
-    }
-    :host ::ng-deep ui-page-header ui-button button.ui-button--outline {
-      padding: 0 16px;
-    }
-    :host ::ng-deep .banner ui-button button {
-      padding: 0 15px;
-    }
-    :host ::ng-deep .banner ui-button button.ui-button--outline {
-      padding: 0 16px;
-    }
-    :host ::ng-deep .movimento ui-button button {
-      padding: 0 15px;
-    }
-    :host ::ng-deep .movimento ui-button button.ui-button--outline {
-      padding: 0 16px;
     }
     .ficha {
       display: flex;
@@ -569,7 +529,7 @@ export class FichaDoAlunoPage {
   protected readonly selecionado = this.store.edicao.selecionado;
   protected readonly trilha = computed(() => [
     { label: 'Alunos', link: '/alunos' },
-    { label: this.store.alunoNome() || 'Aluno' },
+    { label: this.store.alunoNome() || 'Aluno', link: `/alunos/${this.id()}/acompanhamento` },
     { label: 'Ficha de treino' },
   ]);
   protected readonly idDoVideo = computed(() => {

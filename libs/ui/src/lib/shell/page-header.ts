@@ -28,15 +28,28 @@ export interface Crumb {
     ol {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      align-items: center;
+      gap: 4px 6px;
       margin: 0;
       padding: 0;
       list-style: none;
       font-size: 13px;
       color: var(--muted);
     }
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
     ol a {
       color: inherit;
+      text-decoration: none;
+      border-radius: 4px;
+    }
+    ol a:hover {
+      color: var(--ink);
+      text-decoration: underline;
     }
     ol [aria-current='page'] {
       color: var(--ink);
@@ -59,11 +72,36 @@ export interface Crumb {
       font-size: 14px;
       color: var(--muted);
     }
+    .ui-page-header__row > :first-child {
+      min-width: 0;
+    }
     .ui-page-header__actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
+      justify-content: flex-end;
+    }
+    .ui-page-header__actions:empty {
+      display: none;
+    }
+    /* Grupo de ações projetado num só elemento ("<div actions>"): também em linha, com o mesmo vão. */
+    :host ::ng-deep .ui-page-header__actions > [actions] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    /* Botões do cabeçalho com a mesma altura em todas as telas. */
+    :host ::ng-deep .ui-page-header__actions ui-button button {
+      min-height: 44px;
+    }
+    @media (max-width: 599.98px) {
+      .ui-page-header__actions,
+      :host ::ng-deep .ui-page-header__actions > [actions] {
+        justify-content: flex-start;
+      }
     }
     .ui-page-header__help {
       position: absolute;
@@ -97,7 +135,7 @@ export interface Crumb {
                   <span [attr.aria-current]="ultimo ? 'page' : null">{{ item.label }}</span>
                 }
                 @if (!ultimo) {
-                  <span aria-hidden="true"> {{ breadcrumbSeparator() }}</span>
+                  <span aria-hidden="true">{{ breadcrumbSeparator() }}</span>
                 }
               </li>
             }
@@ -130,8 +168,8 @@ export class PageHeader {
   readonly heading = input.required<string>();
   readonly subtitle = input<string>();
   readonly breadcrumb = input<readonly Crumb[]>([]);
-  /** Sinal entre os itens da trilha ("›" em Falar com aluno). */
-  readonly breadcrumbSeparator = input('/');
+  /** Sinal entre os itens da trilha. */
+  readonly breadcrumbSeparator = input('›');
   /** Mostra o botão "?" que abre o tutorial da tela (`helpClick`). */
   readonly help = input(true);
   readonly helpClick = output<void>();

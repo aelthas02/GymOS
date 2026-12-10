@@ -25,7 +25,7 @@ export const ESTILOS_DA_SAUDE = `
   :host {
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: 24px;
   }
   /* Janelas e tutorial não ocupam lugar no fluxo (o gap do host não abre vazio ao fim da tela). */
   ui-modal,
@@ -36,14 +36,6 @@ ${ESTILOS_DOS_CARTOES}  .erro {
     margin: 0;
     color: var(--badge-late-fg);
     font-size: 13px;
-  }
-  /* O ui-button tem 1 px de borda transparente onde o protótipo não tem borda. */
-  :host ::ng-deep ui-page-header ui-button button {
-    min-height: 44px;
-    padding: 0 15px;
-  }
-  :host ::ng-deep ui-page-header ui-button button.ui-button--outline {
-    padding: 0 16px;
   }
 `;
 

@@ -46,7 +46,7 @@ const TAMANHO_MAXIMO_EM_BYTES = 5 * 1024 * 1024;
       :host {
         display: flex;
         flex-direction: column;
-        gap: 22px;
+        gap: 24px;
       }
       .importar__corpo {
         display: flex;
@@ -127,6 +127,7 @@ const TAMANHO_MAXIMO_EM_BYTES = 5 * 1024 * 1024;
     <ui-page-header
       heading="Alunos"
       subtitle="Importe os alunos do seu sistema anterior em poucos minutos."
+      [breadcrumb]="[{ label: 'Alunos', link: '/alunos' }, { label: 'Importar alunos' }]"
       [help]="false"
     />
 

@@ -22,9 +22,9 @@ export interface SelectOption {
     select {
       width: 100%;
       height: 44px;
-      padding: 0 40px 0 14px;
+      padding: 0 36px 0 12px;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: var(--radius-control);
       background: var(--surface);
       color: var(--ink);
       font: var(--font-weight-regular) 14px var(--font);
@@ -45,7 +45,7 @@ export interface SelectOption {
     ui-icon {
       position: absolute;
       top: 50%;
-      right: 14px;
+      right: 12px;
       translate: 0 -50%;
       color: var(--muted);
       pointer-events: none;
@@ -71,7 +71,7 @@ export interface SelectOption {
         </option>
       }
     </select>
-    <ui-icon name="chevron-down" [size]="18" />
+    <ui-icon name="chevron-down" [size]="16" />
   `,
 })
 export class Select {

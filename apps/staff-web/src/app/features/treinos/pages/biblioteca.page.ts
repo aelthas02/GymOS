@@ -61,7 +61,7 @@ const opcoes = (valores: readonly string[]): SelectOption[] =>
     :host {
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 24px;
     }
     /* Janelas e tutorial não ocupam lugar no fluxo (o gap do host não abre vazio ao fim da tela). */
     ui-modal,
@@ -233,15 +233,6 @@ const opcoes = (valores: readonly string[]): SelectOption[] =>
     }
     .acoes ui-button:first-child {
       flex: 1;
-    }
-    :host ::ng-deep .acoes ui-button button {
-      padding: 0 15px;
-    }
-    :host ::ng-deep .acoes ui-button button.ui-button--outline {
-      padding: 0 16px;
-    }
-    :host ::ng-deep ui-page-header ui-button button {
-      padding: 0 15px;
     }
     .erro {
       margin: 0;

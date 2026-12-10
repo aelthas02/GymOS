@@ -18,6 +18,7 @@ import { LineChart } from './line-chart';
       [colunaValor]="colunaValor()"
       [baseZero]="baseZero()"
       [largura]="largura()"
+      [alturaFixa]="alturaFixa()"
     />
   `,
 })
@@ -30,4 +31,5 @@ export class AreaChart {
   readonly colunaValor = input('Valor');
   readonly baseZero = input(true);
   readonly largura = input(320);
+  readonly alturaFixa = input<number | null>(null);
 }

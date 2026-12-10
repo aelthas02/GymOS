@@ -87,6 +87,15 @@ let proximo = 0;
     .ui-modal__footer:empty {
       display: none;
     }
+    /* Na gaveta, o rodapé de ações fica preso ao fim do painel enquanto o conteúdo rola. */
+    .ui-modal__panel--drawer .ui-modal__footer {
+      position: sticky;
+      bottom: -22px;
+      margin: auto -22px -22px;
+      padding: 16px 22px;
+      border-top: 1px solid var(--divider);
+      background: var(--surface);
+    }
   `,
   template: `
     @if (open()) {

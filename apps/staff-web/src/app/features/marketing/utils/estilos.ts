@@ -3,7 +3,7 @@ export const ESTILOS_DO_MARKETING = `
   :host {
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: 24px;
     /* Com o teclado aberto, o último campo ainda consegue rolar até o centro. */
     padding-bottom: var(--teclado-altura, 0px);
   }

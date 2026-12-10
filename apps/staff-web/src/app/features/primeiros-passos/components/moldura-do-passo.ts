@@ -128,11 +128,6 @@ import { PaginaDoAssistente } from './pagina-do-assistente';
       display: flex;
       gap: 10px;
     }
-    /* Os botões do protótipo não têm a borda transparente do ui-button. */
-    :host ::ng-deep ui-button .ui-button--accent,
-    :host ::ng-deep ui-button .ui-button--primary {
-      border-width: 0;
-    }
   `,
   template: `
     <app-pagina-do-assistente>

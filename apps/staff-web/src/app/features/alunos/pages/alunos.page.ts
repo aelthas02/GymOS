@@ -55,7 +55,7 @@ const FILTROS: readonly { value: FiltroDeSituacao; label: string }[] = [
     :host {
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 24px;
     }
     .alunos__busca {
       display: flex;
@@ -86,10 +86,6 @@ const FILTROS: readonly { value: FiltroDeSituacao; label: string }[] = [
     .alunos__busca input::placeholder {
       color: var(--muted);
       opacity: 1;
-    }
-    /* O protótipo não tem a borda transparente do botão: 15 px + 1 px de borda dão os 16 px da tela. */
-    ui-button[actions] ::ng-deep button {
-      padding: 0 15px;
     }
     .alunos__filtros {
       display: flex;

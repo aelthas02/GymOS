@@ -29,7 +29,7 @@ const COLUNAS: readonly TableColumn[] = [
   { key: 'tipo', label: 'Tipo', width: '100px' },
   { key: 'professor', label: 'Professor', width: 'minmax(0, 1fr)' },
   { key: 'dias', label: 'Dias', width: 'minmax(0, 1.6fr)' },
-  { key: 'vagas', label: 'Vagas', width: '70px' },
+  { key: 'vagas', label: 'Vagas', width: '70px', align: 'end' },
   { key: 'ocupacao', label: 'Ocupação', width: '90px' },
   { key: 'acoes', label: '', width: '150px' },
 ];
@@ -122,7 +122,8 @@ const plural = (quantidade: number, um: string, varios: string): string =>
       }
       .acoes {
         display: flex;
-        gap: 4px;
+        flex-wrap: wrap;
+        gap: 8px;
       }
       :host ::ng-deep .acoes button {
         min-height: 34px;

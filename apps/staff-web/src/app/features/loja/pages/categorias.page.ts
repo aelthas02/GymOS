@@ -33,7 +33,7 @@ import { TUTORIAL_CATEGORIAS } from '../utils/tutorial';
 
 const COLUNAS: readonly TableColumn[] = [
   { key: 'nome', label: 'Categoria', width: 'minmax(0, 1.6fr)' },
-  { key: 'produtos', label: 'Produtos', width: '100px' },
+  { key: 'produtos', label: 'Produtos', width: '100px', align: 'end' },
   { key: 'situacao', label: 'Situação', width: 'minmax(0, 1fr)' },
   { key: 'acoes', label: '', width: '190px' },
 ];
@@ -75,7 +75,8 @@ const COLUNAS: readonly TableColumn[] = [
       }
       .acoes {
         display: flex;
-        gap: 4px;
+        flex-wrap: wrap;
+        gap: 8px;
       }
       .cores {
         display: flex;

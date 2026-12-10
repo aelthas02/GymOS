@@ -37,7 +37,7 @@ import { TUTORIAL_CONFIGURACOES } from '../utils/tutorial';
     :host {
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 24px;
       /* Com o teclado aberto, o último campo ainda consegue rolar até o centro. */
       padding-bottom: var(--teclado-altura, 0px);
     }

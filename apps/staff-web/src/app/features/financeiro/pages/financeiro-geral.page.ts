@@ -353,6 +353,7 @@ const TODOS = (rotulo: string): SelectOption => ({ value: '', label: rotulo });
                 <div class="geral__hero-grafico">
                   <ui-area-chart
                     [largura]="880"
+                    [alturaFixa]="140"
                     [dados]="serieLiquida()"
                     [formatar]="formatarReais"
                     [baseZero]="false"
@@ -407,6 +408,7 @@ const TODOS = (rotulo: string): SelectOption => ({ value: '', label: rotulo });
                 </div>
                 <ui-bar-chart
                   [largura]="400"
+                  [alturaFixa]="132"
                   [dados]="despesasPorCategoria()"
                   [formatar]="formatarNumero"
                   resumo="Despesas por categoria, em reais"
@@ -424,6 +426,7 @@ const TODOS = (rotulo: string): SelectOption => ({ value: '', label: rotulo });
                 </div>
                 <ui-bar-chart
                   [largura]="900"
+                  [alturaFixa]="132"
                   [dados]="liquidaPorMes()"
                   [formatar]="formatarNumero"
                   resumo="Receita líquida por mês, em reais"

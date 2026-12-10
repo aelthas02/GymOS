@@ -20,7 +20,7 @@ import { PosLogin } from '../../../core/sessao/pos-login';
     :host {
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 24px;
       max-width: 560px;
     }
     form {

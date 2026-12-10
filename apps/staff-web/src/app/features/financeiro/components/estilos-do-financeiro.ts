@@ -3,7 +3,7 @@ export const ESTILOS_DO_FINANCEIRO = `
   :host {
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: 24px;
   }
   .fin-cartao {
     box-sizing: border-box;

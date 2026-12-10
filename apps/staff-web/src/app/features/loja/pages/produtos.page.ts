@@ -42,8 +42,8 @@ import { TUTORIAL_PRODUTOS } from '../utils/tutorial';
 
 const COLUNAS: readonly TableColumn[] = [
   { key: 'nome', label: 'Produto', width: 'minmax(0, 1.8fr)' },
-  { key: 'preco', label: 'Preço', width: '90px' },
-  { key: 'estoque', label: 'Estoque', width: '70px' },
+  { key: 'preco', label: 'Preço', width: '90px', align: 'end' },
+  { key: 'estoque', label: 'Estoque', width: '70px', align: 'end' },
   { key: 'situacao', label: 'Situação', width: '120px' },
   { key: 'acoes', label: '', width: '80px' },
 ];

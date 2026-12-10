@@ -4,7 +4,8 @@ import { passoDeRotulos, pontosDaLinha, poligonoDaArea, pontosSvg } from './esca
 import { GraficoDeSerie, GraficoTabela, graficoStyles } from './grafico-base';
 
 const ALTURA = 140;
-const AREA = 116;
+/** Faixa dos rótulos do eixo, sob a área da linha. */
+const RODAPE = 24;
 const MARGEM = 10;
 const MAX_MARCADORES = 12;
 
@@ -44,10 +45,16 @@ const MAX_MARCADORES = 12;
       <svg
         role="img"
         [attr.aria-label]="textoAlternativo()"
-        [attr.viewBox]="'0 0 ' + largura() + ' ' + altura"
+        [attr.viewBox]="'0 0 ' + larguraDoDesenho() + ' ' + altura()"
       >
         @for (y of grade(); track $index) {
-          <line class="ui-grade" x1="0" [attr.x2]="largura()" [attr.y1]="y" [attr.y2]="y" />
+          <line
+            class="ui-grade"
+            x1="0"
+            [attr.x2]="larguraDoDesenho()"
+            [attr.y1]="y"
+            [attr.y2]="y"
+          />
         }
         @if (area()) {
           <polygon class="ui-area" [attr.points]="poligono()" />
@@ -58,7 +65,7 @@ const MAX_MARCADORES = 12;
             <circle class="ui-ponto" [attr.cx]="ponto.x" [attr.cy]="ponto.y" r="3.5" />
           }
           @if (ponto.rotulo !== null) {
-            <text class="ui-eixo" text-anchor="middle" [attr.x]="ponto.x" [attr.y]="altura - 4">
+            <text class="ui-eixo" text-anchor="middle" [attr.x]="ponto.x" [attr.y]="altura() - 4">
               {{ ponto.rotulo }}
             </text>
           }
@@ -81,21 +88,32 @@ export class LineChart extends GraficoDeSerie {
   protected override readonly nome = 'Gráfico de linha';
   /** Largura do desenho em unidades do viewBox (320 em cartão estreito; maior em cartão largo). */
   readonly largura = input(320);
-  protected readonly altura = ALTURA;
+  protected readonly larguraDoDesenho = computed(() => this.larguraDoViewBox(this.largura()));
+  protected readonly altura = computed(() => this.alturaFixa() ?? ALTURA);
+  private readonly alturaDaArea = computed(() => this.altura() - RODAPE);
 
   private readonly coordenadas = computed(() =>
     pontosDaLinha(
       this.dados().map((p) => p.valor),
-      { largura: this.largura(), altura: AREA, margem: MARGEM, baseZero: this.baseZero() },
+      {
+        largura: this.larguraDoDesenho(),
+        altura: this.alturaDaArea(),
+        margem: MARGEM,
+        baseZero: this.baseZero(),
+      },
     ),
   );
 
-  protected readonly grade = computed(() => [MARGEM, AREA / 2, AREA - MARGEM]);
+  protected readonly grade = computed(() => [
+    MARGEM,
+    this.alturaDaArea() / 2,
+    this.alturaDaArea() - MARGEM,
+  ]);
 
   protected readonly linha = computed(() => pontosSvg(this.coordenadas()));
 
   protected readonly poligono = computed(() => {
-    return poligonoDaArea(this.coordenadas(), AREA - MARGEM);
+    return poligonoDaArea(this.coordenadas(), this.alturaDaArea() - MARGEM);
   });
 
   protected readonly pontos = computed(() => {

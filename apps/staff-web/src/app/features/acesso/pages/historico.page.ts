@@ -42,7 +42,7 @@ import { TUTORIAL_HISTORICO } from '../utils/tutorial';
 const COLUNAS: readonly TableColumn[] = [
   { key: 'aluno', label: 'Aluno', width: '1.4fr' },
   { key: 'plano', label: 'Plano', width: '1fr' },
-  { key: 'treinos', label: 'Treinos no mês', width: '110px' },
+  { key: 'treinos', label: 'Treinos no mês', width: '110px', align: 'end' },
   { key: 'situacao', label: 'Situação', width: '1.3fr' },
   { key: 'acoes', label: '', width: '100px' },
 ];
@@ -119,7 +119,7 @@ const SITUACOES = [
       }
       :host ::ng-deep .filtros ui-button button {
         min-height: 44px;
-        padding: 0 15px;
+        padding: 0 16px;
       }
       /* "Treinos no mês" quebra em duas linhas: os títulos ficam no topo, como na tela. */
       :host ::ng-deep .ui-table__row--head {
