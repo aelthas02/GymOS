@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Auditoria } from '../../platform/application/auditoria';
 import { Relogio } from '../../platform/domain/relogio';
 import type { Tenant } from '../../platform/domain/tenant';
 import {
@@ -11,9 +12,10 @@ import {
   tokenDaAcademia,
   usoUnicoDisponivel,
 } from '../domain/credenciais';
-import { CredencialPeloIdentificador } from './entrada';
+import { CredencialPeloIdentificador, PortaoDeEntrada } from './entrada';
 import {
   CifraDeSenha,
+  DescricaoDosAcessos,
   EnderecosDosApps,
   EnvioDeEmail,
   GeradorDeSegredos,
@@ -21,6 +23,7 @@ import {
   RepositorioDeRedefinicoes,
   RepositorioDeRefresh,
   RepositorioDeUsuarios,
+  type ReivindicacoesDoAcesso,
 } from './portas';
 
 /**
@@ -109,6 +112,91 @@ export class RedefinirSenha {
     }
     await this.refresh.revogarDoSujeito(publico, pedido.sujeitoId, agora);
     return 'ok';
+  }
+}
+
+export type ResultadoDaTroca = 'ok' | 'invalido' | 'bloqueado' | 'igual' | 'demo';
+
+/**
+ * Troca da própria senha com a sessão aberta (E3). Confere a senha atual com o limite de tentativas
+ * do login (conta própria, `troca-de-senha`), grava a nova, encerra as outras sessões da conta (a
+ * família do refresh atual continua) e audita. Login único: vale só para a credencial desta academia;
+ * a mesma pessoa em outra academia mantém a senha de lá.
+ */
+@Injectable()
+export class TrocarSenha {
+  constructor(
+    private readonly portao: PortaoDeEntrada,
+    private readonly usuarios: RepositorioDeUsuarios,
+    private readonly credenciais: RepositorioDeCredenciaisDeAluno,
+    private readonly refresh: RepositorioDeRefresh,
+    private readonly segredos: GeradorDeSegredos,
+    private readonly cifra: CifraDeSenha,
+    private readonly descricoes: DescricaoDosAcessos,
+    private readonly auditoria: Auditoria,
+    private readonly relogio: Relogio,
+  ) {}
+
+  async executar(
+    sessao: ReivindicacoesDoAcesso,
+    dados: { senhaAtual: string; novaSenha: string; ip: string; refreshAtual: string | null },
+  ): Promise<ResultadoDaTroca> {
+    // A conta de teste da demo é compartilhada: ninguém troca a senha dela.
+    if (sessao.demo) {
+      return 'demo';
+    }
+    const { publico, sujeitoId, tenantId } = sessao;
+    const conta = `${publico}:troca-de-senha:${sujeitoId}`;
+    const conferida = await this.portao.tentar({ tenantId, ip: dados.ip }, conta, async () => {
+      const hash = await this.hashAtual(publico, sujeitoId);
+      return (await this.portao.conferir(dados.senhaAtual, hash)) && hash ? hash : null;
+    });
+    if (conferida.tipo !== 'ok') {
+      return conferida.tipo;
+    }
+    if (await this.cifra.conferir(dados.novaSenha, conferida.valor)) {
+      return 'igual';
+    }
+    const senhaHash = await this.cifra.cifrar(dados.novaSenha);
+    if (publico === 'staff') {
+      await this.usuarios.definirSenha(sujeitoId, senhaHash);
+    } else {
+      await this.credenciais.salvar({ alunoId: sujeitoId, senhaHash });
+    }
+    await this.refresh.revogarDoSujeito(
+      publico,
+      sujeitoId,
+      this.relogio.agora(),
+      await this.familiaAtual(publico, sujeitoId, dados.refreshAtual),
+    );
+    const quem = await this.descricoes.descrever(publico, sujeitoId);
+    await this.auditoria.registrarAtividade({
+      quem: { id: publico === 'staff' ? sujeitoId : null, nome: quem?.nome ?? 'Usuário' },
+      papel: quem?.papel ?? (publico === 'staff' ? '' : 'Aluno'),
+      acao: 'trocou-a-propria-senha',
+      detalhe: publico === 'staff' ? 'pelo painel' : 'pelo app do aluno',
+    });
+    return 'ok';
+  }
+
+  private async hashAtual(publico: Publico, sujeitoId: string): Promise<string | null> {
+    if (publico === 'staff') {
+      const usuario = await this.usuarios.porId(sujeitoId);
+      return usuario?.ativo ? usuario.senhaHash : null;
+    }
+    return (await this.credenciais.porAluno(sujeitoId))?.senhaHash ?? null;
+  }
+
+  /** A família do cookie desta sessão, se for da mesma conta; sem ela, todas as sessões caem. */
+  private async familiaAtual(
+    publico: Publico,
+    sujeitoId: string,
+    token: string | null,
+  ): Promise<string | undefined> {
+    const atual = token ? await this.refresh.porTokenHash(this.segredos.hash(token)) : null;
+    return atual?.publico === publico && atual.sujeitoId === sujeitoId && !atual.revogadoEm
+      ? atual.familiaId
+      : undefined;
   }
 }
 

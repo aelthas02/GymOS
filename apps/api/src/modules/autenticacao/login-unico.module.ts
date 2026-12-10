@@ -1,11 +1,7 @@
 import { Global, Module } from '@nestjs/common';
 import { LoginUnico } from './infra/entrada-unica';
-import { AssinaturaDaEscolha, DescricaoDosAcessos } from './application/portas';
-import {
-  AssinaturaDaEscolhaJwt,
-  DescricaoDosAcessosPrisma,
-  ReindexacaoDeAcessos,
-} from './infra/login-unico';
+import { AssinaturaDaEscolha } from './application/portas';
+import { AssinaturaDaEscolhaJwt, ReindexacaoDeAcessos } from './infra/login-unico';
 import {
   LoginUnicoDaEquipeController,
   LoginUnicoDoAlunoController,
@@ -23,7 +19,6 @@ import {
     LoginUnico,
     ReindexacaoDeAcessos,
     { provide: AssinaturaDaEscolha, useClass: AssinaturaDaEscolhaJwt },
-    { provide: DescricaoDosAcessos, useClass: DescricaoDosAcessosPrisma },
   ],
   exports: [LoginUnico, ReindexacaoDeAcessos],
 })

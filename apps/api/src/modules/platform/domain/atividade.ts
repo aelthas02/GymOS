@@ -257,6 +257,12 @@ export const ACOES_DA_AUDITORIA = {
     sensivel: false,
   },
   'trocou-de-academia': { texto: 'Trocou de academia', modulo: 'permissoes', sensivel: true },
+  // Troca da própria senha (E3), no painel ou no app; vale só para o login desta academia.
+  'trocou-a-propria-senha': {
+    texto: 'Trocou a própria senha',
+    modulo: 'permissoes',
+    sensivel: true,
+  },
   /** O 403 do guard (gancho aoNegarPermissao do T12); o módulo é o da permissão negada. */
   'tentativa-negada': { texto: 'Tentativa negada', modulo: 'permissoes', sensivel: true },
 } as const satisfies Record<string, AcaoDaAuditoria>;

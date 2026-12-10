@@ -71,6 +71,19 @@ export class PrimeiroAcessoDto {
 }
 
 /** A academia da sessão: o front guarda o id (cabeçalho x-gymos-academia) e aplica as cores. */
+export class TrocarSenhaDto {
+  @ApiProperty({ description: 'A senha usada para entrar hoje.', maxLength: 128 })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(128)
+  senhaAtual!: string;
+
+  @ApiProperty({ description: 'Ao menos 8 caracteres, com letra e número.', maxLength: 128 })
+  @SenhaForte()
+  @MaxLength(128)
+  novaSenha!: string;
+}
+
 export class AcademiaDaSessaoDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
