@@ -522,7 +522,10 @@ export class DesempenhoPage implements OnInit {
       .map(({ exercicio, pontos, variacaoKg }) => ({
         exercicio,
         ganho: `${comSinal(variacaoKg)} kg`,
-        trajeto: `de ${emNumero(pontos[0]?.cargaKg ?? 0)} para ${emNumero(pontos.at(-1)?.cargaKg ?? 0)} kg`,
+        // No peso do corpo, os rótulos próprios: "de Peso do corpo para PC + 10 kg".
+        trajeto: pontos.some((ponto) => ponto.pesoDoCorpo)
+          ? `de ${pontos[0]?.rotulo ?? ''} para ${pontos.at(-1)?.rotulo ?? ''}`
+          : `de ${emNumero(pontos[0]?.cargaKg ?? 0)} para ${emNumero(pontos.at(-1)?.cargaKg ?? 0)} kg`,
       })),
   );
 
