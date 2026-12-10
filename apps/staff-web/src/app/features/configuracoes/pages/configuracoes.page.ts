@@ -4,6 +4,7 @@ import { NoPermissionState, PageHeader, TutorialOverlay } from '@gymos/ui';
 import { AuthStore } from '../../../core/sessao/auth.store';
 import { BlocoAlertas } from '../components/bloco-alertas';
 import { BlocoCatraca } from '../components/bloco-catraca';
+import { BlocoContatos } from '../components/bloco-contatos';
 import { BlocoContratos } from '../components/bloco-contratos';
 import { BlocoDemo } from '../components/bloco-demo';
 import { BlocoFiscal } from '../components/bloco-fiscal';
@@ -25,6 +26,7 @@ import { TUTORIAL_CONFIGURACOES } from '../utils/tutorial';
     NoPermissionState,
     TutorialOverlay,
     BlocoIdentidade,
+    BlocoContatos,
     BlocoRedes,
     BlocoAlertas,
     BlocoFiscal,
@@ -85,6 +87,7 @@ import { TUTORIAL_CONFIGURACOES } from '../utils/tutorial';
     }
     @if (visivel.identidade) {
       <app-bloco-identidade data-tutorial="identidade" />
+      <app-bloco-contatos />
     }
     @if (visivel.redes) {
       <app-bloco-redes data-tutorial="redes" />
