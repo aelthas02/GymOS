@@ -30,6 +30,8 @@ import type { DataCivil } from '../../../platform/domain/relogio';
 import { NaoEncontradoError } from '../../application/erros';
 import { LIMITE_PADRAO_DAS_FICHAS, Treinos } from '../../application/treinos';
 import {
+  AlternativaDto,
+  ConsultaDeAlternativasDto,
   AcompanhamentoDeTreinoDto,
   AvisoDeVencimentoDto,
   CargaDoDiaDto,
@@ -235,6 +237,18 @@ export class TreinosController {
     return (await this.treinos.listarExercicios(consulta.grupo)).map(exercicioDto);
   }
 
+  @Get('exercicios/alternativas')
+  @RequirePermission('treinos:ver')
+  @ApiOperation({
+    operationId: 'alternativasDoExercicio',
+    summary:
+      'Alternativas de um exercício (máquina ocupada): as escolhidas pela academia e as sugeridas por padrão de movimento, grupo e equipamento.',
+  })
+  @ApiOkResponse({ type: [AlternativaDto] })
+  alternativas(@Query() consulta: ConsultaDeAlternativasDto): Promise<AlternativaDto[]> {
+    return this.treinos.alternativasDoExercicio(consulta.nome);
+  }
+
   @Post('exercicios')
   @RequirePermission('treinos:criar')
   @ApiOperation({
@@ -357,7 +371,6 @@ export class TreinoDoAppController {
       validaAte: ficha.validaAte,
       treinos: (await this.treinos.treinosComCargas(sessao.sujeitoId, ficha)).map((treino) => ({
         ...treino,
-        exercicios: [...treino.exercicios],
         duracaoEstimadaMin: duracaoEstimadaEmMinutos(treino.exercicios),
       })),
     };
@@ -367,7 +380,8 @@ export class TreinoDoAppController {
   @Autenticado('aluno')
   @ApiOperation({
     operationId: 'registrarExecucaoDeTreino',
-    summary: 'Registra um exercício feito: carga e esforço de 0 a 10.',
+    summary:
+      'Registra um exercício feito: carga (ou peso do corpo), esforço de 0 a 10 e, num alternativo, o original que ele substitui.',
   })
   @ApiCreatedResponse({ type: ExecucaoDto })
   async registrar(
@@ -409,7 +423,8 @@ export class TreinoDoAppController {
   @Autenticado('aluno')
   @ApiOperation({
     operationId: 'registrarMinhaCarga',
-    summary: 'Muda a carga de um exercício da ficha. Fica uma por dia: a última registrada.',
+    summary:
+      'Muda a carga de um exercício da ficha (ou do alternativo de hoje), em kg ou peso do corpo + adicional. Fica uma por dia: a última.',
   })
   @ApiOkResponse({ type: CargaDoDiaDto })
   @ApiNotFoundResponse({ description: 'O exercício não está na ficha ativa.' })

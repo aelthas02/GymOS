@@ -465,6 +465,86 @@
         ],
         "type": "object"
       },
+      "AlternativaDoAlunoDto": {
+        "properties": {
+          "cargaKg": {
+            "description": "Última carga do aluno nela (no peso do corpo, o adicional); nula se nunca fez.",
+            "nullable": true,
+            "type": "number"
+          },
+          "equipamento": {
+            "example": "Halteres",
+            "nullable": true,
+            "type": "string"
+          },
+          "grupoMuscular": {
+            "description": "Nulo fora da biblioteca.",
+            "example": "Peito",
+            "nullable": true,
+            "type": "string"
+          },
+          "nome": {
+            "example": "Supino com halteres",
+            "type": "string"
+          },
+          "pesoDoCorpo": {
+            "type": "boolean"
+          },
+          "sugeridaPeloProfessor": {
+            "description": "Escolhida pelo professor (ficha ou biblioteca); senão, sugerida por semelhança.",
+            "type": "boolean"
+          },
+          "videoUrl": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "grupoMuscular",
+          "equipamento",
+          "videoUrl",
+          "sugeridaPeloProfessor",
+          "cargaKg",
+          "pesoDoCorpo"
+        ],
+        "type": "object"
+      },
+      "AlternativaDto": {
+        "properties": {
+          "equipamento": {
+            "example": "Halteres",
+            "nullable": true,
+            "type": "string"
+          },
+          "grupoMuscular": {
+            "description": "Nulo fora da biblioteca.",
+            "example": "Peito",
+            "nullable": true,
+            "type": "string"
+          },
+          "nome": {
+            "example": "Supino com halteres",
+            "type": "string"
+          },
+          "sugeridaPeloProfessor": {
+            "description": "Escolhida pelo professor (ficha ou biblioteca); senão, sugerida por semelhança.",
+            "type": "boolean"
+          },
+          "videoUrl": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "grupoMuscular",
+          "equipamento",
+          "videoUrl",
+          "sugeridaPeloProfessor"
+        ],
+        "type": "object"
+      },
       "AlunoAutorizadoDto": {
         "properties": {
           "acessosPorSemana": {
@@ -2050,17 +2130,28 @@
       "CargaDoDiaDto": {
         "properties": {
           "cargaKg": {
+            "description": "No peso do corpo, o adicional.",
             "example": 40,
             "type": "number"
           },
           "dia": {
             "format": "date",
             "type": "string"
+          },
+          "pesoDoCorpo": {
+            "type": "boolean"
+          },
+          "rotulo": {
+            "description": "\"40 kg\", \"Peso do corpo\" ou \"PC + 10 kg\".",
+            "example": "40 kg",
+            "type": "string"
           }
         },
         "required": [
           "dia",
-          "cargaKg"
+          "cargaKg",
+          "pesoDoCorpo",
+          "rotulo"
         ],
         "type": "object"
       },
@@ -4401,6 +4492,14 @@
       },
       "DadosDoExercicioDto": {
         "properties": {
+          "alternativas": {
+            "description": "Alternativas escolhidas pela academia, pelo nome e na ordem. Ausente: ficam como estão.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "type": "array"
+          },
           "equipamento": {
             "example": "Barra",
             "maxLength": 60,
@@ -4426,6 +4525,26 @@
           "nome": {
             "example": "Supino reto",
             "maxLength": 120,
+            "type": "string"
+          },
+          "padrao": {
+            "description": "Padrão de movimento: base das alternativas sugeridas. Ausente: fica como está.",
+            "enum": [
+              "Empurrar horizontal",
+              "Empurrar vertical",
+              "Puxar horizontal",
+              "Puxar vertical",
+              "Agachar",
+              "Dobrar o quadril",
+              "Flexão de joelho",
+              "Extensão de joelho",
+              "Flexão de cotovelo",
+              "Extensão de cotovelo",
+              "Elevação de ombro",
+              "Panturrilha",
+              "Core"
+            ],
+            "nullable": true,
             "type": "string"
           },
           "videoUrl": {
@@ -6123,6 +6242,18 @@
       },
       "ExercicioDaFichaDto": {
         "properties": {
+          "alternativas": {
+            "description": "Alternativas sugeridas pelo professor nesta ficha (máquina ocupada), na ordem. Vazia: as da biblioteca.",
+            "example": [
+              "Supino com halteres",
+              "Flexão de braço"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "type": "array"
+          },
           "cargaKg": {
             "description": "Nulo é peso do corpo.",
             "example": 40,
@@ -6145,6 +6276,10 @@
             "example": "Supino reto",
             "maxLength": 120,
             "type": "string"
+          },
+          "pesoDoCorpo": {
+            "description": "Peso do corpo: `cargaKg` passa a ser o adicional (nulo ou 0: sem adicional).",
+            "type": "boolean"
           },
           "repeticoes": {
             "example": 10,
@@ -6174,8 +6309,73 @@
         ],
         "type": "object"
       },
+      "ExercicioDoAppDto": {
+        "properties": {
+          "alternativas": {
+            "description": "Para quando a máquina estiver ocupada: as do professor e as sugeridas.",
+            "items": {
+              "$ref": "#/components/schemas/AlternativaDoAlunoDto"
+            },
+            "type": "array"
+          },
+          "cargaKg": {
+            "description": "A carga que o aluno está usando; no peso do corpo, o adicional.",
+            "example": 40,
+            "nullable": true,
+            "type": "number"
+          },
+          "descansoSegundos": {
+            "example": 60,
+            "type": "number"
+          },
+          "exercicioId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "nome": {
+            "example": "Supino reto",
+            "type": "string"
+          },
+          "pesoDoCorpo": {
+            "description": "Peso do corpo, com ou sem adicional.",
+            "type": "boolean"
+          },
+          "repeticoes": {
+            "example": 10,
+            "type": "number"
+          },
+          "series": {
+            "example": 4,
+            "type": "number"
+          },
+          "videoUrl": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "exercicioId",
+          "nome",
+          "series",
+          "repeticoes",
+          "cargaKg",
+          "pesoDoCorpo",
+          "descansoSegundos",
+          "videoUrl",
+          "alternativas"
+        ],
+        "type": "object"
+      },
       "ExercicioDto": {
         "properties": {
+          "alternativas": {
+            "description": "Escolhidas pela academia, na ordem.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "equipamento": {
             "type": "string"
           },
@@ -6201,6 +6401,25 @@
           "nome": {
             "type": "string"
           },
+          "padrao": {
+            "enum": [
+              "Empurrar horizontal",
+              "Empurrar vertical",
+              "Puxar horizontal",
+              "Puxar vertical",
+              "Agachar",
+              "Dobrar o quadril",
+              "Flexão de joelho",
+              "Extensão de joelho",
+              "Flexão de cotovelo",
+              "Extensão de cotovelo",
+              "Elevação de ombro",
+              "Panturrilha",
+              "Core"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
           "videoUrl": {
             "nullable": true,
             "type": "string"
@@ -6212,7 +6431,9 @@
           "grupoMuscular",
           "equipamento",
           "videoUrl",
-          "instrucoes"
+          "instrucoes",
+          "padrao",
+          "alternativas"
         ],
         "type": "object"
       },
@@ -6333,6 +6554,12 @@
             "example": "Supino reto",
             "type": "string"
           },
+          "noLugarDe": {
+            "description": "O exercício da ficha que este alternativo substituiu hoje.",
+            "example": "Supino reto",
+            "nullable": true,
+            "type": "string"
+          },
           "treino": {
             "example": "A",
             "nullable": true,
@@ -6342,7 +6569,8 @@
         "required": [
           "treino",
           "exercicio",
-          "esforco"
+          "esforco",
+          "noLugarDe"
         ],
         "type": "object"
       },
@@ -12564,16 +12792,27 @@
       "PontoDeCargaDto": {
         "properties": {
           "cargaKg": {
+            "description": "No peso do corpo, o adicional.",
             "type": "number"
           },
           "dia": {
             "format": "date",
             "type": "string"
+          },
+          "pesoDoCorpo": {
+            "type": "boolean"
+          },
+          "rotulo": {
+            "description": "\"40 kg\", \"Peso do corpo\" ou \"PC + 10 kg\".",
+            "example": "PC + 10 kg",
+            "type": "string"
           }
         },
         "required": [
           "dia",
-          "cargaKg"
+          "cargaKg",
+          "pesoDoCorpo",
+          "rotulo"
         ],
         "type": "object"
       },
@@ -13299,6 +13538,7 @@
       "RegistrarCargaDto": {
         "properties": {
           "cargaKg": {
+            "description": "Em kg; com `pesoDoCorpo`, o adicional (0: só o peso do corpo).",
             "example": 42.5,
             "maximum": 1000,
             "minimum": 0,
@@ -13308,6 +13548,16 @@
             "example": "Supino reto",
             "maxLength": 120,
             "type": "string"
+          },
+          "noLugarDe": {
+            "description": "Carga de um alternativo: o exercício da ficha que ele substitui hoje.",
+            "example": "Supino reto",
+            "maxLength": 120,
+            "type": "string"
+          },
+          "pesoDoCorpo": {
+            "description": "\"Peso do corpo\" ou \"Peso do corpo + X kg\".",
+            "type": "boolean"
           },
           "realizadoEm": {
             "description": "Quando o aluno mudou, no relógio do aparelho.",
@@ -13346,6 +13596,16 @@
             "example": "Supino reto",
             "maxLength": 120,
             "type": "string"
+          },
+          "noLugarDe": {
+            "description": "Exercício da ficha que este alternativo substitui hoje: conta como ele.",
+            "example": "Supino reto",
+            "maxLength": 120,
+            "type": "string"
+          },
+          "pesoDoCorpo": {
+            "description": "Feito no peso do corpo: `cargaKg` é o adicional (nulo ou 0: sem adicional).",
+            "type": "boolean"
           },
           "realizadoEm": {
             "description": "Quando o aluno fez (fila offline). Sem ele, ou fora de 30 dias, vale o envio.",
@@ -15226,18 +15486,16 @@
           },
           "exercicios": {
             "items": {
-              "$ref": "#/components/schemas/ExercicioDaFichaDto"
+              "$ref": "#/components/schemas/ExercicioDoAppDto"
             },
             "type": "array"
           },
           "foco": {
             "example": "Peito e tríceps",
-            "maxLength": 80,
             "type": "string"
           },
           "nome": {
             "example": "A",
-            "maxLength": 30,
             "type": "string"
           }
         },
@@ -19190,7 +19448,7 @@
             "bearer": []
           }
         ],
-        "summary": "Muda a carga de um exercício da ficha. Fica uma por dia: a última registrada.",
+        "summary": "Muda a carga de um exercício da ficha (ou do alternativo de hoje), em kg ou peso do corpo + adicional. Fica uma por dia: a última.",
         "tags": [
           "app"
         ]
@@ -19290,7 +19548,7 @@
             "bearer": []
           }
         ],
-        "summary": "Registra um exercício feito: carga e esforço de 0 a 10.",
+        "summary": "Registra um exercício feito: carga (ou peso do corpo), esforço de 0 a 10 e, num alternativo, o original que ele substitui.",
         "tags": [
           "app"
         ]
@@ -30892,6 +31150,53 @@
           }
         ],
         "summary": "Cadastra um exercício na biblioteca.",
+        "tags": [
+          "treinos"
+        ]
+      }
+    },
+    "/api/treinos/exercicios/alternativas": {
+      "get": {
+        "operationId": "alternativasDoExercicio",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "nome",
+            "required": true,
+            "schema": {
+              "example": "Supino reto",
+              "maxLength": 120,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AlternativaDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão treinos:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Alternativas de um exercício (máquina ocupada): as escolhidas pela academia e as sugeridas por padrão de movimento, grupo e equipamento.",
         "tags": [
           "treinos"
         ]

@@ -13,6 +13,10 @@ export interface DadosDoExercicio {
   equipamento: string;
   videoUrl: string | null;
   instrucoes: string | null;
+  /** Padrão de movimento (`PADROES_DE_MOVIMENTO`): base das alternativas sugeridas. */
+  padrao: string | null;
+  /** Alternativas escolhidas pela academia, pelo nome e na ordem. */
+  alternativas: string[];
 }
 
 export interface Exercicio extends DadosDoExercicio {
@@ -92,6 +96,8 @@ export interface ExecucaoDeTreino {
   treino: string | null;
   /** O treino do dia foi desfeito pelo aluno: a marca continua, mas o dia não conta. */
   reaberta: boolean;
+  /** Exercício da ficha que este alternativo substituiu só naquele dia. */
+  noLugarDe: string | null;
 }
 
 /** A carga de um exercício num dia: só a última registrada nele. */
@@ -99,7 +105,9 @@ export interface CargaDoDia {
   alunoId: string;
   exercicio: string;
   dia: DataCivil;
+  /** No peso do corpo, o adicional (0: sem adicional). */
   cargaKg: number;
+  pesoDoCorpo: boolean;
   registradoEm: Date;
 }
 
@@ -116,7 +124,10 @@ export abstract class EntradasDoAluno {
   abstract diasComEntrada(alunoId: string): Promise<DataCivil[]>;
 }
 
-export type NovaExecucao = Omit<ExecucaoDeTreino, 'id' | 'reaberta'> & { reaberta?: boolean };
+export type NovaExecucao = Omit<ExecucaoDeTreino, 'id' | 'reaberta' | 'noLugarDe'> & {
+  reaberta?: boolean;
+  noLugarDe?: string | null;
+};
 
 export abstract class RepositorioDeExercicios {
   abstract listar(grupoMuscular?: string): Promise<Exercicio[]>;

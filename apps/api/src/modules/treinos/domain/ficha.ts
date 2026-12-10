@@ -61,11 +61,21 @@ export interface ExercicioDaFicha {
   nome: string;
   series: number;
   repeticoes: number;
-  /** Nulo é peso do corpo. */
+  /** Nulo é peso do corpo. Com `pesoDoCorpo`, é o adicional (nulo ou 0: sem adicional). */
   cargaKg: number | null;
   descansoSegundos: number;
   videoUrl: string | null;
+  /** "Peso do corpo + X kg": o app marca assim a carga que o aluno escolheu. */
+  pesoDoCorpo?: boolean;
+  /**
+   * Alternativas que o professor escolheu para este exercício nesta ficha, pelo nome e na ordem.
+   * Ausente ou vazia: valem as da biblioteca.
+   */
+  alternativas?: string[];
 }
+
+/** Máximo de alternativas que o professor guarda num exercício. */
+export const MAXIMO_DE_ALTERNATIVAS = 10;
 
 export interface TreinoDaFicha {
   /** Letra ou nome da aba: "A", "B", "Full body". */
@@ -107,10 +117,36 @@ export function validarTreinos(treinos: readonly TreinoDaFicha[]): TreinoDaFicha
         if (exercicio.cargaKg !== null && exercicio.cargaKg < 0) {
           throw new TreinoInvalidoError(`${nomeDoExercicio}: a carga não pode ser negativa.`);
         }
-        return { ...exercicio, nome: nomeDoExercicio };
+        const alternativas = alternativasValidas(nomeDoExercicio, exercicio.alternativas);
+        return {
+          ...exercicio,
+          nome: nomeDoExercicio,
+          ...(alternativas === undefined ? {} : { alternativas }),
+        };
       }),
     };
   });
+}
+
+/** Aparadas, sem repetidas nem o próprio exercício, até o máximo. */
+export function alternativasValidas(
+  nome: string,
+  alternativas: readonly string[] | undefined,
+): string[] | undefined {
+  if (alternativas === undefined) {
+    return undefined;
+  }
+  const vistas = new Set([nome.toLocaleLowerCase('pt-BR')]);
+  const limpas: string[] = [];
+  for (const item of alternativas) {
+    const nomeDaAlternativa = item.trim();
+    const chave = nomeDaAlternativa.toLocaleLowerCase('pt-BR');
+    if (nomeDaAlternativa && !vistas.has(chave)) {
+      vistas.add(chave);
+      limpas.push(nomeDaAlternativa);
+    }
+  }
+  return limpas.slice(0, MAXIMO_DE_ALTERNATIVAS);
 }
 
 export function totalDeExercicios(treinos: readonly TreinoDaFicha[]): number {
@@ -158,12 +194,32 @@ export function diasDoChipDeValidade(ficha: ValidadeDaFicha, hoje: DataCivil): n
 export interface RegistroDeCarga {
   /** Dia do registro. */
   dia: DataCivil;
+  /** No peso do corpo, o adicional. */
   cargaKg: number;
+  pesoDoCorpo?: boolean;
+}
+
+/** O ponto da evolução com o rótulo da tela: "40 kg", "Peso do corpo" ou "PC + 10 kg". */
+export interface PontoDeCarga {
+  dia: DataCivil;
+  cargaKg: number;
+  pesoDoCorpo: boolean;
+  rotulo: string;
+}
+
+const emKg = (valor: number): string => `${valor.toLocaleString('pt-BR')} kg`;
+
+/** "40 kg", "Peso do corpo" ou "PC + 10 kg". */
+export function rotuloDaCarga(cargaKg: number | null, pesoDoCorpo: boolean): string {
+  if (pesoDoCorpo) {
+    return cargaKg ? `PC + ${emKg(cargaKg)}` : 'Peso do corpo';
+  }
+  return cargaKg === null ? 'Peso do corpo' : emKg(cargaKg);
 }
 
 export interface EvolucaoDeCarga {
   exercicio: string;
-  pontos: RegistroDeCarga[];
+  pontos: PontoDeCarga[];
   /** Último registro menos o primeiro, em kg, e a janela em semanas. */
   variacaoKg: number;
   semanas: number;
@@ -172,15 +228,30 @@ export interface EvolucaoDeCarga {
 
 const arredondarKg = (valor: number): number => Math.round(valor * 10) / 10;
 
-/** "+8 kg em 6 semanas": último registro menos o primeiro, no intervalo entre eles. */
+/**
+ * "+8 kg em 6 semanas": último registro menos o primeiro, no intervalo entre eles. No peso do corpo
+ * conta só o adicional; só peso do corpo, sem adicional nenhum, não tem evolução para mostrar.
+ */
 export function evolucaoDeCarga(
   exercicio: string,
   registros: readonly RegistroDeCarga[],
 ): EvolucaoDeCarga | null {
-  const ordenados = [...registros].sort((a, b) => a.dia.localeCompare(b.dia));
+  const ordenados = [...registros]
+    .sort((a, b) => a.dia.localeCompare(b.dia))
+    .map(({ dia, cargaKg, pesoDoCorpo = false }) => ({
+      dia,
+      cargaKg,
+      pesoDoCorpo,
+      rotulo: rotuloDaCarga(cargaKg, pesoDoCorpo),
+    }));
   const primeiro = ordenados[0];
   const ultimo = ordenados.at(-1);
-  if (!primeiro || !ultimo || ordenados.length < 2) {
+  if (
+    !primeiro ||
+    !ultimo ||
+    ordenados.length < 2 ||
+    ordenados.every((ponto) => ponto.pesoDoCorpo && ponto.cargaKg === 0)
+  ) {
     return null;
   }
   const variacaoKg = arredondarKg(ultimo.cargaKg - primeiro.cargaKg);

@@ -11,6 +11,10 @@ model ExercicioDeTreino {
   equipamento   String
   videoUrl      String?  @map("video_url")
   instrucoes    String?
+  /// Padrão de movimento ("Empurrar horizontal"): base das alternativas automáticas.
+  padrao        String?
+  /// Alternativas que a academia definiu, pelo nome, na ordem; as automáticas vêm depois.
+  alternativas  String[] @default([])
 
   @@unique([tenantId, nome])
   @@index([tenantId])
@@ -81,6 +85,8 @@ model ExecucaoDeTreino {
   /// O treino do dia foi concluído e depois desmarcado: não conta como dia treinado até voltar a
   /// ser concluído.
   reaberta    Boolean  @default(false)
+  /// Exercício da ficha que este substituiu só naquele dia (máquina ocupada): conta como ele.
+  noLugarDe   String?  @map("no_lugar_de")
 
   @@unique([tenantId, alunoId, chave])
   @@index([tenantId])
@@ -97,6 +103,8 @@ model CargaDoExercicio {
   alunoId      String   @map("aluno_id") @db.Uuid
   exercicio    String
   dia          DateTime @db.Date
+  /// `kg` ou `peso_do_corpo`; no peso do corpo, `cargaKg` é o adicional (0: sem adicional).
+  tipo         String   @default("kg")
   cargaKg      Float    @map("carga_kg")
   registradoEm DateTime @map("registrado_em") @db.Timestamptz(3)
 

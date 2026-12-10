@@ -1381,7 +1381,7 @@ export interface paths {
         };
         /** Histórico de carga de um exercício, uma por dia, do mais antigo ao mais recente. */
         get: operations["meuHistoricoDeCarga"];
-        /** Muda a carga de um exercício da ficha. Fica uma por dia: a última registrada. */
+        /** Muda a carga de um exercício da ficha (ou do alternativo de hoje), em kg ou peso do corpo + adicional. Fica uma por dia: a última. */
         put: operations["registrarMinhaCarga"];
         post?: never;
         delete?: never;
@@ -1433,7 +1433,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Registra um exercício feito: carga e esforço de 0 a 10. */
+        /** Registra um exercício feito: carga (ou peso do corpo), esforço de 0 a 10 e, num alternativo, o original que ele substitui. */
         post: operations["registrarExecucaoDeTreino"];
         delete?: never;
         options?: never;
@@ -4945,6 +4945,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/treinos/exercicios/alternativas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Alternativas de um exercício (máquina ocupada): as escolhidas pela academia e as sugeridas por padrão de movimento, grupo e equipamento. */
+        get: operations["alternativasDoExercicio"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/treinos/exercicios/{id}": {
         parameters: {
             query?: never;
@@ -5272,6 +5289,37 @@ export interface components {
             dia: string;
             negados: number;
             negadosPorMotivo: components["schemas"]["NegadosPorMotivoDto"][];
+        };
+        AlternativaDoAlunoDto: {
+            /** @description Última carga do aluno nela (no peso do corpo, o adicional); nula se nunca fez. */
+            cargaKg: number | null;
+            /** @example Halteres */
+            equipamento: string | null;
+            /**
+             * @description Nulo fora da biblioteca.
+             * @example Peito
+             */
+            grupoMuscular: string | null;
+            /** @example Supino com halteres */
+            nome: string;
+            pesoDoCorpo: boolean;
+            /** @description Escolhida pelo professor (ficha ou biblioteca); senão, sugerida por semelhança. */
+            sugeridaPeloProfessor: boolean;
+            videoUrl: string | null;
+        };
+        AlternativaDto: {
+            /** @example Halteres */
+            equipamento: string | null;
+            /**
+             * @description Nulo fora da biblioteca.
+             * @example Peito
+             */
+            grupoMuscular: string | null;
+            /** @example Supino com halteres */
+            nome: string;
+            /** @description Escolhida pelo professor (ficha ou biblioteca); senão, sugerida por semelhança. */
+            sugeridaPeloProfessor: boolean;
+            videoUrl: string | null;
         };
         AlunoAutorizadoDto: {
             acessosPorSemana: number | null;
@@ -5794,10 +5842,19 @@ export interface components {
             capacidade: number | null;
         };
         CargaDoDiaDto: {
-            /** @example 40 */
+            /**
+             * @description No peso do corpo, o adicional.
+             * @example 40
+             */
             cargaKg: number;
             /** Format: date */
             dia: string;
+            pesoDoCorpo: boolean;
+            /**
+             * @description "40 kg", "Peso do corpo" ou "PC + 10 kg".
+             * @example 40 kg
+             */
+            rotulo: string;
         };
         CarrinhoDto: {
             itens: components["schemas"]["ItemDoCarrinhoDto"][];
@@ -6580,6 +6637,8 @@ export interface components {
             telefone?: string | null;
         };
         DadosDoExercicioDto: {
+            /** @description Alternativas escolhidas pela academia, pelo nome e na ordem. Ausente: ficam como estão. */
+            alternativas?: string[];
             /** @example Barra */
             equipamento: string;
             /**
@@ -6590,6 +6649,11 @@ export interface components {
             instrucoes?: string | null;
             /** @example Supino reto */
             nome: string;
+            /**
+             * @description Padrão de movimento: base das alternativas sugeridas. Ausente: fica como está.
+             * @enum {string|null}
+             */
+            padrao?: "Empurrar horizontal" | "Empurrar vertical" | "Puxar horizontal" | "Puxar vertical" | "Agachar" | "Dobrar o quadril" | "Flexão de joelho" | "Extensão de joelho" | "Flexão de cotovelo" | "Extensão de cotovelo" | "Elevação de ombro" | "Panturrilha" | "Core" | null;
             /** @description Link do YouTube. */
             videoUrl?: string | null;
         };
@@ -7168,6 +7232,14 @@ export interface components {
         };
         ExercicioDaFichaDto: {
             /**
+             * @description Alternativas sugeridas pelo professor nesta ficha (máquina ocupada), na ordem. Vazia: as da biblioteca.
+             * @example [
+             *       "Supino com halteres",
+             *       "Flexão de braço"
+             *     ]
+             */
+            alternativas?: string[];
+            /**
              * @description Nulo é peso do corpo.
              * @example 40
              */
@@ -7181,6 +7253,30 @@ export interface components {
             exercicioId: string | null;
             /** @example Supino reto */
             nome: string;
+            /** @description Peso do corpo: `cargaKg` passa a ser o adicional (nulo ou 0: sem adicional). */
+            pesoDoCorpo?: boolean;
+            /** @example 10 */
+            repeticoes: number;
+            /** @example 4 */
+            series: number;
+            videoUrl: string | null;
+        };
+        ExercicioDoAppDto: {
+            /** @description Para quando a máquina estiver ocupada: as do professor e as sugeridas. */
+            alternativas: components["schemas"]["AlternativaDoAlunoDto"][];
+            /**
+             * @description A carga que o aluno está usando; no peso do corpo, o adicional.
+             * @example 40
+             */
+            cargaKg: number | null;
+            /** @example 60 */
+            descansoSegundos: number;
+            /** Format: uuid */
+            exercicioId: string | null;
+            /** @example Supino reto */
+            nome: string;
+            /** @description Peso do corpo, com ou sem adicional. */
+            pesoDoCorpo: boolean;
             /** @example 10 */
             repeticoes: number;
             /** @example 4 */
@@ -7188,6 +7284,8 @@ export interface components {
             videoUrl: string | null;
         };
         ExercicioDto: {
+            /** @description Escolhidas pela academia, na ordem. */
+            alternativas: string[];
             equipamento: string;
             /** @enum {string} */
             grupoMuscular: "Peito" | "Costas" | "Pernas" | "Ombros" | "Braços" | "Abdômen";
@@ -7195,6 +7293,8 @@ export interface components {
             id: string;
             instrucoes: string | null;
             nome: string;
+            /** @enum {string|null} */
+            padrao: "Empurrar horizontal" | "Empurrar vertical" | "Puxar horizontal" | "Puxar vertical" | "Agachar" | "Dobrar o quadril" | "Flexão de joelho" | "Extensão de joelho" | "Flexão de cotovelo" | "Extensão de cotovelo" | "Elevação de ombro" | "Panturrilha" | "Core" | null;
             videoUrl: string | null;
         };
         ExportacaoDoRelatorioDto: {
@@ -7233,6 +7333,11 @@ export interface components {
             esforco: number | null;
             /** @example Supino reto */
             exercicio: string;
+            /**
+             * @description O exercício da ficha que este alternativo substituiu hoje.
+             * @example Supino reto
+             */
+            noLugarDe: string | null;
             /** @example A */
             treino: string | null;
         };
@@ -9192,9 +9297,16 @@ export interface components {
             taxasCentavos: number;
         };
         PontoDeCargaDto: {
+            /** @description No peso do corpo, o adicional. */
             cargaKg: number;
             /** Format: date */
             dia: string;
+            pesoDoCorpo: boolean;
+            /**
+             * @description "40 kg", "Peso do corpo" ou "PC + 10 kg".
+             * @example PC + 10 kg
+             */
+            rotulo: string;
         };
         PorFormaDto: {
             centavos: number;
@@ -9410,10 +9522,20 @@ export interface components {
             token: string;
         };
         RegistrarCargaDto: {
-            /** @example 42.5 */
+            /**
+             * @description Em kg; com `pesoDoCorpo`, o adicional (0: só o peso do corpo).
+             * @example 42.5
+             */
             cargaKg: number;
             /** @example Supino reto */
             exercicio: string;
+            /**
+             * @description Carga de um alternativo: o exercício da ficha que ele substitui hoje.
+             * @example Supino reto
+             */
+            noLugarDe?: string;
+            /** @description "Peso do corpo" ou "Peso do corpo + X kg". */
+            pesoDoCorpo?: boolean;
             /**
              * Format: date-time
              * @description Quando o aluno mudou, no relógio do aparelho.
@@ -9438,6 +9560,13 @@ export interface components {
             esforco: number | null;
             /** @example Supino reto */
             exercicio: string;
+            /**
+             * @description Exercício da ficha que este alternativo substitui hoje: conta como ele.
+             * @example Supino reto
+             */
+            noLugarDe?: string;
+            /** @description Feito no peso do corpo: `cargaKg` é o adicional (nulo ou 0: sem adicional). */
+            pesoDoCorpo?: boolean;
             /**
              * Format: date-time
              * @description Quando o aluno fez (fila offline). Sem ele, ou fora de 30 dias, vale o envio.
@@ -10060,7 +10189,7 @@ export interface components {
              * @example 55
              */
             duracaoEstimadaMin: number;
-            exercicios: components["schemas"]["ExercicioDaFichaDto"][];
+            exercicios: components["schemas"]["ExercicioDoAppDto"][];
             /** @example Peito e tríceps */
             foco: string;
             /** @example A */
@@ -23348,6 +23477,41 @@ export interface operations {
             };
             /** @description Já existe um exercício com esse nome. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    alternativasDoExercicio: {
+        parameters: {
+            query: {
+                nome: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlternativaDto"][];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão treinos:ver. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

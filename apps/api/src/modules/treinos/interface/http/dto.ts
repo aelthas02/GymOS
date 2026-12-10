@@ -17,8 +17,10 @@ import {
   ValidateNested,
   IsISO8601,
 } from 'class-validator';
+import { PADROES_DE_MOVIMENTO } from '../../domain/alternativas';
 import {
   DIVISOES,
+  MAXIMO_DE_ALTERNATIVAS,
   type Divisao,
   GRUPOS_MUSCULARES,
   NIVEIS,
@@ -81,6 +83,27 @@ export class ExercicioDaFichaDto {
   @IsString()
   @MaxLength(300)
   videoUrl!: string | null;
+
+  @ApiPropertyOptional({
+    description: 'Peso do corpo: `cargaKg` passa a ser o adicional (nulo ou 0: sem adicional).',
+  })
+  @IsOptional()
+  @IsBoolean()
+  pesoDoCorpo?: boolean;
+
+  @ApiPropertyOptional({
+    type: [String],
+    maxItems: MAXIMO_DE_ALTERNATIVAS,
+    example: ['Supino com halteres', 'Flexão de braço'],
+    description:
+      'Alternativas sugeridas pelo professor nesta ficha (máquina ocupada), na ordem. Vazia: as da biblioteca.',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(MAXIMO_DE_ALTERNATIVAS)
+  @IsString({ each: true })
+  @MaxLength(120, { each: true })
+  alternativas?: string[];
 }
 
 export class TreinoDaFichaDto {
@@ -130,6 +153,28 @@ export class DadosDoExercicioDto {
   @IsString()
   @MaxLength(500)
   instrucoes?: string | null;
+
+  @ApiPropertyOptional({
+    enum: PADROES_DE_MOVIMENTO,
+    nullable: true,
+    description: 'Padrão de movimento: base das alternativas sugeridas. Ausente: fica como está.',
+  })
+  @IsOptional()
+  @IsIn([...PADROES_DE_MOVIMENTO, null])
+  padrao?: string | null;
+
+  @ApiPropertyOptional({
+    type: [String],
+    maxItems: MAXIMO_DE_ALTERNATIVAS,
+    description:
+      'Alternativas escolhidas pela academia, pelo nome e na ordem. Ausente: ficam como estão.',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(MAXIMO_DE_ALTERNATIVAS)
+  @IsString({ each: true })
+  @MaxLength(120, { each: true })
+  alternativas?: string[];
 }
 
 export class ExercicioDto {
@@ -145,6 +190,48 @@ export class ExercicioDto {
   videoUrl!: string | null;
   @ApiProperty({ type: String, nullable: true })
   instrucoes!: string | null;
+  @ApiProperty({ enum: PADROES_DE_MOVIMENTO, nullable: true })
+  padrao!: string | null;
+  @ApiProperty({ type: [String], description: 'Escolhidas pela academia, na ordem.' })
+  alternativas!: string[];
+}
+
+export class ConsultaDeAlternativasDto {
+  @ApiProperty({ example: 'Supino reto', maxLength: 120 })
+  @IsString()
+  @MaxLength(120)
+  nome!: string;
+}
+
+export class AlternativaDto {
+  @ApiProperty({ example: 'Supino com halteres' })
+  nome!: string;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'Peito',
+    description: 'Nulo fora da biblioteca.',
+  })
+  grupoMuscular!: string | null;
+  @ApiProperty({ type: String, nullable: true, example: 'Halteres' })
+  equipamento!: string | null;
+  @ApiProperty({ type: String, nullable: true })
+  videoUrl!: string | null;
+  @ApiProperty({
+    description: 'Escolhida pelo professor (ficha ou biblioteca); senão, sugerida por semelhança.',
+  })
+  sugeridaPeloProfessor!: boolean;
+}
+
+export class AlternativaDoAlunoDto extends AlternativaDto {
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description: 'Última carga do aluno nela (no peso do corpo, o adicional); nula se nunca fez.',
+  })
+  cargaKg!: number | null;
+  @ApiProperty()
+  pesoDoCorpo!: boolean;
 }
 
 export class ConsultaDeExerciciosDto {
@@ -486,6 +573,23 @@ export class RegistrarExecucaoDto {
   @IsString()
   @MaxLength(30)
   treino?: string;
+
+  @ApiPropertyOptional({
+    description: 'Feito no peso do corpo: `cargaKg` é o adicional (nulo ou 0: sem adicional).',
+  })
+  @IsOptional()
+  @IsBoolean()
+  pesoDoCorpo?: boolean;
+
+  @ApiPropertyOptional({
+    example: 'Supino reto',
+    maxLength: 120,
+    description: 'Exercício da ficha que este alternativo substitui hoje: conta como ele.',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  noLugarDe?: string;
 }
 
 export class ExecucaoDto {
@@ -531,8 +635,12 @@ export class DesmarcacaoDto {
 export class PontoDeCargaDto {
   @ApiProperty({ type: String, format: 'date' })
   dia!: string;
-  @ApiProperty()
+  @ApiProperty({ description: 'No peso do corpo, o adicional.' })
   cargaKg!: number;
+  @ApiProperty()
+  pesoDoCorpo!: boolean;
+  @ApiProperty({ example: 'PC + 10 kg', description: '"40 kg", "Peso do corpo" ou "PC + 10 kg".' })
+  rotulo!: string;
 }
 
 export class EvolucaoDeCargaDto {
@@ -577,7 +685,42 @@ export class AcompanhamentoDeTreinoDto {
   esforcoPorTreino!: EsforcoDoDiaDto[];
 }
 
-export class TreinoDoAppDto extends TreinoDaFichaDto {
+export class ExercicioDoAppDto {
+  @ApiProperty({ type: String, format: 'uuid', nullable: true })
+  exercicioId!: string | null;
+  @ApiProperty({ example: 'Supino reto' })
+  nome!: string;
+  @ApiProperty({ example: 4 })
+  series!: number;
+  @ApiProperty({ example: 10 })
+  repeticoes!: number;
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    example: 40,
+    description: 'A carga que o aluno está usando; no peso do corpo, o adicional.',
+  })
+  cargaKg!: number | null;
+  @ApiProperty({ description: 'Peso do corpo, com ou sem adicional.' })
+  pesoDoCorpo!: boolean;
+  @ApiProperty({ example: 60 })
+  descansoSegundos!: number;
+  @ApiProperty({ type: String, nullable: true })
+  videoUrl!: string | null;
+  @ApiProperty({
+    type: [AlternativaDoAlunoDto],
+    description: 'Para quando a máquina estiver ocupada: as do professor e as sugeridas.',
+  })
+  alternativas!: AlternativaDoAlunoDto[];
+}
+
+export class TreinoDoAppDto {
+  @ApiProperty({ example: 'A' })
+  nome!: string;
+  @ApiProperty({ example: 'Peito e tríceps' })
+  foco!: string;
+  @ApiProperty({ type: [ExercicioDoAppDto] })
+  exercicios!: ExercicioDoAppDto[];
   @ApiProperty({ example: 55, description: 'Duração estimada em minutos.' })
   duracaoEstimadaMin!: number;
 }
@@ -589,6 +732,13 @@ export class FeitoHojeDto {
   exercicio!: string;
   @ApiProperty({ type: Number, nullable: true })
   esforco!: number | null;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'Supino reto',
+    description: 'O exercício da ficha que este alternativo substituiu hoje.',
+  })
+  noLugarDe!: string | null;
 }
 
 export class RegistrarCargaDto {
@@ -597,11 +747,31 @@ export class RegistrarCargaDto {
   @MaxLength(120)
   exercicio!: string;
 
-  @ApiProperty({ example: 42.5, minimum: 0, maximum: 1000 })
+  @ApiProperty({
+    example: 42.5,
+    minimum: 0,
+    maximum: 1000,
+    description: 'Em kg; com `pesoDoCorpo`, o adicional (0: só o peso do corpo).',
+  })
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   @Max(1000)
   cargaKg!: number;
+
+  @ApiPropertyOptional({ description: '"Peso do corpo" ou "Peso do corpo + X kg".' })
+  @IsOptional()
+  @IsBoolean()
+  pesoDoCorpo?: boolean;
+
+  @ApiPropertyOptional({
+    example: 'Supino reto',
+    maxLength: 120,
+    description: 'Carga de um alternativo: o exercício da ficha que ele substitui hoje.',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  noLugarDe?: string;
 
   @ApiPropertyOptional({
     type: String,
@@ -623,8 +793,12 @@ export class ConsultaDeCargaDto {
 export class CargaDoDiaDto {
   @ApiProperty({ type: String, format: 'date' })
   dia!: string;
-  @ApiProperty({ example: 40 })
+  @ApiProperty({ example: 40, description: 'No peso do corpo, o adicional.' })
   cargaKg!: number;
+  @ApiProperty()
+  pesoDoCorpo!: boolean;
+  @ApiProperty({ example: '40 kg', description: '"40 kg", "Peso do corpo" ou "PC + 10 kg".' })
+  rotulo!: string;
 }
 
 export class HistoricoDeCargaDto {

@@ -354,6 +354,7 @@ const execucao = (linha: {
   chave: string | null;
   treino: string | null;
   reaberta: boolean;
+  noLugarDe: string | null;
 }): ExecucaoDeTreino => ({
   id: linha.id,
   alunoId: linha.alunoId,
@@ -365,6 +366,7 @@ const execucao = (linha: {
   chave: linha.chave,
   treino: linha.treino,
   reaberta: linha.reaberta,
+  noLugarDe: linha.noLugarDe,
 });
 
 @Injectable()
@@ -436,10 +438,12 @@ export class RepositorioDeCargasPrisma extends RepositorioDeCargas {
   async salvarDoDia(carga: CargaDoDia): Promise<void> {
     const cargas = this.contexto.cliente().cargaDoExercicio;
     const dia = paraColunaDeData(carga.dia);
+    const { pesoDoCorpo, ...campos } = carga;
+    const tipo = pesoDoCorpo ? 'peso_do_corpo' : 'kg';
     // Duas gravações em vez de um upsert: a condição da hora impede que a fila offline, atrasada,
     // desfaça uma carga mais nova do mesmo dia.
     await cargas.createMany({
-      data: [{ ...carga, dia, tenantId: this.contexto.tenant().id }],
+      data: [{ ...campos, tipo, dia, tenantId: this.contexto.tenant().id }],
       skipDuplicates: true,
     });
     await cargas.updateMany({
@@ -449,7 +453,7 @@ export class RepositorioDeCargasPrisma extends RepositorioDeCargas {
         dia,
         registradoEm: { lte: carga.registradoEm },
       },
-      data: { cargaKg: carga.cargaKg, registradoEm: carga.registradoEm },
+      data: { cargaKg: carga.cargaKg, tipo, registradoEm: carga.registradoEm },
     });
   }
 
@@ -463,6 +467,7 @@ export class RepositorioDeCargasPrisma extends RepositorioDeCargas {
       exercicio: linha.exercicio,
       dia: daColunaDeData(linha.dia),
       cargaKg: linha.cargaKg,
+      pesoDoCorpo: linha.tipo === 'peso_do_corpo',
       registradoEm: linha.registradoEm,
     }));
   }

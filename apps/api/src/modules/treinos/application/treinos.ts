@@ -5,9 +5,13 @@ import { Notificador } from '../../avisos/application/notificador';
 import { RepositorioDeFuncionarios } from '../../funcionarios/application/portas';
 import { GeradorIA } from '../../integracoes/application/gerador-ia';
 import { FUSO_PADRAO, Relogio, dataCivilEm, type DataCivil } from '../../platform/domain/relogio';
+import { type Alternativa, alternativasDe } from '../domain/alternativas';
 import {
+  alternativasValidas,
   type DadosParaGerar,
   type EvolucaoDeCarga,
+  type ExercicioDaFicha,
+  rotuloDaCarga,
   type SituacaoDaFicha,
   type TreinoDaFicha,
   TreinoInvalidoError,
@@ -26,6 +30,8 @@ import {
 import {
   cargasPorExercicio,
   comCargasDoAluno,
+  diasNoPesoDoCorpo,
+  ultimaCarga,
   type ExercicioFeito,
   exercicioPrescrito,
   historicoPorSemana,
@@ -116,9 +122,36 @@ export interface AcompanhamentoDeTreino {
   esforcoPorTreino: { dia: DataCivil; esforco: number }[];
 }
 
+/** O que a tela do exercício manda: `padrao` e `alternativas` ausentes ficam como estão. */
+export type EntradaDoExercicio = Omit<DadosDoExercicio, 'padrao' | 'alternativas'> & {
+  padrao?: string | null;
+  alternativas?: string[];
+};
+
+/** Uma alternativa no app, com a última carga que o aluno usou nela. */
+export interface AlternativaDoAluno extends Alternativa {
+  cargaKg: number | null;
+  pesoDoCorpo: boolean;
+}
+
+export type ExercicioDoApp = Omit<ExercicioDaFicha, 'alternativas' | 'pesoDoCorpo'> & {
+  pesoDoCorpo: boolean;
+  alternativas: AlternativaDoAluno[];
+};
+
+export interface TreinoDoApp {
+  nome: string;
+  foco: string;
+  exercicios: ExercicioDoApp[];
+}
+
 export interface RegistroDeExecucao {
   exercicio: string;
+  /** No peso do corpo, o adicional (nulo ou 0: sem adicional). */
   cargaKg: number | null;
+  pesoDoCorpo?: boolean;
+  /** O exercício da ficha que este alternativo substitui hoje. */
+  noLugarDe?: string | null;
   /** Nulo enquanto o treino não foi concluído. */
   esforco?: number | null;
   treino?: string | null;
@@ -166,20 +199,25 @@ export class Treinos {
     return this.exercicios.listar(grupoMuscular);
   }
 
-  async cadastrarExercicio(dados: DadosDoExercicio): Promise<Exercicio> {
-    const limpos = this.exercicioValido(dados);
+  /** As alternativas de um exercício (painel): as escolhidas pela academia e as sugeridas. */
+  async alternativasDoExercicio(nome: string): Promise<Alternativa[]> {
+    return alternativasDe(nome, await this.exercicios.listar());
+  }
+
+  async cadastrarExercicio(dados: EntradaDoExercicio): Promise<Exercicio> {
+    const limpos = this.exercicioValido(dados, null);
     if (await this.exercicios.porNome(limpos.nome)) {
       throw new ConflitoError(`Já existe um exercício chamado ${limpos.nome}.`);
     }
     return this.exercicios.criar(limpos);
   }
 
-  async editarExercicio(id: string, dados: DadosDoExercicio): Promise<Exercicio> {
-    const limpos = this.exercicioValido(dados);
+  async editarExercicio(id: string, dados: EntradaDoExercicio): Promise<Exercicio> {
     const atual = await this.exercicios.porId(id);
     if (!atual) {
       throw new NaoEncontradoError('Exercício');
     }
+    const limpos = this.exercicioValido(dados, atual);
     const mesmoNome = await this.exercicios.porNome(limpos.nome);
     if (mesmoNome && mesmoNome.id !== id) {
       throw new ConflitoError(`Já existe um exercício chamado ${limpos.nome}.`);
@@ -187,7 +225,7 @@ export class Treinos {
     return this.exercicios.atualizar(id, limpos);
   }
 
-  private exercicioValido(dados: DadosDoExercicio): DadosDoExercicio {
+  private exercicioValido(dados: EntradaDoExercicio, atual: Exercicio | null): DadosDoExercicio {
     const nome = dados.nome.trim();
     if (!nome) {
       throw new TreinoInvalidoError('Informe o nome do exercício.');
@@ -202,6 +240,9 @@ export class Treinos {
       equipamento: dados.equipamento.trim(),
       videoUrl: video,
       instrucoes: dados.instrucoes?.trim() || null,
+      padrao: dados.padrao === undefined ? (atual?.padrao ?? null) : dados.padrao,
+      alternativas:
+        alternativasValidas(nome, dados.alternativas ?? atual?.alternativas ?? []) ?? [],
     };
   }
 
@@ -500,15 +541,17 @@ export class Treinos {
     }
     const ficha = await this.fichaAtivaDoAluno(alunoId);
     const exercicio = registro.exercicio.trim();
+    const noLugarDe = registro.noLugarDe?.trim() || null;
     const realizadoEm = this.momentoDaExecucao(registro.realizadoEm);
-    if (registro.cargaKg !== null) {
-      await this.salvarCarga(alunoId, exercicio, registro.cargaKg, realizadoEm);
+    const pesoDoCorpo = registro.pesoDoCorpo === true;
+    if (registro.cargaKg !== null || pesoDoCorpo) {
+      await this.salvarCarga(alunoId, exercicio, registro.cargaKg ?? 0, realizadoEm, pesoDoCorpo);
     }
     const treino = registro.treino?.trim() || null;
     // Num treino reaberto, a marca nova só volta a contar quando ele é concluído outra vez.
     const doTreino = await this.doTreinoNoDia(alunoId, treino, realizadoEm);
     let reaberta = doTreino.some((execucao) => execucao.reaberta);
-    const marcados = [...doTreino.map((execucao) => execucao.exercicio), exercicio];
+    const marcados = [...doTreino.map(daFicha), noLugarDe ?? exercicio];
     if (reaberta && (esforco !== null || treinoCompleto(ficha, treino, marcados))) {
       await this.execucoes.reativar(doTreino.map((execucao) => execucao.id));
       reaberta = false;
@@ -517,7 +560,9 @@ export class Treinos {
       alunoId,
       fichaId: ficha?.id ?? null,
       exercicio,
-      cargaKg: registro.cargaKg,
+      // No peso do corpo a execução fica sem carga: o adicional vai na carga do dia.
+      cargaKg: pesoDoCorpo ? null : registro.cargaKg,
+      noLugarDe: noLugarDe === exercicio ? null : noLugarDe,
       esforco,
       realizadoEm,
       chave,
@@ -539,19 +584,18 @@ export class Treinos {
     const exercicio = dados.exercicio.trim();
     const treino = dados.treino?.trim() || null;
     const doTreino = await this.doTreinoNoDia(alunoId, treino, momento);
+    // Pelo nome do que foi feito ou do original que o alternativo substituiu.
     const removidas = doTreino.filter(
-      (execucao) => execucao.exercicio === exercicio && execucao.realizadoEm <= momento,
+      (execucao) =>
+        (execucao.exercicio === exercicio || execucao.noLugarDe === exercicio) &&
+        execucao.realizadoEm <= momento,
     );
     if (removidas.length === 0) {
       return { removidas: 0 };
     }
     const concluido =
       doTreino.some((execucao) => execucao.esforco !== null) ||
-      treinoCompleto(
-        await this.fichaAtivaDoAluno(alunoId),
-        treino,
-        doTreino.map((execucao) => execucao.exercicio),
-      );
+      treinoCompleto(await this.fichaAtivaDoAluno(alunoId), treino, doTreino.map(daFicha));
     await this.execucoes.excluir(removidas.map((execucao) => execucao.id));
     if (concluido) {
       const restantes = doTreino.filter((execucao) => !removidas.includes(execucao));
@@ -572,32 +616,85 @@ export class Treinos {
     );
   }
 
-  /** O aluno muda a carga de um exercício da ficha dele. */
+  /**
+   * O aluno muda a carga de um exercício da ficha dele, ou do alternativo que faz hoje no lugar de
+   * um da ficha (`noLugarDe`). No peso do corpo, `cargaKg` é o adicional.
+   */
   async registrarCarga(
     alunoId: string,
-    dados: { exercicio: string; cargaKg: number; realizadoEm?: Date | null },
-  ): Promise<{ dia: DataCivil; cargaKg: number }> {
+    dados: {
+      exercicio: string;
+      cargaKg: number;
+      pesoDoCorpo?: boolean;
+      noLugarDe?: string | null;
+      realizadoEm?: Date | null;
+    },
+  ): Promise<{ dia: DataCivil; cargaKg: number; pesoDoCorpo: boolean; rotulo: string }> {
     const ficha = await this.fichaAtivaDoAluno(alunoId);
+    const doExercicio = dados.noLugarDe?.trim() || dados.exercicio;
     const naFicha = ficha?.treinos.some((treino) =>
-      treino.exercicios.some((exercicio) => exercicio.nome === dados.exercicio),
+      treino.exercicios.some((exercicio) => exercicio.nome === doExercicio),
     );
     if (!naFicha) {
       throw new NaoEncontradoError('Exercício da ficha');
     }
+    const pesoDoCorpo = dados.pesoDoCorpo === true;
     const momento = this.momentoDaExecucao(dados.realizadoEm);
-    const dia = await this.salvarCarga(alunoId, dados.exercicio, dados.cargaKg, momento);
-    return { dia, cargaKg: dados.cargaKg };
+    const exercicio = dados.exercicio.trim();
+    const dia = await this.salvarCarga(alunoId, exercicio, dados.cargaKg, momento, pesoDoCorpo);
+    return {
+      dia,
+      cargaKg: dados.cargaKg,
+      pesoDoCorpo,
+      rotulo: rotuloDaCarga(dados.cargaKg, pesoDoCorpo),
+    };
   }
 
-  /** Uma carga por dia, do mais antigo ao mais recente. */
+  /** Uma carga por dia, do mais antigo ao mais recente, com o rótulo ("PC + 10 kg"). */
   async historicoDeCarga(alunoId: string, exercicio: string) {
     const cargas = await this.cargas.doAluno(alunoId, exercicio);
-    return { exercicio, registros: cargas.map(({ dia, cargaKg }) => ({ dia, cargaKg })) };
+    return {
+      exercicio,
+      registros: cargas.map(({ dia, cargaKg, pesoDoCorpo }) => ({
+        dia,
+        cargaKg,
+        pesoDoCorpo,
+        rotulo: rotuloDaCarga(cargaKg, pesoDoCorpo),
+      })),
+    };
   }
 
-  /** Os treinos da ficha como o app os mostra: com a carga que o aluno está usando. */
-  async treinosComCargas(alunoId: string, ficha: FichaResumida): Promise<TreinoDaFicha[]> {
-    return comCargasDoAluno(ficha.treinos, await this.cargas.doAluno(alunoId), ficha.atualizadaEm);
+  /**
+   * Os treinos da ficha como o app os mostra: com a carga que o aluno está usando e, em cada
+   * exercício, as alternativas para quando a máquina estiver ocupada (com a última carga dele nelas).
+   */
+  async treinosComCargas(alunoId: string, ficha: FichaResumida): Promise<TreinoDoApp[]> {
+    const [cargas, catalogo] = await Promise.all([
+      this.cargas.doAluno(alunoId),
+      this.exercicios.listar(),
+    ]);
+    const doCorpo = new Set(
+      catalogo
+        .filter((item) => item.equipamento.toLocaleLowerCase('pt-BR') === 'peso do corpo')
+        .map((item) => item.nome),
+    );
+    const comCarga = (alternativa: Alternativa): AlternativaDoAluno => {
+      const ultima = ultimaCarga(cargas, alternativa.nome);
+      return {
+        ...alternativa,
+        cargaKg: ultima?.cargaKg ?? null,
+        pesoDoCorpo: ultima ? ultima.pesoDoCorpo : doCorpo.has(alternativa.nome),
+      };
+    };
+    return comCargasDoAluno(ficha.treinos, cargas, ficha.atualizadaEm).map((treino) => ({
+      nome: treino.nome,
+      foco: treino.foco,
+      exercicios: treino.exercicios.map(({ alternativas, pesoDoCorpo, ...exercicio }) => ({
+        ...exercicio,
+        pesoDoCorpo: pesoDoCorpo ?? exercicio.cargaKg === null,
+        alternativas: alternativasDe(exercicio.nome, catalogo, alternativas).map(comCarga),
+      })),
+    }));
   }
 
   private async salvarCarga(
@@ -605,9 +702,10 @@ export class Treinos {
     exercicio: string,
     cargaKg: number,
     registradoEm: Date,
+    pesoDoCorpo = false,
   ): Promise<DataCivil> {
     const dia = dataCivilEm(registradoEm, FUSO_PADRAO);
-    await this.cargas.salvarDoDia({ alunoId, exercicio, dia, cargaKg, registradoEm });
+    await this.cargas.salvarDoDia({ alunoId, exercicio, dia, cargaKg, pesoDoCorpo, registradoEm });
     return dia;
   }
 
@@ -634,7 +732,12 @@ export class Treinos {
       treinoDeHoje: treinoDoDia(nomes, execucoes, hoje),
       feitosHoje: execucoes
         .filter((execucao) => execucao.dia === hoje)
-        .map(({ treino, exercicio, esforco }) => ({ treino, exercicio, esforco })),
+        .map(({ treino, exercicio, esforco, noLugarDe }) => ({
+          treino,
+          exercicio,
+          esforco,
+          noLugarDe,
+        })),
     };
   }
 
@@ -654,11 +757,18 @@ export class Treinos {
     ]);
     const feitos = await this.exerciciosFeitos(execucoes, cargas, ficha);
     const inicio = semanasDoHistorico(hoje)[0] ?? hoje;
+    const noPesoDoCorpo = diasNoPesoDoCorpo(cargas);
     const evolucoes = [...cargasPorExercicio(execucoes, cargas)]
       .map(([exercicio, dias]) =>
         evolucaoDeCarga(
           exercicio,
-          [...dias].filter(([dia]) => dia >= inicio).map(([dia, cargaKg]) => ({ dia, cargaKg })),
+          [...dias]
+            .filter(([dia]) => dia >= inicio)
+            .map(([dia, cargaKg]) => ({
+              dia,
+              cargaKg,
+              pesoDoCorpo: noPesoDoCorpo.get(exercicio)?.has(dia) ?? false,
+            })),
         ),
       )
       .filter((evolucao): evolucao is EvolucaoDeCarga => evolucao !== null)
@@ -725,6 +835,7 @@ export class Treinos {
       this.fichas.ativaDoAluno(alunoId, hoje),
     ]);
     const porExercicio = cargasPorExercicio(execucoes, cargasPorDia);
+    const noPesoDoCorpo = diasNoPesoDoCorpo(cargasPorDia);
     const porDia = new Map<DataCivil, number[]>();
     for (const execucao of execucoes) {
       const dia = dataCivilEm(execucao.realizadoEm, FUSO_PADRAO);
@@ -738,7 +849,11 @@ export class Treinos {
       .map(([exercicio, dias]) =>
         evolucaoDeCarga(
           exercicio,
-          [...dias].map(([dia, cargaKg]) => ({ dia, cargaKg })),
+          [...dias].map(([dia, cargaKg]) => ({
+            dia,
+            cargaKg,
+            pesoDoCorpo: noPesoDoCorpo.get(exercicio)?.has(dia) ?? false,
+          })),
         ),
       )
       .filter((evolucao): evolucao is EvolucaoDeCarga => evolucao !== null);
@@ -889,5 +1004,9 @@ export class Treinos {
     };
   }
 }
+
+/** O exercício da ficha a que a marca corresponde: o original, quando foi feito um alternativo. */
+const daFicha = (execucao: Pick<ExecucaoDeTreino, 'exercicio' | 'noLugarDe'>): string =>
+  execucao.noLugarDe ?? execucao.exercicio;
 
 export type { TreinoDaFicha };
