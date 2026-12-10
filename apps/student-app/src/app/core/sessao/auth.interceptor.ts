@@ -9,8 +9,8 @@ import { inject } from '@angular/core';
 import { catchError, type Observable, of, switchMap, throwError } from 'rxjs';
 import { AuthStore, ehSessaoRecusada } from './auth.store';
 
-/** Login único: a lista de academias da pessoa e a troca usam a sessão atual. */
-const ROTAS_DE_AUTH_COM_SESSAO = /^\/api\/auth\/(staff|aluno)\/(academias|trocar-academia)$/;
+/** Login único (lista de academias e troca) e a troca da própria senha (E3) usam a sessão atual. */
+const ROTAS_DE_AUTH_COM_SESSAO = /^\/api\/auth\/(staff|aluno)\/(academias|trocar-academia|senha)$/;
 
 /** Rotas da API que usam o token de acesso; login, refresh e tenant público ficam de fora. */
 function usaToken(url: string): boolean {

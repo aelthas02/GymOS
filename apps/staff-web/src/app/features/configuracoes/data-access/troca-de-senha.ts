@@ -1,14 +1,18 @@
-import { InjectionToken } from '@angular/core';
+import { InjectionToken, inject } from '@angular/core';
+import { CLIENTE_DA_API } from '@gymos/api-contracts';
 import type { Observable } from 'rxjs';
 
 /** Troca a senha do próprio login; a API confere a senha atual. */
 export type TrocaDeSenha = (senhaAtual: string, novaSenha: string) => Observable<unknown>;
 
 /**
- * A API ainda não tem a troca de senha do usuário logado (só a redefinição por e-mail). Enquanto o
- * valor for `null`, o bloco "Alterar senha" fica oculto; quem entregar o endpoint o fornece aqui.
+ * `POST /auth/staff/senha` (E3): confere a senha atual, encerra as outras sessões e vale só para o
+ * login desta academia. Com `null`, o bloco "Alterar senha" fica oculto (fixtures sem a API).
  */
 export const TROCA_DE_SENHA = new InjectionToken<TrocaDeSenha | null>('TROCA_DE_SENHA', {
   providedIn: 'root',
-  factory: () => null,
+  factory: () => {
+    const api = inject(CLIENTE_DA_API);
+    return (senhaAtual, novaSenha) => api.post('/api/auth/staff/senha', { senhaAtual, novaSenha });
+  },
 });

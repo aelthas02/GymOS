@@ -12,6 +12,7 @@ import { firstValueFrom } from 'rxjs';
 import { Tela } from '../../../core/componentes/tela';
 import { diaCompleto, diaEmSaoPaulo } from '../../../core/datas';
 import { mensagemDoErro } from '../../../core/mensagem-da-api';
+import { AlterarSenha } from '../components/alterar-senha';
 import { criarRecurso } from '../../../core/recurso';
 
 type Finalidade = Schemas['DecidirConsentimentoDto']['finalidade'];
@@ -24,11 +25,14 @@ const CONSENTIMENTOS: Record<string, string> = {
 
 const mascararCpf = (cpf: string): string => `***.${cpf.slice(3, 6)}.${cpf.slice(6, 9)}-**`;
 
-/** Meus dados (sem tela de referência): dados, consentimentos e direitos do titular (T13c). */
+/**
+ * Meus dados (sem tela de referência): dados, troca da própria senha (E3), consentimentos e direitos
+ * do titular (T13c).
+ */
 @Component({
   selector: 'app-meus-dados-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Modal, Toggle, Tela],
+  imports: [Modal, Toggle, Tela, AlterarSenha],
   styles: `
     dl {
       margin: 8px 0 0;
@@ -79,6 +83,8 @@ const mascararCpf = (cpf: string): string => `***.${cpf.slice(3, 6)}.${cpf.slice
           </dl>
           <p class="recado apagado">Para corrigir um dado, fale com a recepção.</p>
         </section>
+
+        <app-alterar-senha />
 
         <section class="cartao" aria-label="Consentimentos">
           <div class="rotulo">Consentimentos</div>
