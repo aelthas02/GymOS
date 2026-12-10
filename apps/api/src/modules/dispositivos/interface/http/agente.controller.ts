@@ -178,7 +178,8 @@ export class AgenteController {
   @HttpCode(204)
   @ApiOperation({
     operationId: 'responderComandoDoAgente',
-    summary: 'Resposta a um comando recebido no batimento (ping, cadastro ou remoção biométrica).',
+    summary:
+      'Resposta a um comando recebido no batimento (ping, cadastro ou remoção biométrica, sincronizar alunos).',
   })
   @ApiNotFoundResponse({ description: 'Comando desconhecido, de outro agente ou expirado.' })
   async responder(

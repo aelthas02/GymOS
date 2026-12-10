@@ -543,7 +543,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Resposta a um comando recebido no batimento (ping, cadastro ou remoção biométrica). */
+        /** Resposta a um comando recebido no batimento (ping, cadastro ou remoção biométrica, sincronizar alunos). */
         post: operations["responderComandoDoAgente"];
         delete?: never;
         options?: never;
@@ -630,6 +630,24 @@ export interface paths {
         put?: never;
         /** Gera o código de pareamento de 6 caracteres (vale 30 minutos e uma troca); o anterior não usado deixa de valer. */
         post: operations["gerarCodigoDePareamento"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/agentes-da-catraca/sincronizacoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Situação do Sincronizar alunos por agente: o último pedido (aguardando, concluída com N alunos, falhou ou expirou) e a última concluída. */
+        get: operations["listarSincronizacoesDeAlunos"];
+        put?: never;
+        /** Sincronizar alunos: pede a carga completa do cache a cada agente pareado. O agente busca no próximo batimento e responde com o total de alunos; acompanhe pela lista de sincronizações. */
+        post: operations["sincronizarAlunosComACatraca"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6360,7 +6378,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            tipo: "ping" | "cadastrar_biometria" | "remover_biometria";
+            tipo: "ping" | "cadastrar_biometria" | "remover_biometria" | "sincronizar_alunos";
         };
         ComoPagarOPacoteDto: {
             pixCopiaECola: string | null;
@@ -8448,6 +8466,9 @@ export interface components {
         ListaDeDispositivosDto: {
             itens: components["schemas"]["DispositivoDto"][];
         };
+        ListaDeSincronizacoesDto: {
+            itens: components["schemas"]["SincronizacaoDoAgenteDto"][];
+        };
         ListaDoDiaDto: {
             /** @example aulas */
             chave: string;
@@ -9442,6 +9463,12 @@ export interface components {
             publico?: components["schemas"]["PublicoDto"];
             texto: string;
         };
+        PedidoDeSincronizacaoDto: {
+            /** Format: uuid */
+            agenteId: string;
+            /** Format: uuid */
+            comandoId: string;
+        };
         PedidoDoPainelDto: {
             alunoNome: string;
             /** Format: date-time */
@@ -10185,6 +10212,8 @@ export interface components {
             mensagem?: string;
         };
         RespostaDeComandoDto: {
+            /** @description Resposta a `sincronizar_alunos`: alunos no cache depois da carga completa. */
+            alunos?: number | null;
             erro?: string | null;
             ok: boolean;
             /** @description Referência do cadastro no equipamento; nunca o template biométrico. */
@@ -10533,6 +10562,19 @@ export interface components {
             /** @enum {string} */
             tendencia: "subindo" | "caindo" | "estavel";
         };
+        SincronizacaoDoAgenteDto: {
+            /** Format: uuid */
+            agenteId: string;
+            agenteNome: string;
+            alunosNaUltimaConcluida: number | null;
+            ultima: components["schemas"]["UltimaSincronizacaoDto"] | null;
+            /** Format: date-time */
+            ultimaConcluidaEm: string | null;
+        };
+        SincronizacaoSolicitadaDto: {
+            /** @description Um pedido por agente pareado; acompanhe por `GET /agentes-da-catraca/sincronizacoes`. */
+            itens: components["schemas"]["PedidoDeSincronizacaoDto"][];
+        };
         SincronizarAcessosDto: {
             registros: components["schemas"]["RegistroOfflineDto"][];
             /** Format: uuid */
@@ -10739,6 +10781,22 @@ export interface components {
         };
         UltimaAvaliacaoDto: {
             avaliacao: components["schemas"]["AvaliacaoNoAppDto"] | null;
+        };
+        UltimaSincronizacaoDto: {
+            /** @description Alunos no cache do agente. */
+            alunos: number | null;
+            /** Format: uuid */
+            comandoId: string;
+            /**
+             * @description aguardando: o agente ainda não respondeu (busca no batimento, a cada 30 s).
+             * @enum {string}
+             */
+            estado: "aguardando" | "concluida" | "falhou" | "expirou";
+            motivo: string | null;
+            /** Format: date-time */
+            respondidaEm: string | null;
+            /** Format: date-time */
+            solicitadaEm: string;
         };
         UltimoPlanoAlimentarDto: {
             plano: components["schemas"]["PlanoAlimentarNoAppDto"] | null;
@@ -12289,6 +12347,79 @@ export interface operations {
                 content?: never;
             };
             /** @description Exige a permissão configuracoes.catraca:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listarSincronizacoesDeAlunos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListaDeSincronizacoesDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão configuracoes.catraca:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    sincronizarAlunosComACatraca: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SincronizacaoSolicitadaDto"];
+                };
+            };
+            /** @description Nenhum agente pareado. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão configuracoes.catraca:editar. */
             403: {
                 headers: {
                     [name: string]: unknown;

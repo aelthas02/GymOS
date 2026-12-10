@@ -34,7 +34,11 @@ import { RequirePermission, SessaoAtual } from '../../../autenticacao/interface/
 import { SemTransacao } from '../../../platform/interface/http/sem-transacao';
 import { AoVivo } from '../../application/ao-vivo';
 import { CadastrosBiometricos } from '../../application/biometria';
-import { ComandosDoAgente, type ResultadoDoTeste } from '../../application/comandos';
+import {
+  ComandosDoAgente,
+  type ResultadoDoTeste,
+  type SincronizacaoDoAgente,
+} from '../../application/comandos';
 import {
   type AlertaDeDispositivo,
   type DispositivoComEstado,
@@ -54,8 +58,11 @@ import {
   ListaDeAlertasDeDispositivoDto,
   ListaDeCadastrosBiometricosDto,
   ListaDeDispositivosDto,
+  ListaDeSincronizacoesDto,
   MensagemDeDispositivoAoVivoDto,
   ResultadoDoTesteDto,
+  SincronizacaoDoAgenteDto,
+  SincronizacaoSolicitadaDto,
   TesteDeConexaoDto,
 } from './dto';
 import { ErrosDosDispositivosFilter } from './erros.filter';
@@ -95,6 +102,20 @@ const entrada = (corpo: DispositivoEntradaDto) => ({
 });
 
 const testeDto = (resultado: ResultadoDoTeste): ResultadoDoTesteDto => ({ ...resultado });
+
+const sincronizacaoDto = (s: SincronizacaoDoAgente): SincronizacaoDoAgenteDto => ({
+  agenteId: s.agenteId,
+  agenteNome: s.agenteNome,
+  ultima: s.ultima
+    ? {
+        ...s.ultima,
+        solicitadaEm: s.ultima.solicitadaEm.toISOString(),
+        respondidaEm: iso(s.ultima.respondidaEm),
+      }
+    : null,
+  ultimaConcluidaEm: iso(s.ultimaConcluidaEm),
+  alunosNaUltimaConcluida: s.alunosNaUltimaConcluida,
+});
 
 /** Catracas e leitores da aba Catraca: cadastro, status, Testar conexão e alertas de queda. */
 @ApiTags('dispositivos')
@@ -254,6 +275,32 @@ export class AgentesDaCatracaController {
         pareadoEm: agente.criadoEm.toISOString(),
       })),
     };
+  }
+
+  @Post('sincronizacoes')
+  @HttpCode(202)
+  @RequirePermission('configuracoes.catraca:editar')
+  @ApiOperation({
+    operationId: 'sincronizarAlunosComACatraca',
+    summary:
+      'Sincronizar alunos: pede a carga completa do cache a cada agente pareado. O agente busca no próximo batimento e responde com o total de alunos; acompanhe pela lista de sincronizações.',
+  })
+  @ApiResponse({ status: 202, type: SincronizacaoSolicitadaDto })
+  @ApiBadRequestResponse({ description: 'Nenhum agente pareado.' })
+  sincronizar(): Promise<SincronizacaoSolicitadaDto> {
+    return this.comandos.sincronizarAlunos();
+  }
+
+  @Get('sincronizacoes')
+  @RequirePermission('configuracoes.catraca:ver')
+  @ApiOperation({
+    operationId: 'listarSincronizacoesDeAlunos',
+    summary:
+      'Situação do Sincronizar alunos por agente: o último pedido (aguardando, concluída com N alunos, falhou ou expirou) e a última concluída.',
+  })
+  @ApiOkResponse({ type: ListaDeSincronizacoesDto })
+  async sincronizacoes(): Promise<ListaDeSincronizacoesDto> {
+    return { itens: (await this.comandos.sincronizacoes()).map(sincronizacaoDto) };
   }
 
   @Post(':id/revogar')

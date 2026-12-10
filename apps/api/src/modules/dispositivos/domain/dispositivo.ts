@@ -17,8 +17,11 @@ export const SEGUNDOS_PARA_OFFLINE = 90;
 export const VALIDADE_DO_CODIGO_MS = 30 * 60 * 1000;
 /** O agente tem este tempo para responder a um comando (Testar conexão). */
 export const VALIDADE_DO_COMANDO_MS = 60 * 1000;
+/** "Sincronizar alunos": o agente busca no batimento e ainda baixa o cache inteiro antes de responder. */
+export const VALIDADE_DA_SINCRONIZACAO_MS = 10 * 60 * 1000;
 
-export type TipoDeComando = 'ping' | 'cadastrar_biometria' | 'remover_biometria';
+export type TipoDeComando =
+  'ping' | 'cadastrar_biometria' | 'remover_biometria' | 'sincronizar_alunos';
 export type StatusDoComando = 'pendente' | 'entregue' | 'concluido' | 'falhou' | 'expirado';
 
 export const estaOnline = (ultimoBatimentoEm: Date | null, agora: Date): boolean =>

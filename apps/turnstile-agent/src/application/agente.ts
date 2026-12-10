@@ -53,7 +53,12 @@ export class Agente {
     this.atendimento = new AtendimentoDeLeituras(armazem, catraca, relogio, diario, () =>
       this.cache.chaves(),
     );
-    this.comandos = new ExecutorDeComandos(catraca, servidor, diario);
+    this.comandos = new ExecutorDeComandos(catraca, servidor, diario, undefined, async () => {
+      const alunos = await this.cache.completa();
+      this.cargaInicialFeita = true;
+      this.devolverRecusados();
+      return alunos;
+    });
   }
 
   async iniciar(): Promise<void> {

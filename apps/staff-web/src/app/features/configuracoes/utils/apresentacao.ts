@@ -7,6 +7,7 @@ export type Conexao = Schemas['ConexaoMetaDto'];
 export type Canal = Conexao['canal'];
 export type Dispositivo = Schemas['DispositivoDto'];
 export type Agente = Schemas['AgenteDto'];
+export type SincronizacaoDoAgente = Schemas['SincronizacaoDoAgenteDto'];
 export type Metodo = Dispositivo['metodos'][number];
 export type Certificado = Schemas['DadosFiscaisDto']['certificado'];
 
@@ -129,6 +130,29 @@ export function textoDaCatraca(
   return sincronizacao
     ? `${situacao}, última sincronização ${formatarTempoRelativo(sincronizacao, 'curta', agora)}`
     : `${situacao}, ainda sem sincronização`;
+}
+
+const alunosEm = (total: number | null): string =>
+  total === null ? '' : ` com ${total} ${total === 1 ? 'aluno' : 'alunos'}`;
+
+/** Situação do "Sincronizar alunos" de um agente: o último pedido e a última carga concluída. */
+export function textoDaSincronizacao(s: SincronizacaoDoAgente, agora: Date): string {
+  const { ultima, ultimaConcluidaEm, alunosNaUltimaConcluida } = s;
+  const anterior = ultimaConcluidaEm
+    ? ` Última concluída ${formatarTempoRelativo(ultimaConcluidaEm, 'curta', agora)}${alunosEm(alunosNaUltimaConcluida)}.`
+    : '';
+  switch (ultima?.estado) {
+    case undefined:
+      return 'Alunos ainda não sincronizados por aqui.';
+    case 'aguardando':
+      return `Sincronização pendente: o agente baixa os alunos no próximo contato (até 30 segundos).${anterior}`;
+    case 'concluida':
+      return `Sincronização concluída${alunosEm(ultima.alunos)} ${formatarTempoRelativo(ultima.respondidaEm ?? ultima.solicitadaEm, 'curta', agora)}.`;
+    case 'falhou':
+      return `A sincronização falhou${ultima.motivo ? `: ${ultima.motivo}` : '.'}${anterior}`;
+    default:
+      return `O agente não respondeu à sincronização. Confira se o computador dele está ligado.${anterior}`;
+  }
 }
 
 /** "Verificar a cada": um horário por dia; mantém o horário salvo mesmo fora da hora cheia. */
