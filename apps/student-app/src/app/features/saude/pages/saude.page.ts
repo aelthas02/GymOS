@@ -206,8 +206,21 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
               {{ personal.sessoesRestantes }}
               {{ personal.sessoesRestantes === 1 ? 'sessão restante' : 'sessões restantes' }}
             </div>
+            @if (personal.proximas[0]; as proxima) {
+              <div class="apagado">Próxima: {{ quandoDaSessao(proxima) }}</div>
+            }
           </div>
-          <a class="botao" routerLink="/personal">Agendar</a>
+          @if (personal.proximas[0]?.podeRemarcar) {
+            <a
+              class="botao"
+              routerLink="/personal"
+              [queryParams]="{ remarcar: personal.proximas[0]?.id }"
+            >
+              Remarcar
+            </a>
+          } @else {
+            <a class="botao" routerLink="/personal">Agendar</a>
+          }
         </section>
       }
     </app-tela>
@@ -272,6 +285,10 @@ export class SaudePage implements OnInit {
 
   ngOnInit(): void {
     void this.recurso.carregar();
+  }
+
+  protected quandoDaSessao(sessao: { data: string; horario: string }): string {
+    return quandoEOHorario(sessao.data, sessao.horario, new Date());
   }
 
   protected abrir(modo: 'nova' | 'remarcar'): void {

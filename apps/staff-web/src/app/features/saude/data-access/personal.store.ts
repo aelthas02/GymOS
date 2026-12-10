@@ -16,10 +16,12 @@ import {
   timer,
 } from 'rxjs';
 import type {
+  HorarioDaSessao,
   NovaSessao,
   PacoteDeSessoes,
   PacoteVendido,
   ProfessorDoPersonal,
+  RecebimentoDoPacote,
   ResumoDoPersonal,
   SessaoAberta,
   SessaoDePersonal,
@@ -143,6 +145,20 @@ export class PersonalStore {
   cancelar(id: string): Observable<unknown> {
     return this.gravar(
       this.api.post('/api/saude/personal/sessoes/{id}/cancelamento', undefined as never, {
+        caminho: { id },
+      }),
+    );
+  }
+
+  remarcar(id: string, horario: HorarioDaSessao): Observable<unknown> {
+    return this.gravar(
+      this.api.post('/api/saude/personal/sessoes/{id}/remarcacao', horario, { caminho: { id } }),
+    );
+  }
+
+  receber(id: string, recebimento: RecebimentoDoPacote): Observable<unknown> {
+    return this.gravar(
+      this.api.post('/api/saude/personal/pacotes/{id}/recebimento', recebimento, {
         caminho: { id },
       }),
     );

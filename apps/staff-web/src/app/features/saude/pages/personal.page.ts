@@ -22,9 +22,17 @@ import { mensagemDaApi } from '../../../core/mensagem-da-api';
 import { AbasDaSaude } from '../components/abas-da-saude';
 import { JanelaDaSessao } from '../components/janela-da-sessao';
 import { JanelaNovaSessao } from '../components/janela-nova-sessao';
+import { JanelaReceberPacote, type PacoteAReceber } from '../components/janela-receber-pacote';
 import { JanelaVenderPacote } from '../components/janela-vender-pacote';
 import { PersonalStore } from '../data-access/personal.store';
-import type { NovaSessao, PacoteVendido, SessaoAberta, VendaDePacote } from '../models/personal';
+import type {
+  HorarioDaSessao,
+  NovaSessao,
+  PacoteVendido,
+  RecebimentoDoPacote,
+  SessaoAberta,
+  VendaDePacote,
+} from '../models/personal';
 import { ESTILOS_DA_SAUDE } from '../utils/estilos';
 import { nomeDoMes, reais } from '../utils/nutricao';
 import { quandoDaSessao, SITUACAO_DA_SESSAO, sessoesRestantes } from '../utils/personal';
@@ -65,13 +73,15 @@ const primeiroNome = (nome: string): string => nome.split(' ')[0] ?? nome;
     JanelaNovaSessao,
     JanelaDaSessao,
     JanelaVenderPacote,
+    JanelaReceberPacote,
   ],
   styles: [
     ESTILOS_DA_SAUDE,
     `
       app-janela-nova-sessao,
       app-janela-da-sessao,
-      app-janela-vender-pacote {
+      app-janela-vender-pacote,
+      app-janela-receber-pacote {
         display: contents;
       }
       .indicadores {
@@ -298,6 +308,9 @@ const primeiroNome = (nome: string): string => nome.split(' ')[0] ?? nome;
                       <span class="pacote__pendente">
                         <ui-badge variant="soon">Aguardando pagamento</ui-badge>
                         @if (podeVender) {
+                          <ui-button size="sm" variant="outline" (click)="abrirRecebimento(pacote)">
+                            Receber no balcão
+                          </ui-button>
                           <button type="button" class="desistir" (click)="desistindo.set(pacote)">
                             Cancelar venda
                           </button>
@@ -344,13 +357,22 @@ const primeiroNome = (nome: string): string => nome.split(' ')[0] ?? nome;
       [aberta]="sessaoId() !== null"
       [sessao]="sessao()"
       [hoje]="hoje()"
+      [professores]="store.professores()"
       [podeEditar]="podeEditar"
       [ocupado]="store.ocupado()"
       [erro]="erro()"
       (confirmar)="confirmar()"
       (presenca)="registrarPresenca()"
       (cancelar)="cancelar()"
+      (remarcar)="remarcar($event)"
       (fechar)="fecharSessao()"
+    />
+    <app-janela-receber-pacote
+      [pacote]="recebendo()"
+      [salvando]="store.ocupado()"
+      [erro]="erro()"
+      (receber)="receber($event)"
+      (fechar)="recebendo.set(null)"
     />
     <app-janela-vender-pacote
       [aberta]="vendendo()"
@@ -401,6 +423,7 @@ export class PersonalPage {
   protected readonly vendendo = signal(false);
   protected readonly vendido = signal<PacoteVendido | null>(null);
   protected readonly desistindo = signal<{ id: string; aluno: string } | null>(null);
+  protected readonly recebendo = signal<PacoteAReceber | null>(null);
   /** O erro da janela aberta. */
   protected readonly erro = signal<string | null>(null);
 
@@ -443,6 +466,8 @@ export class PersonalPage {
       detalhe: `Pacote ${pacote.sessoes} ${pacote.sessoes === 1 ? 'sessão' : 'sessões'}`,
       restantes: sessoesRestantes(pacote.restantes),
       pendente: pacote.aguardandoPagamento,
+      sessoes: pacote.sessoes,
+      valorCentavos: pacote.valorCentavos,
     })),
   );
 
@@ -468,6 +493,7 @@ export class PersonalPage {
 
   protected abrir(id: string): void {
     this.erro.set(null);
+    this.store.carregarProfessores();
     this.sessao.set(null);
     this.sessaoId.set(id);
     this.store.abrirSessao(id).subscribe({
@@ -497,6 +523,29 @@ export class PersonalPage {
 
   protected cancelar(): void {
     this.naSessao((id) => this.store.cancelar(id), 'Sessão cancelada.');
+  }
+
+  protected remarcar(horario: HorarioDaSessao): void {
+    this.naSessao(
+      (id) => this.store.remarcar(id, horario),
+      'Sessão remarcada. O aluno e o professor foram avisados.',
+    );
+  }
+
+  protected abrirRecebimento(pacote: PacoteAReceber): void {
+    this.erro.set(null);
+    this.recebendo.set(pacote);
+  }
+
+  protected receber(recebimento: RecebimentoDoPacote): void {
+    const pacote = this.recebendo();
+    if (pacote) {
+      this.executar(
+        this.store.receber(pacote.id, recebimento),
+        'Pagamento registrado. O pacote já libera as sessões.',
+        () => this.recebendo.set(null),
+      );
+    }
   }
 
   protected venderPacote(): void {

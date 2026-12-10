@@ -52,6 +52,8 @@ const pacote = (
   restantes,
   venceEm: '2026-12-31',
   aguardandoPagamento: false,
+  valorCentavos: 64000,
+  professorId: idDaSaude(900),
 });
 
 const pacotes: Schemas['PaginaDePacotesDto'] = {

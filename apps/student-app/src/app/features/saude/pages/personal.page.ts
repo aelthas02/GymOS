@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, type OnInit, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { CLIENTE_DA_API, type Schemas } from '@gymos/api-contracts';
 import { EmptyState, Modal } from '@gymos/ui';
 import { firstValueFrom } from 'rxjs';
@@ -29,6 +30,12 @@ type Sessao = Schemas['SessaoNoAppDto'];
     }
     .pagar {
       margin-top: 8px;
+    }
+    .acoes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
     }
     label {
       margin-bottom: -4px;
@@ -99,9 +106,16 @@ type Sessao = Schemas['SessaoNoAppDto'];
                     }
                   </div>
                 </div>
-                <button type="button" class="botao" (click)="cancelando.set(sessao)">
-                  Cancelar
-                </button>
+                <div class="acoes">
+                  @if (sessao.podeRemarcar) {
+                    <button type="button" class="botao" (click)="remarcando.set(sessao)">
+                      Remarcar
+                    </button>
+                  }
+                  <button type="button" class="botao" (click)="cancelando.set(sessao)">
+                    Cancelar
+                  </button>
+                </div>
               </li>
             } @empty {
               <li>
@@ -140,6 +154,52 @@ type Sessao = Schemas['SessaoNoAppDto'];
       }
     </app-tela>
 
+    @if (remarcando(); as sessao) {
+      <ui-modal [open]="true" (openChange)="remarcando.set(null)" heading="Remarcar sessão">
+        <form
+          class="pilha"
+          aria-label="Remarcar sessão"
+          (submit)="
+            remarcar($event, sessao.id, novoProfessor.value, novoDia.value, novoHorario.value)
+          "
+        >
+          <p class="recado">Hoje: {{ quando(sessao) }}, com {{ sessao.professorNome }}.</p>
+          <label for="novo-professor">Professor</label>
+          <select #novoProfessor id="novo-professor" class="campo" required>
+            @for (item of recurso.dados()?.professores ?? []; track item.id) {
+              <option [value]="item.id" [selected]="item.id === sessao.professorId">
+                {{ item.nome }}
+              </option>
+            }
+          </select>
+          <label for="novo-dia">Novo dia</label>
+          <input
+            #novoDia
+            id="novo-dia"
+            class="campo"
+            type="date"
+            required
+            [min]="hoje"
+            [value]="sessao.data"
+          />
+          <label for="novo-horario">Novo horário</label>
+          <input
+            #novoHorario
+            id="novo-horario"
+            class="campo"
+            type="time"
+            required
+            [value]="sessao.horario"
+          />
+          <p class="recado apagado">
+            O pedido volta a aguardar a confirmação da equipe. O professor recebe um aviso.
+          </p>
+          <button type="submit" class="botao botao--escuro" [disabled]="ocupado()">Remarcar</button>
+          <button type="button" class="botao" (click)="remarcando.set(null)">Voltar</button>
+        </form>
+      </ui-modal>
+    }
+
     @if (cancelando(); as sessao) {
       <ui-modal [open]="true" (openChange)="cancelando.set(null)" heading="Cancelar sessão">
         <div class="pilha">
@@ -166,10 +226,19 @@ export class PersonalPage implements OnInit {
   protected readonly ocupado = signal(false);
   protected readonly copiado = signal(false);
   protected readonly cancelando = signal<Sessao | null>(null);
+  protected readonly remarcando = signal<Sessao | null>(null);
+  /** `/personal?remarcar=<id>` (atalho da Saúde) abre a janela da sessão. */
+  private readonly pedidoDeRemarcar = inject(ActivatedRoute).snapshot.queryParamMap.get('remarcar');
   protected readonly recado = signal<{ texto: string; erro: boolean } | null>(null);
 
-  ngOnInit(): void {
-    void this.recurso.carregar();
+  async ngOnInit(): Promise<void> {
+    await this.recurso.carregar();
+    const sessao = this.recurso
+      .dados()
+      ?.proximas.find((item) => item.id === this.pedidoDeRemarcar && item.podeRemarcar);
+    if (sessao) {
+      this.remarcando.set(sessao);
+    }
   }
 
   protected quando(sessao: Sessao): string {
@@ -184,6 +253,27 @@ export class PersonalPage implements OnInit {
         this.api.post('/api/app/saude/personal/sessoes', { professorId, data, horario }),
       );
       return 'Sessão agendada. Aguarde a confirmação da equipe.';
+    });
+  }
+
+  protected remarcar(
+    evento: Event,
+    id: string,
+    professorId: string,
+    data: string,
+    horario: string,
+  ): Promise<void> {
+    evento.preventDefault();
+    this.remarcando.set(null);
+    return this.executar(async () => {
+      await firstValueFrom(
+        this.api.patch(
+          '/api/app/saude/personal/sessoes/{id}',
+          { professorId, data, horario },
+          { caminho: { id } },
+        ),
+      );
+      return 'Sessão remarcada. Aguarde a confirmação da equipe.';
     });
   }
 
