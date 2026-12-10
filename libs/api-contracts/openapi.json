@@ -4237,6 +4237,10 @@
             "nullable": true,
             "type": "string"
           },
+          "comissaoPontosBase": {
+            "description": "Comissão em pontos-base (1000 = 10%).",
+            "type": "number"
+          },
           "custoMensalCentavos": {
             "description": "Centavos.",
             "type": "number"
@@ -4254,7 +4258,8 @@
           "nome",
           "cargo",
           "cargoDescricao",
-          "custoMensalCentavos"
+          "custoMensalCentavos",
+          "comissaoPontosBase"
         ],
         "type": "object"
       },
@@ -4583,6 +4588,13 @@
             "maxLength": 80,
             "nullable": true,
             "type": "string"
+          },
+          "comissaoPontosBase": {
+            "description": "Comissão em pontos-base (1000 = 10%) sobre a receita atribuída (aulas, personal, nutrição). Na edição, sem o campo a atual se mantém.",
+            "example": 1000,
+            "maximum": 10000,
+            "minimum": 0,
+            "type": "number"
           },
           "custoMensalCentavos": {
             "description": "Custo mensal em centavos. Na edição, sem o campo o custo atual se mantém.",
@@ -7234,6 +7246,10 @@
             "example": "Professor",
             "type": "string"
           },
+          "comissaoPontosBase": {
+            "description": "Comissão em pontos-base (1000 = 10%).",
+            "type": "number"
+          },
           "custoMensalCentavos": {
             "description": "Centavos.",
             "type": "number"
@@ -7275,7 +7291,8 @@
           "email",
           "tipoDeAcesso",
           "ativo",
-          "custoMensalCentavos"
+          "custoMensalCentavos",
+          "comissaoPontosBase"
         ],
         "type": "object"
       },
