@@ -292,6 +292,24 @@ export class RepositorioDeFichasPrisma extends RepositorioDeFichas {
     return linhas.map((linha) => linha.alunoId);
   }
 
+  async professoresDasFichas(): Promise<Map<string, string>> {
+    const linhas = await this.contexto.cliente().fichaDeTreino.findMany({
+      where: { situacao: { in: [...EM_ANDAMENTO, 'ativa'] }, professorId: { not: null } },
+      select: { alunoId: true, professorId: true, situacao: true },
+      orderBy: { atualizadaEm: 'desc' },
+    });
+    // A ativa vale mais; entre as demais, a mais recente.
+    const professores = new Map<string, string>();
+    for (const linha of [...linhas].sort(
+      (a, b) => Number(b.situacao === 'ativa') - Number(a.situacao === 'ativa'),
+    )) {
+      if (linha.professorId && !professores.has(linha.alunoId)) {
+        professores.set(linha.alunoId, linha.professorId);
+      }
+    }
+    return professores;
+  }
+
   async criar(dados: NovaFicha): Promise<Ficha> {
     const { restricoes, treinos, validaAte, ...resto } = dados;
     const protegidos = await this.cifra.proteger(CAMPOS_DA_FICHA, { restricoes });

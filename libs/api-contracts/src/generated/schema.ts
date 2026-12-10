@@ -293,6 +293,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/acompanhamento/alunos/{alunoId}/mensagem": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** "Falar com o aluno": aviso no app (e push) com o texto de quem envia. */
+        post: operations["enviarMensagemAoAluno"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/acompanhamento/alunos/{alunoId}/meta": {
         parameters: {
             query?: never;
@@ -356,6 +373,23 @@ export interface paths {
         };
         /** Próximos passos sugeridos por regras e as gerações anteriores, antes de gerar o PDF. */
         get: operations["previaDoPdfDoAcompanhamento"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/acompanhamento/meus-alunos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Meus alunos: os alunos com contrato vigente do professor (do cadastro ou da ficha), com índice de desempenho, tendência, dias sem treinar, frequência, ficha e meta. Quem tem `equipe:ver` escolhe o professor. */
+        get: operations["meusAlunos"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5507,6 +5541,24 @@ export interface components {
             /** @example 11999990000 */
             telefone: string | null;
         };
+        AlunoDoProfessorDto: {
+            /** @description A ficha ativa. */
+            ficha: components["schemas"]["FichaDoAlunoNaListaDto"] | null;
+            frequencia: components["schemas"]["FrequenciaNoMesDto"];
+            /** Format: uuid */
+            id: string;
+            indice: components["schemas"]["IndiceDoAlunoDto"];
+            meta: components["schemas"]["MetaComProgressoDto"] | null;
+            /** @description Há meta de composição corporal, oculta sem `saude:avaliacoes:ver`. */
+            metaRestrita: boolean;
+            nome: string;
+            planoNome: string | null;
+            /** Format: uuid */
+            professorId: string | null;
+            sinais: components["schemas"]["SinaisDoAlunoDto"];
+            /** Format: date */
+            ultimoTreino: string | null;
+        };
         AlunoDto: {
             /**
              * @description Só dígitos.
@@ -7557,6 +7609,13 @@ export interface components {
             /** @example A */
             treino: string | null;
         };
+        FichaDoAlunoNaListaDto: {
+            nome: string;
+            /** Format: date */
+            validaAte: string | null;
+            /** @description Dias para vencer, até 31. */
+            venceEmDias: number | null;
+        };
         FichaDoAppDto: {
             /** @enum {string} */
             divisao: "AB" | "ABC" | "ABCD" | "full_body";
@@ -7696,6 +7755,13 @@ export interface components {
             faixas: components["schemas"]["FaixaDoInicioDto"][];
             /** @example 18 */
             horarioMaisCheio: number | null;
+        };
+        FrequenciaNoMesDto: {
+            /** @description Dias com treino no mês até hoje. */
+            feitos: number;
+            /** @description Frequência da ficha × 4. */
+            meta: number | null;
+            percentual: number;
         };
         FrequenciaPorDiaDaSemanaDto: {
             dias: components["schemas"]["CheckInsDoDiaDaSemanaDto"][];
@@ -7994,6 +8060,15 @@ export interface components {
             componentes: components["schemas"]["ComponentesDoIndiceDto"];
             /** @description 8 semanas; a última é a em curso. */
             semanas: components["schemas"]["SemanaDoIndiceDto"][];
+        };
+        IndiceDoAlunoDto: {
+            /**
+             * @description Índice de desempenho da semana em curso (0 a 100).
+             * @example 72
+             */
+            atual: number;
+            /** @description O índice das 8 semanas, da mais antiga à em curso. */
+            semanas: number[];
         };
         IniciarConexaoDto: {
             /**
@@ -8352,6 +8427,10 @@ export interface components {
             /** @enum {string} */
             situacao: "convidado" | "membro" | "removido";
         };
+        MensagemAoAlunoDto: {
+            /** @example Senti sua falta essa semana! Bora voltar amanhã? */
+            texto: string;
+        };
         MensagemDaConversaDto: {
             /** @enum {string} */
             canal: "whatsapp" | "email";
@@ -8493,6 +8572,21 @@ export interface components {
             nome: string;
             /** @example 11900 */
             valorDaParcelaCentavos: number;
+        };
+        MeusAlunosDto: {
+            alunos: components["schemas"]["AlunoDoProfessorDto"][];
+            /** Format: date */
+            hoje: string;
+            /** @description Pode escolher o professor (`equipe:ver`). */
+            podeEscolherProfessor: boolean;
+            /**
+             * Format: uuid
+             * @description Nulo: todos.
+             */
+            professorId: string | null;
+            professores: components["schemas"]["ProfessorDaListaDto"][];
+            /** @description O usuário da sessão é um professor da equipe. */
+            souProfessor: boolean;
         };
         MeusDadosDto: {
             consentimentos: components["schemas"]["MeuConsentimentoDto"][];
@@ -9716,6 +9810,11 @@ export interface components {
             situacao: "ativo" | "estoque_baixo" | "sem_estoque" | "inativo";
             sku: string;
         };
+        ProfessorDaListaDto: {
+            /** Format: uuid */
+            id: string;
+            nome: string;
+        };
         ProfessorDoDiaDto: {
             /**
              * Format: uuid
@@ -10331,6 +10430,18 @@ export interface components {
             id: string;
             professorNome: string;
             situacao: components["schemas"]["SituacaoDaSessaoNoApp"];
+        };
+        SinaisDoAlunoDto: {
+            /** @description Nulo: nunca treinou. */
+            diasSemTreinar: number | null;
+            /** @description Sem treinar ou índice caindo. */
+            emRisco: boolean;
+            /** @description O índice caiu nas duas últimas semanas seguidas. */
+            indiceCaindo: boolean;
+            /** @description Sem treinar há 7 dias ou mais (ou nunca treinou). */
+            semTreinar: boolean;
+            /** @enum {string} */
+            tendencia: "subindo" | "caindo" | "estavel";
         };
         SincronizarAcessosDto: {
             registros: components["schemas"]["RegistroOfflineDto"][];
@@ -11280,6 +11391,57 @@ export interface operations {
             };
         };
     };
+    enviarMensagemAoAluno: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alunoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MensagemAoAlunoDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Mensagem vazia ou longa demais. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão alunos:editar ou treinos:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description O aluno não existe. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     metaDoAluno: {
         parameters: {
             query?: never;
@@ -11548,6 +11710,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PreviaDoPdfDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão alunos:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    meusAlunos: {
+        parameters: {
+            query?: {
+                /** @description Id do professor ou `todos`. Só vale com `equipe:ver`; sem ele, o professor da sessão. */
+                professorId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeusAlunosDto"];
                 };
             };
             /** @description Sem sessão válida. */

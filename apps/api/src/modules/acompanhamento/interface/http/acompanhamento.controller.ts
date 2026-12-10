@@ -54,6 +54,8 @@ import {
 } from '../../application/erros';
 import { ContextoDoTenant } from '../../../platform/infra/contexto/contexto-do-tenant';
 import { MetaInvalidaError, TEXTO_DA_SITUACAO } from '../../domain/meta';
+import { MensagemInvalidaError } from '../../domain/meus-alunos';
+import { type AlunoDoProfessor, MeusAlunos } from '../../application/meus-alunos';
 import { PassosInvalidosError } from '../../domain/proximos-passos';
 import { fraseDaMeta } from '../../domain/textos';
 import {
@@ -61,6 +63,10 @@ import {
   DefinirMetaDto,
   GeracaoDoPdfDto,
   GerarPdfDto,
+  ConsultaDosMeusAlunosDto,
+  MensagemAoAlunoDto,
+  MeusAlunosDto,
+  type AlunoDoProfessorDto,
   MetaComProgressoDto,
   MetaDoAcompanhamentoDto,
   PdfProntoDto,
@@ -89,6 +95,7 @@ function paraHttp(erro: Error): HttpException {
   SemPermissaoDeSaudeError,
   MetaInvalidaError,
   PassosInvalidosError,
+  MensagemInvalidaError,
 )
 export class ErrosDoAcompanhamentoFilter implements ExceptionFilter {
   catch(erro: Error, host: ArgumentsHost): void {
@@ -124,6 +131,11 @@ const geracaoDto = (geracao: GeracaoDoPdf): GeracaoDoPdfDto => ({
   enviadoEm: geracao.enviadoEm?.toISOString() ?? null,
 });
 
+const alunoDoProfessorDto = ({ meta, ...aluno }: AlunoDoProfessor): AlunoDoProfessorDto => ({
+  ...aluno,
+  meta: meta ? metaDto(meta) : null,
+});
+
 const prontoDto = (pdf: PdfPronto): PdfProntoDto => ({
   ...geracaoDto(pdf),
   nomeDoArquivo: pdf.nomeDoArquivo,
@@ -141,12 +153,13 @@ const prontoDto = (pdf: PdfPronto): PdfProntoDto => ({
 export class AcompanhamentoController {
   constructor(
     private readonly acompanhamento: AcompanhamentoDoAluno,
+    private readonly meusAlunos: MeusAlunos,
     private readonly perfil: ObterPerfil,
     private readonly contexto: ContextoDoTenant,
   ) {}
 
   /** Quem pede e se vê dado de saúde (`saude:avaliacoes:ver`, T30a). */
-  private async leitor(sessao: ReivindicacoesDoAcesso): Promise<Leitor> {
+  private async leitor(sessao: ReivindicacoesDoAcesso): Promise<Leitor & { veEquipe: boolean }> {
     const perfil = await this.perfil.executar(this.contexto.tenant(), sessao);
     if (!perfil) {
       throw new UnauthorizedException();
@@ -154,7 +167,45 @@ export class AcompanhamentoController {
     return {
       usuarioId: sessao.sujeitoId,
       veSaude: perfil.permissoes.includes('saude:avaliacoes:ver'),
+      veEquipe: perfil.permissoes.includes('equipe:ver'),
     };
+  }
+
+  @Get('meus-alunos')
+  @RequirePermission('alunos:ver')
+  @ApiOperation({
+    operationId: 'meusAlunos',
+    summary:
+      'Meus alunos: os alunos com contrato vigente do professor (do cadastro ou da ficha), com índice de desempenho, tendência, dias sem treinar, frequência, ficha e meta. Quem tem `equipe:ver` escolhe o professor.',
+  })
+  @ApiOkResponse({ type: MeusAlunosDto })
+  async listarMeusAlunos(
+    @SessaoAtual() sessao: ReivindicacoesDoAcesso,
+    @Query() consulta: ConsultaDosMeusAlunosDto,
+  ): Promise<MeusAlunosDto> {
+    const painel = await this.meusAlunos.painel(
+      await this.leitor(sessao),
+      consulta.professorId?.toLowerCase() ?? null,
+    );
+    return { ...painel, alunos: painel.alunos.map(alunoDoProfessorDto) };
+  }
+
+  @Post('alunos/:alunoId/mensagem')
+  @HttpCode(204)
+  @RequireAnyPermission('alunos:editar', 'treinos:editar')
+  @ApiOperation({
+    operationId: 'enviarMensagemAoAluno',
+    summary: '"Falar com o aluno": aviso no app (e push) com o texto de quem envia.',
+  })
+  @ApiNoContentResponse()
+  @ApiBadRequestResponse({ description: 'Mensagem vazia ou longa demais.' })
+  @ApiNotFoundResponse({ description: 'O aluno não existe.' })
+  async enviarMensagem(
+    @SessaoAtual() sessao: ReivindicacoesDoAcesso,
+    @Param('alunoId', uuid) alunoId: string,
+    @Body() corpo: MensagemAoAlunoDto,
+  ): Promise<void> {
+    await this.meusAlunos.enviarMensagem(executor(sessao), alunoId, corpo.texto);
   }
 
   @Get('alunos/:alunoId/meta')

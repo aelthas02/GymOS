@@ -43,7 +43,7 @@ import {
   SaudeDoAcompanhamento,
 } from './portas';
 
-type Desempenho = Awaited<ReturnType<Treinos['desempenho']>>;
+export type Desempenho = Awaited<ReturnType<Treinos['desempenho']>>;
 
 const CARGAS_NA_TABELA = 4;
 const GERACOES_NA_LISTA = 10;
@@ -112,8 +112,7 @@ export class AcompanhamentoDoAluno {
     leitor: Leitor,
   ): Promise<{ meta: MetaComProgresso | null; restrita: boolean; exercicios: string[] }> {
     await this.nomeDoAluno(alunoId);
-    const [meta, desempenho, ficha] = await Promise.all([
-      this.metas.doAluno(alunoId),
+    const [desempenho, ficha] = await Promise.all([
       this.treinos.desempenho(alunoId),
       this.treinos.fichaAtivaDoAluno(alunoId),
     ]);
@@ -121,14 +120,26 @@ export class AcompanhamentoDoAluno {
     const exercicios = [
       ...new Set([...daFicha, ...desempenho.evolucoes.map((e) => e.exercicio)]),
     ].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    return { ...(await this.metaComDesempenho(alunoId, leitor, desempenho)), exercicios };
+  }
+
+  /**
+   * A meta com o progresso, sobre um desempenho já calculado (Meus alunos). A de composição corporal
+   * fica oculta sem `saude:avaliacoes:ver`; com ela, a medida de hoje lê a avaliação (vai para o log).
+   */
+  async metaComDesempenho(
+    alunoId: string,
+    leitor: Leitor,
+    desempenho: Desempenho,
+  ): Promise<{ meta: MetaComProgresso | null; restrita: boolean }> {
+    const meta = await this.metas.doAluno(alunoId);
     if (!meta || restrita(meta, leitor)) {
-      return { meta: null, restrita: meta !== null, exercicios };
+      return { meta: null, restrita: meta !== null };
     }
     const atual = await this.medidaAtual(meta, alunoId, leitor.usuarioId, desempenho, null);
     return {
       meta: { meta, progresso: progressoDaMeta(meta, atual, this.hoje()) },
       restrita: false,
-      exercicios,
     };
   }
 

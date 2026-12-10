@@ -90,6 +90,9 @@ import { TUTORIAL_DO_INICIO } from '../utils/tutorial';
               (escolhido)="abrirAluno($event)"
             />
           }
+          @if (podeVerMeusAlunos) {
+            <ui-button variant="outline" (click)="meusAlunos()">Meus alunos</ui-button>
+          }
           <ui-button *appPermission="'alunos:criar'" (click)="novoAluno()">Novo aluno</ui-button>
         </div>
       </ui-page-header>
@@ -138,7 +141,10 @@ export class InicioPage {
   private readonly auth = inject(AuthStore);
   private readonly router = inject(Router);
 
-  protected readonly podeBuscar = inject(PERMISSION_CHECKER).pode('alunos:ver');
+  private readonly permissoes = inject(PERMISSION_CHECKER);
+  protected readonly podeBuscar = this.permissoes.pode('alunos:ver');
+  /** Atalho do professor (quem edita treinos e vê alunos). */
+  protected readonly podeVerMeusAlunos = this.podeBuscar && this.permissoes.pode('treinos:editar');
   protected readonly tutorial = TUTORIAL_DO_INICIO;
   protected readonly tutorialAberto = signal(false);
   protected readonly linhasDeEspera = [1, 2, 3, 4];
@@ -177,6 +183,10 @@ export class InicioPage {
       return;
     }
     void this.router.navigate(['/alunos', aluno.id, 'acompanhamento']);
+  }
+
+  protected meusAlunos(): void {
+    void this.router.navigate(['/alunos', 'meus']);
   }
 
   protected novoAluno(): void {

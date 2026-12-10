@@ -24,6 +24,8 @@ export type TipoDeMeta = DefinicaoDeMeta['tipo'];
 export type PreviaDoPdf = Schemas['PreviaDoPdfDto'];
 export type GeracaoDoPdf = Schemas['GeracaoDoPdfDto'];
 export type PdfPronto = Schemas['PdfProntoDto'];
+export type MeusAlunos = Schemas['MeusAlunosDto'];
+export type AlunoDoProfessor = Schemas['AlunoDoProfessorDto'];
 
 /** Chips da lista: `todos` não manda filtro ao servidor. */
 export type FiltroDeSituacao = 'todos' | 'em_dia' | 'a_vencer' | 'em_atraso';

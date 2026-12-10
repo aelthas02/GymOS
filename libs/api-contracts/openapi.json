@@ -647,6 +647,77 @@
         ],
         "type": "object"
       },
+      "AlunoDoProfessorDto": {
+        "properties": {
+          "ficha": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FichaDoAlunoNaListaDto"
+              }
+            ],
+            "description": "A ficha ativa.",
+            "nullable": true,
+            "type": "object"
+          },
+          "frequencia": {
+            "$ref": "#/components/schemas/FrequenciaNoMesDto"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "indice": {
+            "$ref": "#/components/schemas/IndiceDoAlunoDto"
+          },
+          "meta": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetaComProgressoDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "metaRestrita": {
+            "description": "Há meta de composição corporal, oculta sem `saude:avaliacoes:ver`.",
+            "type": "boolean"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "planoNome": {
+            "nullable": true,
+            "type": "string"
+          },
+          "professorId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "sinais": {
+            "$ref": "#/components/schemas/SinaisDoAlunoDto"
+          },
+          "ultimoTreino": {
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "professorId",
+          "planoNome",
+          "indice",
+          "sinais",
+          "ultimoTreino",
+          "frequencia",
+          "ficha",
+          "meta",
+          "metaRestrita"
+        ],
+        "type": "object"
+      },
       "AlunoDto": {
         "properties": {
           "cpf": {
@@ -6690,6 +6761,29 @@
         ],
         "type": "object"
       },
+      "FichaDoAlunoNaListaDto": {
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "validaAte": {
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "venceEmDias": {
+            "description": "Dias para vencer, até 31.",
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "required": [
+          "nome",
+          "validaAte",
+          "venceEmDias"
+        ],
+        "type": "object"
+      },
       "FichaDoAppDto": {
         "properties": {
           "divisao": {
@@ -7199,6 +7293,28 @@
           "dias",
           "faixas",
           "horarioMaisCheio"
+        ],
+        "type": "object"
+      },
+      "FrequenciaNoMesDto": {
+        "properties": {
+          "feitos": {
+            "description": "Dias com treino no mês até hoje.",
+            "type": "number"
+          },
+          "meta": {
+            "description": "Frequência da ficha × 4.",
+            "nullable": true,
+            "type": "number"
+          },
+          "percentual": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "feitos",
+          "meta",
+          "percentual"
         ],
         "type": "object"
       },
@@ -8104,6 +8220,27 @@
           "atual",
           "semanas",
           "componentes"
+        ],
+        "type": "object"
+      },
+      "IndiceDoAlunoDto": {
+        "properties": {
+          "atual": {
+            "description": "Índice de desempenho da semana em curso (0 a 100).",
+            "example": 72,
+            "type": "number"
+          },
+          "semanas": {
+            "description": "O índice das 8 semanas, da mais antiga à em curso.",
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "atual",
+          "semanas"
         ],
         "type": "object"
       },
@@ -9304,6 +9441,19 @@
         ],
         "type": "object"
       },
+      "MensagemAoAlunoDto": {
+        "properties": {
+          "texto": {
+            "example": "Senti sua falta essa semana! Bora voltar amanhã?",
+            "maxLength": 500,
+            "type": "string"
+          }
+        },
+        "required": [
+          "texto"
+        ],
+        "type": "object"
+      },
       "MensagemDaConversaDto": {
         "properties": {
           "canal": {
@@ -9777,6 +9927,49 @@
           "nome",
           "modalidades",
           "valorDaParcelaCentavos"
+        ],
+        "type": "object"
+      },
+      "MeusAlunosDto": {
+        "properties": {
+          "alunos": {
+            "items": {
+              "$ref": "#/components/schemas/AlunoDoProfessorDto"
+            },
+            "type": "array"
+          },
+          "hoje": {
+            "format": "date",
+            "type": "string"
+          },
+          "podeEscolherProfessor": {
+            "description": "Pode escolher o professor (`equipe:ver`).",
+            "type": "boolean"
+          },
+          "professorId": {
+            "description": "Nulo: todos.",
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "professores": {
+            "items": {
+              "$ref": "#/components/schemas/ProfessorDaListaDto"
+            },
+            "type": "array"
+          },
+          "souProfessor": {
+            "description": "O usuário da sessão é um professor da equipe.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "hoje",
+          "professorId",
+          "souProfessor",
+          "podeEscolherProfessor",
+          "professores",
+          "alunos"
         ],
         "type": "object"
       },
@@ -13536,6 +13729,22 @@
         ],
         "type": "object"
       },
+      "ProfessorDaListaDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ],
+        "type": "object"
+      },
       "ProfessorDoDiaDto": {
         "properties": {
           "professorId": {
@@ -15359,6 +15568,43 @@
         ],
         "type": "object"
       },
+      "SinaisDoAlunoDto": {
+        "properties": {
+          "diasSemTreinar": {
+            "description": "Nulo: nunca treinou.",
+            "nullable": true,
+            "type": "number"
+          },
+          "emRisco": {
+            "description": "Sem treinar ou índice caindo.",
+            "type": "boolean"
+          },
+          "indiceCaindo": {
+            "description": "O índice caiu nas duas últimas semanas seguidas.",
+            "type": "boolean"
+          },
+          "semTreinar": {
+            "description": "Sem treinar há 7 dias ou mais (ou nunca treinou).",
+            "type": "boolean"
+          },
+          "tendencia": {
+            "enum": [
+              "subindo",
+              "caindo",
+              "estavel"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "diasSemTreinar",
+          "semTreinar",
+          "tendencia",
+          "indiceCaindo",
+          "emRisco"
+        ],
+        "type": "object"
+      },
       "SincronizarAcessosDto": {
         "properties": {
           "registros": {
@@ -17083,6 +17329,57 @@
         ]
       }
     },
+    "/api/acompanhamento/alunos/{alunoId}/mensagem": {
+      "post": {
+        "operationId": "enviarMensagemAoAluno",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "alunoId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MensagemAoAlunoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "Mensagem vazia ou longa demais."
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão alunos:editar ou treinos:editar."
+          },
+          "404": {
+            "description": "O aluno não existe."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "\"Falar com o aluno\": aviso no app (e push) com o texto de quem envia.",
+        "tags": [
+          "acompanhamento"
+        ]
+      }
+    },
     "/api/acompanhamento/alunos/{alunoId}/meta": {
       "delete": {
         "operationId": "removerMetaDoAluno",
@@ -17418,6 +17715,50 @@
           }
         ],
         "summary": "Próximos passos sugeridos por regras e as gerações anteriores, antes de gerar o PDF.",
+        "tags": [
+          "acompanhamento"
+        ]
+      }
+    },
+    "/api/acompanhamento/meus-alunos": {
+      "get": {
+        "operationId": "meusAlunos",
+        "parameters": [
+          {
+            "description": "Id do professor ou `todos`. Só vale com `equipe:ver`; sem ele, o professor da sessão.",
+            "in": "query",
+            "name": "professorId",
+            "required": false,
+            "schema": {
+              "example": "todos",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeusAlunosDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão alunos:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Meus alunos: os alunos com contrato vigente do professor (do cadastro ou da ficha), com índice de desempenho, tendência, dias sem treinar, frequência, ficha e meta. Quem tem `equipe:ver` escolhe o professor.",
         "tags": [
           "acompanhamento"
         ]
