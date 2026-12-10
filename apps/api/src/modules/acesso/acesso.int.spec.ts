@@ -157,7 +157,9 @@ describe('Acesso (regras, QR, offline e alertas)', () => {
 
     expect(frequencia.faixas).toHaveLength(24);
     expect(presencas.total).toBeGreaterThan(0);
-    expect(resultado.abertos).toBeGreaterThan(0);
+    // O seed de volume (E7) já roda a verificação do dia: os alertas (a Camila entre eles) já estão
+    // abertos, e repetir não abre nem resolve nada.
+    expect(resultado).toMatchObject({ abertos: 0, resolvidos: 0 });
     expect(repetido).toMatchObject({ abertos: 0, resolvidos: 0 });
     expect(risco.itens.find((item) => item.alunoId === camila)).toMatchObject({
       nivel: 'urgente',
