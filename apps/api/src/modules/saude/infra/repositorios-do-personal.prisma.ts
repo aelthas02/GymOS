@@ -5,6 +5,7 @@ import type { DataCivil } from '../../platform/domain/relogio';
 import { ContextoDoTenant } from '../../platform/infra/contexto/contexto-do-tenant';
 import type { OrigemDoAgendamento, QuemCancelou } from '../application/portas-da-nutricao';
 import {
+  type IntervaloNaAgenda,
   type MudancaDaSessao,
   type NovaSessao,
   type NovoPacote,
@@ -197,13 +198,25 @@ export class RepositorioDeSessoesPrisma extends RepositorioDeSessoes {
     return sessaoDaLinha(linha);
   }
 
-  async ocupado(professorId: string, intervalo: { inicio: Date; fim: Date }): Promise<boolean> {
+  ocupado(professorId: string, intervalo: IntervaloNaAgenda): Promise<boolean> {
+    return this.sobrepoe({ professorId }, intervalo);
+  }
+
+  alunoOcupado(alunoId: string, intervalo: IntervaloNaAgenda): Promise<boolean> {
+    return this.sobrepoe({ alunoId }, intervalo);
+  }
+
+  private async sobrepoe(
+    de: Prisma.SessaoDePersonalWhereInput,
+    intervalo: IntervaloNaAgenda,
+  ): Promise<boolean> {
     const total = await this.contexto.cliente().sessaoDePersonal.count({
       where: {
-        professorId,
+        ...de,
         situacao: { not: 'cancelada' },
         inicio: { lt: intervalo.fim },
         fim: { gt: intervalo.inicio },
+        ...(intervalo.excetoId ? { id: { not: intervalo.excetoId } } : {}),
       },
     });
     return total > 0;

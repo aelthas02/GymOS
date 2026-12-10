@@ -31,10 +31,13 @@ import { CriadoDto } from './dto-da-nutricao';
 import {
   CancelamentoDaSessaoDto,
   ConsultaDePacotesQueryDto,
+  HorarioDaSessaoDto,
   NovaSessaoDto,
+  PacoteRecebidoDto,
   PacoteVendidoDto,
   PaginaDePacotesDto,
   ProfessorDoPersonalDto,
+  RecebimentoDoPacoteDto,
   ResumoDoPersonalDto,
   SessaoDePersonalAbertaDto,
   SessaoDePersonalDto,
@@ -134,6 +137,26 @@ export class PersonalController {
     await this.sessoes.registrarPresenca({ usuarioId: sessao.sujeitoId }, id);
   }
 
+  @Post('sessoes/:id/remarcacao')
+  @HttpCode(204)
+  @RequirePermission('saude:editar')
+  @ApiOperation({
+    operationId: 'remarcarSessaoDePersonal',
+    summary: 'Muda o dia, o horário e, se quiser, o professor; avisa o aluno e o professor.',
+  })
+  @ApiNoContentResponse()
+  @ApiNotFoundResponse()
+  @ApiConflictResponse({
+    description: 'Professor ou aluno ocupado, validade ou horário (`motivo`).',
+  })
+  async remarcar(
+    @SessaoAtual() sessao: ReivindicacoesDoAcesso,
+    @Param('id', uuid) id: string,
+    @Body() corpo: HorarioDaSessaoDto,
+  ): Promise<void> {
+    await this.sessoes.remarcar({ executor: { usuarioId: sessao.sujeitoId } }, id, { ...corpo });
+  }
+
   @Post('sessoes/:id/cancelamento')
   @HttpCode(200)
   @RequirePermission('saude:editar')
@@ -173,6 +196,24 @@ export class PersonalController {
     @Body() corpo: VendaDePacoteDto,
   ): Promise<PacoteVendidoDto> {
     return this.pacotes.vender({ usuarioId: sessao.sujeitoId }, { ...corpo });
+  }
+
+  @Post('pacotes/:id/recebimento')
+  @RequirePermission('financeiro:criar')
+  @ApiOperation({
+    operationId: 'receberPacoteNoBalcao',
+    summary:
+      'Pacote não pago recebido no balcão (dinheiro, PIX ou maquininha): baixa avulsa de origem `personal`, atribuída ao professor; o pacote passa a valer.',
+  })
+  @ApiCreatedResponse({ type: PacoteRecebidoDto })
+  @ApiNotFoundResponse()
+  @ApiConflictResponse({ description: 'O pacote não espera pagamento.' })
+  receber(
+    @SessaoAtual() sessao: ReivindicacoesDoAcesso,
+    @Param('id', uuid) id: string,
+    @Body() corpo: RecebimentoDoPacoteDto,
+  ): Promise<PacoteRecebidoDto> {
+    return this.pacotes.receberNoBalcao({ usuarioId: sessao.sujeitoId }, id, { ...corpo });
   }
 
   @Post('pacotes/:id/cancelamento')

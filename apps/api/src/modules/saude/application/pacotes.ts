@@ -4,7 +4,7 @@ import { type Executor, RegistroDeAtividade } from '../../alunos/application/aut
 import { RepositorioDeAlunos } from '../../alunos/application/portas';
 import { Pagamentos } from '../../cobranca/application/pagamentos';
 import { RepositorioDePagamentos } from '../../cobranca/application/portas';
-import type { FormaDeCobranca } from '../../cobranca/domain/pagamento';
+import type { FormaDeCobranca, FormaDoBalcao } from '../../cobranca/domain/pagamento';
 import { FUSO_PADRAO, Relogio } from '../../platform/domain/relogio';
 import {
   LIMITES_DO_PACOTE,
@@ -53,6 +53,9 @@ export interface PacoteDaLista {
   restantes: number;
   venceEm: string;
   aguardandoPagamento: boolean;
+  /** O preço da venda: o valor recebido no balcão. */
+  valorCentavos: number;
+  professorId: string;
 }
 
 export interface PaginaDePacotes {
@@ -153,6 +156,47 @@ export class PacotesDePersonal {
     });
   }
 
+  /**
+   * Receber no balcão (E4): o pacote que espera pagamento é pago em dinheiro, PIX ou cartão na
+   * maquininha. A cobrança do provedor é cancelada (o link deixa de valer), a baixa avulsa do T19
+   * registra o pagamento de origem `personal` atribuído ao professor da venda, e o pacote passa a
+   * valer na hora, sem esperar o evento. A linha travada impede receber duas vezes.
+   */
+  async receberNoBalcao(
+    executor: Executor,
+    id: string,
+    pedido: { forma: FormaDoBalcao; taxaCentavos?: number },
+  ): Promise<{ pagamentoId: string }> {
+    const pacote = await this.pacotes.travar(id);
+    if (!pacote) {
+      throw new NaoEncontradoError('Pacote');
+    }
+    if (pacote.situacao !== 'aguardando_pagamento') {
+      throw new SessaoRecusadaError('situacao');
+    }
+    if ((pedido.taxaCentavos ?? 0) > pacote.valorCentavos) {
+      throw new PacoteInvalidoError('A taxa passa do valor do pacote.');
+    }
+    if (pacote.cobrancaId) {
+      await this.pagamentos.cancelarCobranca(pacote.cobrancaId);
+    }
+    const pagamento = await this.pagamentos.registrarNoBalcao(executor, {
+      alunoId: pacote.alunoId,
+      parcelaId: null,
+      valorCentavos: pacote.valorCentavos,
+      forma: pedido.forma,
+      ...(pedido.taxaCentavos === undefined ? {} : { taxaCentavos: pedido.taxaCentavos }),
+      origem: 'personal',
+      profissionalId: pacote.professorId,
+    });
+    await this.pacotes.atualizar(id, { situacao: 'ativo', pagamentoId: pagamento.id });
+    await this.atividade.registrar(executor, {
+      acao: 'recebeu-pacote-no-balcao',
+      detalhe: `${(await this.alunos.nome(pacote.alunoId)) ?? NOME_DE_ALUNO_REMOVIDO}: ${pacote.sessoes} sessões por ${formatarBrl(centavos(pacote.valorCentavos))}`,
+    });
+    return { pagamentoId: pagamento.id };
+  }
+
   /** `PagamentoConfirmado` de origem `personal`: o pacote passa a valer. */
   async aoConfirmarPagamento(
     payload: PagamentoDoPacote & { cobrancaId: string | null; origem: string },
@@ -249,6 +293,8 @@ export class PacotesDePersonal {
         : saldoDoPacote(pacote, this.relogio.hojeEm(FUSO_PADRAO)).disponiveis,
       venceEm: pacote.venceEm,
       aguardandoPagamento: aguardando,
+      valorCentavos: pacote.valorCentavos,
+      professorId: pacote.professorId,
     };
   }
 }

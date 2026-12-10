@@ -8,8 +8,8 @@ export const chaveDoLembreteDaSessao = (sessaoId: string): string =>
   `sessao-de-personal:${sessaoId}`;
 
 /**
- * Lembrete da sessão pelo `Notificador` (T13e), M horas antes. O módulo desligado cancela o envio
- * (tipo `saude`).
+ * Lembrete da sessão pelo `Notificador` (T13e), M horas antes, e os avisos de remarcação (E4). O
+ * módulo desligado cancela o envio agendado (tipo `saude`).
  */
 @Injectable()
 export class LembretesDeSessao {
@@ -43,4 +43,43 @@ export class LembretesDeSessao {
   async cancelar(sessaoId: string): Promise<void> {
     await this.notificador.cancelarAgendamentos(chaveDoLembreteDaSessao(sessaoId));
   }
+
+  /** Remarcada pela equipe: o aluno fica sabendo do novo dia e horário. */
+  async remarcadaAoAluno(sessao: Sessao): Promise<void> {
+    await this.notificador.notificar({
+      destinatario: { tipo: 'aluno', id: sessao.alunoId },
+      tipo: 'saude',
+      titulo: 'Sessão remarcada',
+      texto: `Sua sessão com o personal passou para ${quando(sessao.inicio)}.`,
+      link: '/personal',
+      push: true,
+    });
+  }
+
+  /** O professor (login do painel) fica sabendo da mudança na agenda dele. */
+  async remarcadaAoProfessor(
+    usuarioId: string,
+    alunoNome: string,
+    antes: Date,
+    sessao: Sessao,
+    peloAluno: boolean,
+  ): Promise<void> {
+    const texto =
+      `${alunoNome}: de ${quando(antes)} para ${quando(sessao.inicio)}.` +
+      (peloAluno ? ' Pedido pelo app, aguardando confirmação.' : '');
+    await this.notificador.notificar({
+      destinatario: { tipo: 'funcionario', id: usuarioId },
+      tipo: 'saude',
+      titulo: 'Sessão de personal remarcada',
+      texto: texto.slice(0, 500),
+      link: '/saude/personal',
+      push: true,
+    });
+  }
+}
+
+/** "19/11 às 17h", no fuso da academia. */
+function quando(instante: Date): string {
+  const { data, horario } = diaEHorarioDe(instante);
+  return `${data.slice(8)}/${data.slice(5, 7)} às ${horario.replace(':', 'h')}`;
 }

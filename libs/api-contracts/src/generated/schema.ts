@@ -1508,7 +1508,8 @@ export interface paths {
         delete: operations["cancelarSessaoNoApp"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Remarca dentro do prazo de cancelamento; volta a "Aguardando" a confirmação. */
+        patch: operations["remarcarSessaoNoApp"];
         trace?: never;
     };
     "/api/app/saude/plano-alimentar": {
@@ -4859,6 +4860,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saude/personal/pacotes/{id}/recebimento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pacote não pago recebido no balcão (dinheiro, PIX ou maquininha): baixa avulsa de origem `personal`, atribuída ao professor; o pacote passa a valer. */
+        post: operations["receberPacoteNoBalcao"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saude/personal/professores": {
         parameters: {
             query?: never;
@@ -4973,6 +4991,23 @@ export interface paths {
         put?: never;
         /** A sessão passa a "Realizada". */
         post: operations["registrarPresencaNaSessao"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saude/personal/sessoes/{id}/remarcacao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Muda o dia, o horário e, se quiser, o professor; avisa o aluno e o professor. */
+        post: operations["remarcarSessaoDePersonal"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7725,6 +7760,8 @@ export interface components {
             /** @description Token do cartão gerado pelo SDK do provedor (só cartão). */
             tokenDoCartao?: string;
         };
+        /** @enum {string} */
+        FormaDoBalcaoDoPacote: "dinheiro" | "pix" | "cartao_credito" | "cartao_debito";
         FormaDoFiltroDoRelatorioDto: {
             chave: string;
             rotulo: string;
@@ -9057,8 +9094,11 @@ export interface components {
             alunoNome: string;
             /** Format: uuid */
             id: string;
+            /** Format: uuid */
+            professorId: string;
             restantes: number;
             sessoes: number;
+            valorCentavos: number;
             /**
              * Format: date
              * @example 2026-11-19
@@ -9078,6 +9118,10 @@ export interface components {
              */
             venceEm: string;
             vencidas: number;
+        };
+        PacoteRecebidoDto: {
+            /** Format: uuid */
+            pagamentoId: string;
         };
         PacoteVendidoDto: {
             /** Format: uuid */
@@ -9911,6 +9955,11 @@ export interface components {
         QuemPodeVerDto: {
             tipoDeAcessoIds: string[];
         };
+        RecebimentoDoPacoteDto: {
+            forma: components["schemas"]["FormaDoBalcaoDoPacote"];
+            /** @description Taxa da maquininha. */
+            taxaCentavos?: number;
+        };
         ReceitaLiquidaDto: {
             /** @description Líquida do período anterior. */
             anteriorCentavos: number | null;
@@ -10389,6 +10438,9 @@ export interface components {
             podeCancelar: boolean;
             podeConfirmar: boolean;
             podeRegistrarPresenca: boolean;
+            podeRemarcar: boolean;
+            /** Format: uuid */
+            professorId: string;
             professorNome: string;
             situacao: components["schemas"]["SituacaoDaSessaoDePersonal"];
         };
@@ -10428,6 +10480,10 @@ export interface components {
             horario: string;
             /** Format: uuid */
             id: string;
+            /** @description Ainda no prazo para remarcar sem perder a sessão. */
+            podeRemarcar: boolean;
+            /** Format: uuid */
+            professorId: string;
             professorNome: string;
             situacao: components["schemas"]["SituacaoDaSessaoNoApp"];
         };
@@ -14216,6 +14272,49 @@ export interface operations {
                 };
                 content?: never;
             };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    remarcarSessaoNoApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HorarioDaSessaoDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Fora do prazo, horário ocupado ou validade (`motivo`). */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -23646,6 +23745,58 @@ export interface operations {
             };
         };
     };
+    receberPacoteNoBalcao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecebimentoDoPacoteDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PacoteRecebidoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão financeiro:criar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description O pacote não espera pagamento. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     professoresDoPersonal: {
         parameters: {
             query?: never;
@@ -23941,6 +24092,56 @@ export interface operations {
                 };
                 content?: never;
             };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    remarcarSessaoDePersonal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HorarioDaSessaoDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão saude:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Professor ou aluno ocupado, validade ou horário (`motivo`). */
             409: {
                 headers: {
                     [name: string]: unknown;
