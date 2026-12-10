@@ -39,14 +39,17 @@ export interface Crumb {
       gap: 6px;
       min-width: 0;
     }
+    /* Itens com link sublinhados: dá para ver que levam à tela anterior. */
     ol a {
       color: inherit;
-      text-decoration: none;
+      text-decoration: underline;
+      text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+      text-underline-offset: 3px;
       border-radius: 4px;
     }
     ol a:hover {
       color: var(--ink);
-      text-decoration: underline;
+      text-decoration-color: currentColor;
     }
     ol [aria-current='page'] {
       color: var(--ink);
