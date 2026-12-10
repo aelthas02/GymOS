@@ -14,6 +14,8 @@ const exercicio = (
   equipamento,
   videoUrl: null,
   instrucoes: null,
+  padrao: null,
+  alternativas: [],
 });
 
 /**

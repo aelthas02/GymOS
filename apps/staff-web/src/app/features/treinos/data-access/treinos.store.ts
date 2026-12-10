@@ -154,6 +154,22 @@ export class BibliotecaStore {
       .subscribe();
   }
 
+  /** "Alternativas sugeridas" e padrão de movimento de um exercício da biblioteca. */
+  editar(exercicio: Exercicio, dados: { alternativas: string[]; padrao: string | null }) {
+    this.salvando.set(true);
+    const { id, ...campos } = exercicio;
+    return this.api
+      .put('/api/treinos/exercicios/{id}', { ...campos, ...dados } as DadosDoExercicio, {
+        caminho: { id },
+      })
+      .pipe(
+        tap((salvo) =>
+          this.exercicios.update((lista) => lista.map((item) => (item.id === id ? salvo : item))),
+        ),
+        finalize(() => this.salvando.set(false)),
+      );
+  }
+
   cadastrar(dados: DadosDoExercicio): Observable<Exercicio> {
     this.salvando.set(true);
     return this.api.post('/api/treinos/exercicios', dados).pipe(

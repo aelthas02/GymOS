@@ -26,6 +26,8 @@ export interface ExercicioEditavel {
   carga: string;
   descanso: string;
   videoUrl: string;
+  /** "Alternativas sugeridas" só nesta ficha; ausente, valem as da biblioteca. */
+  alternativas?: string[];
 }
 
 export interface TreinoEditavel {
