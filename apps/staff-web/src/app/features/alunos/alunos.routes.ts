@@ -14,6 +14,11 @@ export default [
     loadComponent: () => import('./pages/aluno-form.page').then((m) => m.AlunoFormPage),
   },
   {
+    path: 'meus',
+    title: 'Meus alunos',
+    loadComponent: () => import('./pages/meus-alunos.page').then((m) => m.MeusAlunosPage),
+  },
+  {
     path: 'lote',
     title: 'Alunos em lote',
     loadComponent: () => import('./pages/alunos-lote.page').then((m) => m.AlunosLotePage),

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-/** Abas "Lista de alunos" e "Importar alunos", que as quatro telas de `/alunos` repetem. */
+/** Abas "Lista de alunos", "Meus alunos" e "Importar alunos", que as telas de `/alunos` repetem. */
 @Component({
   selector: 'app-abas-de-alunos',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,6 +42,9 @@ import { RouterLink } from '@angular/router';
       <a routerLink="/alunos" [attr.aria-current]="ativa() === 'lista' ? 'page' : null">
         Lista de alunos
       </a>
+      <a routerLink="/alunos/meus" [attr.aria-current]="ativa() === 'meus' ? 'page' : null">
+        Meus alunos
+      </a>
       <a routerLink="/alunos/importar" [attr.aria-current]="ativa() === 'importar' ? 'page' : null">
         Importar alunos
       </a>
@@ -50,5 +53,5 @@ import { RouterLink } from '@angular/router';
   `,
 })
 export class AbasDeAlunos {
-  readonly ativa = input.required<'lista' | 'importar'>();
+  readonly ativa = input.required<'lista' | 'meus' | 'importar'>();
 }

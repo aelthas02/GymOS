@@ -281,7 +281,7 @@ export class SinaisDoAlunoDto {
   emRisco!: boolean;
 }
 
-export class FrequenciaDoAlunoDto {
+export class FrequenciaNoMesDto {
   @ApiProperty({ description: 'Dias com treino no mês até hoje.' })
   feitos!: number;
 
@@ -325,8 +325,8 @@ export class AlunoDoProfessorDto {
   @ApiProperty({ type: String, format: 'date', nullable: true })
   ultimoTreino!: string | null;
 
-  @ApiProperty({ type: FrequenciaDoAlunoDto })
-  frequencia!: FrequenciaDoAlunoDto;
+  @ApiProperty({ type: FrequenciaNoMesDto })
+  frequencia!: FrequenciaNoMesDto;
 
   @ApiProperty({ type: FichaDoAlunoNaListaDto, nullable: true, description: 'A ficha ativa.' })
   ficha!: FichaDoAlunoNaListaDto | null;

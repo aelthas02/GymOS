@@ -660,7 +660,7 @@
             "type": "object"
           },
           "frequencia": {
-            "$ref": "#/components/schemas/FrequenciaDoAlunoDto"
+            "$ref": "#/components/schemas/FrequenciaNoMesDto"
           },
           "id": {
             "format": "uuid",
@@ -7281,6 +7281,28 @@
           "dias",
           "faixas",
           "horarioMaisCheio"
+        ],
+        "type": "object"
+      },
+      "FrequenciaNoMesDto": {
+        "properties": {
+          "feitos": {
+            "description": "Dias com treino no mês até hoje.",
+            "type": "number"
+          },
+          "meta": {
+            "description": "Frequência da ficha × 4.",
+            "nullable": true,
+            "type": "number"
+          },
+          "percentual": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "feitos",
+          "meta",
+          "percentual"
         ],
         "type": "object"
       },

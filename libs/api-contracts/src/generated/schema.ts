@@ -5544,7 +5544,7 @@ export interface components {
         AlunoDoProfessorDto: {
             /** @description A ficha ativa. */
             ficha: components["schemas"]["FichaDoAlunoNaListaDto"] | null;
-            frequencia: components["schemas"]["FrequenciaDoAlunoDto"];
+            frequencia: components["schemas"]["FrequenciaNoMesDto"];
             /** Format: uuid */
             id: string;
             indice: components["schemas"]["IndiceDoAlunoDto"];
@@ -7748,6 +7748,13 @@ export interface components {
             faixas: components["schemas"]["FaixaDoInicioDto"][];
             /** @example 18 */
             horarioMaisCheio: number | null;
+        };
+        FrequenciaNoMesDto: {
+            /** @description Dias com treino no mês até hoje. */
+            feitos: number;
+            /** @description Frequência da ficha × 4. */
+            meta: number | null;
+            percentual: number;
         };
         FrequenciaPorDiaDaSemanaDto: {
             dias: components["schemas"]["CheckInsDoDiaDaSemanaDto"][];
