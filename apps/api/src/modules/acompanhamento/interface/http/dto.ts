@@ -240,6 +240,141 @@ export class PdfProntoDto extends GeracaoDoPdfDto {
   expiraEm!: string;
 }
 
+// ---------- Meus alunos ----------
+
+export class ConsultaDosMeusAlunosDto {
+  @ApiPropertyOptional({
+    description:
+      'Id do professor ou `todos`. Só vale com `equipe:ver`; sem ele, o professor da sessão.',
+    example: 'todos',
+  })
+  @IsOptional()
+  @Matches(/^(todos|[0-9a-f-]{36})$/i)
+  professorId?: string;
+}
+
+export class IndiceDoAlunoDto {
+  @ApiProperty({ example: 72, description: 'Índice de desempenho da semana em curso (0 a 100).' })
+  atual!: number;
+
+  @ApiProperty({
+    type: [Number],
+    description: 'O índice das 8 semanas, da mais antiga à em curso.',
+  })
+  semanas!: number[];
+}
+
+export class SinaisDoAlunoDto {
+  @ApiProperty({ type: Number, nullable: true, description: 'Nulo: nunca treinou.' })
+  diasSemTreinar!: number | null;
+
+  @ApiProperty({ description: 'Sem treinar há 7 dias ou mais (ou nunca treinou).' })
+  semTreinar!: boolean;
+
+  @ApiProperty({ enum: ['subindo', 'caindo', 'estavel'] })
+  tendencia!: 'subindo' | 'caindo' | 'estavel';
+
+  @ApiProperty({ description: 'O índice caiu nas duas últimas semanas seguidas.' })
+  indiceCaindo!: boolean;
+
+  @ApiProperty({ description: 'Sem treinar ou índice caindo.' })
+  emRisco!: boolean;
+}
+
+export class FrequenciaDoAlunoDto {
+  @ApiProperty({ description: 'Dias com treino no mês até hoje.' })
+  feitos!: number;
+
+  @ApiProperty({ type: Number, nullable: true, description: 'Frequência da ficha × 4.' })
+  meta!: number | null;
+
+  @ApiProperty()
+  percentual!: number;
+}
+
+export class FichaDoAlunoNaListaDto {
+  @ApiProperty()
+  nome!: string;
+
+  @ApiProperty({ type: String, format: 'date', nullable: true })
+  validaAte!: string | null;
+
+  @ApiProperty({ type: Number, nullable: true, description: 'Dias para vencer, até 31.' })
+  venceEmDias!: number | null;
+}
+
+export class AlunoDoProfessorDto {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty()
+  nome!: string;
+
+  @ApiProperty({ type: String, format: 'uuid', nullable: true })
+  professorId!: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  planoNome!: string | null;
+
+  @ApiProperty({ type: IndiceDoAlunoDto })
+  indice!: IndiceDoAlunoDto;
+
+  @ApiProperty({ type: SinaisDoAlunoDto })
+  sinais!: SinaisDoAlunoDto;
+
+  @ApiProperty({ type: String, format: 'date', nullable: true })
+  ultimoTreino!: string | null;
+
+  @ApiProperty({ type: FrequenciaDoAlunoDto })
+  frequencia!: FrequenciaDoAlunoDto;
+
+  @ApiProperty({ type: FichaDoAlunoNaListaDto, nullable: true, description: 'A ficha ativa.' })
+  ficha!: FichaDoAlunoNaListaDto | null;
+
+  @ApiProperty({ type: MetaComProgressoDto, nullable: true })
+  meta!: MetaComProgressoDto | null;
+
+  @ApiProperty({
+    description: 'Há meta de composição corporal, oculta sem `saude:avaliacoes:ver`.',
+  })
+  metaRestrita!: boolean;
+}
+
+export class ProfessorDaListaDto {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty()
+  nome!: string;
+}
+
+export class MeusAlunosDto {
+  @ApiProperty({ type: String, format: 'date' })
+  hoje!: string;
+
+  @ApiProperty({ type: String, format: 'uuid', nullable: true, description: 'Nulo: todos.' })
+  professorId!: string | null;
+
+  @ApiProperty({ description: 'O usuário da sessão é um professor da equipe.' })
+  souProfessor!: boolean;
+
+  @ApiProperty({ description: 'Pode escolher o professor (`equipe:ver`).' })
+  podeEscolherProfessor!: boolean;
+
+  @ApiProperty({ type: [ProfessorDaListaDto] })
+  professores!: ProfessorDaListaDto[];
+
+  @ApiProperty({ type: [AlunoDoProfessorDto] })
+  alunos!: AlunoDoProfessorDto[];
+}
+
+export class MensagemAoAlunoDto {
+  @ApiProperty({ maxLength: 500, example: 'Senti sua falta essa semana! Bora voltar amanhã?' })
+  @IsString()
+  @MaxLength(500)
+  texto!: string;
+}
+
 export class UrlDoPdfDto {
   @ApiProperty({ description: 'URL assinada, de curta duração.' })
   url!: string;

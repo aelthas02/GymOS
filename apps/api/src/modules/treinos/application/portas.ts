@@ -163,6 +163,8 @@ export abstract class RepositorioDeFichas {
   abstract contarAtivas(hoje: DataCivil): Promise<number>;
   /** Alunos que têm ficha em andamento (qualquer situação, menos recusada). */
   abstract alunosComFicha(): Promise<string[]>;
+  /** `alunoId → professorId` da ficha em andamento (a ativa primeiro; depois a mais recente). */
+  abstract professoresDasFichas(): Promise<Map<string, string>>;
   abstract criar(dados: NovaFicha): Promise<Ficha>;
   abstract atualizar(id: string, campos: CamposDeAtualizacaoDaFicha): Promise<Ficha>;
   /** Exclusão do titular (LGPD): apaga as fichas do aluno e devolve quantas. */

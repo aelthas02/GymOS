@@ -93,6 +93,10 @@ export abstract class RepositorioDeAlunos {
   abstract resumos(
     ids: readonly string[],
   ): Promise<Map<string, { nome: string; professorId: string | null }>>;
+  /** Alunos com contrato vigente, por nome, com o professor responsável (Meus alunos). */
+  abstract vigentesComProfessor(): Promise<
+    { id: string; nome: string; professorId: string | null }[]
+  >;
   /** Quem faz aniversário em um dos dias `MM-DD`, por nome (Início, T18). */
   abstract aniversariantes(diasDoAno: readonly string[]): Promise<{ id: string; nome: string }[]>;
   /** `alunoId → instante do cadastro` de todos os alunos, sem dado pessoal (públicos do T31a). */

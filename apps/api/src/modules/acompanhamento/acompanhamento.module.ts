@@ -7,6 +7,7 @@ import { RegistroDeProvedoresDoTitular } from '../platform/application/direitos-
 import { SaudeModule } from '../saude/saude.module';
 import { TreinosModule } from '../treinos/treinos.module';
 import { AcompanhamentoDoAluno } from './application/acompanhamento';
+import { MeusAlunos } from './application/meus-alunos';
 import {
   ArquivosDoAcompanhamento,
   GeradorDoPdfDoAcompanhamento,
@@ -47,6 +48,7 @@ import {
     { provide: SaudeDoAcompanhamento, useClass: SaudeDoAcompanhamentoAdapter },
     RegistroDeAtividade,
     AcompanhamentoDoAluno,
+    MeusAlunos,
     DadosDoTitularDoAcompanhamento,
   ],
 })

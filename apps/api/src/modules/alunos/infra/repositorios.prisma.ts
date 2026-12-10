@@ -485,6 +485,14 @@ export class RepositorioDeAlunosPrisma extends RepositorioDeAlunos {
     return new Map(linhas.map((l) => [l.id, { nome: l.nome, professorId: l.professorId }]));
   }
 
+  vigentesComProfessor(): Promise<{ id: string; nome: string; professorId: string | null }[]> {
+    return this.contexto.cliente().aluno.findMany({
+      where: { contratos: { some: { vigente: true } } },
+      select: { id: true, nome: true, professorId: true },
+      orderBy: [{ nome: 'asc' }, { id: 'asc' }],
+    });
+  }
+
   /** SQL direto (o Prisma não filtra por dia do ano); a RLS vale na transação do tenant. */
   aniversariantes(diasDoAno: readonly string[]): Promise<{ id: string; nome: string }[]> {
     return this.contexto.cliente().$queryRaw<{ id: string; nome: string }[]>`

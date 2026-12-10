@@ -510,6 +510,11 @@ export class Treinos {
 
   // ---------- Execução (app do aluno) e acompanhamento ----------
 
+  /** O professor da ficha em andamento de cada aluno (vínculo quando o cadastro não tem professor). */
+  professoresDasFichas(): Promise<Map<string, string>> {
+    return this.fichas.professoresDasFichas();
+  }
+
   /** A ficha que o aluno vê: só a ativa, dentro da validade. */
   fichaAtivaDoAluno(alunoId: string): Promise<FichaResumida | null> {
     return this.fichas.ativaDoAluno(alunoId, this.hoje());
@@ -783,6 +788,12 @@ export class Treinos {
       mes: treinosNoMes(dias, hoje, ficha?.frequenciaSemanal ?? null),
       semana: semanaDeTreinos(dias, hoje),
       sequenciaDeSemanas: sequenciaDeSemanas(dias, hoje),
+      /** O último dia com treino até hoje (Meus alunos: dias sem treinar). */
+      ultimoTreino:
+        [...dias]
+          .filter((dia) => dia <= hoje)
+          .sort()
+          .at(-1) ?? null,
       carga: acompanhamento.cargas[0] ?? null,
       semanas: historicoPorSemana(feitos, hoje),
       variacaoDoVolume: variacaoDoVolume(feitos, hoje),
