@@ -22,9 +22,6 @@ export interface Crumb {
       flex-direction: column;
       gap: 8px;
     }
-    .ui-page-header--help {
-      padding-right: 56px;
-    }
     ol {
       display: flex;
       flex-wrap: wrap;
@@ -75,6 +72,14 @@ export interface Crumb {
     .ui-page-header__row > :first-child {
       min-width: 0;
     }
+    /* Ações e o "?" numa linha só, alinhados pelo topo do título. */
+    .ui-page-header__lado {
+      display: flex;
+      align-items: center;
+      align-self: flex-start;
+      gap: 12px;
+      margin-left: auto;
+    }
     .ui-page-header__actions {
       display: flex;
       flex-wrap: wrap;
@@ -98,15 +103,24 @@ export interface Crumb {
       min-height: 44px;
     }
     @media (max-width: 599.98px) {
+      .ui-page-header--help {
+        padding-right: 56px;
+      }
+      .ui-page-header__lado {
+        margin-left: 0;
+      }
+      .ui-page-header__help {
+        position: absolute;
+        top: 0;
+        right: 0;
+      }
       .ui-page-header__actions,
       :host ::ng-deep .ui-page-header__actions > [actions] {
         justify-content: flex-start;
       }
     }
     .ui-page-header__help {
-      position: absolute;
-      top: 0;
-      right: 0;
+      flex: none;
       width: 44px;
       height: 44px;
       border: 1px solid var(--border);
@@ -149,18 +163,20 @@ export interface Crumb {
             <p>{{ subtitle() }}</p>
           }
         </div>
-        <div class="ui-page-header__actions"><ng-content select="[actions]" /></div>
+        <div class="ui-page-header__lado">
+          <div class="ui-page-header__actions"><ng-content select="[actions]" /></div>
+          @if (help()) {
+            <button
+              type="button"
+              class="ui-page-header__help"
+              aria-label="Ajuda"
+              (click)="helpClick.emit()"
+            >
+              ?
+            </button>
+          }
+        </div>
       </div>
-      @if (help()) {
-        <button
-          type="button"
-          class="ui-page-header__help"
-          aria-label="Ajuda"
-          (click)="helpClick.emit()"
-        >
-          ?
-        </button>
-      }
     </div>
   `,
 })
