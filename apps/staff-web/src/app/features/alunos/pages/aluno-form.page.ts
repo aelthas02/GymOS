@@ -211,16 +211,22 @@ const FINALIDADES: readonly { finalidade: Finalidade; rotulo: string }[] = [
                 formControlName="dataNascimento"
               />
             </ui-field>
-            <ui-field label="Meta">
-              <input
+          </div>
+          <div class="form__linha">
+            <ui-field
+              label="Objetivos"
+              hint="O que o aluno quer alcançar. Aparece no acompanhamento, na ficha de treino e no PDF."
+            >
+              <textarea
                 uiFieldControl
                 appTrim
                 class="form__campo"
+                rows="3"
+                maxlength="500"
                 autocomplete="off"
-                enterkeyhint="next"
-                placeholder="Ex.: hipertrofia"
-                formControlName="meta"
-              />
+                placeholder="Ex.: hipertrofia, perder 5 kg até o verão, voltar a correr"
+                formControlName="objetivos"
+              ></textarea>
             </ui-field>
           </div>
           <div class="form__linha">
@@ -336,7 +342,7 @@ export class AlunoFormPage {
     telefone: new FormControl('', { nonNullable: true, validators: [Validadores.telefone()] }),
     email: new FormControl('', { nonNullable: true, validators: [Validadores.email] }),
     dataNascimento: new FormControl('', { nonNullable: true, validators: [Validadores.data] }),
-    meta: new FormControl('', { nonNullable: true }),
+    objetivos: new FormControl('', { nonNullable: true }),
     restricoes: new FormControl('', { nonNullable: true }),
     inicioDoContrato: new FormControl('', { nonNullable: true, validators: [Validadores.data] }),
   });
@@ -408,7 +414,7 @@ export class AlunoFormPage {
       telefone: campos.telefone || null,
       email: campos.email.trim() || null,
       dataNascimento: dataParaIso(campos.dataNascimento),
-      meta: campos.meta.trim() || null,
+      objetivos: campos.objetivos.trim() || null,
       restricoes: campos.restricoes.trim() || null,
       professorId: this.professorId() || null,
     };
@@ -461,7 +467,7 @@ export class AlunoFormPage {
       telefone: aluno.telefone ?? '',
       email: aluno.email ?? '',
       dataNascimento: dataDeIso(aluno.dataNascimento),
-      meta: aluno.meta ?? '',
+      objetivos: aluno.objetivos ?? '',
       restricoes: aluno.restricoes ?? '',
       inicioDoContrato: '',
     });

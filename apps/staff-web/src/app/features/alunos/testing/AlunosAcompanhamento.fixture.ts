@@ -13,7 +13,7 @@ const aluno: Schemas['AlunoDto'] = {
   telefone: '11999990000',
   email: 'paulo.reis@email.com',
   dataNascimento: '1990-04-12',
-  meta: 'hipertrofia',
+  objetivos: 'Hipertrofia',
   restricoes: null,
   leadId: null,
   professorId: ID_DO_PROFESSOR,

@@ -18,6 +18,8 @@ import { ESTILOS_DAS_JANELAS_DO_ACOMPANHAMENTO } from './estilos-do-acompanhamen
 
 const LIMITE_DE_PASSOS = 8;
 const TAMANHO_DO_PASSO = 180;
+/** O mesmo limite dos objetivos no cadastro do aluno. */
+const TAMANHO_DO_OBJETIVO = 500;
 
 type Etapa = 'carregando' | 'editando' | 'pronto' | 'erro';
 
@@ -175,6 +177,25 @@ type Etapa = 'carregando' | 'editando' | 'pronto' | 'erro';
             }
           }
           @default {
+            <div class="rotulado">
+              <label for="pdf-objetivo">Objetivo do aluno</label>
+              <textarea
+                id="pdf-objetivo"
+                class="campo campo--texto"
+                rows="2"
+                [attr.maxlength]="tamanhoDoObjetivo"
+                aria-describedby="pdf-objetivo-nota"
+                [value]="objetivo()"
+                (input)="objetivo.set(texto($event))"
+              ></textarea>
+              <p class="nota" id="pdf-objetivo-nota">
+                {{
+                  objetivoDoCadastro()
+                    ? 'Vem do cadastro do aluno. O que você mudar aqui vale só para este PDF.'
+                    : 'O aluno não tem objetivos no cadastro. Escreva um para este PDF ou deixe em branco.'
+                }}
+              </p>
+            </div>
             <p class="nota">
               Sugestões geradas pelas regras (frequência, carga parada, reavaliação, nutrição e
               ritmo da meta). Edite, remova ou acrescente antes de gerar.
@@ -264,7 +285,11 @@ export class JanelaDoPdf {
   protected readonly limiteDePassos = LIMITE_DE_PASSOS;
   protected readonly tamanhoDoPasso = TAMANHO_DO_PASSO;
   protected readonly etapa = signal<Etapa>('carregando');
+  protected readonly tamanhoDoObjetivo = TAMANHO_DO_OBJETIVO;
   protected readonly passos = signal<string[]>([]);
+  /** O objetivo impresso no PDF: começa com os objetivos do cadastro e pode ser editado. */
+  protected readonly objetivo = signal('');
+  protected readonly objetivoDoCadastro = signal<string | null>(null);
   protected readonly temMeta = signal(false);
   protected readonly geracoes = signal<GeracaoDoPdf[]>([]);
   protected readonly pronto = signal<PdfPronto | null>(null);
@@ -278,6 +303,10 @@ export class JanelaDoPdf {
         untracked(() => void this.carregar());
       }
     });
+  }
+
+  protected texto(evento: Event): string {
+    return (evento.target as HTMLTextAreaElement).value;
   }
 
   protected editar(indice: number, evento: Event): void {
@@ -303,7 +332,7 @@ export class JanelaDoPdf {
       const pdf = await firstValueFrom(
         this.api.post(
           '/api/acompanhamento/alunos/{alunoId}/pdf',
-          { passos },
+          { passos, objetivo: this.objetivo().trim() },
           { caminho: { alunoId: this.alunoId() } },
         ),
       );
@@ -380,6 +409,8 @@ export class JanelaDoPdf {
         }),
       );
       this.passos.set(previa.passos);
+      this.objetivoDoCadastro.set(previa.objetivo);
+      this.objetivo.set(previa.objetivo ?? '');
       this.temMeta.set(previa.temMeta);
       this.geracoes.set(previa.geracoes);
       this.etapa.set('editando');
