@@ -4903,6 +4903,54 @@
         ],
         "type": "object"
       },
+      "DefinirMetaDto": {
+        "properties": {
+          "exercicio": {
+            "description": "Só no tipo `carga`: o exercício.",
+            "maxLength": 120,
+            "nullable": true,
+            "type": "string"
+          },
+          "inicio": {
+            "description": "O dia do valor inicial (sem valor, hoje).",
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "prazo": {
+            "example": "2027-04-30",
+            "format": "date",
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "gordura",
+              "peso",
+              "massa_magra",
+              "carga",
+              "frequencia"
+            ],
+            "example": "gordura",
+            "type": "string"
+          },
+          "valorAlvo": {
+            "example": 17.5,
+            "type": "number"
+          },
+          "valorInicial": {
+            "description": "Na unidade do tipo: %, kg ou treinos por semana. Uma casa decimal.",
+            "example": 19,
+            "type": "number"
+          }
+        },
+        "required": [
+          "tipo",
+          "valorInicial",
+          "valorAlvo",
+          "prazo"
+        ],
+        "type": "object"
+      },
       "DefinirPreferenciaDto": {
         "properties": {
           "push": {
@@ -7229,6 +7277,34 @@
         ],
         "type": "object"
       },
+      "GeracaoDoPdfDto": {
+        "properties": {
+          "enviadoEm": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "geradoEm": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "geradoPorNome": {
+            "example": "Diego Martins",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "geradoEm",
+          "geradoPorNome",
+          "enviadoEm"
+        ],
+        "type": "object"
+      },
       "GerarFichaDto": {
         "properties": {
           "divisao": {
@@ -7287,6 +7363,22 @@
             "type": "number"
           }
         },
+        "type": "object"
+      },
+      "GerarPdfDto": {
+        "properties": {
+          "passos": {
+            "description": "Os próximos passos, como o professor deixou (até 180 caracteres cada).",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "type": "array"
+          }
+        },
+        "required": [
+          "passos"
+        ],
         "type": "object"
       },
       "GradeDaSemanaDto": {
@@ -9091,6 +9183,22 @@
         ],
         "type": "object"
       },
+      "MedidaAtualDto": {
+        "properties": {
+          "dia": {
+            "format": "date",
+            "type": "string"
+          },
+          "valor": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "valor",
+          "dia"
+        ],
+        "type": "object"
+      },
       "MembroDoGrupoDto": {
         "properties": {
           "id": {
@@ -9357,6 +9465,102 @@
           "voltouEm",
           "duracaoEmSegundos",
           "texto"
+        ],
+        "type": "object"
+      },
+      "MetaComProgressoDto": {
+        "properties": {
+          "frase": {
+            "example": "Reduzir gordura para 17,5% até 30/04/2027",
+            "type": "string"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/MetaDoAlunoDto"
+          },
+          "progresso": {
+            "$ref": "#/components/schemas/ProgressoDaMetaDto"
+          }
+        },
+        "required": [
+          "meta",
+          "progresso",
+          "frase"
+        ],
+        "type": "object"
+      },
+      "MetaDoAcompanhamentoDto": {
+        "properties": {
+          "exercicios": {
+            "description": "Exercícios da ficha ativa e com carga registrada (meta de carga).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetaComProgressoDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "meta",
+          "exercicios"
+        ],
+        "type": "object"
+      },
+      "MetaDoAlunoDto": {
+        "properties": {
+          "atualizadaEm": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "exercicio": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "inicio": {
+            "format": "date",
+            "type": "string"
+          },
+          "prazo": {
+            "format": "date",
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "gordura",
+              "peso",
+              "massa_magra",
+              "carga",
+              "frequencia"
+            ],
+            "type": "string"
+          },
+          "valorAlvo": {
+            "type": "number"
+          },
+          "valorInicial": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "tipo",
+          "exercicio",
+          "valorInicial",
+          "valorAlvo",
+          "inicio",
+          "prazo",
+          "atualizadaEm"
         ],
         "type": "object"
       },
@@ -11791,6 +11995,49 @@
         ],
         "type": "object"
       },
+      "PdfProntoDto": {
+        "properties": {
+          "enviadoEm": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "expiraEm": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "geradoEm": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "geradoPorNome": {
+            "example": "Diego Martins",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "nomeDoArquivo": {
+            "example": "acompanhamento-pedro-almeida-2026-12-10.pdf",
+            "type": "string"
+          },
+          "url": {
+            "description": "URL assinada, de curta duração.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "geradoEm",
+          "geradoPorNome",
+          "enviadoEm",
+          "nomeDoArquivo",
+          "url",
+          "expiraEm"
+        ],
+        "type": "object"
+      },
       "PedidoDeExclusaoDto": {
         "properties": {
           "solicitadaEm": {
@@ -12960,6 +13207,32 @@
         ],
         "type": "object"
       },
+      "PreviaDoPdfDto": {
+        "properties": {
+          "geracoes": {
+            "items": {
+              "$ref": "#/components/schemas/GeracaoDoPdfDto"
+            },
+            "type": "array"
+          },
+          "passos": {
+            "description": "Próximos passos sugeridos pelas regras.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "temMeta": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "passos",
+          "temMeta",
+          "geracoes"
+        ],
+        "type": "object"
+      },
       "PreviaDoPlanoDto": {
         "properties": {
           "explicacao": {
@@ -13242,6 +13515,57 @@
           "nome",
           "cargo",
           "cargoDescricao"
+        ],
+        "type": "object"
+      },
+      "ProgressoDaMetaDto": {
+        "properties": {
+          "atual": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MedidaAtualDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "fracao": {
+            "description": "Do início à meta, de 0 a 1.",
+            "nullable": true,
+            "type": "number"
+          },
+          "ritmoAtual": {
+            "description": "Por mês, no sentido da meta.",
+            "nullable": true,
+            "type": "number"
+          },
+          "ritmoNecessario": {
+            "nullable": true,
+            "type": "number"
+          },
+          "situacao": {
+            "enum": [
+              "alcancada",
+              "dentro_do_prazo",
+              "atencao",
+              "prazo_vencido",
+              "inicio",
+              "sem_medida"
+            ],
+            "type": "string"
+          },
+          "situacaoTexto": {
+            "example": "dentro do prazo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "atual",
+          "fracao",
+          "ritmoAtual",
+          "ritmoNecessario",
+          "situacao",
+          "situacaoTexto"
         ],
         "type": "object"
       },
@@ -15653,6 +15977,23 @@
         ],
         "type": "object"
       },
+      "UrlDoPdfDto": {
+        "properties": {
+          "expiraEm": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "url": {
+            "description": "URL assinada, de curta duração.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "expiraEm"
+        ],
+        "type": "object"
+      },
       "UsarModeloDto": {
         "properties": {
           "alunoId": {
@@ -15683,6 +16024,24 @@
           "id",
           "nome",
           "ativo"
+        ],
+        "type": "object"
+      },
+      "ValorInicialDto": {
+        "properties": {
+          "medida": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MedidaAtualDto"
+              }
+            ],
+            "description": "A última avaliação, a última carga ou a média semanal; nulo sem dado.",
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "medida"
         ],
         "type": "object"
       },
@@ -16631,6 +16990,436 @@
         "summary": "Acessos de hoje, do mais novo ao mais antigo, no formato do SSE: abre \"Acessos de agora\" e repõe o que o fluxo perdeu.",
         "tags": [
           "acesso"
+        ]
+      }
+    },
+    "/api/acompanhamento/alunos/{alunoId}/meta": {
+      "delete": {
+        "operationId": "removerMetaDoAluno",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "alunoId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão alunos:editar ou treinos:editar."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a meta do aluno.",
+        "tags": [
+          "acompanhamento"
+        ]
+      },
+      "get": {
+        "operationId": "metaDoAluno",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "alunoId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaDoAcompanhamentoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão alunos:ver."
+          },
+          "404": {
+            "description": "O aluno não existe."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A meta mensurável com o progresso até hoje (meta da avaliação física: leitura no log) e os exercícios para a meta de carga.",
+        "tags": [
+          "acompanhamento"
+        ]
+      },
+      "put": {
+        "operationId": "definirMetaDoAluno",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "alunoId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DefinirMetaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaComProgressoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "Valores ou datas inválidos."
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão alunos:editar ou treinos:editar."
+          },
+          "422": {
+            "description": "Meta da avaliação física sem o consentimento de dados de saúde."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Define (ou troca) a meta mensurável do aluno: tipo, valor inicial, alvo e prazo.",
+        "tags": [
+          "acompanhamento"
+        ]
+      }
+    },
+    "/api/acompanhamento/alunos/{alunoId}/meta/valor-inicial": {
+      "get": {
+        "operationId": "valorInicialDaMeta",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "alunoId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tipo",
+            "required": true,
+            "schema": {
+              "enum": [
+                "gordura",
+                "peso",
+                "massa_magra",
+                "carga",
+                "frequencia"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "exercicio",
+            "required": false,
+            "schema": {
+              "maxLength": 120,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValorInicialDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão alunos:editar ou treinos:editar."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Valor inicial sugerido: a última avaliação (com consentimento, leitura no log), a última carga do exercício ou a média semanal de treinos.",
+        "tags": [
+          "acompanhamento"
+        ]
+      }
+    },
+    "/api/acompanhamento/alunos/{alunoId}/pdf": {
+      "get": {
+        "operationId": "geracoesDoPdfDoAcompanhamento",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "alunoId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GeracaoDoPdfDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão alunos:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "As últimas gerações do PDF do aluno (data, quem gerou e se foi enviado).",
+        "tags": [
+          "acompanhamento"
+        ]
+      },
+      "post": {
+        "operationId": "gerarPdfDoAcompanhamento",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "alunoId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GerarPdfDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PdfProntoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "Passos inválidos."
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão alunos:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Gera o PDF (A4, uma página) com os próximos passos do professor, registra a geração e devolve a URL assinada.",
+        "tags": [
+          "acompanhamento"
+        ]
+      }
+    },
+    "/api/acompanhamento/alunos/{alunoId}/pdf/previa": {
+      "get": {
+        "operationId": "previaDoPdfDoAcompanhamento",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "alunoId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviaDoPdfDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão alunos:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Próximos passos sugeridos por regras e as gerações anteriores, antes de gerar o PDF.",
+        "tags": [
+          "acompanhamento"
+        ]
+      }
+    },
+    "/api/acompanhamento/pdfs/{id}": {
+      "get": {
+        "operationId": "baixarPdfDoAcompanhamento",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PdfProntoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão alunos:ver."
+          },
+          "404": {
+            "description": "Geração não encontrada."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Nova URL assinada de uma geração.",
+        "tags": [
+          "acompanhamento"
+        ]
+      }
+    },
+    "/api/acompanhamento/pdfs/{id}/enviar": {
+      "post": {
+        "operationId": "enviarPdfDoAcompanhamento",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeracaoDoPdfDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão alunos:ver."
+          },
+          "404": {
+            "description": "Geração não encontrada."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "\"Enviar ao aluno\": aviso no app (e push) que abre o PDF.",
+        "tags": [
+          "acompanhamento"
         ]
       }
     },
@@ -17818,6 +18607,48 @@
           }
         ],
         "summary": "Emite o QR de check-in: assinado, vale 60 s e só pode ser usado uma vez.",
+        "tags": [
+          "app"
+        ]
+      }
+    },
+    "/api/app/acompanhamento/pdfs/{id}": {
+      "get": {
+        "operationId": "pdfDoAcompanhamentoNoApp",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UrlDoPdfDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "404": {
+            "description": "Não existe ou não foi enviado a este aluno."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "URL assinada do PDF enviado ao aluno da sessão.",
         "tags": [
           "app"
         ]

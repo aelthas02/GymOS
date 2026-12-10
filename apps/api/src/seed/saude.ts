@@ -6,6 +6,7 @@ import type { DataCivil } from '../modules/platform/domain/relogio';
 import { RepositorioDeAvaliacoes } from '../modules/saude/application/portas';
 import type { Medidas } from '../modules/saude/domain/avaliacao';
 import { ALUNO_DO_APP, ALUNOS_DO_SEED } from './alunos';
+import { semearMetaDoAluno } from './meta-do-acompanhamento';
 import type { ModuloDeSeed } from './modulo-de-seed';
 
 interface AvaliacaoDoSeed {
@@ -71,6 +72,19 @@ export const AVALIACOES_DO_SEED: readonly AvaliacaoDoSeed[] = [
 ];
 
 /**
+ * A meta do Pedro no acompanhamento: gordura de 19% (avaliação de agosto) para 17,5% até abril. Com a
+ * de novembro (18,2%), fica "dentro do prazo" e o PDF mostra a barra a pouco mais da metade.
+ */
+export const META_DO_PEDRO = {
+  tipo: 'gordura',
+  exercicio: null,
+  valorInicial: 19,
+  valorAlvo: 17.5,
+  inicio: '2026-08-12' as DataCivil,
+  prazo: '2027-04-30' as DataCivil,
+} as const;
+
+/**
  * Liga o módulo Saúde na Ritmo e grava as avaliações, cada uma com o consentimento `dados_de_saude`
  * do aluno. Idempotente por aluno e data. Grava pelo repositório: o seed não agenda lembretes.
  */
@@ -134,6 +148,19 @@ export const seedDaSaude: ModuloDeSeed = {
           registradaPorId: null,
           criadaEm,
         });
+      }
+      const pedro = await alunos.idPorCpf(cpfDe.get('Pedro Almeida') ?? '');
+      const professor = (await funcionarios.ativosPorCargo(['professor'])).find(
+        (funcionario) => funcionario.nome === 'Diego Martins',
+      );
+      if (pedro) {
+        await semearMetaDoAluno(
+          app,
+          pedro,
+          professor?.usuarioId ?? professor?.id ?? pedro,
+          { ...META_DO_PEDRO },
+          new Date('2026-11-12T13:00:00Z'),
+        );
       }
     });
   },

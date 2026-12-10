@@ -44,6 +44,7 @@ import {
 } from '../modules/treinos/application/portas';
 import type { TreinoDaFicha } from '../modules/treinos/domain/ficha';
 import type { ContextoDaDemo } from './demo';
+import { semearMetaDoAluno } from './meta-do-acompanhamento';
 import { semearBiblioteca } from './biblioteca';
 import {
   diasDeTreinoAnteriores,
@@ -598,7 +599,10 @@ export async function semearAvisos({ app, alunoId, agora, hoje }: ContextoDaDemo
   ]);
 }
 
-/** Consulta na próxima quinta, 15h; duas bioimpedâncias; pacote de personal com 2 sessões. */
+/**
+ * Consulta na próxima quinta, 15h; duas bioimpedâncias; pacote de personal com 2 sessões; a meta do
+ * acompanhamento (gordura de 22,1% para 20% em 6 meses: "dentro do prazo" com a última bioimpedância).
+ */
 export async function semearSaude({ app, alunoId, agora, hoje, equipe }: ContextoDaDemo) {
   const nutricionista = equipe.get('Renata Alves');
   const professor = equipe.get('Diego Martins');
@@ -631,6 +635,21 @@ export async function semearSaude({ app, alunoId, agora, hoje, equipe }: Context
       });
     }
   }
+
+  await semearMetaDoAluno(
+    app,
+    alunoId,
+    professor,
+    {
+      tipo: 'gordura',
+      exercicio: null,
+      valorInicial: 22.1,
+      valorAlvo: 20,
+      inicio: somarDias(hoje, -97),
+      prazo: somarDias(hoje, 180),
+    },
+    agora,
+  );
 
   const consultas = app.get(RepositorioDeConsultas);
   if ((await consultas.doAluno(alunoId)).length === 0) {
