@@ -154,7 +154,6 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
       [tutorial]="tutorial"
       [titulo]="store.primeiroNome() ? 'Olá, ' + store.primeiroNome() : 'Olá'"
       [sobretitulo]="tenant.identidade()?.nome"
-      [sino]="true"
       [estado]="store.recurso.estado()"
       (tentar)="store.recurso.carregar()"
     >

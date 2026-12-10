@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   type ConfiguracaoDeTutorial,
@@ -8,6 +16,7 @@ import {
   Skeleton,
   TutorialOverlay,
 } from '@gymos/ui';
+import { ContadorDeAvisos } from '../avisos/contador-de-avisos';
 import type { EstadoDoRecurso } from '../recurso';
 import { Historico } from '../shell/historico';
 
@@ -87,6 +96,36 @@ import { Historico } from '../shell/historico';
       text-decoration: none;
       cursor: pointer;
     }
+    .acoes .sino {
+      position: relative;
+    }
+    .contador {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      box-sizing: border-box;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border: 2px solid var(--page);
+      border-radius: 10px;
+      background: var(--accent-strong);
+      color: var(--on-accent-strong);
+      font: var(--font-weight-bold) 11px/16px var(--font);
+      text-align: center;
+      animation: contador-entra 240ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+    }
+    @keyframes contador-entra {
+      from {
+        transform: scale(0.4);
+        opacity: 0;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .contador {
+        animation: none;
+      }
+    }
     .corpo {
       display: flex;
       flex-direction: column;
@@ -122,8 +161,13 @@ import { Historico } from '../shell/historico';
         </div>
       </div>
       <div class="acoes">
-        @if (sino()) {
-          <a routerLink="/avisos" aria-label="Avisos"><ui-icon name="sino" [size]="20" /></a>
+        @if (mostrarSino()) {
+          <a class="sino" routerLink="/avisos" [attr.aria-label]="rotuloDoSino()">
+            <ui-icon name="sino" [size]="20" />
+            @if (avisos.naoLidos(); as total) {
+              <span class="contador" aria-hidden="true">{{ total > 99 ? '99+' : total }}</span>
+            }
+          </a>
         }
         @if (tutorial()) {
           <button type="button" aria-label="Ajuda" (click)="explicando.set(true)">?</button>
@@ -164,7 +208,8 @@ export class Tela {
   readonly titulo = input.required<string>();
   readonly sobretitulo = input<string>();
   readonly estado = input<EstadoDoRecurso>('pronto');
-  readonly sino = input(false);
+  /** Sino dos avisos com o selo de não lidos; por padrão, só nas telas sem "Voltar" (as abas). */
+  readonly sino = input<boolean>();
   readonly ajuda = input(true);
   readonly tutorial = input<ConfiguracaoDeTutorial>();
   /** Nas telas fora das 5 abas: a aba de origem, para quando não há tela anterior. */
@@ -173,4 +218,13 @@ export class Tela {
 
   protected readonly historico = inject(Historico);
   protected readonly explicando = signal(false);
+  protected readonly avisos = inject(ContadorDeAvisos);
+  protected readonly mostrarSino = computed(() => this.sino() ?? !this.voltar());
+  protected readonly rotuloDoSino = computed(() => {
+    const total = this.avisos.naoLidos();
+    if (total === 0) {
+      return 'Avisos';
+    }
+    return total === 1 ? 'Avisos, 1 não lido' : `Avisos, ${total} não lidos`;
+  });
 }

@@ -44,7 +44,7 @@ import { AuthStore } from '../../../core/sessao/auth.store';
     }
   `,
   template: `
-    <app-tela titulo="Trocar de academia">
+    <app-tela titulo="Trocar de academia" [sino]="false">
       <p class="apagado">Toque na academia que quer acessar. Para trocar, confirme a sua senha.</p>
       @if (academias(); as lista) {
         <app-cartoes-de-academia
