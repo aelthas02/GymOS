@@ -305,9 +305,19 @@ export class RepositorioDeRefreshPrisma extends RepositorioDeRefresh {
     });
   }
 
-  async revogarDoSujeito(publico: Publico, sujeitoId: string, quando: Date): Promise<void> {
+  async revogarDoSujeito(
+    publico: Publico,
+    sujeitoId: string,
+    quando: Date,
+    excetoFamiliaId?: string,
+  ): Promise<void> {
     await this.contexto.cliente().tokenDeRefresh.updateMany({
-      where: { publico, sujeitoId, revogadoEm: null },
+      where: {
+        publico,
+        sujeitoId,
+        revogadoEm: null,
+        ...(excetoFamiliaId === undefined ? {} : { familiaId: { not: excetoFamiliaId } }),
+      },
       data: { revogadoEm: quando },
     });
   }

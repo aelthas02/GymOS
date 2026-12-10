@@ -19,8 +19,8 @@ function usaToken(url: string): boolean {
   );
 }
 
-/** Login único: a lista de academias da pessoa e a troca usam a sessão atual. */
-const ROTAS_DE_AUTH_COM_SESSAO = /^\/api\/auth\/(staff|aluno)\/(academias|trocar-academia)$/;
+/** Login único (lista de academias e troca) e a troca da própria senha (E3) usam a sessão atual. */
+const ROTAS_DE_AUTH_COM_SESSAO = /^\/api\/auth\/(staff|aluno)\/(academias|trocar-academia|senha)$/;
 
 function comToken(req: HttpRequest<unknown>, token: string | null): HttpRequest<unknown> {
   return token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;

@@ -107,8 +107,8 @@ export const appRoutes: Route[] = [
         loadChildren: () => import('./features/permissoes/permissoes.routes'),
       },
       {
+        // Sem permissão própria: todo login troca a própria senha ali (E3); os blocos se escondem.
         path: 'configuracoes',
-        canActivate: [permissionGuard('configuracoes:ver')],
         loadChildren: () => import('./features/configuracoes/configuracoes.routes'),
       },
       {

@@ -15,6 +15,7 @@ import { AutorizarPermissao, ModulosDoTenant, ObterPerfil } from './application/
 import {
   CifraDeSenha,
   ContagemDeFuncionariosPorTipo,
+  DescricaoDosAcessos,
   EmissorDeTokens,
   EnderecosDosApps,
   EnvioDeEmail,
@@ -33,6 +34,7 @@ import {
   GerarCodigoDePrimeiroAcesso,
   RedefinirSenha,
   SolicitarRedefinicaoDeSenha,
+  TrocarSenha,
 } from './application/senhas';
 import { Sessoes } from './application/sessoes';
 import { ConviteDoAdministradorPorEmail, EnderecosDaConfiguracao } from './infra/adapters';
@@ -44,6 +46,7 @@ import {
 import { EnvioDeEmailFake } from './infra/email/envio-de-email.fake';
 import { EnvioDeEmailSmtp } from './infra/email/envio-de-email.smtp';
 import { LimiteDeTentativasRedis } from './infra/limite-de-tentativas.redis';
+import { DescricaoDosAcessosPrisma } from './infra/login-unico';
 import { LocalizadorDeAlunoPeloIndiceCego } from '../alunos/infra/localizador-de-aluno';
 import { ContagemDeFuncionariosPorTipoPrisma } from '../funcionarios/infra/contagem-por-tipo.prisma';
 import { TiposDeAcesso } from './application/tipos-de-acesso';
@@ -68,6 +71,7 @@ import {
   ModulosInternoController,
   PerfilController,
 } from './interface/http/perfil.controller';
+import { SenhaDaEquipeController, SenhaDoAlunoController } from './interface/http/senha.controller';
 import {
   TiposDeAcessoController,
   UsuariosDoPainelController,
@@ -90,6 +94,8 @@ import { EnvioDeEmailPorTenant } from './infra/email/envio-de-email.por-tenant';
     ModulosInternoController,
     TiposDeAcessoController,
     UsuariosDoPainelController,
+    SenhaDaEquipeController,
+    SenhaDoAlunoController,
   ],
   providers: [
     {
@@ -106,6 +112,8 @@ import { EnvioDeEmailPorTenant } from './infra/email/envio-de-email.por-tenant';
     { provide: RepositorioDeModulos, useClass: RepositorioDeModulosPrisma },
     { provide: LocalizadorDeAlunoPorCpf, useClass: LocalizadorDeAlunoPeloIndiceCego },
     { provide: ContagemDeFuncionariosPorTipo, useClass: ContagemDeFuncionariosPorTipoPrisma },
+    // Nome e papel de quem entra (login único) ou troca a própria senha (auditoria).
+    { provide: DescricaoDosAcessos, useClass: DescricaoDosAcessosPrisma },
     ConcessaoDeAcesso,
     TiposDeAcesso,
     { provide: CifraDeSenha, useClass: CifraDeSenhaArgon2 },
@@ -140,6 +148,7 @@ import { EnvioDeEmailPorTenant } from './infra/email/envio-de-email.por-tenant';
     AceitarConvite,
     SolicitarRedefinicaoDeSenha,
     RedefinirSenha,
+    TrocarSenha,
     GerarCodigoDePrimeiroAcesso,
     ModulosDoTenant,
     ObterPerfil,
@@ -153,6 +162,7 @@ import { EnvioDeEmailPorTenant } from './infra/email/envio-de-email.por-tenant';
     ConviteDoAdministrador,
     ConvidarParaEquipe,
     CredencialPeloIdentificador,
+    DescricaoDosAcessos,
     EnderecosDosApps,
     EnvioDeEmail,
     GerarCodigoDePrimeiroAcesso,

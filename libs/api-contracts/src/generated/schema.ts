@@ -2061,6 +2061,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/aluno/senha": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Troca a própria senha (confere a atual; encerra as outras sessões; vale só nesta academia). */
+        post: operations["trocarSenhaDoApp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/aluno/trocar-academia": {
         parameters: {
             query?: never;
@@ -2208,6 +2225,23 @@ export interface paths {
         put?: never;
         /** Troca o refresh do cookie por um novo par (rotativo; reuso revoga a família). */
         post: operations["renovarSessaoDoPainel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/staff/senha": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Troca a própria senha (confere a atual; encerra as outras sessões; vale só nesta academia). */
+        post: operations["trocarSenhaDoPainel"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10697,6 +10731,12 @@ export interface components {
             /** @enum {string} */
             forma: "pix" | "boleto";
         };
+        TrocarSenhaDto: {
+            /** @description Ao menos 8 caracteres, com letra e número. */
+            novaSenha: string;
+            /** @description A senha usada para entrar hoje. */
+            senhaAtual: string;
+        };
         UltimaAvaliacaoDto: {
             avaliacao: components["schemas"]["AvaliacaoNoAppDto"] | null;
         };
@@ -15611,6 +15651,55 @@ export interface operations {
             };
         };
     };
+    trocarSenhaDoApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrocarSenhaDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Não foi possível trocar a senha. Confira os dados e tente de novo. Ou: A nova senha precisa ser diferente da atual. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A conta de teste da demonstração não pode trocar a senha. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Muitas tentativas erradas. Tente de novo em alguns minutos. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     trocarAcademiaDoApp: {
         parameters: {
             query?: never;
@@ -15891,6 +15980,48 @@ export interface operations {
             };
             /** @description Sem o cabeçalho x-gymos-csrf ou de outra origem. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    trocarSenhaDoPainel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrocarSenhaDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Não foi possível trocar a senha. Confira os dados e tente de novo. Ou: A nova senha precisa ser diferente da atual. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Muitas tentativas erradas. Tente de novo em alguns minutos. */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

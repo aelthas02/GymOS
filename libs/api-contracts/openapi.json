@@ -16316,6 +16316,25 @@
         ],
         "type": "object"
       },
+      "TrocarSenhaDto": {
+        "properties": {
+          "novaSenha": {
+            "description": "Ao menos 8 caracteres, com letra e número.",
+            "maxLength": 128,
+            "type": "string"
+          },
+          "senhaAtual": {
+            "description": "A senha usada para entrar hoje.",
+            "maxLength": 128,
+            "type": "string"
+          }
+        },
+        "required": [
+          "senhaAtual",
+          "novaSenha"
+        ],
+        "type": "object"
+      },
       "UltimaAvaliacaoDto": {
         "properties": {
           "avaliacao": {
@@ -22259,6 +22278,48 @@
         ]
       }
     },
+    "/api/auth/aluno/senha": {
+      "post": {
+        "operationId": "trocarSenhaDoApp",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrocarSenhaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "Não foi possível trocar a senha. Confira os dados e tente de novo. Ou: A nova senha precisa ser diferente da atual."
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "A conta de teste da demonstração não pode trocar a senha."
+          },
+          "429": {
+            "description": "Muitas tentativas erradas. Tente de novo em alguns minutos."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Troca a própria senha (confere a atual; encerra as outras sessões; vale só nesta academia).",
+        "tags": [
+          "autenticacao"
+        ]
+      }
+    },
     "/api/auth/aluno/trocar-academia": {
       "post": {
         "operationId": "trocarAcademiaDoApp",
@@ -22540,6 +22601,45 @@
           }
         },
         "summary": "Troca o refresh do cookie por um novo par (rotativo; reuso revoga a família).",
+        "tags": [
+          "autenticacao"
+        ]
+      }
+    },
+    "/api/auth/staff/senha": {
+      "post": {
+        "operationId": "trocarSenhaDoPainel",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrocarSenhaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "Não foi possível trocar a senha. Confira os dados e tente de novo. Ou: A nova senha precisa ser diferente da atual."
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "429": {
+            "description": "Muitas tentativas erradas. Tente de novo em alguns minutos."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Troca a própria senha (confere a atual; encerra as outras sessões; vale só nesta academia).",
         "tags": [
           "autenticacao"
         ]

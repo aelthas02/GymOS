@@ -24,20 +24,6 @@ test.beforeEach(({}, info) => {
 const larguraDoProjeto = (nome: string): number => (nome.startsWith('tablet') ? 820 : 1280);
 
 /**
- * "Alterar senha" fica oculto enquanto a API não troca a senha do usuário logado: sai da referência,
- * e Catraca e Contratos dividem a linha nas duas imagens.
- */
-async function tirarAlterarSenha(pagina: Page): Promise<void> {
-  await pagina.evaluate(() => {
-    for (const secao of document.querySelectorAll('section')) {
-      if (secao.querySelector('h2')?.textContent === 'Alterar senha') {
-        secao.remove();
-      }
-    }
-  });
-}
-
-/**
  * O seletor de cor do protótipo tem área de saturação e matiz, que o `ui-color-picker` não tem
  * (T07): o conteúdo da caixa "Escolher cor" sai das duas imagens, sem mudar o layout.
  */
@@ -71,7 +57,7 @@ async function abrir(page: Page, largura: number): Promise<string[]> {
   }
   const { naoServidas } = await servirFixture(page, fixture);
   await page.goto('/configuracoes');
-  // Os sete blocos carregam sozinhos; espera o último dado de cada um.
+  // Os blocos carregam sozinhos ("Alterar senha", do E3, não carrega nada); espera o último dado de cada um.
   await expect(page.getByText('27 alunos')).toBeVisible();
   await expect(page.getByLabel('Razão social')).toHaveValue('Academia Ritmo Ltda');
   await expect(page.getByText('Conectada, última sincronização há 2 min')).toBeVisible();
@@ -96,10 +82,7 @@ test('Configurações bate com a referência', async ({
 
   await expectScreenMatchesReference('Configuracoes', {
     largura,
-    prepararReferencia: async (referencia) => {
-      await tirarAlterarSenha(referencia);
-      await esconderSeletorDeCor(referencia);
-    },
+    prepararReferencia: esconderSeletorDeCor,
   });
   expect(naoServidas).toEqual([]);
 });

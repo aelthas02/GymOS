@@ -138,7 +138,8 @@ export class ConfiguracoesPage {
     fiscal: this.pode('fiscal'),
     catraca: this.pode('catraca'),
     contratos: this.pode('contratos'),
-    senha: this.trocaDeSenha !== null && this.pode('senha'),
+    // A própria senha não depende de permissão (E3).
+    senha: this.trocaDeSenha !== null,
     demo: this.pode('demo'),
   };
   protected readonly nenhumBloco = !Object.values(this.visivel).includes(true);

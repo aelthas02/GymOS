@@ -7,6 +7,8 @@ interface ItemDoMenu {
   /** Módulo cuja permissão `modulo:ver` libera o item; nos extras é também o módulo do plano. */
   readonly modulo: string;
   readonly exact?: boolean;
+  /** Aparece para qualquer login (Configurações: a troca da própria senha, E3). */
+  readonly paraTodos?: boolean;
 }
 
 /** Itens do sistema base (`Main.html`), na ordem do menu. */
@@ -22,7 +24,13 @@ const BASE: readonly ItemDoMenu[] = [
   { label: 'Relatórios', link: '/relatorios', icon: 'list', modulo: 'relatorios' },
   { label: 'Equipe', link: '/equipe', icon: 'user', modulo: 'equipe' },
   { label: 'Permissões', link: '/permissoes', icon: 'lock', modulo: 'permissoes' },
-  { label: 'Configurações', link: '/configuracoes', icon: 'edit', modulo: 'configuracoes' },
+  {
+    label: 'Configurações',
+    link: '/configuracoes',
+    icon: 'edit',
+    modulo: 'configuracoes',
+    paraTodos: true,
+  },
 ];
 
 const EXTRAS: readonly ItemDoMenu[] = [
@@ -43,7 +51,12 @@ export function montarMenu(
   temOutrasAcademias = false,
 ): NavSection[] {
   return [
-    { items: BASE.map((item) => ({ ...item, visible: pode(`${item.modulo}:ver`) })) },
+    {
+      items: BASE.map((item) => ({
+        ...item,
+        visible: item.paraTodos === true || pode(`${item.modulo}:ver`),
+      })),
+    },
     {
       title: 'Módulos extras',
       items: EXTRAS.map((item) => ({

@@ -130,7 +130,13 @@ export abstract class RepositorioDeRefresh {
   /** Marca como usado só se ainda não foi: devolve false quando outro uso chegou antes. */
   abstract marcarUsado(id: string, quando: Date): Promise<boolean>;
   abstract revogarFamilia(familiaId: string, quando: Date): Promise<void>;
-  abstract revogarDoSujeito(publico: Publico, sujeitoId: string, quando: Date): Promise<void>;
+  /** Com `excetoFamiliaId`, a sessão dessa família continua (troca da própria senha). */
+  abstract revogarDoSujeito(
+    publico: Publico,
+    sujeitoId: string,
+    quando: Date,
+    excetoFamiliaId?: string,
+  ): Promise<void>;
 }
 
 export interface RedefinicaoDeSenha {
