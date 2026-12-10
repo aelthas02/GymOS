@@ -71,7 +71,7 @@ const VARIANTE: Record<'em_dia' | 'a_vencer' | 'em_atraso', BadgeVariant> = {
     :host {
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 24px;
     }
     .acomp__cabeca {
       display: flex;

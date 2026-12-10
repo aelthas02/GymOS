@@ -54,7 +54,7 @@ type AlunoDaBusca = Schemas['ItemDaListaDeAlunosDto'];
     :host {
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 24px;
     }
     /* Janelas e tutorial não ocupam lugar no fluxo (o gap do host não abre vazio ao fim da tela). */
     ui-modal,

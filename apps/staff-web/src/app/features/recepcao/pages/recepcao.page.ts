@@ -45,7 +45,7 @@ const COBRANCAS_NA_TELA = 8;
     :host {
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 24px;
     }
     ui-modal,
     ui-tutorial-overlay {

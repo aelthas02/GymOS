@@ -1,4 +1,13 @@
-/* You can add global styles to this file, and also import other style files */
+/* Botões cheios sem a borda transparente do ui-button, como nos protótipos (o app do aluno mantém a dele). */
+ui-button button.ui-button--primary,
+ui-button button.ui-button--accent {
+  border-width: 0;
+}
+
+/* Rodapé das janelas: ação secundária (contorno) à esquerda e a principal no fim, em todo o painel. */
+.ui-modal__footer > ui-button:has(> button.ui-button--outline) {
+  order: -1;
+}
 
 /* Impressão (Relatórios, T22): só o conteúdo, sem o menu, os filtros e os botões. */
 @media print {

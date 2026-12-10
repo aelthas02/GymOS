@@ -113,7 +113,7 @@ import { rotuloDoTreino } from '../utils/apresentacao';
     :host ::ng-deep .aba ~ ui-button button,
     :host ::ng-deep .rodape ui-button button {
       min-height: 40px;
-      padding: 0 15px;
+      padding: 0 16px;
     }
     :host ::ng-deep .abas ui-button button {
       min-height: 36px;

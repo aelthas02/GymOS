@@ -56,7 +56,7 @@ const MODELO_INICIAL =
     :host {
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 24px;
     }
     .lote__barra {
       display: flex;
@@ -83,9 +83,8 @@ const MODELO_INICIAL =
       gap: 20px;
       align-items: flex-start;
     }
-    /* O protótipo não tem a borda transparente do botão: 15 px + 1 px de borda dão os 16 px da tela. */
     ui-button ::ng-deep button {
-      padding-inline: 15px;
+      padding-inline: 16px;
     }
     .lote__lista {
       flex: 1.3 1 480px;
@@ -234,6 +233,7 @@ const MODELO_INICIAL =
     <ui-page-header
       heading="Alunos"
       subtitle="Ações em lote: selecione e envie de uma vez."
+      [breadcrumb]="[{ label: 'Alunos', link: '/alunos' }, { label: 'Ações em lote' }]"
       [help]="false"
     />
 
