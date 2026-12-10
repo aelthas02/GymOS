@@ -18,6 +18,7 @@ import {
   metodosDaChave,
   OPCOES_DE_RECONHECIMENTO,
   textoDaCatraca,
+  textoDaSincronizacao,
 } from '../utils/apresentacao';
 import { mensagemDoCampo } from '../utils/formulario';
 import { BaixarAgente } from './baixar-agente';
@@ -131,13 +132,23 @@ function textoDoTeste(teste: Teste): string {
             <ui-button variant="outline" [loading]="testando()" (click)="store.testar(catraca.id)">
               Testar conexão
             </ui-button>
-            <ui-button variant="outline" (click)="avisarSobreSincronizacao()">
+            <ui-button
+              variant="outline"
+              [loading]="store.sincronizando()"
+              (click)="store.sincronizar()"
+            >
               Sincronizar alunos
             </ui-button>
           </div>
         }
         @if (resultado()) {
           <p class="texto" role="status">{{ resultado() }}</p>
+        }
+        @if (store.erroDaSincronizacao(); as erro) {
+          <p class="texto" role="alert">{{ erro }}</p>
+        }
+        @for (linha of sincronizacao(); track $index) {
+          <p class="texto" role="status">{{ linha }}</p>
         }
       } @else {
         <p class="texto">Nenhuma catraca cadastrada ainda.</p>
@@ -197,6 +208,16 @@ export class BlocoCatraca {
     const teste = this.store.teste();
     return teste ? textoDoTeste(teste) : null;
   });
+  /** Uma linha por agente; com mais de um, cada linha começa pelo nome dele. */
+  protected readonly sincronizacao = computed(() => {
+    const itens = this.store.sincronizacoes() ?? [];
+    const agora = new Date();
+    return itens.map((item) =>
+      itens.length > 1
+        ? `${item.agenteNome}: ${textoDaSincronizacao(item, agora)}`
+        : textoDaSincronizacao(item, agora),
+    );
+  });
   protected readonly erroDoNome = computed(() => {
     this.eventos();
     return mensagemDoCampo(this.form.controls.nome, this.enviado());
@@ -210,6 +231,7 @@ export class BlocoCatraca {
       }
     });
     this.store.catracas.carregar();
+    this.store.carregarSincronizacoes();
   }
 
   protected escolher(id: string): void {
@@ -220,13 +242,6 @@ export class BlocoCatraca {
   protected escolherReconhecimento(chave: string): void {
     this.reconhecimento.set(chave);
     this.form.markAsDirty();
-  }
-
-  protected avisarSobreSincronizacao(): void {
-    this.toast.show({
-      message: 'A sincronização manual dos alunos ainda não está disponível.',
-      tone: 'info',
-    });
   }
 
   protected salvar(): void {

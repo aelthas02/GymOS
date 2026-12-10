@@ -2825,7 +2825,8 @@
             "enum": [
               "ping",
               "cadastrar_biometria",
-              "remover_biometria"
+              "remover_biometria",
+              "sincronizar_alunos"
             ],
             "type": "string"
           }
@@ -9302,6 +9303,20 @@
         ],
         "type": "object"
       },
+      "ListaDeSincronizacoesDto": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/SincronizacaoDoAgenteDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "itens"
+        ],
+        "type": "object"
+      },
       "ListaDoDiaDto": {
         "properties": {
           "chave": {
@@ -12424,6 +12439,23 @@
         ],
         "type": "object"
       },
+      "PedidoDeSincronizacaoDto": {
+        "properties": {
+          "agenteId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "comandoId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "agenteId",
+          "comandoId"
+        ],
+        "type": "object"
+      },
       "PedidoDoPainelDto": {
         "properties": {
           "alunoNome": {
@@ -14687,6 +14719,12 @@
       },
       "RespostaDeComandoDto": {
         "properties": {
+          "alunos": {
+            "description": "Resposta a `sincronizar_alunos`: alunos no cache depois da carga completa.",
+            "minimum": 0,
+            "nullable": true,
+            "type": "number"
+          },
           "erro": {
             "maxLength": 300,
             "nullable": true,
@@ -15674,6 +15712,58 @@
         ],
         "type": "object"
       },
+      "SincronizacaoDoAgenteDto": {
+        "properties": {
+          "agenteId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "agenteNome": {
+            "type": "string"
+          },
+          "alunosNaUltimaConcluida": {
+            "nullable": true,
+            "type": "number"
+          },
+          "ultima": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UltimaSincronizacaoDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "ultimaConcluidaEm": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "agenteId",
+          "agenteNome",
+          "ultima",
+          "ultimaConcluidaEm",
+          "alunosNaUltimaConcluida"
+        ],
+        "type": "object"
+      },
+      "SincronizacaoSolicitadaDto": {
+        "properties": {
+          "itens": {
+            "description": "Um pedido por agente pareado; acompanhe por `GET /agentes-da-catraca/sincronizacoes`.",
+            "items": {
+              "$ref": "#/components/schemas/PedidoDeSincronizacaoDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "itens"
+        ],
+        "type": "object"
+      },
       "SincronizarAcessosDto": {
         "properties": {
           "registros": {
@@ -16349,6 +16439,51 @@
         },
         "required": [
           "avaliacao"
+        ],
+        "type": "object"
+      },
+      "UltimaSincronizacaoDto": {
+        "properties": {
+          "alunos": {
+            "description": "Alunos no cache do agente.",
+            "nullable": true,
+            "type": "number"
+          },
+          "comandoId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "estado": {
+            "description": "aguardando: o agente ainda não respondeu (busca no batimento, a cada 30 s).",
+            "enum": [
+              "aguardando",
+              "concluida",
+              "falhou",
+              "expirou"
+            ],
+            "type": "string"
+          },
+          "motivo": {
+            "nullable": true,
+            "type": "string"
+          },
+          "respondidaEm": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "solicitadaEm": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "comandoId",
+          "estado",
+          "alunos",
+          "motivo",
+          "solicitadaEm",
+          "respondidaEm"
         ],
         "type": "object"
       },
@@ -18161,7 +18296,7 @@
             "description": "Comando desconhecido, de outro agente ou expirado."
           }
         },
-        "summary": "Resposta a um comando recebido no batimento (ping, cadastro ou remoção biométrica).",
+        "summary": "Resposta a um comando recebido no batimento (ping, cadastro ou remoção biométrica, sincronizar alunos).",
         "tags": [
           "agente"
         ]
@@ -18313,6 +18448,73 @@
           }
         ],
         "summary": "Gera o código de pareamento de 6 caracteres (vale 30 minutos e uma troca); o anterior não usado deixa de valer.",
+        "tags": [
+          "dispositivos"
+        ]
+      }
+    },
+    "/api/agentes-da-catraca/sincronizacoes": {
+      "get": {
+        "operationId": "listarSincronizacoesDeAlunos",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListaDeSincronizacoesDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão configuracoes.catraca:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Situação do Sincronizar alunos por agente: o último pedido (aguardando, concluída com N alunos, falhou ou expirou) e a última concluída.",
+        "tags": [
+          "dispositivos"
+        ]
+      },
+      "post": {
+        "operationId": "sincronizarAlunosComACatraca",
+        "parameters": [],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SincronizacaoSolicitadaDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "Nenhum agente pareado."
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão configuracoes.catraca:editar."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sincronizar alunos: pede a carga completa do cache a cada agente pareado. O agente busca no próximo batimento e responde com o total de alunos; acompanhe pela lista de sincronizações.",
         "tags": [
           "dispositivos"
         ]

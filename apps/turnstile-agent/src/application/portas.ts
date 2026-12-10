@@ -152,6 +152,8 @@ export interface RespostaAoComando {
   ok: boolean;
   erro?: string | null;
   referencia?: string | null;
+  /** Alunos no cache depois da carga completa pedida pelo painel (`sincronizar_alunos`). */
+  alunos?: number | null;
 }
 
 export interface ServidorDoAgente {

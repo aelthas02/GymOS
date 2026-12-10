@@ -139,6 +139,48 @@ export class ResultadoDoTesteDto {
   @ApiPropertyOptional({ nullable: true, type: String }) motivo?: string | null;
 }
 
+export class PedidoDeSincronizacaoDto {
+  @ApiProperty({ format: 'uuid' }) agenteId!: string;
+  @ApiProperty({ format: 'uuid' }) comandoId!: string;
+}
+
+export class SincronizacaoSolicitadaDto {
+  @ApiProperty({
+    type: [PedidoDeSincronizacaoDto],
+    description:
+      'Um pedido por agente pareado; acompanhe por `GET /agentes-da-catraca/sincronizacoes`.',
+  })
+  itens!: PedidoDeSincronizacaoDto[];
+}
+
+export class UltimaSincronizacaoDto {
+  @ApiProperty({ format: 'uuid' }) comandoId!: string;
+  @ApiProperty({
+    enum: ['aguardando', 'concluida', 'falhou', 'expirou'],
+    description: 'aguardando: o agente ainda não respondeu (busca no batimento, a cada 30 s).',
+  })
+  estado!: string;
+  @ApiProperty({ nullable: true, type: Number, description: 'Alunos no cache do agente.' })
+  alunos!: number | null;
+  @ApiProperty({ nullable: true, type: String }) motivo!: string | null;
+  @ApiProperty({ type: String, format: 'date-time' }) solicitadaEm!: string;
+  @ApiProperty({ type: String, format: 'date-time', nullable: true }) respondidaEm!: string | null;
+}
+
+export class SincronizacaoDoAgenteDto {
+  @ApiProperty({ format: 'uuid' }) agenteId!: string;
+  @ApiProperty() agenteNome!: string;
+  @ApiProperty({ type: UltimaSincronizacaoDto, nullable: true })
+  ultima!: UltimaSincronizacaoDto | null;
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  ultimaConcluidaEm!: string | null;
+  @ApiProperty({ nullable: true, type: Number }) alunosNaUltimaConcluida!: number | null;
+}
+
+export class ListaDeSincronizacoesDto {
+  @ApiProperty({ type: [SincronizacaoDoAgenteDto] }) itens!: SincronizacaoDoAgenteDto[];
+}
+
 // ---------- Painel: cadastro biométrico ----------
 
 export class CadastroBiometricoEntradaDto {
@@ -226,7 +268,10 @@ export class BatimentoDto {
 
 export class ComandoParaOAgenteDto {
   @ApiProperty({ format: 'uuid' }) id!: string;
-  @ApiProperty({ enum: ['ping', 'cadastrar_biometria', 'remover_biometria'] }) tipo!: string;
+  @ApiProperty({
+    enum: ['ping', 'cadastrar_biometria', 'remover_biometria', 'sincronizar_alunos'],
+  })
+  tipo!: string;
   @ApiProperty({ format: 'uuid', nullable: true, type: String }) dispositivoId!: string | null;
   @ApiProperty({ type: 'object', additionalProperties: true }) dados!: Record<string, unknown>;
 }
@@ -261,6 +306,17 @@ export class RespostaDeComandoDto {
   @IsString()
   @MaxLength(200)
   referencia?: string | null;
+
+  @ApiPropertyOptional({
+    nullable: true,
+    type: Number,
+    minimum: 0,
+    description: 'Resposta a `sincronizar_alunos`: alunos no cache depois da carga completa.',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  alunos?: number | null;
 }
 
 export class ConsultaDoCacheDto {

@@ -16,7 +16,7 @@ const comoTipo = (valor: unknown): TipoDeBiometria | null =>
   valor === 'facial' || valor === 'biometria' ? valor : null;
 
 /**
- * Comandos recebidos no batimento: "Testar conexão" (`ping`) e o repasse do cadastro e da remoção de
+ * Comandos recebidos no batimento: "Testar conexão" (`ping`), "Sincronizar alunos" e o repasse do cadastro e da remoção de
  * face e digital ao equipamento. Para o servidor volta só a referência do cadastro.
  */
 export class ExecutorDeComandos {
@@ -25,6 +25,8 @@ export class ExecutorDeComandos {
     private readonly servidor: ServidorDoAgente,
     private readonly diario: Diario,
     private readonly esperaEntreTentativasMs = 2000,
+    /** Carga completa do cache; devolve quantos alunos ficaram. */
+    private readonly cargaCompleta: (() => Promise<number>) | null = null,
   ) {}
 
   async executar(comando: ComandoDoServidor): Promise<void> {
@@ -48,6 +50,8 @@ export class ExecutorDeComandos {
           return await this.cadastrar(comando);
         case 'remover_biometria':
           return await this.remover(comando);
+        case 'sincronizar_alunos':
+          return await this.sincronizar();
         default:
           return { ok: false, erro: 'Comando desconhecido nesta versão do agente.' };
       }
@@ -94,6 +98,19 @@ export class ExecutorDeComandos {
       dispositivoId: comando.dispositivoId,
     });
     return { ok: true };
+  }
+
+  /** "Sincronizar alunos" do painel: refaz o cache inteiro e conta os alunos. */
+  private async sincronizar(): Promise<RespostaAoComando> {
+    if (!this.cargaCompleta) {
+      return { ok: false, erro: 'Sincronização indisponível nesta versão do agente.' };
+    }
+    try {
+      return { ok: true, alunos: await this.cargaCompleta() };
+    } catch (erro) {
+      this.diario.erro('A carga completa pedida pelo painel falhou', { motivo: textoDoErro(erro) });
+      return { ok: false, erro: 'Não consegui baixar os alunos do servidor.' };
+    }
   }
 
   /** O servidor entrega cada comando uma vez: a resposta insiste um pouco se a conexão falhar. */

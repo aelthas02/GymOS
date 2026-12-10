@@ -151,6 +151,11 @@ export abstract class RepositorioDeComandos {
     resposta: Record<string, unknown> | null,
     agora: Date,
   ): Promise<ComandoDoAgente | null>;
+  /** O comando mais recente do tipo para cada agente (só com o status, se informado). */
+  abstract ultimosPorAgente(
+    tipo: TipoDeComando,
+    status?: StatusDoComando,
+  ): Promise<ComandoDoAgente[]>;
   /** Marca como expirados os comandos sem resposta até `agora`. */
   abstract expirar(agora: Date): Promise<number>;
 }

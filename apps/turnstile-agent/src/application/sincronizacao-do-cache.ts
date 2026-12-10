@@ -21,7 +21,8 @@ export class SincronizacaoDoCache {
     private readonly diario: Diario,
   ) {}
 
-  completa(): Promise<void> {
+  /** Devolve quantos alunos ficaram no cache (0 se o servidor não mandou página). */
+  completa(): Promise<number> {
     return this.emSerie(() => this.carregarTudo());
   }
 
@@ -43,13 +44,16 @@ export class SincronizacaoDoCache {
   }
 
   /** Uma carga por vez: uma incremental no meio de uma completa gravaria por cima dela. */
-  private emSerie(carga: () => Promise<void>): Promise<void> {
+  private emSerie<T>(carga: () => Promise<T>): Promise<T> {
     const proxima = this.fila.then(carga);
-    this.fila = proxima.catch(() => undefined);
+    this.fila = proxima.then(
+      () => undefined,
+      () => undefined,
+    );
     return proxima;
   }
 
-  private async carregarTudo(): Promise<void> {
+  private async carregarTudo(): Promise<number> {
     const academia = await this.servidor.chavesPublicas();
     const inicio = this.relogio.agora();
     // Junta todas as páginas e aplica de uma vez: se a conexão cair no meio, o cache antigo continua.
@@ -62,7 +66,7 @@ export class SincronizacaoDoCache {
       ultima = pagina;
     }
     if (!ultima) {
-      return;
+      return 0;
     }
     const removidos = this.armazem.aplicarCargaCompleta({
       academia,
@@ -74,6 +78,7 @@ export class SincronizacaoDoCache {
     this.armazem.limparAntigos(inicio);
     await this.apagarDoEquipamento(removidos, alunos);
     this.diario.info('Carga completa do cache', { versao: ultima.versao, alunos: alunos.size });
+    return [...alunos.values()].filter((aluno) => !aluno.removido).length;
   }
 
   private async carregarMudancas(): Promise<void> {

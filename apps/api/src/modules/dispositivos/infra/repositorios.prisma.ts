@@ -363,6 +363,18 @@ export class RepositorioDeComandosPrisma extends RepositorioDeComandos {
     return count === 1 ? this.porId(id) : null;
   }
 
+  async ultimosPorAgente(
+    tipo: TipoDeComando,
+    status?: StatusDoComando,
+  ): Promise<ComandoDoAgente[]> {
+    const linhas = await this.contexto.cliente().comandoDoAgente.findMany({
+      where: { tipo, ...(status ? { status } : {}) },
+      orderBy: [{ agenteId: 'asc' }, { criadoEm: 'desc' }, { id: 'desc' }],
+      distinct: ['agenteId'],
+    });
+    return linhas.map(comando);
+  }
+
   async expirar(agora: Date): Promise<number> {
     const { count } = await this.contexto.cliente().comandoDoAgente.updateMany({
       where: { status: { in: ['pendente', 'entregue'] }, expiraEm: { lte: agora } },
