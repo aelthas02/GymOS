@@ -36,10 +36,13 @@ export class ObjetosDeArmazenamentoFake extends ObjetosDeArmazenamento {
 
   async urlAssinada(chave: string, expiraEm: Date): Promise<string> {
     const expira = String(expiraEm.getTime());
+    // A academia da chave (`tenant/<id>/...`): sem subdomínio (login único), a rota precisa dela.
+    const academia = /^tenant\/([^/]+)\//.exec(chave)?.[1];
     const consulta = new URLSearchParams({
       chave,
       expira,
       assinatura: this.assinar(chave, expira),
+      ...(academia ? { academia } : {}),
     });
     return `${this.config.urlPublica}/api/arquivos/baixar?${consulta.toString()}`;
   }

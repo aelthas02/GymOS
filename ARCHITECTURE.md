@@ -381,6 +381,9 @@ Quem grava cada ação do `Log.html` (o dono chama `registrarAtividade` no caso 
 | `alterou-acesso-de-funcionario`   | Alterou acesso de funcionário   | Equipe        | sim      | dar, trocar ou tirar o acesso (T26a)           |
 | `excluiu-funcionario`             | Excluiu funcionário             | Equipe        | sim      | excluir funcionário (T26a)                     |
 | `enviou-comunicado`               | Enviou comunicado               | Alunos        | não      | comunicado manual (T13e)                       |
+| `definiu-meta-do-aluno`           | Definiu meta do aluno           | Alunos        | não      | meta mensurável no acompanhamento              |
+| `gerou-pdf-do-acompanhamento`     | Gerou PDF do acompanhamento     | Alunos        | sim      | PDF do acompanhamento (traz saúde)             |
+| `enviou-pdf-do-acompanhamento`    | Enviou PDF do acompanhamento    | Alunos        | não      | enviar o PDF ao aluno pelo app                 |
 | `conectou-integracao`             | Conectou integração             | Configurações | sim      | conectar Instagram, Facebook, WhatsApp (T13d)  |
 | `desconectou-integracao`          | Desconectou integração          | Configurações | sim      | desconectar um canal da Meta (T13d)            |
 | `liberou-acesso-manual`           | Liberou acesso manual           | Acesso        | sim      | liberação manual da Recepção (T23a)            |

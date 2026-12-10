@@ -95,6 +95,16 @@ export const appRoutes: Route[] = [
         loadChildren: () => import('./features/desempenho/desempenho.routes'),
       },
       {
+        // Link do aviso "Seu acompanhamento": o PDF que o professor enviou.
+        path: 'acompanhamento/:id',
+        title: 'Seu acompanhamento',
+        data: { semReferencia: true },
+        loadComponent: () =>
+          import('./features/desempenho/pages/pdf-do-acompanhamento.page').then(
+            (m) => m.PdfDoAcompanhamentoPage,
+          ),
+      },
+      {
         path: 'saude',
         canActivate: [featureFlagGuard('saude')],
         loadChildren: () => import('./features/saude/saude.routes'),

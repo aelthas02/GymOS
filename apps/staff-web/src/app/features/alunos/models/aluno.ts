@@ -17,6 +17,13 @@ export type SituacaoDoAluno = Schemas['SituacaoDoAlunoDto'];
 export type Parcela = Schemas['ParcelaDto'];
 export type Pagamento = Schemas['PagamentoDto'];
 export type TreinoDoAluno = Schemas['AcompanhamentoDeTreinoDto'];
+export type MetaDoAcompanhamento = Schemas['MetaDoAcompanhamentoDto'];
+export type MetaComProgresso = Schemas['MetaComProgressoDto'];
+export type DefinicaoDeMeta = Schemas['DefinirMetaDto'];
+export type TipoDeMeta = DefinicaoDeMeta['tipo'];
+export type PreviaDoPdf = Schemas['PreviaDoPdfDto'];
+export type GeracaoDoPdf = Schemas['GeracaoDoPdfDto'];
+export type PdfPronto = Schemas['PdfProntoDto'];
 
 /** Chips da lista: `todos` não manda filtro ao servidor. */
 export type FiltroDeSituacao = 'todos' | 'em_dia' | 'a_vencer' | 'em_atraso';

@@ -66,6 +66,17 @@ export const ACOES_DA_AUDITORIA = {
   },
   'excluiu-funcionario': { texto: 'Excluiu funcionário', modulo: 'equipe', sensivel: true },
   'enviou-comunicado': { texto: 'Enviou comunicado', modulo: 'alunos', sensivel: false },
+  'definiu-meta-do-aluno': { texto: 'Definiu meta do aluno', modulo: 'alunos', sensivel: false },
+  'gerou-pdf-do-acompanhamento': {
+    texto: 'Gerou PDF do acompanhamento',
+    modulo: 'alunos',
+    sensivel: true,
+  },
+  'enviou-pdf-do-acompanhamento': {
+    texto: 'Enviou PDF do acompanhamento',
+    modulo: 'alunos',
+    sensivel: false,
+  },
   'conectou-integracao': { texto: 'Conectou integração', modulo: 'configuracoes', sensivel: true },
   'desconectou-integracao': {
     texto: 'Desconectou integração',

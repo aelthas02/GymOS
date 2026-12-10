@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Permission } from '@gymos/shared-forms';
+import { Permission, PERMISSION_CHECKER } from '@gymos/shared-forms';
 import { centavos, formatarBrl } from '@gymos/shared-money';
 import {
   Avatar,
@@ -14,10 +14,13 @@ import {
   Kpi,
   NoPermissionState,
   PageHeader,
+  ProgressBar,
   Skeleton,
 } from '@gymos/ui';
+import { JanelaDaMeta } from '../components/janela-da-meta';
+import { JanelaDoPdf } from '../components/janela-do-pdf';
 import { AcompanhamentoStore } from '../data-access/acompanhamento.store';
-import type { Contrato } from '../models/aluno';
+import type { Contrato, MetaComProgresso } from '../models/aluno';
 import { dataDeIso, mesEAno } from '../utils/datas';
 
 const ESTADO_DO_CONTRATO: Record<Contrato['estado'], string> = {
@@ -60,6 +63,9 @@ const VARIANTE: Record<'em_dia' | 'a_vencer' | 'em_atraso', BadgeVariant> = {
     Permission,
     RouterLink,
     DatePipe,
+    ProgressBar,
+    JanelaDaMeta,
+    JanelaDoPdf,
   ],
   styles: `
     :host {
@@ -153,6 +159,43 @@ const VARIANTE: Record<'em_dia' | 'a_vencer' | 'em_atraso', BadgeVariant> = {
       font-weight: var(--font-weight-bold);
       text-align: right;
     }
+    .acomp__meta {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .acomp__frase {
+      margin: 0;
+      font-size: 15px;
+      font-weight: var(--font-weight-bold);
+    }
+    .acomp__legenda {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .acomp__ritmo {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .acomp__situacao {
+      color: var(--ink);
+      font-weight: var(--font-weight-bold);
+    }
+    .acomp__meta ui-button,
+    .acomp__definir {
+      align-self: flex-start;
+      margin-top: 4px;
+    }
+    app-janela-da-meta,
+    app-janela-do-pdf {
+      display: contents;
+    }
     .acomp__espera {
       display: flex;
       flex-direction: column;
@@ -224,6 +267,9 @@ const VARIANTE: Record<'em_dia' | 'a_vencer' | 'em_atraso', BadgeVariant> = {
                 [routerLink]="['/alunos', aluno.id]"
               >
                 Editar aluno
+              </ui-button>
+              <ui-button size="lg" variant="outline" (click)="janelaDoPdf.set(true)">
+                Gerar PDF do acompanhamento
               </ui-button>
             </div>
           </section>
@@ -323,6 +369,58 @@ const VARIANTE: Record<'em_dia' | 'a_vencer' | 'em_atraso', BadgeVariant> = {
               </dl>
             </section>
 
+            <section class="acomp__bloco acomp__bloco--largo" aria-labelledby="acomp-meta">
+              <h2 id="acomp-meta">Meta do aluno</h2>
+              @if (store.meta()?.meta; as meta) {
+                <div class="acomp__meta">
+                  <p class="acomp__frase">{{ meta.frase }}</p>
+                  @if (meta.progresso.fracao !== null) {
+                    <ui-progress-bar
+                      rotulo="Progresso da meta"
+                      [valor]="meta.progresso.fracao * 100"
+                      [formatar]="percentualDoCaminho"
+                    />
+                  }
+                  <div class="acomp__legenda">
+                    <span>Início {{ valorDaMeta(meta, meta.meta.valorInicial) }}</span>
+                    @if (meta.progresso.atual; as atual) {
+                      <span>Hoje {{ valorDaMeta(meta, atual.valor) }}</span>
+                    }
+                    <span>Meta {{ valorDaMeta(meta, meta.meta.valorAlvo) }}</span>
+                  </div>
+                  <p class="acomp__ritmo">
+                    {{ ritmo(meta) }}
+                    <span class="acomp__situacao">{{ meta.progresso.situacaoTexto }}</span>
+                  </p>
+                  @if (podeDefinirMeta) {
+                    <ui-button size="sm" variant="outline" (click)="janelaDaMeta.set(true)">
+                      Editar meta
+                    </ui-button>
+                  }
+                </div>
+              } @else if (store.meta()?.restrita) {
+                <ui-empty-state
+                  heading="Meta de composição corporal (restrita)"
+                  description="A meta é de gordura, peso ou massa magra: dado de saúde visível só para quem pode ver avaliações físicas."
+                />
+              } @else {
+                <ui-empty-state
+                  heading="Sem meta definida"
+                  description="Defina uma meta mensurável, com valor e prazo: ela aparece no PDF do acompanhamento."
+                />
+                @if (podeDefinirMeta) {
+                  <ui-button
+                    class="acomp__definir"
+                    size="sm"
+                    variant="accent"
+                    (click)="janelaDaMeta.set(true)"
+                  >
+                    Definir meta
+                  </ui-button>
+                }
+              }
+            </section>
+
             <section class="acomp__bloco acomp__bloco--largo" aria-labelledby="acomp-obs">
               <h2 id="acomp-obs">Observações do professor</h2>
               <ui-empty-state
@@ -331,6 +429,20 @@ const VARIANTE: Record<'em_dia' | 'a_vencer' | 'em_atraso', BadgeVariant> = {
               />
             </section>
           </div>
+
+          <app-janela-da-meta
+            [aberta]="janelaDaMeta()"
+            [alunoId]="aluno.id"
+            [meta]="store.meta()?.meta ?? null"
+            [exercicios]="store.meta()?.exercicios ?? []"
+            (fechar)="janelaDaMeta.set(false)"
+            (salva)="metaSalva($event)"
+          />
+          <app-janela-do-pdf
+            [aberta]="janelaDoPdf()"
+            [alunoId]="aluno.id"
+            (fechar)="janelaDoPdf.set(false)"
+          />
         }
       }
     }
@@ -338,6 +450,13 @@ const VARIANTE: Record<'em_dia' | 'a_vencer' | 'em_atraso', BadgeVariant> = {
 })
 export class AcompanhamentoPage {
   protected readonly store = inject(AcompanhamentoStore);
+  private readonly permissoes = inject(PERMISSION_CHECKER);
+  protected readonly podeDefinirMeta =
+    this.permissoes.pode('alunos:editar') || this.permissoes.pode('treinos:editar');
+  protected readonly janelaDaMeta = signal(false);
+  protected readonly janelaDoPdf = signal(false);
+  protected readonly percentualDoCaminho = (valor: number): string =>
+    `${Math.round(valor)}% do caminho até a meta`;
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
 
   protected readonly migalhas = computed<readonly Crumb[]>(() => [
@@ -427,6 +546,37 @@ export class AcompanhamentoPage {
 
   constructor() {
     this.carregar();
+  }
+
+  /** "21,3%", "82,4 kg", "4 por semana". */
+  protected valorDaMeta(meta: MetaComProgresso, valor: number): string {
+    const texto = valor.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+    switch (meta.meta.tipo) {
+      case 'gordura':
+        return `${texto}%`;
+      case 'frequencia':
+        return `${texto} por semana`;
+      default:
+        return `${texto} kg`;
+    }
+  }
+
+  /** "Ritmo atual −0,3 p.p./mês · necessário −0,2 p.p./mês ·" (só o que existe). */
+  protected ritmo(meta: MetaComProgresso): string {
+    const unidade = meta.meta.tipo === 'gordura' ? 'p.p./mês' : 'kg/mês';
+    const comSinal = (valor: number) =>
+      `${valor > 0 ? '+' : valor < 0 ? '−' : ''}${Math.abs(valor).toLocaleString('pt-BR')} ${unidade}`;
+    const { ritmoAtual, ritmoNecessario } = meta.progresso;
+    const partes = [
+      ritmoAtual !== null ? `Ritmo atual ${comSinal(ritmoAtual)}` : null,
+      ritmoNecessario !== null ? `necessário ${comSinal(ritmoNecessario)}` : null,
+    ].filter((parte) => parte !== null);
+    return partes.length ? `${partes.join(' · ')} ·` : '';
+  }
+
+  protected metaSalva(meta: MetaComProgresso | null): void {
+    this.store.trocarMeta(meta);
+    this.janelaDaMeta.set(false);
   }
 
   protected carregar(): void {
