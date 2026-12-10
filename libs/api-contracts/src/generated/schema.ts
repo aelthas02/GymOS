@@ -6731,6 +6731,8 @@ export interface components {
             /** @enum {string} */
             cargo: "professor" | "recepcao" | "nutricionista" | "limpeza" | "manutencao" | "administrativo" | "gerente" | "outro";
             cargoDescricao: string | null;
+            /** @description Comissão em pontos-base (1000 = 10%). */
+            comissaoPontosBase: number;
             /** @description Centavos. */
             custoMensalCentavos: number;
             /** Format: uuid */
@@ -6848,6 +6850,11 @@ export interface components {
             cargo: "professor" | "recepcao" | "nutricionista" | "limpeza" | "manutencao" | "administrativo" | "gerente" | "outro";
             /** @description Obrigatório no cargo "outro". */
             cargoDescricao?: string | null;
+            /**
+             * @description Comissão em pontos-base (1000 = 10%) sobre a receita atribuída (aulas, personal, nutrição). Na edição, sem o campo a atual se mantém.
+             * @example 1000
+             */
+            comissaoPontosBase?: number;
             /**
              * @description Custo mensal em centavos. Na edição, sem o campo o custo atual se mantém.
              * @example 45000
@@ -7719,6 +7726,8 @@ export interface components {
              * @example Professor
              */
             cargoNome: string;
+            /** @description Comissão em pontos-base (1000 = 10%). */
+            comissaoPontosBase: number;
             /** @description Centavos. */
             custoMensalCentavos: number;
             email: string | null;

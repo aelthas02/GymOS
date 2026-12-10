@@ -52,6 +52,8 @@ export interface EntradaPorDia {
 export abstract class RepositorioDeAcessos {
   /** `null` quando o `idDeOrigem` já existe (reenvio): o acesso é gravado uma vez só. */
   abstract criar(acesso: NovoAcesso): Promise<Acesso | null>;
+  /** Grava várias passagens num insert só; as de `idDeOrigem` repetido ficam de fora. Devolve quantas gravou. */
+  abstract criarEmLote(acessos: readonly NovoAcesso[]): Promise<number>;
   abstract porIdDeOrigem(idDeOrigem: string): Promise<Acesso | null>;
   /**
    * Passagens liberadas do aluno desde o dia (inclusive) e antes do instante, de qualquer ordem:

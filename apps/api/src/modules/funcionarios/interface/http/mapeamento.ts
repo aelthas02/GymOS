@@ -22,5 +22,6 @@ export function funcionarioDto(
     tipoDeAcesso: tipo ? { id: tipo.id, nome: tipo.nome } : null,
     ativo: funcionario.ativo,
     custoMensalCentavos: funcionario.custoMensalCentavos,
+    comissaoPontosBase: funcionario.comissaoPontosBase,
   };
 }

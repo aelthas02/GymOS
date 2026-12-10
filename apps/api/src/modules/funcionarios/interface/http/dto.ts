@@ -83,6 +83,19 @@ export class DadosDoFuncionarioDto {
   @IsInt()
   @Min(0)
   custoMensalCentavos?: number;
+
+  @ApiPropertyOptional({
+    example: 1000,
+    minimum: 0,
+    maximum: 10000,
+    description:
+      'Comissão em pontos-base (1000 = 10%) sobre a receita atribuída (aulas, personal, nutrição). Na edição, sem o campo a atual se mantém.',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(10000)
+  comissaoPontosBase?: number;
 }
 
 export class ConvidarEquipeDto {
@@ -187,6 +200,9 @@ export class FuncionarioDto {
 
   @ApiProperty({ description: 'Centavos.' })
   custoMensalCentavos!: number;
+
+  @ApiProperty({ description: 'Comissão em pontos-base (1000 = 10%).' })
+  comissaoPontosBase!: number;
 }
 
 export class ContadoresDaEquipeDto {
@@ -249,6 +265,9 @@ export class CustoDeFuncionarioDto {
 
   @ApiProperty({ description: 'Centavos.' })
   custoMensalCentavos!: number;
+
+  @ApiProperty({ description: 'Comissão em pontos-base (1000 = 10%).' })
+  comissaoPontosBase!: number;
 }
 
 export class CustoDaEquipeDto {

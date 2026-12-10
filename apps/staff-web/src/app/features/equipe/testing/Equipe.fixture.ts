@@ -24,6 +24,7 @@ function funcionario(
     tipoDeAcesso: tipo ? tipoPorNome(tipo) : null,
     ativo,
     custoMensalCentavos: 0,
+    comissaoPontosBase: 0,
     ...resto,
   };
 }

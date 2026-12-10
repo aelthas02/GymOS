@@ -5,11 +5,13 @@ import { AlunosModule } from '../alunos/alunos.module';
 import { AulasModule } from '../aulas/aulas.module';
 import { CobrancaModule } from '../cobranca/cobranca.module';
 import { FinanceiroModule } from '../financeiro/financeiro.module';
+import { FuncionariosModule } from '../funcionarios/funcionarios.module';
 import { IntegracoesModule } from '../integracoes/integracoes.module';
 import { LeadsModule } from '../leads/leads.module';
 import { LojaModule } from '../loja/loja.module';
 import { CacheComTenant } from '../platform/application/eventos';
 import { ProcessadorDeFilas } from '../platform/infra/filas/processador-de-filas';
+import { SaudeModule } from '../saude/saude.module';
 import { BlocosDosRelatorios } from './application/blocos';
 import { ExportacoesDeRelatorios } from './application/exportacoes';
 import { FontesDosRelatorios } from './application/fontes';
@@ -38,7 +40,7 @@ import { RelatoriosController } from './interface/http/relatorios.controller';
 /**
  * Relatórios (T22): blocos de gráfico, tabelas, relatórios prontos, filtros salvos e exportação em
  * fila. Não guarda dado de outro domínio: lê pelos casos de uso dos donos (Financeiro, Alunos,
- * Cobrança, Acesso, Aulas, Loja e Leads). Sem dado de aluno próprio, não há provedor do titular.
+ * Cobrança, Acesso, Aulas, Loja, Leads, Equipe e Saúde). Sem dado de aluno próprio, não há provedor do titular.
  */
 @Module({
   imports: [
@@ -47,9 +49,11 @@ import { RelatoriosController } from './interface/http/relatorios.controller';
     AulasModule,
     CobrancaModule,
     FinanceiroModule,
+    FuncionariosModule,
     IntegracoesModule,
     LeadsModule,
     LojaModule,
+    SaudeModule,
   ],
   controllers: [RelatoriosController],
   providers: [

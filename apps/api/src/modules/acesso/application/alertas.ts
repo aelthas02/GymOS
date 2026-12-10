@@ -145,8 +145,9 @@ export class AlertasDeFrequencia {
   /**
    * O job: abre o alerta de quem entrou na regra, sobe para urgente quem passou do prazo e resolve o
    * de quem voltou a treinar. Idempotente: repetir no mesmo dia não duplica nem reenvia mensagem.
+   * Com `enviarMensagens: false` (o seed), só grava os alertas.
    */
-  async verificar(): Promise<ResultadoDaVerificacao> {
+  async verificar(opcoes: { enviarMensagens?: boolean } = {}): Promise<ResultadoDaVerificacao> {
     const config = await this.configuracao.obter();
     const agora = this.relogio.agora();
     const apurados = await this.apurar(config);
@@ -181,7 +182,7 @@ export class AlertasDeFrequencia {
       await this.alertas.resolver(sobra.id, agora);
       resultado.resolvidos += 1;
     }
-    if (config.mensagemAoAluno && novos.length > 0) {
+    if (config.mensagemAoAluno && opcoes.enviarMensagens !== false && novos.length > 0) {
       resultado.mensagens = await this.mensagensAosAlunos(novos);
     }
     return resultado;

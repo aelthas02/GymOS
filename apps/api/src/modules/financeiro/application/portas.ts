@@ -151,6 +151,8 @@ export interface EquipeDoFinanceiro {
     cargo: string;
     cargoDescricao: string | null;
     custoMensalCentavos: number;
+    /** Pontos-base (1000 = 10%) sobre a receita atribuída: a regra de comissão (E7). */
+    comissaoPontosBase: number;
   }[];
   totalCentavos: number;
 }

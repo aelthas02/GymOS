@@ -42,6 +42,8 @@ export abstract class RepositorioDeAvaliacoes {
   /** As do aluno, da mais nova para a mais antiga. Sem decifrar. */
   abstract resumosDoAluno(alunoId: string): Promise<ResumoDaAvaliacao[]>;
   abstract contarEntre(de: DataCivil, ate: DataCivil): Promise<number>;
+  /** As do intervalo (datas inclusive), da mais nova para a mais antiga. Sem decifrar. */
+  abstract entre(de: DataCivil, ate: DataCivil): Promise<ResumoDaAvaliacao[]>;
   /**
    * Abre a avaliação: decifra tudo e grava no log de acesso um registro por campo sensível lido, em
    * nome de `quem`.

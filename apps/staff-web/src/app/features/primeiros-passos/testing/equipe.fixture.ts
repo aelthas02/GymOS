@@ -30,6 +30,7 @@ export const funcionarios: Schemas['FuncionarioDto'][] = PESSOAS.map(
     tipoDeAcesso: { id: tiposDeAcesso[indice]?.id ?? '', nome: cargoNome },
     ativo: true,
     custoMensalCentavos: 0,
+    comissaoPontosBase: 0,
   }),
 );
 

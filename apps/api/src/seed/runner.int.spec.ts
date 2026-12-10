@@ -20,6 +20,7 @@ import { LojaModule } from '../modules/loja/loja.module';
 import { SaudeModule } from '../modules/saude/saude.module';
 import { LeadsModule } from '../modules/leads/leads.module';
 import { MarketingModule } from '../modules/marketing/marketing.module';
+import { Relogio } from '../modules/platform/domain/relogio';
 
 describe('runner de seed', () => {
   const banco = usarBancoDeTeste();
@@ -42,6 +43,10 @@ describe('runner de seed', () => {
       LeadsModule,
       MarketingModule,
     ]);
+    // O volume (E7) é relativo ao relógio: fixo, as contagens não mudam com o dia da execução.
+    vi.spyOn(app.get(Relogio), 'agora').mockImplementation(
+      () => new Date('2026-11-19T12:00:00-03:00'),
+    );
   });
 
   it('roda os módulos registrados duas vezes sem duplicar dados', async () => {
@@ -77,6 +82,8 @@ describe('runner de seed', () => {
       'marketing',
       'demo',
       'forja',
+      'contatos',
+      'volume',
       'sonda',
     ]);
     await executarSeed(app, modulos);
@@ -106,7 +113,8 @@ describe('runner de seed', () => {
       return contagens.map((contagem) => contagem.rows[0]?.n);
     });
     // usuario = 5: admin, Carla, João, Diego e a nutricionista do acesso de teste. aluno e contrato
-    // = 9: os 8 de Alunos.html e o Lucas Andrade (login único, também na Forja).
-    expect(total).toEqual(['1', '5', '6', '9', '9', '8', '25', '34', '5', '7']);
-  });
+    // = 69: os 8 de Alunos.html, o Lucas Andrade (login único, também na Forja) e os 60 do volume
+    // (E7), que trazem também as parcelas, os pagamentos e as notas dos 3 meses de histórico.
+    expect(total).toEqual(['1', '5', '6', '69', '69', '8', '250', '260', '5', '174']);
+  }, 300_000);
 });

@@ -17,6 +17,8 @@ model Funcionario {
   usuarioId           String?  @map("usuario_id") @db.Uuid
   ativo               Boolean  @default(true)
   custoMensalCentavos Int      @default(0) @map("custo_mensal_centavos")
+  /// Comissão sobre a receita que a pessoa gera (aulas, personal, nutrição), em pontos-base (1000 = 10%).
+  comissaoPontosBase  Int      @default(0) @map("comissao_pontos_base")
 
   @@unique([tenantId, id])
   @@unique([tenantId, email])
