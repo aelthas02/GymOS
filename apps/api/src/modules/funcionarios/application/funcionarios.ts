@@ -47,6 +47,8 @@ export interface CustoDeFuncionario {
   cargo: string;
   cargoDescricao: string | null;
   custoMensalCentavos: number;
+  /** Pontos-base (1000 = 10%) sobre a receita atribuída (regra de comissão, E7). */
+  comissaoPontosBase: number;
 }
 
 /** Folha de pagamento da equipe ativa, para o Financeiro (T21, "Custo da equipe"). */
@@ -175,6 +177,7 @@ export class Funcionarios {
     const dados = await this.preparar({
       ...entrada,
       custoMensalCentavos: entrada.custoMensalCentavos ?? atual.custoMensalCentavos,
+      comissaoPontosBase: entrada.comissaoPontosBase ?? atual.comissaoPontosBase,
     });
     if (dados.email !== atual.email) {
       if (atual.usuarioId !== null) {
@@ -241,6 +244,7 @@ export class Funcionarios {
       cargo: f.cargo,
       cargoDescricao: f.cargoDescricao,
       custoMensalCentavos: f.custoMensalCentavos,
+      comissaoPontosBase: f.comissaoPontosBase,
     }));
     const totalCentavos = itens.reduce((soma, item) => soma + item.custoMensalCentavos, 0);
     return {
@@ -459,6 +463,13 @@ export class Funcionarios {
       await registrar(
         'alterou-custo-de-funcionario',
         `${depois.nome}: ${formatarBrl(centavos(antes.custoMensalCentavos))} → ${formatarBrl(centavos(depois.custoMensalCentavos))}`,
+      );
+    }
+    if (antes.comissaoPontosBase !== depois.comissaoPontosBase) {
+      const pct = (pb: number): string => `${(pb / 100).toLocaleString('pt-BR')}%`;
+      await registrar(
+        'alterou-custo-de-funcionario',
+        `${depois.nome}: comissão ${pct(antes.comissaoPontosBase)} → ${pct(depois.comissaoPontosBase)}`,
       );
     }
     if (antes.tipoDeAcessoId !== depois.tipoDeAcessoId) {

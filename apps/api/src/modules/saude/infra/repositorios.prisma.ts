@@ -141,6 +141,15 @@ export class RepositorioDeAvaliacoesPrisma extends RepositorioDeAvaliacoes {
     });
   }
 
+  async entre(de: DataCivil, ate: DataCivil): Promise<ResumoDaAvaliacao[]> {
+    const linhas = await this.contexto.cliente().avaliacaoFisica.findMany({
+      where: { data: { gte: paraColunaDeData(de), lte: paraColunaDeData(ate) } },
+      orderBy: MAIS_RECENTE_PRIMEIRO,
+      select: SEM_DECIFRAR,
+    });
+    return linhas.map(resumida);
+  }
+
   async abrir(id: string, quem: string): Promise<Avaliacao | null> {
     const linha = await this.contexto.cliente().avaliacaoFisica.findFirst({ where: { id } });
     if (!linha) {

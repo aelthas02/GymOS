@@ -6,6 +6,8 @@ import { AgendaDasAulas } from '../../aulas/application/agenda';
 import { OcupacaoDasAulasNoPeriodo } from '../../aulas/application/leituras';
 import { Parcelas } from '../../cobranca/application/parcelas';
 import { Financeiro, type ResultadoDoMes } from '../../financeiro/application/financeiro';
+import { RepositorioDeFuncionarios } from '../../funcionarios/application/portas';
+import { CARGOS } from '../../funcionarios/domain/funcionario';
 import { Lancamentos } from '../../financeiro/application/lancamentos';
 import { mesDaData, rotuloDoMes } from '../../financeiro/domain/financeiro';
 import { RepositorioDePedidos } from '../../loja/application/portas';
@@ -16,6 +18,7 @@ import {
   ROTULO_DA_SITUACAO_DO_LEAD,
 } from '../../leads/domain/lead';
 import { type DataCivil, dataCivilEm, FUSO_PADRAO } from '../../platform/domain/relogio';
+import { RepositorioDeAvaliacoes } from '../../saude/application/portas';
 import { type ChaveDeTabela, TABELAS } from '../domain/catalogo';
 import {
   contarAdesoes,
@@ -111,6 +114,8 @@ export class TabelasDosRelatorios {
     private readonly ocupacao: OcupacaoDasAulasNoPeriodo,
     private readonly pedidos: RepositorioDePedidos,
     private readonly leads: Leads,
+    private readonly avaliacoes: RepositorioDeAvaliacoes,
+    private readonly funcionarios: RepositorioDeFuncionarios,
   ) {}
 
   async montar(chave: ChaveDeTabela, filtros: FiltrosDoRelatorio): Promise<Tabela> {
@@ -131,10 +136,7 @@ export class TabelasDosRelatorios {
       case 'inadimplencia':
         return this.inadimplentes(filtros);
       case 'comissoes':
-        return this.semFonte(
-          'Comissões da equipe',
-          'A academia ainda não registra comissões: o sistema não tem regra de comissão.',
-        );
+        return this.comissoes(filtros);
       case 'adesoes-e-cancelamentos':
         return this.adesoes(filtros);
       case 'retencao-e-renovacao':
@@ -158,10 +160,7 @@ export class TabelasDosRelatorios {
       case 'lista-de-espera':
         return this.listaDeEspera(filtros);
       case 'avaliacoes':
-        return this.semFonte(
-          'Avaliações físicas do período',
-          'As avaliações físicas ainda não são registradas no sistema (módulo Saúde).',
-        );
+        return this.avaliacoesDoPeriodo(filtros);
       case 'funil-de-leads':
         return this.funilDeLeads(filtros);
       case 'aulas-experimentais':
@@ -171,10 +170,6 @@ export class TabelasDosRelatorios {
       case 'receita-por-origem':
         return this.receitaPorOrigem(filtros);
     }
-  }
-
-  private semFonte(subtitulo: string, aviso: string): Promise<Conteudo> {
-    return Promise.resolve({ subtitulo, colunas: [], linhas: [], aviso });
   }
 
   private grupos(filtros: FiltrosDoRelatorio): Grupo[] {
@@ -427,6 +422,46 @@ export class TabelasDosRelatorios {
         }),
       ),
       total: { origem: 'Total', receita: soma(somas, (item) => item.centavos) },
+    };
+  }
+
+  /**
+   * Regra mínima de comissão (E7): cada funcionário tem um percentual (Equipe, `comissaoPontosBase`)
+   * sobre a receita que o Financeiro lhe atribui no período (aulas rateadas, personal e nutrição).
+   */
+  private async comissoes(filtros: FiltrosDoRelatorio): Promise<Conteudo> {
+    const { de, ate } = this.fontes.limites(filtros);
+    const itens = (await this.financeiro.comissoes({ de, ate }, filtroDoFinanceiro(filtros))).sort(
+      (a, b) => b.comissaoCentavos - a.comissaoCentavos || a.nome.localeCompare(b.nome, 'pt-BR'),
+    );
+    const nomeDoCargo = (cargo: string, descricao: string | null): string =>
+      descricao ?? CARGOS.find((c) => c.chave === cargo)?.nome ?? cargo;
+    return {
+      subtitulo:
+        'Comissão = percentual do funcionário × receita atribuída a ele (aulas, personal e nutrição).',
+      colunas: [
+        coluna('funcionario', 'Funcionário'),
+        coluna('cargo', 'Cargo'),
+        coluna('receita', 'Receita gerada', 'brl'),
+        coluna('percentual', 'Comissão (%)', 'pontos-base'),
+        coluna('comissao', 'Comissão', 'brl'),
+      ],
+      linhas: itens.map((item) =>
+        linha(item.funcionarioId, {
+          funcionario: item.nome,
+          cargo: nomeDoCargo(item.cargo, item.cargoDescricao),
+          receita: item.receitaCentavos,
+          percentual: item.comissaoPontosBase,
+          comissao: item.comissaoCentavos,
+        }),
+      ),
+      total: {
+        funcionario: 'Total',
+        cargo: null,
+        receita: soma(itens, (item) => item.receitaCentavos),
+        percentual: null,
+        comissao: soma(itens, (item) => item.comissaoCentavos),
+      },
     };
   }
 
@@ -712,6 +747,41 @@ export class TabelasDosRelatorios {
         coluna('fila', 'Na espera', 'inteiro'),
       ],
       linhas,
+    };
+  }
+
+  /** Só quem avaliou, quem foi avaliado e quando: nenhuma medida é decifrada aqui. */
+  private async avaliacoesDoPeriodo(filtros: FiltrosDoRelatorio): Promise<Conteudo> {
+    const { de, ateHoje } = this.fontes.limites(filtros);
+    const alunos = await this.fontes.alunosDoFiltro(filtros);
+    const lista =
+      de > ateHoje
+        ? []
+        : (await this.avaliacoes.entre(de, ateHoje)).filter(
+            (item) => !alunos || alunos.has(item.alunoId),
+          );
+    const resumos = await this.alunos.resumos(lista.map((item) => item.alunoId));
+    const avaliadores = new Map<string, string>();
+    for (const id of new Set(lista.map((item) => item.avaliadorId))) {
+      avaliadores.set(id, (await this.funcionarios.porId(id))?.nome ?? 'Funcionário removido');
+    }
+    return {
+      subtitulo: 'Avaliações físicas registradas no período, da mais recente para a mais antiga.',
+      colunas: [
+        coluna('data', 'Data', 'data'),
+        coluna('aluno', 'Aluno'),
+        coluna('avaliador', 'Avaliador'),
+        coluna('app', 'Visível no app'),
+      ],
+      linhas: lista.map((item) =>
+        linha(item.id, {
+          data: item.data,
+          aluno: resumos.get(item.alunoId)?.nome ?? '',
+          avaliador: avaliadores.get(item.avaliadorId) ?? '',
+          app: item.mostrarNoApp ? 'Sim' : 'Não',
+        }),
+      ),
+      total: { data: null, aluno: `${lista.length} avaliações`, avaliador: null, app: null },
     };
   }
 

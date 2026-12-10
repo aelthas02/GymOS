@@ -70,6 +70,8 @@ export interface DadosDoFuncionario {
   email: string | null;
   tipoDeAcessoId: string | null;
   custoMensalCentavos: number;
+  /** Comissão em pontos-base (1000 = 10%) sobre a receita atribuída à pessoa; sem o campo, 0. */
+  comissaoPontosBase?: number;
 }
 
 export interface EntradaDoFuncionario {
@@ -80,6 +82,7 @@ export interface EntradaDoFuncionario {
   email?: string | null;
   tipoDeAcessoId?: string | null;
   custoMensalCentavos?: number;
+  comissaoPontosBase?: number;
 }
 
 const vazioParaNulo = (valor: string | null | undefined): string | null => {
@@ -117,6 +120,10 @@ export function normalizarFuncionario(entrada: EntradaDoFuncionario): DadosDoFun
       'O custo mensal deve ser um valor em centavos, sem negativo.',
     );
   }
+  const comissao = entrada.comissaoPontosBase ?? 0;
+  if (!Number.isInteger(comissao) || comissao < 0 || comissao > 10_000) {
+    throw new FuncionarioInvalidoError('A comissão vai de 0% a 100%.');
+  }
   const telefone = vazioParaNulo(entrada.telefone);
   return {
     nome,
@@ -126,6 +133,7 @@ export function normalizarFuncionario(entrada: EntradaDoFuncionario): DadosDoFun
     email,
     tipoDeAcessoId,
     custoMensalCentavos: custo,
+    comissaoPontosBase: comissao,
   };
 }
 

@@ -6,6 +6,7 @@ export interface Funcionario extends DadosDoFuncionario {
   /** Login do painel (T12). Guardado também com o acesso desligado, para religar o mesmo usuário. */
   usuarioId: string | null;
   ativo: boolean;
+  comissaoPontosBase: number;
 }
 
 export type ContadoresDaEquipe = Record<'todos' | FiltroDeCargo, number>;

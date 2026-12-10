@@ -150,6 +150,17 @@ function janelaDoRecorte(de: DataCivil, ate: DataCivil): JanelaDeInstantes {
   return { inicio: inicioDoDia(de), fim: inicioDoDia(somarDias(ate, 1)) };
 }
 
+/** Comissão de um funcionário num intervalo (Relatórios, tipo Comissões). */
+export interface ComissaoDoFuncionario {
+  funcionarioId: string;
+  nome: string;
+  cargo: string;
+  cargoDescricao: string | null;
+  receitaCentavos: number;
+  comissaoPontosBase: number;
+  comissaoCentavos: number;
+}
+
 /**
  * Consultas do Financeiro (T21): visão geral e as visões do "Visualizar por". Tudo calculado aqui, a
  * partir de portas; o resultado vai ao `cacheComTenant`, invalidado por pagamento, estorno, acesso e
@@ -501,6 +512,36 @@ export class Financeiro {
       somas.set(total.origem, (somas.get(total.origem) ?? 0) + total.brutoCentavos);
     }
     return [...somas].map(([origem, centavos]) => ({ origem, centavos }));
+  }
+
+  /**
+   * Comissões do intervalo (regra mínima do E7): a receita atribuída a cada funcionário ativo (aulas
+   * rateadas, personal e nutrição, a mesma da visão Funcionários) vezes a comissão dele. Entra quem
+   * tem comissão ou receita.
+   */
+  async comissoes(
+    periodo: { de: DataCivil; ate: DataCivil },
+    filtro: FiltroDoFinanceiro,
+  ): Promise<ComissaoDoFuncionario[]> {
+    const [apuracao, { itens }] = await Promise.all([
+      this.apurarPeriodo(periodo, filtro, true),
+      this.equipe.equipe(),
+    ]);
+    const receitaDe = new Map(apuracao.rateio.porProfessor.map((p) => [p.professorId, p.centavos]));
+    return itens
+      .map((item) => {
+        const receitaCentavos = receitaDe.get(item.funcionarioId) ?? 0;
+        return {
+          funcionarioId: item.funcionarioId,
+          nome: item.nome,
+          cargo: item.cargo,
+          cargoDescricao: item.cargoDescricao,
+          receitaCentavos,
+          comissaoPontosBase: item.comissaoPontosBase,
+          comissaoCentavos: Math.round((receitaCentavos * item.comissaoPontosBase) / 10_000),
+        };
+      })
+      .filter((item) => item.comissaoPontosBase > 0 || item.receitaCentavos > 0);
   }
 
   /** Pagamentos um a um, para o "Detalhar" do relatório financeiro. */
