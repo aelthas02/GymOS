@@ -31,6 +31,23 @@ export const FREQUENCIAS: readonly SelectOption[] = [1, 2, 3, 4, 5, 6, 7].map((d
 
 export const GRUPOS_MUSCULARES = ['Peito', 'Costas', 'Pernas', 'Ombros', 'Braços', 'Abdômen'];
 
+/** Padrões de movimento da biblioteca (os mesmos da API): a base das alternativas sugeridas. */
+export const PADROES_DE_MOVIMENTO = [
+  'Empurrar horizontal',
+  'Empurrar vertical',
+  'Puxar horizontal',
+  'Puxar vertical',
+  'Agachar',
+  'Dobrar o quadril',
+  'Flexão de joelho',
+  'Extensão de joelho',
+  'Flexão de cotovelo',
+  'Extensão de cotovelo',
+  'Elevação de ombro',
+  'Panturrilha',
+  'Core',
+] as const;
+
 const MENSAGEM_PADRAO = 'Não foi possível concluir. Tente de novo.';
 
 /** Mensagem que a API devolveu (`{ message }` do Nest, texto ou lista); senão, o texto padrão. */
@@ -100,6 +117,7 @@ export function editavelDe(exercicio: ExercicioDaFicha): ExercicioEditavel {
     carga: exercicio.cargaKg === null ? 'Corpo' : String(exercicio.cargaKg).replace('.', ','),
     descanso: textoDoDescanso(exercicio.descansoSegundos),
     videoUrl: exercicio.videoUrl ?? '',
+    ...(exercicio.alternativas?.length ? { alternativas: [...exercicio.alternativas] } : {}),
   };
 }
 
@@ -126,6 +144,7 @@ export function exercicioParaApi(exercicio: ExercicioEditavel): ExercicioDaFicha
     cargaKg: carga === '' || Number.isNaN(numero) ? null : numero,
     descansoSegundos: inteiro(exercicio.descanso, 60),
     videoUrl: exercicio.videoUrl.trim() || null,
+    ...(exercicio.alternativas?.length ? { alternativas: [...exercicio.alternativas] } : {}),
   };
 }
 

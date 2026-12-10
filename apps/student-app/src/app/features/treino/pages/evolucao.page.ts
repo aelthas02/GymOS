@@ -45,7 +45,7 @@ const emKg = (valor: number): string => `${valor.toLocaleString('pt-BR')} kg`;
       @if (pontos().length) {
         <section class="cartao" aria-label="Gráfico da carga">
           <div class="linha">
-            <div class="rotulo">Carga (kg)</div>
+            <div class="rotulo">{{ tituloDoGrafico() }}</div>
             @if (variacao(); as texto) {
               <span class="selo">{{ texto }}</span>
             }
@@ -98,13 +98,24 @@ export class EvolucaoPage implements OnInit {
     })),
   );
 
+  /** No peso do corpo o gráfico mostra o adicional; a lista diz "Peso do corpo" ou "PC + 10 kg". */
   protected readonly porData = computed(() =>
-    [...this.registros()].reverse().map(({ dia, cargaKg }) => ({
+    [...this.registros()].reverse().map(({ dia, rotulo }) => ({
       dia,
       data: diaCompleto(dia),
-      carga: emKg(cargaKg),
+      carga: rotulo,
     })),
   );
+
+  protected readonly tituloDoGrafico = computed(() => {
+    const registros = this.registros();
+    if (registros.length && registros.every((registro) => registro.pesoDoCorpo)) {
+      return 'Peso extra sobre o corpo (kg)';
+    }
+    return registros.some((registro) => registro.pesoDoCorpo)
+      ? 'Carga (kg; no peso do corpo, o extra)'
+      : 'Carga (kg)';
+  });
 
   /** "+8 kg desde 10/10/2026", com pelo menos dois dias registrados. */
   protected readonly variacao = computed(() => {

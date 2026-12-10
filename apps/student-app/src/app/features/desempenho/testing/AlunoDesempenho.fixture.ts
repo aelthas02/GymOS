@@ -5,12 +5,12 @@ import { respostasDaSessao } from '../../../core/testing/sessao.fixture';
 const carga: Schemas['EvolucaoDeCargaDto'] = {
   exercicio: 'Supino reto',
   pontos: [
-    { dia: '2026-09-24', cargaKg: 32 },
-    { dia: '2026-10-01', cargaKg: 34 },
-    { dia: '2026-10-15', cargaKg: 34 },
-    { dia: '2026-10-29', cargaKg: 36 },
-    { dia: '2026-11-05', cargaKg: 38 },
-    { dia: '2026-11-18', cargaKg: 40 },
+    { dia: '2026-09-24', cargaKg: 32, pesoDoCorpo: false, rotulo: '32 kg' },
+    { dia: '2026-10-01', cargaKg: 34, pesoDoCorpo: false, rotulo: '34 kg' },
+    { dia: '2026-10-15', cargaKg: 34, pesoDoCorpo: false, rotulo: '34 kg' },
+    { dia: '2026-10-29', cargaKg: 36, pesoDoCorpo: false, rotulo: '36 kg' },
+    { dia: '2026-11-05', cargaKg: 38, pesoDoCorpo: false, rotulo: '38 kg' },
+    { dia: '2026-11-18', cargaKg: 40, pesoDoCorpo: false, rotulo: '40 kg' },
   ],
   variacaoKg: 8,
   semanas: 8,

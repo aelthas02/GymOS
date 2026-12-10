@@ -1,11 +1,23 @@
-import { ChangeDetectionStrategy, Component, inject, type OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  type OnInit,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { KeyboardSafe } from '@gymos/shared-forms';
 import { type ConfiguracaoDeTutorial, EmptyState, Icon, Modal, VideoEmbed } from '@gymos/ui';
 import { Tela } from '../../../core/componentes/tela';
 import { mensagemDoErro } from '../../../core/mensagem-da-api';
 import { Pausa } from '../data-access/pausa';
-import { type LinhaDoTreino, TreinoStore } from '../data-access/treino.store';
+import {
+  type Alternativa,
+  type LinhaDoTreino,
+  textoDaCarga,
+  TreinoStore,
+} from '../data-access/treino.store';
 
 const NOTAS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const CONFETES = Array.from({ length: 14 }, (_, indice) => indice);
@@ -208,6 +220,85 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
         display: none;
       }
     }
+    /* Com quatro ações a linha aperta: só os textos, e a pausa mostra só o tempo. */
+    @media (max-width: 419px) {
+      .extras--quatro .extra ui-icon,
+      .extras--quatro .extra__acao {
+        display: none;
+      }
+    }
+    .no-lugar {
+      overflow: hidden;
+      color: var(--accent-text);
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: var(--font-weight-semibold);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .opcoes {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .opcao {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 64px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .opcao[aria-pressed='true'] {
+      border-color: var(--accent-strong);
+      box-shadow: inset 0 0 0 1px var(--accent-strong);
+    }
+    .opcao:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+    .opcao__texto {
+      flex: 1;
+      min-width: 0;
+    }
+    .opcao__nome {
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: var(--font-weight-bold);
+    }
+    .opcao__meta {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 18px;
+    }
+    .opcao__carga {
+      flex: none;
+      font-size: 14px;
+      font-weight: var(--font-weight-bold);
+      font-variant-numeric: tabular-nums;
+    }
+    .tipos {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .tipos .chip {
+      padding: 0 8px;
+    }
+    .voltar {
+      margin-top: 12px;
+      width: 100%;
+    }
     /* Vazio, sai do fluxo (sem espaço sobrando) e continua sendo anunciado ao preencher. */
     .aviso-pausa:empty {
       position: absolute;
@@ -341,7 +432,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
             {{ store.progresso().feitos }} de {{ store.progresso().total }} exercícios feitos
           </div>
           <div class="trilho" aria-hidden="true">
-            @for (linha of store.linhas(); track linha.nome) {
+            @for (linha of store.linhas(); track linha.original) {
               <span [class.passo--feito]="$index < store.progresso().feitos"></span>
             }
           </div>
@@ -349,8 +440,8 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
 
         <section data-tutorial="lista">
           <ul class="exercicios">
-            @for (linha of store.linhas(); track linha.nome) {
-              <li [class.proximo]="linha.nome === store.proximo()?.nome">
+            @for (linha of store.linhas(); track linha.original) {
+              <li [class.proximo]="linha.original === store.proximo()?.original">
                 <div class="cima">
                   <button
                     type="button"
@@ -364,6 +455,9 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
                   </button>
                   <div class="dados">
                     <div class="nome">{{ linha.nome }}</div>
+                    @if (linha.noLugarDe) {
+                      <div class="no-lugar">no lugar de {{ linha.noLugarDe }}</div>
+                    }
                     <div class="apagado">{{ linha.series }}</div>
                   </div>
                   <button
@@ -375,7 +469,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
                     {{ linha.carga }} <ui-icon name="edit" [size]="16" />
                   </button>
                 </div>
-                <div class="extras">
+                <div class="extras" [class.extras--quatro]="!!linha.videoUrl">
                   @if (emPausa(linha.nome); as tempo) {
                     <button
                       type="button"
@@ -383,7 +477,9 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
                       [attr.aria-label]="'Cancelar a pausa de ' + linha.nome"
                       (click)="pausa.cancelar()"
                     >
-                      <span role="timer">{{ tempo }}</span> · Cancelar
+                      <span role="timer">{{ tempo }}</span><span class="extra__acao"
+                        >&nbsp;· Cancelar</span
+                      >
                     </button>
                   } @else {
                     <button
@@ -407,6 +503,15 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
                       <ui-icon name="video" [size]="16" />Vídeo
                     </button>
                   }
+                  <button
+                    type="button"
+                    class="extra"
+                    aria-haspopup="dialog"
+                    [attr.aria-label]="'Alternativas para ' + linha.original"
+                    (click)="trocando.set(linha.original)"
+                  >
+                    <ui-icon name="dumbbell" [size]="16" />Alternativas
+                  </button>
                 </div>
               </li>
             }
@@ -443,7 +548,27 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
     @if (mudando(); as linha) {
       <ui-modal [open]="true" (openChange)="mudando.set(null)" [heading]="linha.nome">
         <form class="pilha" appKeyboardSafe novalidate (submit)="salvarCarga($event, campo.value)">
-          <label class="rotulo" for="carga">Carga em kg</label>
+          <div class="tipos" role="group" aria-label="Tipo de carga">
+            <button
+              type="button"
+              class="chip"
+              [attr.aria-pressed]="!noPesoDoCorpo()"
+              (click)="noPesoDoCorpo.set(false)"
+            >
+              Em kg
+            </button>
+            <button
+              type="button"
+              class="chip"
+              [attr.aria-pressed]="noPesoDoCorpo()"
+              (click)="noPesoDoCorpo.set(true)"
+            >
+              Peso do corpo
+            </button>
+          </div>
+          <label class="rotulo" for="carga">
+            {{ noPesoDoCorpo() ? 'Peso do corpo + kg (opcional)' : 'Carga em kg' }}
+          </label>
           <input
             #campo
             id="carga"
@@ -452,8 +577,16 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
             inputmode="decimal"
             autocomplete="off"
             enterkeyhint="done"
-            [value]="linha.cargaKg === null ? '' : emTexto(linha.cargaKg)"
+            [placeholder]="noPesoDoCorpo() ? '0' : ''"
+            [value]="
+              linha.cargaKg === null || (linha.pesoDoCorpo && !linha.cargaKg)
+                ? ''
+                : emTexto(linha.cargaKg)
+            "
           />
+          @if (noPesoDoCorpo()) {
+            <p class="recado apagado">Com anilha ou colete, informe só o peso extra.</p>
+          }
           @if (erro(); as texto) {
             <p class="recado recado--erro" role="alert">{{ texto }}</p>
           }
@@ -461,6 +594,54 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
             Salvar carga
           </button>
         </form>
+      </ui-modal>
+    }
+
+    @if (linhaTrocando(); as linha) {
+      <ui-modal [open]="true" (openChange)="trocando.set(null)" heading="Alternativas">
+        <p class="recado">
+          Máquina ocupada? Troque <b>{{ linha.original }}</b> só no treino de hoje. Amanhã volta o
+          original.
+        </p>
+        @if (linha.feito) {
+          <p class="recado apagado" role="status">Desmarque o exercício para trocar.</p>
+        }
+        @if (linha.alternativas.length) {
+          <ul class="opcoes" aria-label="Exercícios alternativos">
+            @for (opcao of linha.alternativas; track opcao.nome) {
+              <li>
+                <button
+                  type="button"
+                  class="opcao"
+                  [attr.aria-pressed]="opcao.nome === linha.nome"
+                  [disabled]="linha.feito"
+                  (click)="trocar(linha, opcao)"
+                >
+                  <span class="opcao__texto">
+                    <span class="opcao__nome">{{ opcao.nome }}</span>
+                    <br />
+                    <span class="opcao__meta">{{ detalhe(opcao) }}</span>
+                  </span>
+                  <span class="opcao__carga">{{ cargaDa(opcao) }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="recado apagado">
+            Ainda não há alternativas para este exercício. Peça ao seu professor.
+          </p>
+        }
+        @if (linha.noLugarDe) {
+          <button
+            type="button"
+            class="botao voltar"
+            [disabled]="linha.feito"
+            (click)="voltar(linha)"
+          >
+            Voltar ao original ({{ linha.original }})
+          </button>
+        }
       </ui-modal>
     }
 
@@ -545,6 +726,13 @@ export class TreinoPage implements OnInit {
   protected readonly mudando = signal<LinhaDoTreino | null>(null);
   protected readonly salvando = signal(false);
   protected readonly erro = signal<string | null>(null);
+  protected readonly noPesoDoCorpo = signal(false);
+  /** O exercício da ficha (original) com a janela de alternativas aberta. */
+  protected readonly trocando = signal<string | null>(null);
+  protected readonly linhaTrocando = computed(() => {
+    const original = this.trocando();
+    return this.store.linhas().find((linha) => linha.original === original) ?? null;
+  });
 
   ngOnInit(): void {
     void this.store.recurso.carregar();
@@ -604,24 +792,56 @@ export class TreinoPage implements OnInit {
 
   protected editarCarga(linha: LinhaDoTreino): void {
     this.erro.set(null);
+    this.noPesoDoCorpo.set(linha.pesoDoCorpo);
     this.mudando.set(linha);
+  }
+
+  /** "Halteres · Peito · do professor" */
+  protected detalhe(opcao: Alternativa): string {
+    return [
+      opcao.equipamento,
+      opcao.grupoMuscular,
+      opcao.sugeridaPeloProfessor ? 'do professor' : null,
+    ]
+      .filter((parte): parte is string => parte !== null)
+      .join(' · ');
+  }
+
+  protected cargaDa(opcao: Alternativa): string {
+    return opcao.cargaKg === null && !opcao.pesoDoCorpo ? '' : textoDaCarga(opcao);
+  }
+
+  protected trocar(linha: LinhaDoTreino, opcao: Alternativa): void {
+    this.store.trocar(linha.original, opcao.nome);
+    this.trocando.set(null);
+  }
+
+  protected voltar(linha: LinhaDoTreino): void {
+    this.store.voltarAoOriginal(linha.original);
+    this.trocando.set(null);
   }
 
   protected async salvarCarga(evento: Event, texto: string): Promise<void> {
     evento.preventDefault();
     const linha = this.mudando();
-    const digitado = texto.trim();
+    const pesoDoCorpo = this.noPesoDoCorpo();
+    // No peso do corpo o campo é o adicional e pode ficar vazio.
+    const digitado = texto.trim() || (pesoDoCorpo ? '0' : '');
     const cargaKg = Number(digitado.replace(',', '.'));
     if (!linha || this.salvando()) {
       return;
     }
     if (!CARGA_VALIDA.test(digitado) || cargaKg > 1000) {
-      this.erro.set('Digite a carga em kg, de 0 a 1000.');
+      this.erro.set(
+        pesoDoCorpo
+          ? 'Digite o peso extra em kg, de 0 a 1000, ou deixe vazio.'
+          : 'Digite a carga em kg, de 0 a 1000.',
+      );
       return;
     }
     this.salvando.set(true);
     try {
-      await this.store.mudarCarga(linha.nome, cargaKg);
+      await this.store.mudarCarga(linha, cargaKg, pesoDoCorpo);
       this.mudando.set(null);
     } catch (erro) {
       this.erro.set(mensagemDoErro(erro, { 404: 'Este exercício saiu da sua ficha.' }));

@@ -15,11 +15,25 @@ import {
   extrairIdDoYoutube,
 } from '@gymos/ui';
 import { AbasDeTreinos } from '../components/abas-de-treinos';
+import {
+  type AlternativasEscolhidas,
+  JanelaDeAlternativas,
+} from '../components/janela-de-alternativas';
+import type { Exercicio } from '../models/treinos';
 import { BibliotecaStore } from '../data-access/treinos.store';
-import { GRUPOS_MUSCULARES, mensagemDaApi } from '../utils/apresentacao';
+import { GRUPOS_MUSCULARES, mensagemDaApi, PADROES_DE_MOVIMENTO } from '../utils/apresentacao';
 import { TUTORIAL_BIBLIOTECA } from '../utils/tutorial';
 
-const EQUIPAMENTOS = ['Barra', 'Barra W', 'Halteres', 'Máquina', 'Polia', 'Peso do corpo'];
+const EQUIPAMENTOS = [
+  'Barra',
+  'Barra W',
+  'Halteres',
+  'Máquina',
+  'Polia',
+  'Smith',
+  'Caneleira',
+  'Peso do corpo',
+];
 const opcoes = (valores: readonly string[]): SelectOption[] =>
   valores.map((valor) => ({ value: valor, label: valor }));
 
@@ -41,6 +55,7 @@ const opcoes = (valores: readonly string[]): SelectOption[] =>
     VideoEmbed,
     TutorialOverlay,
     AbasDeTreinos,
+    JanelaDeAlternativas,
   ],
   styles: `
     :host {
@@ -129,6 +144,23 @@ const opcoes = (valores: readonly string[]): SelectOption[] =>
       margin-top: 2px;
       color: var(--muted);
       font-size: 12px;
+    }
+    .cartao__alternativas {
+      display: block;
+      width: 100%;
+      min-height: 40px;
+      padding: 0 14px;
+      border: 0;
+      border-top: 1px solid var(--divider);
+      background: none;
+      color: var(--accent-text);
+      font: var(--font-weight-semibold) 13px var(--font);
+      text-align: left;
+      cursor: pointer;
+    }
+    .cartao__alternativas:focus-visible {
+      outline: 2px solid var(--accent-text);
+      outline-offset: -2px;
     }
     .painel {
       flex: 1 1 320px;
@@ -282,6 +314,20 @@ const opcoes = (valores: readonly string[]): SelectOption[] =>
                       <b>{{ exercicio.nome }}</b>
                       <small>{{ exercicio.grupoMuscular }} · {{ exercicio.equipamento }}</small>
                     </div>
+                    <button
+                      *appPermission="'treinos:editar'"
+                      type="button"
+                      class="cartao__alternativas"
+                      [attr.aria-label]="'Alternativas sugeridas para ' + exercicio.nome"
+                      (click)="alternativasDe.set(exercicio)"
+                    >
+                      Alternativas sugeridas
+                      {{
+                        exercicio.alternativas.length
+                          ? '(' + exercicio.alternativas.length + ')'
+                          : ''
+                      }}
+                    </button>
                   </section>
                 }
               </div>
@@ -323,6 +369,15 @@ const opcoes = (valores: readonly string[]): SelectOption[] =>
                 (valueChange)="equipamento.set($event)"
               />
             </div>
+          </div>
+          <div class="coluna">
+            <span class="rotulo">Padrão de movimento</span>
+            <ui-select
+              ariaLabel="Padrão de movimento"
+              [options]="padroes"
+              [value]="padrao()"
+              (valueChange)="padrao.set($event)"
+            />
           </div>
           <div class="coluna">
             <label class="rotulo" for="exercicio-video">Link do vídeo (YouTube)</label>
@@ -374,6 +429,19 @@ const opcoes = (valores: readonly string[]): SelectOption[] =>
     </div>
 
     <ui-tutorial-overlay [config]="tutorial" [(open)]="tutorialAberto" />
+
+    @if (alternativasDe(); as exercicio) {
+      <app-janela-de-alternativas
+        [exercicio]="exercicio.nome"
+        [escolhidas]="exercicio.alternativas"
+        [comPadrao]="true"
+        [padraoAtual]="exercicio.padrao"
+        [salvando]="store.salvando()"
+        ajuda="Para quando a máquina estiver ocupada. O aluno vê as marcadas primeiro, em todas as fichas; as sugestões do mesmo padrão de movimento vêm depois."
+        (salvar)="salvarAlternativas(exercicio, $event)"
+        (fechar)="alternativasDe.set(null)"
+      />
+    }
   `,
 })
 export class BibliotecaPage {
@@ -386,6 +454,12 @@ export class BibliotecaPage {
   ];
   protected readonly gruposDoCadastro = opcoes(GRUPOS_MUSCULARES);
   protected readonly equipamentos = opcoes(EQUIPAMENTOS);
+  protected readonly padroes: SelectOption[] = [
+    { value: '', label: 'Sem padrão' },
+    ...opcoes(PADROES_DE_MOVIMENTO),
+  ];
+  protected readonly padrao = signal('');
+  protected readonly alternativasDe = signal<Exercicio | null>(null);
 
   protected readonly tutorial = TUTORIAL_BIBLIOTECA;
   protected readonly tutorialAberto = signal(false);
@@ -423,7 +497,22 @@ export class BibliotecaPage {
     this.equipamento.set('Barra');
     this.video.set('');
     this.instrucoes.set('');
+    this.padrao.set('');
     this.erro.set(null);
+  }
+
+  protected salvarAlternativas(exercicio: Exercicio, escolha: AlternativasEscolhidas): void {
+    this.store.editar(exercicio, escolha).subscribe({
+      next: () => {
+        this.alternativasDe.set(null);
+        this.toast.show({ message: 'Alternativas salvas.', tone: 'success' });
+      },
+      error: (falha: unknown) =>
+        this.toast.show({
+          message: mensagemDaApi(falha, 'Não foi possível salvar as alternativas.'),
+          tone: 'error',
+        }),
+    });
   }
 
   protected salvar(): void {
@@ -435,6 +524,7 @@ export class BibliotecaPage {
         equipamento: this.equipamento(),
         videoUrl: this.video().trim() || null,
         instrucoes: this.instrucoes().trim() || null,
+        padrao: (this.padrao() || null) as never,
       })
       .subscribe({
         next: () => {

@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 import { Button, SortableList } from '@gymos/ui';
+import { type AlternativasEscolhidas, JanelaDeAlternativas } from './janela-de-alternativas';
 import type { ExercicioEditavel } from '../models/treinos';
 import type { EdicaoDeTreinos } from '../utils/edicao-de-treinos';
 import { rotuloDoTreino } from '../utils/apresentacao';
@@ -11,7 +12,7 @@ import { rotuloDoTreino } from '../utils/apresentacao';
 @Component({
   selector: 'app-editor-de-treinos',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Button, SortableList],
+  imports: [Button, JanelaDeAlternativas, SortableList],
   styles: `
     :host {
       display: block;
@@ -52,18 +53,18 @@ import { rotuloDoTreino } from '../utils/apresentacao';
       border-top: 1px solid var(--divider);
     }
     .grade {
-      min-width: 700px;
+      min-width: 812px;
     }
     .linha,
     .cabecalho {
       display: grid;
-      grid-template-columns: minmax(170px, 1.6fr) 64px 84px 96px 84px 120px 36px;
+      grid-template-columns: minmax(170px, 1.6fr) 64px 84px 96px 84px 120px 104px 36px;
       gap: 8px;
       align-items: center;
     }
     .cabecalho {
       display: grid;
-      grid-template-columns: 30px minmax(170px, 1.6fr) 64px 84px 96px 84px 120px 36px;
+      grid-template-columns: 30px minmax(170px, 1.6fr) 64px 84px 96px 84px 120px 104px 36px;
       padding: 10px 16px;
       color: var(--muted);
       font-size: 12px;
@@ -160,6 +161,7 @@ import { rotuloDoTreino } from '../utils/apresentacao';
           <span>Carga (kg)</span>
           <span>Descanso</span>
           <span>Movimento</span>
+          <span>Alternativas</span>
           <span></span>
         </div>
         @if (edicao().treinoAtual(); as treino) {
@@ -215,6 +217,18 @@ import { rotuloDoTreino } from '../utils/apresentacao';
                 <ui-button size="sm" variant="outline" (click)="verMovimento.emit(exercicio)">
                   Ver movimento
                 </ui-button>
+                <ui-button
+                  size="sm"
+                  variant="outline"
+                  [disabled]="!exercicio.nome.trim()"
+                  (click)="escolhendo.set(exercicio)"
+                >
+                  {{
+                    exercicio.alternativas?.length
+                      ? exercicio.alternativas.length + ' escolhidas'
+                      : 'Sugeridas'
+                  }}
+                </ui-button>
                 <button
                   type="button"
                   class="remover"
@@ -237,6 +251,15 @@ import { rotuloDoTreino } from '../utils/apresentacao';
         Biblioteca de exercícios
       </ui-button>
     </div>
+    @if (escolhendo(); as exercicio) {
+      <app-janela-de-alternativas
+        [exercicio]="exercicio.nome.trim()"
+        [escolhidas]="exercicio.alternativas ?? []"
+        ajuda="Alternativas sugeridas nesta ficha, para quando a máquina estiver ocupada. Sem nenhuma marcada, o aluno vê as da biblioteca."
+        (salvar)="definirAlternativas(exercicio, $event)"
+        (fechar)="escolhendo.set(null)"
+      />
+    }
   `,
 })
 export class EditorDeTreinos {
@@ -248,6 +271,18 @@ export class EditorDeTreinos {
   protected readonly rotulo = rotuloDoTreino;
   protected readonly nomeDoExercicio = (exercicio: ExercicioEditavel): string =>
     exercicio.nome || 'exercício';
+
+  protected readonly escolhendo = signal<ExercicioEditavel | null>(null);
+
+  /** Guarda na linha; vai para a API com a ficha (ou o modelo) ao salvar. */
+  protected definirAlternativas(
+    exercicio: ExercicioEditavel,
+    { alternativas }: AlternativasEscolhidas,
+  ): void {
+    exercicio.alternativas = alternativas;
+    this.escolhendo.set(null);
+    this.edicao().editou();
+  }
 
   protected editar(
     exercicio: ExercicioEditavel,

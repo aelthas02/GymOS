@@ -15,7 +15,18 @@ interface Marca {
   chave: string;
   realizadoEm: string;
   cargaKg: number | null;
+  pesoDoCorpo?: boolean;
+  /** O exercício da ficha que este alternativo substitui hoje. */
+  noLugarDe?: string;
 }
+
+/** A carga escolhida hoje: em kg ou peso do corpo (com o adicional em `cargaKg`). */
+export interface Carga {
+  cargaKg: number | null;
+  pesoDoCorpo: boolean;
+}
+
+export type Alternativa = Schemas['AlternativaDoAlunoDto'];
 
 interface MarcasDoDia {
   alunoId: string;
@@ -26,26 +37,46 @@ interface MarcasDoDia {
   desmarcados?: { treino: string; exercicio: string }[];
   /** Treinos com algo desmarcado: a nota de esforço que a ficha guardada trouxer já não vale. */
   reabertos?: string[];
-  /** Cargas mudadas hoje: a ficha guardada pelo service worker pode estar atrasada. */
+  /** Cargas mudadas hoje (versão antiga, só kg). */
   cargas?: Record<string, number>;
+  /** Cargas mudadas hoje: a ficha guardada pelo service worker pode estar atrasada. */
+  cargasDoDia?: Record<string, Carga>;
+  /** Trocas de hoje ("A|Supino reto" → "Supino com halteres"); amanhã volta o original. */
+  trocas?: Record<string, string>;
+  /** Trocas desfeitas hoje: escondem a que a API ainda mostra pela marca já enviada. */
+  destrocados?: string[];
 }
 
 export interface LinhaDoTreino {
   numero: number;
+  /** O que o aluno faz hoje: o da ficha ou o alternativo escolhido. */
   nome: string;
+  /** O exercício da ficha. */
+  original: string;
+  /** O da ficha, quando hoje é um alternativo no lugar dele. */
+  noLugarDe: string | null;
   /** "4 x 10" */
   series: string;
-  /** "40 kg" ou "peso do corpo" */
+  /** "40 kg", "Peso do corpo" ou "PC + 10 kg" */
   carga: string;
   cargaKg: number | null;
+  pesoDoCorpo: boolean;
   videoUrl: string | null;
   feito: boolean;
+  alternativas: readonly Alternativa[];
 }
 
 const CHAVE_DAS_MARCAS = 'gymos.aluno.treino-do-dia';
 
-const textoDaCarga = (cargaKg: number | null): string =>
-  cargaKg === null ? 'peso do corpo' : `${cargaKg.toLocaleString('pt-BR')} kg`;
+/** "40 kg", "Peso do corpo", "PC + 10 kg" ou "Sem carga" (alternativo ainda não feito). */
+export function textoDaCarga({ cargaKg, pesoDoCorpo }: Carga): string {
+  if (pesoDoCorpo) {
+    return cargaKg ? `PC + ${cargaKg.toLocaleString('pt-BR')} kg` : 'Peso do corpo';
+  }
+  return cargaKg === null ? 'Sem carga' : `${cargaKg.toLocaleString('pt-BR')} kg`;
+}
+
+const chaveDaTroca = (treino: string, original: string): string => `${treino}|${original}`;
 
 /** A aba escolhida sobrevive à ida e volta à evolução de um exercício. */
 @Injectable({ providedIn: 'root' })
@@ -127,19 +158,36 @@ export class TreinoStore {
         .filter((feito) => feito.treino === treino.nome)
         .map((feito) => feito.exercicio),
     );
-    const mudadas = this.doDia().cargas ?? {};
+    const trocas = this.trocasDe(treino.nome, desmarcados);
     return treino.exercicios.map((exercicio, indice) => {
-      const cargaKg = mudadas[exercicio.nome] ?? exercicio.cargaKg;
-      const series = `${exercicio.series} x ${exercicio.repeticoes}`;
-      const carga = textoDaCarga(cargaKg);
+      // A ficha guardada pelo service worker pode ser de antes das alternativas.
+      const alternativas: readonly Alternativa[] | undefined = exercicio.alternativas;
+      const trocado = trocas.get(exercicio.nome) ?? null;
+      const alternativa = trocado
+        ? (alternativas?.find((item) => item.nome === trocado) ?? {
+            cargaKg: null,
+            pesoDoCorpo: false,
+            videoUrl: null,
+          })
+        : null;
+      const nome = trocado ?? exercicio.nome;
+      const prescrita: Carga = alternativa ?? {
+        cargaKg: exercicio.cargaKg,
+        pesoDoCorpo: exercicio.pesoDoCorpo,
+      };
+      const carga = this.cargaDeHoje(nome) ?? prescrita;
       return {
         numero: indice + 1,
-        nome: exercicio.nome,
-        series,
-        carga,
-        cargaKg,
-        videoUrl: exercicio.videoUrl,
-        feito: feitos.has(exercicio.nome),
+        nome,
+        original: exercicio.nome,
+        noLugarDe: trocado ? exercicio.nome : null,
+        series: `${exercicio.series} x ${exercicio.repeticoes}`,
+        carga: textoDaCarga(carga),
+        cargaKg: carga.cargaKg,
+        pesoDoCorpo: carga.pesoDoCorpo,
+        videoUrl: alternativa ? alternativa.videoUrl : exercicio.videoUrl,
+        feito: feitos.has(nome),
+        alternativas: alternativas ?? [],
       };
     });
   });
@@ -178,6 +226,77 @@ export class TreinoStore {
     this.escolhido.set(nome);
   }
 
+  /** "Trocar" só no treino de hoje: a linha passa a ser o alternativo, no lugar do original. */
+  trocar(original: string, alternativo: string): void {
+    const treino = this.selecionado();
+    const linha = this.linhas().find((item) => item.original === original);
+    if (!treino || !linha || linha.feito) {
+      return;
+    }
+    this.escolhido.set(treino.nome);
+    const chave = chaveDaTroca(treino.nome, original);
+    const doDia = this.doDia();
+    this.guardar({
+      ...doDia,
+      trocas: { ...doDia.trocas, [chave]: alternativo },
+      destrocados: doDia.destrocados?.filter((item) => item !== chave),
+    });
+  }
+
+  /** "Voltar ao original": desfaz a troca de hoje (só antes de marcar o exercício como feito). */
+  voltarAoOriginal(original: string): void {
+    const treino = this.selecionado();
+    const linha = this.linhas().find((item) => item.original === original);
+    if (!treino || !linha || linha.feito) {
+      return;
+    }
+    const chave = chaveDaTroca(treino.nome, original);
+    const doDia = this.doDia();
+    const trocas = { ...doDia.trocas };
+    delete trocas[chave];
+    this.guardar({
+      ...doDia,
+      trocas,
+      destrocados: [...new Set([...(doDia.destrocados ?? []), chave])],
+    });
+  }
+
+  /** As trocas de hoje no treino: as feitas aqui e as que a API já tem pelas marcas enviadas. */
+  private trocasDe(treino: string, desmarcados: ReadonlySet<string>): Map<string, string> {
+    const doDia = this.doDia();
+    const trocas = new Map<string, string>();
+    for (const feito of this.doServidor()) {
+      const chave = feito.noLugarDe ? chaveDaTroca(treino, feito.noLugarDe) : null;
+      if (
+        feito.treino === treino &&
+        feito.noLugarDe &&
+        chave &&
+        !desmarcados.has(feito.exercicio) &&
+        !doDia.destrocados?.includes(chave)
+      ) {
+        trocas.set(feito.noLugarDe, feito.exercicio);
+      }
+    }
+    for (const [chave, alternativo] of Object.entries(doDia.trocas ?? {})) {
+      const [deTreino, original] = chave.split('|');
+      if (deTreino === treino && original) {
+        trocas.set(original, alternativo);
+      }
+    }
+    return trocas;
+  }
+
+  /** A carga mudada hoje neste aparelho, se houver. */
+  private cargaDeHoje(nome: string): Carga | null {
+    const doDia = this.doDia();
+    const nova = doDia.cargasDoDia?.[nome];
+    const antiga = doDia.cargas?.[nome];
+    if (nova) {
+      return nova;
+    }
+    return antiga === undefined ? null : { cargaKg: antiga, pesoDoCorpo: false };
+  }
+
   async marcar(nome: string): Promise<void> {
     const treino = this.selecionado();
     const linha = this.linhas().find((item) => item.nome === nome);
@@ -192,6 +311,8 @@ export class TreinoStore {
       chave: crypto.randomUUID(),
       realizadoEm: new Date().toISOString(),
       cargaKg: linha.cargaKg,
+      ...(linha.pesoDoCorpo ? { pesoDoCorpo: true } : {}),
+      ...(linha.noLugarDe ? { noLugarDe: linha.noLugarDe } : {}),
     };
     const doDia = this.doDia();
     this.guardar({
@@ -237,17 +358,25 @@ export class TreinoStore {
     );
   }
 
-  /** Muda a carga no servidor (precisa de rede) e já a mostra aqui. */
-  async mudarCarga(nome: string, cargaKg: number): Promise<void> {
+  /**
+   * Muda a carga no servidor (precisa de rede) e já a mostra aqui. No peso do corpo, `cargaKg` é o
+   * adicional. Num alternativo, a carga é dele (`noLugarDe` diz qual da ficha ele substitui).
+   */
+  async mudarCarga(linha: LinhaDoTreino, cargaKg: number, pesoDoCorpo: boolean): Promise<void> {
     await firstValueFrom(
       this.api.put('/api/app/treino/cargas', {
-        exercicio: nome,
+        exercicio: linha.nome,
         cargaKg,
+        ...(pesoDoCorpo ? { pesoDoCorpo } : {}),
+        ...(linha.noLugarDe ? { noLugarDe: linha.noLugarDe } : {}),
         realizadoEm: new Date().toISOString(),
       }),
     );
     const doDia = this.doDia();
-    this.guardar({ ...doDia, cargas: { ...doDia.cargas, [nome]: cargaKg } });
+    this.guardar({
+      ...doDia,
+      cargasDoDia: { ...doDia.cargasDoDia, [linha.nome]: { cargaKg, pesoDoCorpo } },
+    });
     // Atualiza também a ficha guardada para uso sem rede.
     void this.recurso.carregar();
   }

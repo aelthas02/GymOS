@@ -33,7 +33,10 @@ export function treinoDoDia(
   return nomes[(nomes.indexOf(ultimo.treino) + 1) % nomes.length] ?? null;
 }
 
-/** Todos os exercícios do treino da ficha estão entre os marcados. */
+/**
+ * Todos os exercícios do treino da ficha estão entre os marcados. Um alternativo feito no lugar do
+ * original entra pelo nome do original (`noLugarDe`).
+ */
 export function treinoCompleto(
   ficha: { treinos: readonly TreinoDaFicha[] } | null,
   nome: string | null,
@@ -51,21 +54,60 @@ export function treinoCompleto(
  */
 export function comCargasDoAluno(
   treinos: readonly TreinoDaFicha[],
-  cargas: readonly { exercicio: string; cargaKg: number; registradoEm: Date }[],
+  cargas: readonly CargaRegistrada[],
   fichaAtualizadaEm: Date,
 ): TreinoDaFicha[] {
   const doAluno = new Map(
     cargas
       .filter((carga) => carga.registradoEm >= fichaAtualizadaEm)
-      .map((carga) => [carga.exercicio, carga.cargaKg]),
+      .map((carga) => [carga.exercicio, carga]),
   );
   return treinos.map((treino) => ({
     ...treino,
-    exercicios: treino.exercicios.map((exercicio) => ({
-      ...exercicio,
-      cargaKg: doAluno.get(exercicio.nome) ?? exercicio.cargaKg,
-    })),
+    exercicios: treino.exercicios.map((exercicio) => {
+      const doAlunoNele = doAluno.get(exercicio.nome);
+      return {
+        ...exercicio,
+        cargaKg: doAlunoNele ? doAlunoNele.cargaKg : exercicio.cargaKg,
+        pesoDoCorpo: doAlunoNele
+          ? doAlunoNele.pesoDoCorpo
+          : (exercicio.pesoDoCorpo ?? exercicio.cargaKg === null),
+      };
+    }),
   }));
+}
+
+/** Uma carga guardada: no peso do corpo, `cargaKg` é o adicional. */
+export interface CargaRegistrada {
+  exercicio: string;
+  cargaKg: number;
+  pesoDoCorpo: boolean;
+  registradoEm: Date;
+}
+
+/** A última carga que o aluno usou num exercício, em qualquer ficha (`cargas` em ordem de dia). */
+export function ultimaCarga(
+  cargas: readonly CargaRegistrada[],
+  exercicio: string,
+): CargaRegistrada | null {
+  return cargas.filter((carga) => carga.exercicio === exercicio).at(-1) ?? null;
+}
+
+/** Os dias em que cada exercício foi feito no peso do corpo (com ou sem adicional). */
+export function diasNoPesoDoCorpo(
+  cargasDoDia: readonly { exercicio: string; dia: DataCivil; pesoDoCorpo: boolean }[],
+): Map<string, Set<DataCivil>> {
+  const porExercicio = new Map<string, Set<DataCivil>>();
+  for (const { exercicio, dia, pesoDoCorpo } of cargasDoDia) {
+    const dias = porExercicio.get(exercicio) ?? new Set<DataCivil>();
+    if (pesoDoCorpo) {
+      dias.add(dia);
+    } else {
+      dias.delete(dia);
+    }
+    porExercicio.set(exercicio, dias);
+  }
+  return porExercicio;
 }
 
 /** Segunda-feira da semana do dia. */
@@ -117,7 +159,8 @@ export function treinosNoMes(
 }
 
 /**
- * Um ponto de carga por exercício e dia; a carga guardada do dia vale mais que a das execuções.
+ * Um ponto de carga por exercício e dia; a carga guardada do dia vale mais que a das execuções. No
+ * peso do corpo o ponto é o adicional: é só ele que entra no volume.
  */
 export function cargasPorExercicio(
   execucoes: readonly { exercicio: string; cargaKg: number | null; realizadoEm: Date }[],
@@ -141,19 +184,20 @@ export function cargasPorExercicio(
 
 /**
  * Séries e repetições do exercício feito: na primeira das fichas que o tiver, de preferência no
- * mesmo treino.
+ * mesmo treino. O alternativo usa as do original que ele substituiu.
  */
 export function exercicioPrescrito(
   fichas: readonly ({ treinos: readonly TreinoDaFicha[] } | null | undefined)[],
-  feito: { treino: string | null; exercicio: string },
+  feito: { treino: string | null; exercicio: string; noLugarDe?: string | null },
 ): ExercicioDaFicha | null {
+  const nome = feito.noLugarDe ?? feito.exercicio;
   for (const ficha of fichas) {
     const treinos = [...(ficha?.treinos ?? [])].sort(
       (a, b) => Number(b.nome === feito.treino) - Number(a.nome === feito.treino),
     );
     const achado = treinos
       .flatMap((treino) => treino.exercicios)
-      .find((exercicio) => exercicio.nome === feito.exercicio);
+      .find((exercicio) => exercicio.nome === nome);
     if (achado) {
       return achado;
     }
@@ -171,7 +215,10 @@ export function semanasDoHistorico(hoje: DataCivil): DataCivil[] {
   );
 }
 
-/** Um exercício concluído num dia, com o que ele moveu; sem carga (peso do corpo) o volume é zero. */
+/**
+ * Um exercício concluído num dia, com o que ele moveu. No peso do corpo só o adicional conta: sem
+ * adicional, o volume é zero.
+ */
 export interface ExercicioFeito {
   dia: DataCivil;
   exercicio: string;

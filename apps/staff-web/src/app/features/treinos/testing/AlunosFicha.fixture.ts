@@ -95,6 +95,8 @@ const biblioteca: Schemas['ExercicioDto'][] = [
     equipamento: 'Barra',
     videoUrl: null,
     instrucoes: 'Peitoral e tríceps.',
+    padrao: 'Empurrar horizontal',
+    alternativas: [],
   },
 ];
 

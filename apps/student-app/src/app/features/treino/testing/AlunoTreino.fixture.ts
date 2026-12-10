@@ -7,14 +7,16 @@ const exercicio = (
   series: number,
   repeticoes: number,
   cargaKg: number | null,
-): Schemas['ExercicioDaFichaDto'] => ({
+): Schemas['ExercicioDoAppDto'] => ({
   exercicioId: null,
   nome,
   series,
   repeticoes,
   cargaKg,
+  pesoDoCorpo: cargaKg === null,
   descansoSegundos: 60,
   videoUrl: 'https://youtu.be/AAAAAAAAAAA',
+  alternativas: [],
 });
 
 /** A ficha de `AlunoTreino.html`: treino A com 2 de 6 feitos. */
@@ -22,8 +24,8 @@ export const fichaDoPedro: Schemas['FichaDoAppDto'] = {
   hoje: '2026-11-19',
   treinoDeHoje: 'A',
   feitosHoje: [
-    { treino: 'A', exercicio: 'Supino reto', esforco: null },
-    { treino: 'A', exercicio: 'Supino inclinado', esforco: null },
+    { treino: 'A', exercicio: 'Supino reto', esforco: null, noLugarDe: null },
+    { treino: 'A', exercicio: 'Supino inclinado', esforco: null, noLugarDe: null },
   ],
   id: '3b2c3d4e-0000-4000-8000-000000000001',
   nome: 'Hipertrofia ABC',
