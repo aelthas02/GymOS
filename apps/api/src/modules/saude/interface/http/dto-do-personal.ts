@@ -1,5 +1,6 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, Min } from 'class-validator';
+import { FORMAS_DO_BALCAO, type FormaDoBalcao } from '../../../cobranca/domain/pagamento';
 import type { DiaRelativo } from '../../application/consultas';
 import { FORMAS_DA_VENDA_DE_PACOTE, type FormaDaVendaDePacote } from '../../application/pacotes';
 import { FORMATO_DE_HORARIO } from '../../domain/agenda';
@@ -63,7 +64,9 @@ export class SessaoDePersonalAbertaDto extends SessaoDePersonalDto {
   @data() pacoteVenceEm!: string;
   @ApiProperty() podeConfirmar!: boolean;
   @ApiProperty() podeRegistrarPresenca!: boolean;
+  @ApiProperty() podeRemarcar!: boolean;
   @ApiProperty() podeCancelar!: boolean;
+  @uuid() professorId!: string;
 }
 
 export class HorarioDaSessaoDto {
@@ -88,6 +91,8 @@ export class PacoteDeSessoesDto {
   @inteiro() restantes!: number;
   @data() venceEm!: string;
   @ApiProperty() aguardandoPagamento!: boolean;
+  @inteiro() valorCentavos!: number;
+  @uuid() professorId!: string;
 }
 
 export class PaginaDePacotesDto {
@@ -120,6 +125,23 @@ export class VendaDePacoteDto {
   forma!: FormaDaVendaDePacote;
 }
 
+export class RecebimentoDoPacoteDto {
+  @ApiProperty({ enum: FORMAS_DO_BALCAO, enumName: 'FormaDoBalcaoDoPacote' })
+  @IsIn(FORMAS_DO_BALCAO)
+  forma!: FormaDoBalcao;
+
+  @ApiPropertyOptional({ type: 'integer', minimum: 0, description: 'Taxa da maquininha.' })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(LIMITES_DO_PACOTE.valorCentavos)
+  taxaCentavos?: number;
+}
+
+export class PacoteRecebidoDto {
+  @uuid() pagamentoId!: string;
+}
+
 export class ComoPagarOPacoteDto {
   @textoNulo() url!: string | null;
   @textoNulo() pixCopiaECola!: string | null;
@@ -149,8 +171,11 @@ export class SessaoNoAppDto {
   @inteiro() duracaoMinutos!: number;
   @ApiProperty({ enum: SITUACOES_NO_APP, enumName: 'SituacaoDaSessaoNoApp' })
   situacao!: (typeof SITUACOES_NO_APP)[number];
+  @uuid() professorId!: string;
   @ApiProperty() professorNome!: string;
   @ApiProperty() cancelamentoDevolveASessao!: boolean;
+  @ApiProperty({ description: 'Ainda no prazo para remarcar sem perder a sessão.' })
+  podeRemarcar!: boolean;
 }
 
 export class PersonalNoAppDto {

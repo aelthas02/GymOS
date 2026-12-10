@@ -7177,6 +7177,15 @@
         ],
         "type": "object"
       },
+      "FormaDoBalcaoDoPacote": {
+        "enum": [
+          "dinheiro",
+          "pix",
+          "cartao_credito",
+          "cartao_debito"
+        ],
+        "type": "string"
+      },
       "FormaDoFiltroDoRelatorioDto": {
         "properties": {
           "chave": {
@@ -11378,10 +11387,17 @@
             "format": "uuid",
             "type": "string"
           },
+          "professorId": {
+            "format": "uuid",
+            "type": "string"
+          },
           "restantes": {
             "type": "integer"
           },
           "sessoes": {
+            "type": "integer"
+          },
+          "valorCentavos": {
             "type": "integer"
           },
           "venceEm": {
@@ -11397,7 +11413,9 @@
           "sessoes",
           "restantes",
           "venceEm",
-          "aguardandoPagamento"
+          "aguardandoPagamento",
+          "valorCentavos",
+          "professorId"
         ],
         "type": "object"
       },
@@ -11442,6 +11460,18 @@
           "venceEm",
           "aguardandoPagamento",
           "pagamento"
+        ],
+        "type": "object"
+      },
+      "PacoteRecebidoDto": {
+        "properties": {
+          "pagamentoId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pagamentoId"
         ],
         "type": "object"
       },
@@ -14117,6 +14147,26 @@
         ],
         "type": "object"
       },
+      "RecebimentoDoPacoteDto": {
+        "properties": {
+          "forma": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FormaDoBalcaoDoPacote"
+              }
+            ]
+          },
+          "taxaCentavos": {
+            "description": "Taxa da maquininha.",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "forma"
+        ],
+        "type": "object"
+      },
       "ReceitaLiquidaDto": {
         "properties": {
           "anteriorCentavos": {
@@ -15423,6 +15473,13 @@
           "podeRegistrarPresenca": {
             "type": "boolean"
           },
+          "podeRemarcar": {
+            "type": "boolean"
+          },
+          "professorId": {
+            "format": "uuid",
+            "type": "string"
+          },
           "professorNome": {
             "type": "string"
           },
@@ -15449,7 +15506,9 @@
           "pacoteVenceEm",
           "podeConfirmar",
           "podeRegistrarPresenca",
-          "podeCancelar"
+          "podeRemarcar",
+          "podeCancelar",
+          "professorId"
         ],
         "type": "object"
       },
@@ -15546,6 +15605,14 @@
             "format": "uuid",
             "type": "string"
           },
+          "podeRemarcar": {
+            "description": "Ainda no prazo para remarcar sem perder a sessão.",
+            "type": "boolean"
+          },
+          "professorId": {
+            "format": "uuid",
+            "type": "string"
+          },
           "professorNome": {
             "type": "string"
           },
@@ -15563,8 +15630,10 @@
           "horario",
           "duracaoMinutos",
           "situacao",
+          "professorId",
           "professorNome",
-          "cancelamentoDevolveASessao"
+          "cancelamentoDevolveASessao",
+          "podeRemarcar"
         ],
         "type": "object"
       },
@@ -20599,6 +20668,52 @@
           }
         ],
         "summary": "Cancela; fora do prazo, a sessão é consumida (`sessaoDevolvida` falso).",
+        "tags": [
+          "saude"
+        ]
+      },
+      "patch": {
+        "operationId": "remarcarSessaoNoApp",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HorarioDaSessaoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "404": {
+            "description": ""
+          },
+          "409": {
+            "description": "Fora do prazo, horário ocupado ou validade (`motivo`)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remarca dentro do prazo de cancelamento; volta a \"Aguardando\" a confirmação.",
         "tags": [
           "saude"
         ]
@@ -31597,6 +31712,64 @@
         ]
       }
     },
+    "/api/saude/personal/pacotes/{id}/recebimento": {
+      "post": {
+        "operationId": "receberPacoteNoBalcao",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecebimentoDoPacoteDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PacoteRecebidoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão financeiro:criar."
+          },
+          "404": {
+            "description": ""
+          },
+          "409": {
+            "description": "O pacote não espera pagamento."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Pacote não pago recebido no balcão (dinheiro, PIX ou maquininha): baixa avulsa de origem `personal`, atribuída ao professor; o pacote passa a valer.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
     "/api/saude/personal/professores": {
       "get": {
         "operationId": "professoresDoPersonal",
@@ -31907,6 +32080,57 @@
           }
         ],
         "summary": "A sessão passa a \"Realizada\".",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/saude/personal/sessoes/{id}/remarcacao": {
+      "post": {
+        "operationId": "remarcarSessaoDePersonal",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HorarioDaSessaoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão saude:editar."
+          },
+          "404": {
+            "description": ""
+          },
+          "409": {
+            "description": "Professor ou aluno ocupado, validade ou horário (`motivo`)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Muda o dia, o horário e, se quiser, o professor; avisa o aluno e o professor.",
         "tags": [
           "saude"
         ]

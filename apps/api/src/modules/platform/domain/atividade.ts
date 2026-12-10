@@ -173,7 +173,13 @@ export const ACOES_DA_AUDITORIA = {
   'alterou-regras-de-saude': { texto: 'Alterou regras da Saúde', modulo: 'saude', sensivel: false },
   'agendou-sessao': { texto: 'Agendou sessão', modulo: 'saude', sensivel: false },
   'alterou-sessao': { texto: 'Alterou sessão', modulo: 'saude', sensivel: false },
+  'remarcou-sessao': { texto: 'Remarcou sessão', modulo: 'saude', sensivel: false },
   'vendeu-pacote': { texto: 'Vendeu pacote de sessões', modulo: 'saude', sensivel: false },
+  'recebeu-pacote-no-balcao': {
+    texto: 'Recebeu pacote no balcão',
+    modulo: 'saude',
+    sensivel: false,
+  },
   'cancelou-venda-de-pacote': {
     texto: 'Cancelou venda de pacote',
     modulo: 'saude',

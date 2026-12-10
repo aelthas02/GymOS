@@ -120,10 +120,14 @@ export type MotivoDaSessaoRecusada =
   | 'sem_pacote'
   | 'pacote_nao_pago'
   | 'horario_ocupado'
+  | 'aluno_ocupado'
   | 'horario_invalido'
   | 'no_passado'
   | 'muito_distante'
   | 'professor_invalido'
+  | 'fora_da_validade'
+  | 'fora_do_prazo'
+  | 'mesmo_horario'
   | 'situacao'
   | 'cedo_para_a_presenca';
 
@@ -131,6 +135,10 @@ const TEXTO_DA_RECUSA: Readonly<Record<MotivoDaSessaoRecusada, string>> = {
   sem_pacote: 'O aluno não tem pacote com sessões válidas nesse dia.',
   pacote_nao_pago: 'O pacote ainda não foi pago. Ele libera as sessões após o pagamento.',
   horario_ocupado: 'O professor já tem uma sessão nesse horário. Escolha outro.',
+  aluno_ocupado: 'O aluno já tem outra sessão nesse horário. Escolha outro.',
+  fora_da_validade: 'O pacote da sessão vence antes desse dia. Escolha um dia até o vencimento.',
+  fora_do_prazo: 'O prazo para remarcar já passou. Fale com a recepção.',
+  mesmo_horario: 'Escolha um dia ou horário diferente do atual.',
   horario_invalido: 'Informe um dia e um horário válidos.',
   no_passado: 'Escolha um horário que ainda não passou.',
   muito_distante: 'Escolha um dia mais próximo.',

@@ -3,14 +3,17 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   UseFilters,
 } from '@nestjs/common';
 import {
   ApiConflictResponse,
   ApiCreatedResponse,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -66,6 +69,24 @@ export class PersonalDoAppController {
       { alunoId: sessao.sujeitoId },
       { ...corpo, alunoId: sessao.sujeitoId },
     );
+  }
+
+  @Patch('sessoes/:id')
+  @HttpCode(204)
+  @Autenticado('aluno')
+  @ApiOperation({
+    operationId: 'remarcarSessaoNoApp',
+    summary: 'Remarca dentro do prazo de cancelamento; volta a "Aguardando" a confirmação.',
+  })
+  @ApiNoContentResponse()
+  @ApiNotFoundResponse()
+  @ApiConflictResponse({ description: 'Fora do prazo, horário ocupado ou validade (`motivo`).' })
+  async remarcar(
+    @SessaoAtual() sessao: ReivindicacoesDoAcesso,
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Body() corpo: HorarioDaSessaoDto,
+  ): Promise<void> {
+    await this.sessoes.remarcar({ alunoId: sessao.sujeitoId }, id, { ...corpo });
   }
 
   @Delete('sessoes/:id')

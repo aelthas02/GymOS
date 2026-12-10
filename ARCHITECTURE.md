@@ -421,7 +421,9 @@ Quem grava cada ação do `Log.html` (o dono chama `registrarAtividade` no caso 
 | `alterou-plano-alimentar`         | Alterou plano alimentar         | Saúde         | não      | situação ou envio do plano (T30b)              |
 | `agendou-sessao`                  | Agendou sessão                  | Saúde         | não      | agendar sessão pela equipe (T30c)              |
 | `alterou-sessao`                  | Alterou sessão                  | Saúde         | não      | confirmar, presença ou cancelar (T30c)         |
+| `remarcou-sessao`                 | Remarcou sessão                 | Saúde         | não      | novo dia, horário ou professor (E4)            |
 | `vendeu-pacote`                   | Vendeu pacote de sessões        | Saúde         | não      | venda de pacote de personal (T30c)             |
+| `recebeu-pacote-no-balcao`        | Recebeu pacote no balcão        | Saúde         | não      | pacote pago no balcão e ativado (E4)           |
 | `cancelou-venda-de-pacote`        | Cancelou venda de pacote        | Saúde         | não      | desistência de pacote não pago (T30c)          |
 | `criou-publicacao`                | Criou publicação                | Marketing     | não      | nova publicação (T31a)                         |
 | `editou-publicacao`               | Editou publicação               | Marketing     | não      | editar publicação (T31a)                       |

@@ -70,9 +70,23 @@ export type NovaSessao = Pick<
 export type MudancaDaSessao = Partial<
   Pick<
     Sessao,
-    'situacao' | 'checkInEm' | 'canceladaEm' | 'canceladaPor' | 'consumidaNoCancelamento'
+    | 'professorId'
+    | 'inicio'
+    | 'fim'
+    | 'situacao'
+    | 'checkInEm'
+    | 'canceladaEm'
+    | 'canceladaPor'
+    | 'consumidaNoCancelamento'
   >
 >;
+
+/** Intervalo pedido na agenda; `excetoId` ignora a própria sessão (remarcar). */
+export interface IntervaloNaAgenda {
+  inicio: Date;
+  fim: Date;
+  excetoId?: string;
+}
 
 export abstract class RepositorioDeSessoes {
   /** Trava a agenda do professor até o fim da transação (mesmo professor não fica em dois lugares). */
@@ -81,7 +95,9 @@ export abstract class RepositorioDeSessoes {
   abstract porId(id: string): Promise<Sessao | null>;
   abstract criar(sessao: NovaSessao): Promise<Sessao>;
   abstract atualizar(id: string, mudanca: MudancaDaSessao): Promise<Sessao>;
-  abstract ocupado(professorId: string, intervalo: { inicio: Date; fim: Date }): Promise<boolean>;
+  abstract ocupado(professorId: string, intervalo: IntervaloNaAgenda): Promise<boolean>;
+  /** O aluno já tem outra sessão (não cancelada) que se sobrepõe ao intervalo. */
+  abstract alunoOcupado(alunoId: string, intervalo: IntervaloNaAgenda): Promise<boolean>;
   /** As em aberto que ainda não terminaram, da mais próxima à mais distante. */
   abstract proximas(agora: Date, limite?: number, alunoId?: string): Promise<Sessao[]>;
   /** Quantas não canceladas começam em [de, ate). */

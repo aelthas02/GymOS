@@ -44,9 +44,12 @@ export interface SessaoNoApp {
   horario: string;
   duracaoMinutos: number;
   situacao: 'aguardando' | 'confirmada';
+  professorId: string;
   professorNome: string;
   /** Cancelar agora devolve a sessão ao pacote. */
   cancelamentoDevolveASessao: boolean;
+  /** Ainda dentro do prazo configurado para mexer na sessão sem perdê-la. */
+  podeRemarcar: boolean;
 }
 
 export interface PersonalNoApp {
@@ -121,18 +124,20 @@ export class PainelDoPersonal {
       cancelamentoSemPerderHoras: config.cancelamentoSemPerderHoras,
       duracaoMinutos: config.duracaoMinutos,
       pacotes,
-      proximas: linhas.map((sessao) => ({
-        id: sessao.id,
-        ...diaEHorarioDe(sessao.inicio),
-        duracaoMinutos: (sessao.fim.getTime() - sessao.inicio.getTime()) / 60_000,
-        situacao: sessao.situacao === 'aguardando' ? 'aguardando' : 'confirmada',
-        professorNome: professores.get(sessao.professorId) ?? '',
-        cancelamentoDevolveASessao: sessaoDevolvida(
-          sessao.inicio,
-          agora,
-          config.cancelamentoSemPerderHoras,
-        ),
-      })),
+      proximas: linhas.map((sessao) => {
+        const noPrazo = sessaoDevolvida(sessao.inicio, agora, config.cancelamentoSemPerderHoras);
+        return {
+          id: sessao.id,
+          ...diaEHorarioDe(sessao.inicio),
+          duracaoMinutos: (sessao.fim.getTime() - sessao.inicio.getTime()) / 60_000,
+          situacao: sessao.situacao === 'aguardando' ? 'aguardando' : 'confirmada',
+          professorId: sessao.professorId,
+          professorNome: professores.get(sessao.professorId) ?? '',
+          cancelamentoDevolveASessao: noPrazo,
+          // O mesmo prazo do cancelamento: depois dele, o aluno só cancela.
+          podeRemarcar: noPrazo && sessao.inicio > agora,
+        };
+      }),
       professores: await this.agenda.professores(),
     };
   }
