@@ -1,7 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+} from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { FEATURE_FLAGS } from '@gymos/shared-forms';
 import { BottomTabBar } from '@gymos/ui';
+import { ContadorDeAvisos } from '../avisos/contador-de-avisos';
 import { Convites } from '../componentes/convites';
 import { FaixaDaDemo } from '../demo/faixa-da-demo';
 import { ModoDemo } from '../sessao/modo-demo';
@@ -69,12 +77,15 @@ export class ShellPage {
     const auth = inject(AuthStore);
     const push = inject(PushDoApp);
     const fila = inject(FilaDeExecucoes);
+    const avisos = inject(ContadorDeAvisos);
+    avisos.acompanhar(inject(DestroyRef));
     // Com sessão no servidor (na entrada ou quando a rede volta): reenvia a inscrição do push e as
-    // execuções feitas sem rede.
+    // execuções feitas sem rede; e atualiza o selo do sino.
     effect(() => {
       if (auth.autenticado()) {
         void push.sincronizar();
         void fila.sincronizar();
+        void avisos.atualizar();
       }
     });
   }

@@ -89,6 +89,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
       [tutorial]="tutorial"
       titulo="Meu plano"
       voltar="/mais"
+      [sino]="true"
       [estado]="store.recurso.estado()"
       (tentar)="store.recurso.carregar()"
     >

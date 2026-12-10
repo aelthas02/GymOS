@@ -826,6 +826,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/app/academia/contatos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Contatos da academia para a tela Ajuda do app (campos vazios são nulos). */
+        get: operations["obterContatosDaMinhaAcademia"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/app/acesso/qr": {
         parameters: {
             query?: never;
@@ -4928,6 +4945,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tenant/contatos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Telefone, WhatsApp, e-mail, endereço, horário, site e Instagram (Configurações). */
+        get: operations["obterContatosDaAcademia"];
+        /** Grava os contatos da academia; texto vazio vira nulo. */
+        put: operations["atualizarContatosDaAcademia"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tenant/identidade": {
         parameters: {
             query?: never;
@@ -6553,6 +6588,30 @@ export interface components {
             /** @example sem_consentimento */
             motivo: string | null;
             motivoTexto: string | null;
+        };
+        ContatosDaAcademiaDto: {
+            /** @example contato@academia.com.br */
+            email: string | null;
+            endereco: string | null;
+            /** @description Texto livre; uma linha por período. */
+            horario: string | null;
+            /**
+             * @description Nome do perfil; o "@" é opcional.
+             * @example academiaritmo
+             */
+            instagram: string | null;
+            /** Format: uri */
+            site: string | null;
+            /**
+             * @description Só dígitos, com DDD.
+             * @example 1133334444
+             */
+            telefone: string | null;
+            /**
+             * @description Só dígitos, com DDD.
+             * @example 11999998888
+             */
+            whatsapp: string | null;
         };
         ContratoDto: {
             /** Format: uuid */
@@ -12616,6 +12675,39 @@ export interface operations {
             };
             /** @description Exige a permissão alunos:ver. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    obterContatosDaMinhaAcademia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContatosDaAcademiaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Academia não encontrada. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -23643,6 +23735,97 @@ export interface operations {
                 content?: never;
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    obterContatosDaAcademia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContatosDaAcademiaDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão configuracoes.identidade:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Academia não encontrada. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    atualizarContatosDaAcademia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContatosDaAcademiaDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContatosDaAcademiaDto"];
+                };
+            };
+            /** @description Campos inválidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão configuracoes.identidade:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Academia não encontrada. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

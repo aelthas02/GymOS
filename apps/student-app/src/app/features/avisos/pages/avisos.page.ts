@@ -2,14 +2,17 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   type OnInit,
   signal,
+  untracked,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { CLIENTE_DA_API, type Schemas } from '@gymos/api-contracts';
 import { type ConfiguracaoDeTutorial, EmptyState } from '@gymos/ui';
 import { firstValueFrom } from 'rxjs';
+import { ContadorDeAvisos } from '../../../core/avisos/contador-de-avisos';
 import { Tela } from '../../../core/componentes/tela';
 import { quandoFoi } from '../../../core/datas';
 import { ehLinkInterno } from '../../../core/link-interno';
@@ -29,6 +32,25 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [EmptyState, Tela],
   styles: `
+    .marcar {
+      align-self: flex-end;
+      min-height: 44px;
+      margin: -4px 0;
+      padding: 0 4px;
+      border: 0;
+      background: none;
+      color: var(--accent-text);
+      font: var(--font-weight-semibold) 14px var(--font);
+      cursor: pointer;
+    }
+    .marcar:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+    .marcar:focus-visible {
+      outline: 2px solid var(--accent-text);
+      outline-offset: 2px;
+    }
     .lista {
       padding: 4px 16px;
     }
@@ -107,6 +129,11 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
           Não lidos {{ recurso.dados()?.naoLidos || '' }}
         </button>
       </div>
+      @if (recurso.dados()?.naoLidos) {
+        <button type="button" class="marcar" [disabled]="marcando()" (click)="marcarTodas()">
+          Marcar todas como lidas
+        </button>
+      }
 
       @if (linhas().length) {
         <section class="cartao lista" data-tutorial="lista">
@@ -146,6 +173,8 @@ export class AvisosPage implements OnInit {
   protected readonly tutorial = TUTORIAL;
   private readonly api = inject(CLIENTE_DA_API);
   private readonly router = inject(Router);
+  private readonly contador = inject(ContadorDeAvisos);
+  protected readonly marcando = signal(false);
 
   protected readonly soNaoLidos = signal(false);
   /** Quantas páginas foram pedidas com "Carregar mais". */
@@ -169,6 +198,16 @@ export class AvisosPage implements OnInit {
       quando: quandoFoi(aviso.criadoEm, agora),
     }));
   });
+
+  constructor() {
+    // A lista já traz o total de não lidos: o selo do sino acompanha sem outra chamada.
+    effect(() => {
+      const naoLidos = this.recurso.dados()?.naoLidos;
+      if (naoLidos !== undefined) {
+        untracked(() => this.contador.definir(naoLidos));
+      }
+    });
+  }
 
   ngOnInit(): void {
     void this.recurso.carregar();
@@ -201,12 +240,26 @@ export class AvisosPage implements OnInit {
         // Sem conexão: o aviso continua como não lido.
         return;
       }
+      this.contador.definir(Math.max(0, this.contador.naoLidos() - 1));
     }
     const destino = ehLinkInterno(aviso.link) ? aviso.link : null;
     if (destino && destino !== '/avisos') {
       await this.router.navigateByUrl(destino);
     } else {
       await this.recarregar();
+    }
+  }
+
+  protected async marcarTodas(): Promise<void> {
+    this.marcando.set(true);
+    try {
+      await firstValueFrom(this.api.post('/api/app/avisos/lidos', undefined as never));
+      this.contador.definir(0);
+      await this.recarregar();
+    } catch {
+      // Sem conexão: nada muda; o aluno tenta de novo.
+    } finally {
+      this.marcando.set(false);
     }
   }
 

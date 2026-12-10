@@ -134,6 +134,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
       [tutorial]="tutorial"
       titulo="Saúde"
       voltar="/mais"
+      [sino]="true"
       sobretitulo="Acompanhe seus resultados"
       [estado]="recurso.estado()"
       (tentar)="recurso.carregar()"

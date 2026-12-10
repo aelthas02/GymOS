@@ -231,6 +231,7 @@ const diaCurto = (dia: string): string => `${dia.slice(8, 10)}/${dia.slice(5, 7)
       [tutorial]="tutorial"
       titulo="Desempenho"
       voltar="/mais"
+      [sino]="true"
       sobretitulo="Sua evolução"
       [estado]="recurso.estado()"
       (tentar)="recurso.carregar()"
