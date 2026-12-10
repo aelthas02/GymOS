@@ -15,10 +15,6 @@ import { FormularioDeLiberacao } from './formulario-de-liberacao';
     ui-modal {
       display: contents;
     }
-    :host ::ng-deep ui-page-header ui-button button {
-      min-height: 44px;
-      padding: 0 15px;
-    }
   `,
   template: `
     <ui-page-header

@@ -252,10 +252,9 @@ const primeiroNome = (nome: string): string => nome.split(' ')[0] ?? nome;
         font-weight: var(--font-weight-semibold);
         white-space: nowrap;
       }
-      /* O ui-button tem 1 px de borda transparente onde o protótipo não tem borda. */
       :host ::ng-deep .agenda__acoes ui-button button {
         min-height: 40px;
-        padding: 0 15px;
+        padding: 0 16px;
       }
       /* O espaçamento da tabela não existe nas bordas da grade do protótipo. */
       :host ::ng-deep .agenda ui-agenda-grid table {

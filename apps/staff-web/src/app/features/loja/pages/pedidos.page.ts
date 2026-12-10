@@ -35,7 +35,7 @@ const COLUNAS: readonly TableColumn[] = [
   { key: 'numero', label: 'Pedido', width: '70px' },
   { key: 'aluno', label: 'Aluno', width: '1.1fr' },
   { key: 'itens', label: 'Itens', width: '1.6fr' },
-  { key: 'total', label: 'Total', width: '90px' },
+  { key: 'total', label: 'Total', width: '90px', align: 'end' },
   { key: 'entrega', label: 'Entrega', width: '1.1fr' },
   { key: 'situacao', label: 'Situação', width: '1.2fr' },
   { key: 'nota', label: 'Nota fiscal', width: '1.2fr' },

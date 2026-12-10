@@ -83,7 +83,7 @@ function quem(atividade: Atividade): string {
     :host {
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 24px;
     }
     ui-tutorial-overlay {
       display: contents;

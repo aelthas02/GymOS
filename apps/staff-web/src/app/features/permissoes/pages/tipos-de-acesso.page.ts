@@ -53,7 +53,7 @@ import { TUTORIAL_PERMISSOES } from '../utils/tutorial';
     :host {
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 24px;
     }
     ui-modal,
     ui-tutorial-overlay {

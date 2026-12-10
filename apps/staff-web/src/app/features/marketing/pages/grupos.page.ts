@@ -30,10 +30,10 @@ import { TUTORIAL_GRUPOS } from '../utils/tutorial';
 const COLUNAS: readonly TableColumn[] = [
   { key: 'nome', label: 'Grupo', width: 'minmax(0, 1.8fr)' },
   { key: 'tipo', label: 'Tipo', width: 'minmax(0, 1fr)' },
-  { key: 'membros', label: 'Membros', width: '90px' },
+  { key: 'membros', label: 'Membros', width: '90px', align: 'end' },
   { key: 'ultima', label: 'Última mensagem', width: 'minmax(0, 1.1fr)' },
   { key: 'situacao', label: 'Situação', width: 'minmax(0, 1fr)' },
-  { key: 'acoes', label: '', width: '190px' },
+  { key: 'acoes', label: '', width: '200px' },
 ];
 
 type Forma = 'turma' | 'manual' | 'equipe';
@@ -80,7 +80,8 @@ const FORMAS: readonly SelectOption[] = [
       }
       .acoes {
         display: flex;
-        gap: 4px;
+        flex-wrap: wrap;
+        gap: 8px;
       }
       .boas-praticas {
         margin: 0;

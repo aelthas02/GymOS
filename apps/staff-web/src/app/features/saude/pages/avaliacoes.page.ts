@@ -54,8 +54,8 @@ import { TUTORIAL_AVALIACOES } from '../utils/tutorial';
 const COLUNAS: readonly TableColumn[] = [
   { key: 'aluno', label: 'Aluno', width: '1.3fr' },
   { key: 'data', label: 'Avaliação', width: '95px' },
-  { key: 'peso', label: 'Peso', width: '80px' },
-  { key: 'gordura', label: 'Gordura', width: '70px' },
+  { key: 'peso', label: 'Peso', width: '80px', align: 'end' },
+  { key: 'gordura', label: 'Gordura', width: '70px', align: 'end' },
   { key: 'situacao', label: 'Situação', width: '125px' },
   { key: 'acoes', label: '', width: '60px' },
 ];

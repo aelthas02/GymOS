@@ -65,10 +65,6 @@ let proximo = 0;
       display: flex;
       justify-content: flex-end;
     }
-    /* O botão de acento do protótipo não tem a borda transparente do ui-button. */
-    :host ::ng-deep ui-button .ui-button--accent {
-      border-width: 0;
-    }
   `,
   template: `
     <section [attr.aria-labelledby]="idDoTitulo">
