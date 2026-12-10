@@ -464,7 +464,10 @@ export function gerarPdfDoAcompanhamento(documento: DocumentoDoAcompanhamento): 
   const espacoEntre = 24;
   const unidade = (UTIL - espacoEntre * 2) / 5;
   const colunas: [string, number][] = [
-    [`Professor(a) · ${documento.professorNome ?? ''}`.trim(), unidade * 2],
+    [
+      documento.professorNome ? `Professor(a) · ${documento.professorNome}` : 'Professor(a)',
+      unidade * 2,
+    ],
     [`Aluno(a) · ${documento.alunoNome}`, unidade * 2],
     ['Data ___/___/______', unidade],
   ];

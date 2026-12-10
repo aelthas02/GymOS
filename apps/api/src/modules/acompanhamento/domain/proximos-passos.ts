@@ -66,7 +66,7 @@ export function proximosPassos(fatos: FatosDoAluno): string[] {
 
   if (fatos.frequenciaEsperada && fatos.mediaSemanal < fatos.frequenciaEsperada) {
     passos.push(
-      `Frequência média de ${numero(fatos.mediaSemanal)} treino(s) por semana nas últimas 4 semanas, ` +
+      `Frequência média de ${numero(fatos.mediaSemanal)} ${fatos.mediaSemanal === 1 ? 'treino' : 'treinos'} por semana nas últimas 4 semanas, ` +
         `abaixo da meta de ${numero(fatos.frequenciaEsperada)}: combinar dias fixos de treino.`,
     );
   }
