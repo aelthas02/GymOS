@@ -157,11 +157,11 @@ export class BibliotecaStore {
   /** "Alternativas sugeridas" e padrão de movimento de um exercício da biblioteca. */
   editar(exercicio: Exercicio, dados: { alternativas: string[]; padrao: string | null }) {
     this.salvando.set(true);
-    const { id, ...campos } = exercicio;
+    const { id, nome, grupoMuscular, equipamento, videoUrl, instrucoes } = exercicio;
+    // Só os campos do cadastro: a resposta da API (e o cartão da tela) trazem outros.
+    const corpo = { nome, grupoMuscular, equipamento, videoUrl, instrucoes, ...dados };
     return this.api
-      .put('/api/treinos/exercicios/{id}', { ...campos, ...dados } as DadosDoExercicio, {
-        caminho: { id },
-      })
+      .put('/api/treinos/exercicios/{id}', corpo as DadosDoExercicio, { caminho: { id } })
       .pipe(
         tap((salvo) =>
           this.exercicios.update((lista) => lista.map((item) => (item.id === id ? salvo : item))),
