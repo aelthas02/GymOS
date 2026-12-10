@@ -9505,10 +9505,15 @@
             ],
             "nullable": true,
             "type": "object"
+          },
+          "restrita": {
+            "description": "Há meta de composição corporal (gordura, peso ou massa magra), oculta para quem não tem `saude:avaliacoes:ver`.",
+            "type": "boolean"
           }
         },
         "required": [
           "meta",
+          "restrita",
           "exercicios"
         ],
         "type": "object"
@@ -17110,7 +17115,7 @@
             "description": "Sem sessão válida."
           },
           "403": {
-            "description": "Exige a permissão alunos:editar ou treinos:editar."
+            "description": "Meta de composição corporal sem a permissão `saude:avaliacoes:ver`.\n\nExige a permissão alunos:editar ou treinos:editar."
           },
           "422": {
             "description": "Meta da avaliação física sem o consentimento de dados de saúde."

@@ -244,7 +244,13 @@ function tabela(
   largura: number,
 ): number {
   const xs = [x + 4, x + largura * 0.52, x + largura * 0.77];
-  const larguras = [largura * 0.5 - 8, largura * 0.25 - 6, largura * 0.23 - 4];
+  // Só o título (sem colunas de valor): ele ocupa a largura toda.
+  const soTitulo = !dados.colunas[1] && !dados.colunas[2];
+  const larguras = [
+    soTitulo ? largura - 8 : largura * 0.5 - 8,
+    largura * 0.25 - 6,
+    largura * 0.23 - 4,
+  ];
   dados.colunas.forEach((coluna, i) =>
     tela.texto(cortar(coluna, larguras[i] ?? 60, 8.5, true), xs[i] ?? x, topo + 10, {
       tamanho: 8.5,
@@ -403,6 +409,15 @@ export function gerarPdfDoAcompanhamento(documento: DocumentoDoAcompanhamento): 
       x += tela.texto(`${meta.ritmo} · `, x, y, { tamanho: 9.5, cor: APAGADO });
     }
     tela.texto(meta.situacao, x, y, { tamanho: 9.5, negrito: true, cor: corDoTom(meta.tom) });
+  } else if (documento.metaRestrita) {
+    // Meta de gordura, peso ou massa magra: dado de saúde que quem gerou não pode ver.
+    y += 15;
+    tela.texto('Meta de composição corporal (restrita)', MARGEM, y, {
+      tamanho: 10.5,
+      negrito: true,
+    });
+    y += 14;
+    tela.texto(cortar(fichaTexto, UTIL, 9.5), MARGEM, y, { tamanho: 9.5, cor: APAGADO });
   } else {
     y += 15;
     tela.texto(cortar(fichaTexto, UTIL, 10.5, true), MARGEM, y, { tamanho: 10.5, negrito: true });

@@ -11,7 +11,7 @@ import {
   untracked,
 } from '@angular/core';
 import { CLIENTE_DA_API } from '@gymos/api-contracts';
-import { KeyboardSafe } from '@gymos/shared-forms';
+import { KeyboardSafe, PERMISSION_CHECKER } from '@gymos/shared-forms';
 import { Button, Modal, Select, type SelectOption } from '@gymos/ui';
 import { firstValueFrom } from 'rxjs';
 import type { MetaComProgresso, TipoDeMeta } from '../models/aluno';
@@ -25,6 +25,8 @@ const TIPOS: readonly (SelectOption & { value: TipoDeMeta; unidade: string })[] 
   { value: 'carga', label: 'Carga de um exercício (kg)', unidade: 'kg' },
   { value: 'frequencia', label: 'Frequência semanal (treinos)', unidade: 'treinos por semana' },
 ];
+
+const CORPORAIS = new Set<TipoDeMeta>(['gordura', 'peso', 'massa_magra']);
 
 const ORIGEM: Record<TipoDeMeta, string> = {
   gordura: 'da última avaliação física',
@@ -147,7 +149,9 @@ export class JanelaDaMeta {
   /** A meta salva, ou `null` quando foi removida. */
   readonly salva = output<MetaComProgresso | null>();
 
-  protected readonly tipos = TIPOS;
+  /** Gordura, peso e massa magra são dado de saúde: só com `saude:avaliacoes:ver`. */
+  private readonly veSaude = inject(PERMISSION_CHECKER).pode('saude:avaliacoes:ver');
+  protected readonly tipos = TIPOS.filter((tipo) => this.veSaude || !CORPORAIS.has(tipo.value));
   protected readonly tipo = signal<TipoDeMeta>('gordura');
   protected readonly exercicio = signal('');
   protected readonly valorInicial = signal('');
@@ -271,7 +275,7 @@ export class JanelaDaMeta {
       this.inicio.set(atual.inicio);
       return;
     }
-    this.tipo.set('gordura');
+    this.tipo.set(this.veSaude ? 'gordura' : 'carga');
     this.exercicio.set('');
     this.valorInicial.set('');
     this.valorAlvo.set('');

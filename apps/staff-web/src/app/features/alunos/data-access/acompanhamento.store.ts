@@ -45,7 +45,7 @@ export class AcompanhamentoStore {
 
   /** Depois de salvar ou remover a meta (a lista de exercícios não muda). */
   trocarMeta(meta: MetaDoAcompanhamento['meta']): void {
-    this.meta.update((atual) => ({ meta, exercicios: atual?.exercicios ?? [] }));
+    this.meta.update((atual) => ({ meta, restrita: false, exercicios: atual?.exercicios ?? [] }));
   }
 
   carregar(id: string): void {

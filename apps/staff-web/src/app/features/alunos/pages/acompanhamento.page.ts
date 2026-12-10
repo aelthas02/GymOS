@@ -398,6 +398,11 @@ const VARIANTE: Record<'em_dia' | 'a_vencer' | 'em_atraso', BadgeVariant> = {
                     </ui-button>
                   }
                 </div>
+              } @else if (store.meta()?.restrita) {
+                <ui-empty-state
+                  heading="Meta de composição corporal (restrita)"
+                  description="A meta é de gordura, peso ou massa magra: dado de saúde visível só para quem pode ver avaliações físicas."
+                />
               } @else {
                 <ui-empty-state
                   heading="Sem meta definida"

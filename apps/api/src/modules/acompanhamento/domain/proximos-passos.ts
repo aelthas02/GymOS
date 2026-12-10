@@ -37,6 +37,8 @@ export interface FatosDoAluno {
   /** Nulo com o módulo Saúde desligado. */
   nutricao: { ultimaRealizada: DataCivil | null; temMarcada: boolean } | null;
   meta: { dados: DadosDaMeta; progresso: ProgressoDaMeta } | null;
+  /** Há meta, mas de composição corporal e oculta para quem pede. */
+  metaRestrita?: boolean;
 }
 
 /** Semanas desde a última vez que a carga subiu; nulo quando subiu nas últimas 4 semanas. */
@@ -113,7 +115,9 @@ export function proximosPassos(fatos: FatosDoAluno): string[] {
   }
 
   const meta = fatos.meta;
-  if (!meta) {
+  if (fatos.metaRestrita) {
+    // A meta existe; quem pede não vê o progresso dela.
+  } else if (!meta) {
     passos.push('Definir com o aluno uma meta mensurável, com valor e prazo.');
   } else if (meta.progresso.situacao === 'prazo_vencido') {
     passos.push('O prazo da meta venceu: redefinir a meta com o aluno.');

@@ -8362,6 +8362,8 @@ export interface components {
             /** @description Exercícios da ficha ativa e com carga registrada (meta de carga). */
             exercicios: string[];
             meta: components["schemas"]["MetaComProgressoDto"] | null;
+            /** @description Há meta de composição corporal (gordura, peso ou massa magra), oculta para quem não tem `saude:avaliacoes:ver`. */
+            restrita: boolean;
         };
         MetaDoAlunoDto: {
             /** Format: date-time */
@@ -11283,7 +11285,11 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Exige a permissão alunos:editar ou treinos:editar. */
+            /**
+             * @description Meta de composição corporal sem a permissão `saude:avaliacoes:ver`.
+             *
+             *     Exige a permissão alunos:editar ou treinos:editar.
+             */
             403: {
                 headers: {
                     [name: string]: unknown;

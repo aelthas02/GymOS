@@ -55,5 +55,7 @@ export interface DocumentoDoAcompanhamento {
   avaliacao: TabelaDoDocumento;
   objetivoDaFicha: string | null;
   meta: MetaNoDocumento | null;
+  /** A meta é de composição corporal e quem gera não vê dado de saúde. */
+  metaRestrita: boolean;
   passos: string[];
 }

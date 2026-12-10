@@ -137,6 +137,12 @@ export class MetaDoAcompanhamentoDto {
   meta!: MetaComProgressoDto | null;
 
   @ApiProperty({
+    description:
+      'Há meta de composição corporal (gordura, peso ou massa magra), oculta para quem não tem `saude:avaliacoes:ver`.',
+  })
+  restrita!: boolean;
+
+  @ApiProperty({
     type: [String],
     description: 'Exercícios da ficha ativa e com carga registrada (meta de carga).',
   })

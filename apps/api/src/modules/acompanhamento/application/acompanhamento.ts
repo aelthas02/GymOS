@@ -30,7 +30,7 @@ import {
   valorDaMeta,
 } from '../domain/textos';
 import type { DocumentoDoAcompanhamento, LinhaDaTabela, TabelaDoDocumento, Tom } from './documento';
-import { NaoEncontradoError, SemConsentimentoError } from './erros';
+import { NaoEncontradoError, SemConsentimentoError, SemPermissaoDeSaudeError } from './erros';
 import {
   ArquivosDoAcompanhamento,
   type AvaliacoesLidas,
@@ -48,6 +48,18 @@ type Desempenho = Awaited<ReturnType<Treinos['desempenho']>>;
 const CARGAS_NA_TABELA = 4;
 const GERACOES_NA_LISTA = 10;
 const SEMANAS_DA_VARIACAO = 4;
+
+/** Quem pede e se pode ver dado de saúde (`saude:avaliacoes:ver`). */
+export interface Leitor {
+  usuarioId: string;
+  veSaude: boolean;
+}
+
+const ehCorporal = (tipo: TipoDeMeta): boolean => TIPOS_DA_AVALIACAO.includes(tipo);
+
+/** A meta de composição corporal fica oculta para quem não vê dado de saúde. */
+const restrita = (meta: MetaDoAluno | null, leitor: Leitor): boolean =>
+  meta !== null && ehCorporal(meta.tipo) && !leitor.veSaude;
 
 export interface MetaComProgresso {
   meta: MetaDoAluno;
@@ -97,8 +109,8 @@ export class AcompanhamentoDoAluno {
   /** A meta com o progresso (a medida de hoje pode ler a avaliação: vai para o log) e os exercícios. */
   async meta(
     alunoId: string,
-    quem: string,
-  ): Promise<{ meta: MetaComProgresso | null; exercicios: string[] }> {
+    leitor: Leitor,
+  ): Promise<{ meta: MetaComProgresso | null; restrita: boolean; exercicios: string[] }> {
     await this.nomeDoAluno(alunoId);
     const [meta, desempenho, ficha] = await Promise.all([
       this.metas.doAluno(alunoId),
@@ -109,33 +121,47 @@ export class AcompanhamentoDoAluno {
     const exercicios = [
       ...new Set([...daFicha, ...desempenho.evolucoes.map((e) => e.exercicio)]),
     ].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-    if (!meta) {
-      return { meta: null, exercicios };
+    if (!meta || restrita(meta, leitor)) {
+      return { meta: null, restrita: meta !== null, exercicios };
     }
-    const atual = await this.medidaAtual(meta, alunoId, quem, desempenho, null);
-    return { meta: { meta, progresso: progressoDaMeta(meta, atual, this.hoje()) }, exercicios };
+    const atual = await this.medidaAtual(meta, alunoId, leitor.usuarioId, desempenho, null);
+    return {
+      meta: { meta, progresso: progressoDaMeta(meta, atual, this.hoje()) },
+      restrita: false,
+      exercicios,
+    };
   }
 
   /** O valor inicial sugerido: a última avaliação, a última carga ou a média semanal de treinos. */
   async valorInicial(
     alunoId: string,
-    quem: string,
+    leitor: Leitor,
     tipo: TipoDeMeta,
     exercicio: string | null,
   ): Promise<MedidaAtual | null> {
     await this.nomeDoAluno(alunoId);
+    if (ehCorporal(tipo) && !leitor.veSaude) {
+      throw new SemPermissaoDeSaudeError();
+    }
     const desempenho = await this.treinos.desempenho(alunoId);
-    return this.medidaAtual({ tipo, exercicio }, alunoId, quem, desempenho, null);
+    return this.medidaAtual({ tipo, exercicio }, alunoId, leitor.usuarioId, desempenho, null);
   }
 
   async definirMeta(
-    executor: Executor,
+    executor: Leitor,
     alunoId: string,
     entrada: Parameters<typeof validarMeta>[0],
   ): Promise<MetaComProgresso> {
     const nome = await this.nomeDoAluno(alunoId);
     const dados = validarMeta(entrada, this.hoje());
-    if (TIPOS_DA_AVALIACAO.includes(dados.tipo)) {
+    // Sem a permissão, não cria meta corporal nem troca uma que já existe.
+    if (
+      !executor.veSaude &&
+      (ehCorporal(dados.tipo) || restrita(await this.metas.doAluno(alunoId), executor))
+    ) {
+      throw new SemPermissaoDeSaudeError();
+    }
+    if (ehCorporal(dados.tipo)) {
       const lidas = await this.saude.avaliacoes(alunoId, executor.usuarioId);
       if (lidas.situacao === 'sem_consentimento') {
         throw new SemConsentimentoError();
@@ -155,8 +181,11 @@ export class AcompanhamentoDoAluno {
     return { meta, progresso: progressoDaMeta(meta, atual, this.hoje()) };
   }
 
-  async removerMeta(executor: Executor, alunoId: string): Promise<void> {
+  async removerMeta(executor: Leitor, alunoId: string): Promise<void> {
     const nome = await this.nomeDoAluno(alunoId);
+    if (restrita(await this.metas.doAluno(alunoId), executor)) {
+      throw new SemPermissaoDeSaudeError();
+    }
     if (await this.metas.remover(alunoId)) {
       await this.atividade.registrar(executor, {
         acao: 'definiu-meta-do-aluno',
@@ -170,16 +199,18 @@ export class AcompanhamentoDoAluno {
   /** Antes de gerar: os próximos passos sugeridos pelas regras e as gerações anteriores. */
   async previa(
     alunoId: string,
-    quem: string,
+    leitor: Leitor,
   ): Promise<{ passos: string[]; temMeta: boolean; geracoes: GeracaoDoPdf[] }> {
     await this.nomeDoAluno(alunoId);
     const desempenho = await this.treinos.desempenho(alunoId);
     const meta = await this.metas.doAluno(alunoId);
+    const oculta = restrita(meta, leitor);
+    const visivel = oculta ? null : meta;
     const lidas: AvaliacoesLidas | null =
-      meta && TIPOS_DA_AVALIACAO.includes(meta.tipo)
-        ? await this.saude.avaliacoes(alunoId, quem)
+      visivel && ehCorporal(visivel.tipo)
+        ? await this.saude.avaliacoes(alunoId, leitor.usuarioId)
         : null;
-    const passos = await this.passosSugeridos(alunoId, meta, desempenho, lidas, quem);
+    const passos = await this.passosSugeridos(alunoId, visivel, desempenho, lidas, leitor, oculta);
     return { passos, temMeta: meta !== null, geracoes: await this.geracoes(alunoId) };
   }
 
@@ -193,14 +224,10 @@ export class AcompanhamentoDoAluno {
   }
 
   /** Monta o PDF com os passos do professor, guarda, registra a geração e devolve a URL assinada. */
-  async gerarPdf(
-    executor: Executor,
-    alunoId: string,
-    passos: readonly string[],
-  ): Promise<PdfPronto> {
+  async gerarPdf(executor: Leitor, alunoId: string, passos: readonly string[]): Promise<PdfPronto> {
     const nome = await this.nomeDoAluno(alunoId);
     const limpos = validarPassos(passos);
-    const documento = await this.documento(alunoId, nome, executor.usuarioId, limpos);
+    const documento = await this.documento(alunoId, nome, executor, limpos);
     const conteudo = this.gerador.gerar(documento);
     const hoje = this.hoje();
     const nomeDoArquivo = `acompanhamento-${slug(nome)}-${hoje}.pdf`;
@@ -332,7 +359,8 @@ export class AcompanhamentoDoAluno {
     meta: MetaDoAluno | null,
     desempenho: Desempenho,
     lidas: AvaliacoesLidas | null,
-    quem: string,
+    leitor: Leitor,
+    metaRestrita: boolean,
   ): Promise<string[]> {
     const hoje = this.hoje();
     const ficha = await this.treinos.fichaAtivaDoAluno(alunoId);
@@ -340,7 +368,9 @@ export class AcompanhamentoDoAluno {
       ficha?.treinos.flatMap((treino) => treino.exercicios.map((e) => e.nome)) ?? [],
     );
     const ligada = await this.saude.ligada();
-    const atual = meta ? await this.medidaAtual(meta, alunoId, quem, desempenho, lidas) : null;
+    const atual = meta
+      ? await this.medidaAtual(meta, alunoId, leitor.usuarioId, desempenho, lidas)
+      : null;
     return proximosPassos({
       hoje,
       mediaSemanal: mediaSemanal(desempenho),
@@ -356,18 +386,21 @@ export class AcompanhamentoDoAluno {
             rotulo,
           })),
         })),
-      avaliacao: ligada ? await this.saude.prazoDaAvaliacao(alunoId) : null,
+      // O prazo da reavaliação vem da avaliação: só para quem vê dado de saúde.
+      avaliacao: ligada && leitor.veSaude ? await this.saude.prazoDaAvaliacao(alunoId) : null,
       nutricao: ligada ? await this.saude.nutricao(alunoId, this.relogio.agora()) : null,
       meta: meta ? { dados: meta, progresso: progressoDaMeta(meta, atual, hoje) } : null,
+      metaRestrita,
     });
   }
 
   private async documento(
     alunoId: string,
     alunoNome: string,
-    quem: string,
+    leitor: Leitor,
     passos: string[],
   ): Promise<DocumentoDoAcompanhamento> {
+    const quem = leitor.usuarioId;
     const hoje = this.hoje();
     const [academia, desempenho, ficha, meta, resumos, vigente, contratos] = await Promise.all([
       this.identidade.atual(),
@@ -378,14 +411,18 @@ export class AcompanhamentoDoAluno {
       this.contratos.vigenteDoAluno(alunoId),
       this.contratos.doAluno(alunoId),
     ]);
-    const avaliacoes = await this.saude.avaliacoes(alunoId, quem);
+    const avaliacoes: AvaliacoesLidas = leitor.veSaude
+      ? await this.saude.avaliacoes(alunoId, quem)
+      : { situacao: 'restrita' };
+    const oculta = restrita(meta, leitor);
     const professorNome = await this.professor(resumos.get(alunoId)?.professorId ?? null, quem);
     const desde = contratos.map((contrato) => contrato.inicio).sort()[0];
     const plano = [
       vigente ? `Plano ${vigente.planoNome}` : null,
       desde ? `aluno desde ${mesEAno(desde)}` : null,
     ].filter(Boolean);
-    const atual = meta ? await this.medidaAtual(meta, alunoId, quem, desempenho, avaliacoes) : null;
+    const atual =
+      meta && !oculta ? await this.medidaAtual(meta, alunoId, quem, desempenho, avaliacoes) : null;
     return {
       academia,
       alunoNome,
@@ -396,12 +433,13 @@ export class AcompanhamentoDoAluno {
       cargas: tabelaDeCargas(desempenho, hoje, ficha),
       avaliacao: tabelaDaAvaliacao(avaliacoes),
       objetivoDaFicha: ficha?.objetivo ?? null,
-      meta: meta ? metaNoDocumento(meta, progressoDaMeta(meta, atual, hoje)) : null,
+      meta: meta && !oculta ? metaNoDocumento(meta, progressoDaMeta(meta, atual, hoje)) : null,
+      metaRestrita: oculta,
       passos,
     };
   }
 
-  /** O professor do aluno; sem ele, o funcionário de quem gera. */
+  /** O professor do aluno; sem ele, quem gera, se for professor. */
   private async professor(professorId: string | null, usuarioId: string): Promise<string | null> {
     if (professorId) {
       const professor = await this.funcionarios.porId(professorId);
@@ -409,7 +447,7 @@ export class AcompanhamentoDoAluno {
         return professor.nome;
       }
     }
-    const equipe = await this.funcionarios.ativosPorCargo([]);
+    const equipe = await this.funcionarios.ativosPorCargo(['professor']);
     return equipe.find((funcionario) => funcionario.usuarioId === usuarioId)?.nome ?? null;
   }
 }
@@ -513,6 +551,8 @@ function tabelaDaAvaliacao(avaliacoes: AvaliacoesLidas): TabelaDoDocumento {
     aviso,
   });
   switch (avaliacoes.situacao) {
+    case 'restrita':
+      return { colunas: ['Avaliação física: acesso restrito', '', ''], linhas: [], aviso: null };
     case 'desligada':
       return vazia('As avaliações físicas não estão ativas nesta academia.');
     case 'sem_consentimento':

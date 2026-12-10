@@ -5,6 +5,7 @@ import {
   Catch,
   Controller,
   Delete,
+  ForbiddenException,
   type ExceptionFilter,
   Get,
   HttpCode,
@@ -15,11 +16,13 @@ import {
   Post,
   Put,
   Query,
+  UnauthorizedException,
   UnprocessableEntityException,
   UseFilters,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
+  ApiForbiddenResponse,
   ApiCreatedResponse,
   ApiNoContentResponse,
   ApiNotFoundResponse,
@@ -29,6 +32,7 @@ import {
   ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
 import type { Response } from 'express';
+import { ObterPerfil } from '../../../autenticacao/application/perfil';
 import type { ReivindicacoesDoAcesso } from '../../../autenticacao/application/portas';
 import {
   Autenticado,
@@ -39,10 +43,16 @@ import {
 import {
   AcompanhamentoDoAluno,
   type GeracaoDoPdf,
+  type Leitor,
   type MetaComProgresso,
   type PdfPronto,
 } from '../../application/acompanhamento';
-import { NaoEncontradoError, SemConsentimentoError } from '../../application/erros';
+import {
+  NaoEncontradoError,
+  SemConsentimentoError,
+  SemPermissaoDeSaudeError,
+} from '../../application/erros';
+import { ContextoDoTenant } from '../../../platform/infra/contexto/contexto-do-tenant';
 import { MetaInvalidaError, TEXTO_DA_SITUACAO } from '../../domain/meta';
 import { PassosInvalidosError } from '../../domain/proximos-passos';
 import { fraseDaMeta } from '../../domain/textos';
@@ -63,14 +73,23 @@ function paraHttp(erro: Error): HttpException {
   if (erro instanceof NaoEncontradoError) {
     return new NotFoundException(erro.message);
   }
+  if (erro instanceof SemPermissaoDeSaudeError) {
+    return new ForbiddenException(erro.message);
+  }
   if (erro instanceof SemConsentimentoError) {
     return new UnprocessableEntityException(erro.message);
   }
   return new BadRequestException(erro.message);
 }
 
-/** Erros do acompanhamento: 404, 422 (sem consentimento) ou 400 com a mensagem do domínio. */
-@Catch(NaoEncontradoError, SemConsentimentoError, MetaInvalidaError, PassosInvalidosError)
+/** Erros do acompanhamento: 404, 403 (sem ver saúde), 422 (sem consentimento) ou 400 com a mensagem do domínio. */
+@Catch(
+  NaoEncontradoError,
+  SemConsentimentoError,
+  SemPermissaoDeSaudeError,
+  MetaInvalidaError,
+  PassosInvalidosError,
+)
 export class ErrosDoAcompanhamentoFilter implements ExceptionFilter {
   catch(erro: Error, host: ArgumentsHost): void {
     const http = paraHttp(erro);
@@ -120,7 +139,23 @@ const prontoDto = (pdf: PdfPronto): PdfProntoDto => ({
 @UseFilters(ErrosDoAcompanhamentoFilter)
 @Controller('acompanhamento')
 export class AcompanhamentoController {
-  constructor(private readonly acompanhamento: AcompanhamentoDoAluno) {}
+  constructor(
+    private readonly acompanhamento: AcompanhamentoDoAluno,
+    private readonly perfil: ObterPerfil,
+    private readonly contexto: ContextoDoTenant,
+  ) {}
+
+  /** Quem pede e se vê dado de saúde (`saude:avaliacoes:ver`, T30a). */
+  private async leitor(sessao: ReivindicacoesDoAcesso): Promise<Leitor> {
+    const perfil = await this.perfil.executar(this.contexto.tenant(), sessao);
+    if (!perfil) {
+      throw new UnauthorizedException();
+    }
+    return {
+      usuarioId: sessao.sujeitoId,
+      veSaude: perfil.permissoes.includes('saude:avaliacoes:ver'),
+    };
+  }
 
   @Get('alunos/:alunoId/meta')
   @RequirePermission('alunos:ver')
@@ -135,8 +170,11 @@ export class AcompanhamentoController {
     @SessaoAtual() sessao: ReivindicacoesDoAcesso,
     @Param('alunoId', uuid) alunoId: string,
   ): Promise<MetaDoAcompanhamentoDto> {
-    const { meta, exercicios } = await this.acompanhamento.meta(alunoId, sessao.sujeitoId);
-    return { meta: meta ? metaDto(meta) : null, exercicios };
+    const { meta, restrita, exercicios } = await this.acompanhamento.meta(
+      alunoId,
+      await this.leitor(sessao),
+    );
+    return { meta: meta ? metaDto(meta) : null, restrita, exercicios };
   }
 
   @Get('alunos/:alunoId/meta/valor-inicial')
@@ -155,7 +193,7 @@ export class AcompanhamentoController {
     return {
       medida: await this.acompanhamento.valorInicial(
         alunoId,
-        sessao.sujeitoId,
+        await this.leitor(sessao),
         consulta.tipo,
         consulta.exercicio?.trim() || null,
       ),
@@ -173,12 +211,17 @@ export class AcompanhamentoController {
   @ApiUnprocessableEntityResponse({
     description: 'Meta da avaliação física sem o consentimento de dados de saúde.',
   })
+  @ApiForbiddenResponse({
+    description: 'Meta de composição corporal sem a permissão `saude:avaliacoes:ver`.',
+  })
   async definirMeta(
     @SessaoAtual() sessao: ReivindicacoesDoAcesso,
     @Param('alunoId', uuid) alunoId: string,
     @Body() corpo: DefinirMetaDto,
   ): Promise<MetaComProgressoDto> {
-    return metaDto(await this.acompanhamento.definirMeta(executor(sessao), alunoId, corpo));
+    return metaDto(
+      await this.acompanhamento.definirMeta(await this.leitor(sessao), alunoId, corpo),
+    );
   }
 
   @Delete('alunos/:alunoId/meta')
@@ -190,7 +233,7 @@ export class AcompanhamentoController {
     @SessaoAtual() sessao: ReivindicacoesDoAcesso,
     @Param('alunoId', uuid) alunoId: string,
   ): Promise<void> {
-    await this.acompanhamento.removerMeta(executor(sessao), alunoId);
+    await this.acompanhamento.removerMeta(await this.leitor(sessao), alunoId);
   }
 
   @Get('alunos/:alunoId/pdf/previa')
@@ -204,7 +247,7 @@ export class AcompanhamentoController {
     @SessaoAtual() sessao: ReivindicacoesDoAcesso,
     @Param('alunoId', uuid) alunoId: string,
   ): Promise<PreviaDoPdfDto> {
-    const previa = await this.acompanhamento.previa(alunoId, sessao.sujeitoId);
+    const previa = await this.acompanhamento.previa(alunoId, await this.leitor(sessao));
     return { ...previa, geracoes: previa.geracoes.map(geracaoDto) };
   }
 
@@ -222,7 +265,9 @@ export class AcompanhamentoController {
     @Param('alunoId', uuid) alunoId: string,
     @Body() corpo: GerarPdfDto,
   ): Promise<PdfProntoDto> {
-    return prontoDto(await this.acompanhamento.gerarPdf(executor(sessao), alunoId, corpo.passos));
+    return prontoDto(
+      await this.acompanhamento.gerarPdf(await this.leitor(sessao), alunoId, corpo.passos),
+    );
   }
 
   @Get('alunos/:alunoId/pdf')

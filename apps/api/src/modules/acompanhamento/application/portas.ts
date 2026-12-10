@@ -55,6 +55,8 @@ export interface MedidasDaAvaliacao {
 
 export type AvaliacoesLidas =
   | { situacao: 'desligada' }
+  /** Quem pede não tem `saude:avaliacoes:ver`: nada foi lido. */
+  | { situacao: 'restrita' }
   | { situacao: 'sem_consentimento' }
   | { situacao: 'nenhuma' }
   | { situacao: 'lida'; atual: MedidasDaAvaliacao; anterior: MedidasDaAvaliacao | null };

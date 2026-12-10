@@ -7,6 +7,16 @@ export class NaoEncontradoError extends Error {
   }
 }
 
+/** Dado de saúde (avaliação física, meta de composição corporal) sem `saude:avaliacoes:ver`. */
+export class SemPermissaoDeSaudeError extends Error {
+  constructor(
+    motivo = 'Metas de composição corporal (gordura, peso e massa magra) exigem a permissão de ver avaliações físicas.',
+  ) {
+    super(motivo);
+    this.name = 'SemPermissaoDeSaudeError';
+  }
+}
+
 /** Meta da avaliação física sem o consentimento de dados de saúde do aluno. */
 export class SemConsentimentoError extends Error {
   constructor(
