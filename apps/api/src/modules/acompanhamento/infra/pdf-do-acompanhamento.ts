@@ -6,6 +6,8 @@ import type { DocumentoDoAcompanhamento, TabelaDoDocumento, Tom } from '../appli
 
 const LARGURA = 595.28;
 const ALTURA = 841.89;
+/** O objetivo do aluno ocupa no máximo 3 linhas, para a página não passar de uma. */
+const LINHAS_DO_OBJETIVO = 3;
 const MARGEM = 40;
 const UTIL = LARGURA - 2 * MARGEM;
 const DIREITA = LARGURA - MARGEM;
@@ -107,6 +109,18 @@ export function quebrar(
     linhas.push(atual);
   }
   return linhas;
+}
+
+/** As linhas do objetivo do aluno; o que passar de `LINHAS_DO_OBJETIVO` termina em reticências. */
+function linhasDoObjetivo(texto: string): string[] {
+  const linhas = quebrar(texto, UTIL, 10.5, true);
+  if (linhas.length <= LINHAS_DO_OBJETIVO) {
+    return linhas;
+  }
+  const visiveis = linhas.slice(0, LINHAS_DO_OBJETIVO);
+  const ultima = linhas.slice(LINHAS_DO_OBJETIVO - 1).join(' ');
+  visiveis[LINHAS_DO_OBJETIVO - 1] = cortar(ultima, UTIL, 10.5, true);
+  return visiveis;
 }
 
 /** Corta com reticências o que não cabe na largura. */
@@ -370,6 +384,14 @@ export function gerarPdfDoAcompanhamento(documento: DocumentoDoAcompanhamento): 
 
   // ---------- 2 · Objetivo ----------
   titulo(tela, '2 · Objetivo', y, destaque);
+  const objetivo = documento.objetivoDoAluno;
+  if (objetivo) {
+    for (const linha of linhasDoObjetivo(`Objetivo: ${objetivo}`)) {
+      y += 15;
+      tela.texto(linha, MARGEM, y, { tamanho: 10.5, negrito: true });
+    }
+    y += 4;
+  }
   const fichaTexto = documento.objetivoDaFicha
     ? `Objetivo da ficha: ${documento.objetivoDaFicha}`
     : 'Sem ficha de treino ativa';
@@ -419,8 +441,14 @@ export function gerarPdfDoAcompanhamento(documento: DocumentoDoAcompanhamento): 
     y += 14;
     tela.texto(cortar(fichaTexto, UTIL, 9.5), MARGEM, y, { tamanho: 9.5, cor: APAGADO });
   } else {
-    y += 15;
-    tela.texto(cortar(fichaTexto, UTIL, 10.5, true), MARGEM, y, { tamanho: 10.5, negrito: true });
+    if (objetivo) {
+      // Com o objetivo do aluno no topo, o da ficha vira linha de apoio.
+      y += 13;
+      tela.texto(cortar(fichaTexto, UTIL, 9.5), MARGEM, y, { tamanho: 9.5, cor: APAGADO });
+    } else {
+      y += 15;
+      tela.texto(cortar(fichaTexto, UTIL, 10.5, true), MARGEM, y, { tamanho: 10.5, negrito: true });
+    }
     y += 14;
     tela.texto('Meta mensurável, a combinar com o aluno:', MARGEM, y, {
       tamanho: 9.5,

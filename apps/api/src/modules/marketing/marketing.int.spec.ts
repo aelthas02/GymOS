@@ -122,7 +122,7 @@ describe('Marketing (aprovação, regras de envio, públicos e resultados)', () 
           email: null,
           dataNascimento: null,
           professorId: null,
-          meta: null,
+          objetivos: null,
           restricoes: null,
           leadId: null,
           unidadeId,

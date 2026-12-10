@@ -676,11 +676,11 @@
             "nullable": true,
             "type": "string"
           },
-          "meta": {
-            "nullable": true,
+          "nome": {
             "type": "string"
           },
-          "nome": {
+          "objetivos": {
+            "nullable": true,
             "type": "string"
           },
           "professorId": {
@@ -710,7 +710,7 @@
           "email",
           "dataNascimento",
           "professorId",
-          "meta",
+          "objetivos",
           "restricoes",
           "leadId",
           "criadoEm"
@@ -1883,14 +1883,15 @@
             "nullable": true,
             "type": "string"
           },
-          "meta": {
-            "maxLength": 500,
-            "nullable": true,
-            "type": "string"
-          },
           "nome": {
             "example": "Pedro Almeida",
             "maxLength": 120,
+            "type": "string"
+          },
+          "objetivos": {
+            "description": "Objetivos do aluno, em texto livre.",
+            "maxLength": 500,
+            "nullable": true,
             "type": "string"
           },
           "planoId": {
@@ -4457,14 +4458,15 @@
             "nullable": true,
             "type": "string"
           },
-          "meta": {
-            "maxLength": 500,
-            "nullable": true,
-            "type": "string"
-          },
           "nome": {
             "example": "Pedro Almeida",
             "maxLength": 120,
+            "type": "string"
+          },
+          "objetivos": {
+            "description": "Objetivos do aluno, em texto livre.",
+            "maxLength": 500,
+            "nullable": true,
             "type": "string"
           },
           "professorId": {
@@ -7367,6 +7369,12 @@
       },
       "GerarPdfDto": {
         "properties": {
+          "objetivo": {
+            "description": "Objetivo impresso no PDF. Ausente: os objetivos do cadastro do aluno; vazio: sem objetivo.",
+            "maxLength": 500,
+            "nullable": true,
+            "type": "string"
+          },
           "passos": {
             "description": "Os próximos passos, como o professor deixou (até 180 caracteres cada).",
             "items": {
@@ -13220,6 +13228,11 @@
             },
             "type": "array"
           },
+          "objetivo": {
+            "description": "Objetivos do cadastro do aluno: o valor inicial do campo \"Objetivo\" do PDF.",
+            "nullable": true,
+            "type": "string"
+          },
           "passos": {
             "description": "Próximos passos sugeridos pelas regras.",
             "items": {
@@ -13233,6 +13246,7 @@
         },
         "required": [
           "passos",
+          "objetivo",
           "temMeta",
           "geracoes"
         ],

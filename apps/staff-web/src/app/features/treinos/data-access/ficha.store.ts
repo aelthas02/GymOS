@@ -15,6 +15,8 @@ export class FichaStore {
   readonly estado = signal<EstadoDaTela>('carregando');
   readonly ficha = signal<Ficha | null>(null);
   readonly alunoNome = signal('');
+  /** Objetivos do cadastro do aluno (texto livre); nulo sem objetivos. */
+  readonly alunoObjetivos = signal<string | null>(null);
   readonly processando = signal(false);
   readonly gerando = signal(false);
 
@@ -26,7 +28,10 @@ export class FichaStore {
     this.api
       .get('/api/alunos/{id}', { caminho: { id: alunoId } })
       .pipe(
-        tap((aluno) => this.alunoNome.set(aluno.nome)),
+        tap((aluno) => {
+          this.alunoNome.set(aluno.nome);
+          this.alunoObjetivos.set(aluno.objetivos);
+        }),
         catchError((falha: unknown) => {
           this.estado.set(this.estadoDoErro(falha));
           return EMPTY;

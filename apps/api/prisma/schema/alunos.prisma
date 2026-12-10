@@ -40,7 +40,7 @@ model Aluno {
   emailHash      String?    @map("email_hash")
   dataNascimento DateTime?  @map("data_nascimento") @db.Date
   professorId    String?    @map("professor_id") @db.Uuid
-  meta           String?
+  objetivos      String?
   restricoes     String?
   leadId         String?    @map("lead_id") @db.Uuid
   contratos      Contrato[]

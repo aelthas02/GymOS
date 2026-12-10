@@ -405,7 +405,7 @@ const camposDaLinhaDoAluno = {
   email: true,
   dataNascimento: true,
   professorId: true,
-  meta: true,
+  objetivos: true,
   restricoes: true,
   leadId: true,
 } as const;
@@ -466,6 +466,13 @@ export class RepositorioDeAlunosPrisma extends RepositorioDeAlunos {
       .cliente()
       .aluno.findFirst({ where: { id }, select: { nome: true } });
     return linha?.nome ?? null;
+  }
+
+  async objetivos(id: string): Promise<string | null> {
+    const linha = await this.contexto
+      .cliente()
+      .aluno.findFirst({ where: { id }, select: { objetivos: true } });
+    return linha?.objetivos ?? null;
   }
 
   async resumos(
@@ -687,7 +694,7 @@ export class RepositorioDeAlunosPrisma extends RepositorioDeAlunos {
       ...protegidos,
       dataNascimento: colunaOuNulo(dados.dataNascimento) ?? null,
       professorId: dados.professorId,
-      meta: dados.meta,
+      objetivos: dados.objetivos,
       leadId: dados.leadId,
     } as {
       unidadeId: string;
@@ -701,7 +708,7 @@ export class RepositorioDeAlunosPrisma extends RepositorioDeAlunos {
       restricoes: string | null;
       dataNascimento: Date | null;
       professorId: string | null;
-      meta: string | null;
+      objetivos: string | null;
       leadId: string | null;
     };
   }

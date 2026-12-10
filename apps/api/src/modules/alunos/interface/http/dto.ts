@@ -320,11 +320,16 @@ export class DadosDoAlunoDto {
   @IsUUID()
   professorId?: string | null;
 
-  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 500 })
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    maxLength: 500,
+    description: 'Objetivos do aluno, em texto livre.',
+  })
   @IsOptional()
   @IsString()
   @MaxLength(500)
-  meta?: string | null;
+  objetivos?: string | null;
 
   @ApiPropertyOptional({
     type: String,
@@ -399,7 +404,7 @@ export class AlunoDto {
   professorId!: string | null;
 
   @ApiProperty({ type: String, nullable: true })
-  meta!: string | null;
+  objetivos!: string | null;
 
   @ApiProperty({ type: String, nullable: true })
   restricoes!: string | null;

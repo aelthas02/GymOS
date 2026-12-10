@@ -196,11 +196,19 @@ export class AcompanhamentoDoAluno {
 
   // ---------- PDF ----------
 
-  /** Antes de gerar: os próximos passos sugeridos pelas regras e as gerações anteriores. */
+  /**
+   * Antes de gerar: os próximos passos sugeridos pelas regras, o objetivo do cadastro (ponto de
+   * partida do campo "Objetivo") e as gerações anteriores.
+   */
   async previa(
     alunoId: string,
     leitor: Leitor,
-  ): Promise<{ passos: string[]; temMeta: boolean; geracoes: GeracaoDoPdf[] }> {
+  ): Promise<{
+    passos: string[];
+    objetivo: string | null;
+    temMeta: boolean;
+    geracoes: GeracaoDoPdf[];
+  }> {
     await this.nomeDoAluno(alunoId);
     const desempenho = await this.treinos.desempenho(alunoId);
     const meta = await this.metas.doAluno(alunoId);
@@ -211,7 +219,12 @@ export class AcompanhamentoDoAluno {
         ? await this.saude.avaliacoes(alunoId, leitor.usuarioId)
         : null;
     const passos = await this.passosSugeridos(alunoId, visivel, desempenho, lidas, leitor, oculta);
-    return { passos, temMeta: meta !== null, geracoes: await this.geracoes(alunoId) };
+    return {
+      passos,
+      objetivo: await this.alunos.objetivos(alunoId),
+      temMeta: meta !== null,
+      geracoes: await this.geracoes(alunoId),
+    };
   }
 
   async geracoes(alunoId: string): Promise<GeracaoDoPdf[]> {
@@ -223,11 +236,26 @@ export class AcompanhamentoDoAluno {
     return pdfs.map((pdf) => this.geracao(pdf, nomes.get(pdf.geradoPorId) ?? ''));
   }
 
-  /** Monta o PDF com os passos do professor, guarda, registra a geração e devolve a URL assinada. */
-  async gerarPdf(executor: Leitor, alunoId: string, passos: readonly string[]): Promise<PdfPronto> {
+  /**
+   * Monta o PDF com os passos e o objetivo do professor, guarda, registra a geração e devolve a URL
+   * assinada. Sem `objetivo` (campo ausente), vale o do cadastro; vazio, o PDF sai sem ele.
+   */
+  async gerarPdf(
+    executor: Leitor,
+    alunoId: string,
+    passos: readonly string[],
+    objetivo?: string | null,
+  ): Promise<PdfPronto> {
     const nome = await this.nomeDoAluno(alunoId);
     const limpos = validarPassos(passos);
-    const documento = await this.documento(alunoId, nome, executor, limpos);
+    const escolhido = objetivo === undefined ? await this.alunos.objetivos(alunoId) : objetivo;
+    const documento = await this.documento(
+      alunoId,
+      nome,
+      executor,
+      limpos,
+      escolhido?.trim() || null,
+    );
     const conteudo = this.gerador.gerar(documento);
     const hoje = this.hoje();
     const nomeDoArquivo = `acompanhamento-${slug(nome)}-${hoje}.pdf`;
@@ -399,6 +427,7 @@ export class AcompanhamentoDoAluno {
     alunoNome: string,
     leitor: Leitor,
     passos: string[],
+    objetivoDoAluno: string | null,
   ): Promise<DocumentoDoAcompanhamento> {
     const quem = leitor.usuarioId;
     const hoje = this.hoje();
@@ -432,6 +461,7 @@ export class AcompanhamentoDoAluno {
       kpis: kpis(desempenho),
       cargas: tabelaDeCargas(desempenho, hoje, ficha),
       avaliacao: tabelaDaAvaliacao(avaliacoes),
+      objetivoDoAluno,
       objetivoDaFicha: ficha?.objetivo ?? null,
       meta: meta && !oculta ? metaNoDocumento(meta, progressoDaMeta(meta, atual, hoje)) : null,
       metaRestrita: oculta,

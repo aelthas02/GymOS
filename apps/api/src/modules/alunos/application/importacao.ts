@@ -111,7 +111,7 @@ export class ImportarAlunos {
           email: linha.email ?? null,
           dataNascimento: linha.dataNascimento ?? null,
           professorId: null,
-          meta: null,
+          objetivos: null,
           restricoes: null,
           leadId: null,
           ...(planoId ? { planoId } : {}),

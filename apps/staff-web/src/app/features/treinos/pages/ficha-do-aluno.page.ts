@@ -41,6 +41,9 @@ import {
 } from '../utils/apresentacao';
 import { TUTORIAL_FICHA } from '../utils/tutorial';
 
+/** Limite do objetivo da ficha na API (o dos objetivos do aluno é 500). */
+const TAMANHO_DO_OBJETIVO_DA_FICHA = 80;
+
 /** Ficha de treino do aluno (`/alunos/:id/ficha-de-treino`, `AlunosFicha.html`). */
 @Component({
   selector: 'app-ficha-do-aluno-page',
@@ -113,6 +116,17 @@ import { TUTORIAL_FICHA } from '../utils/tutorial';
       margin: 0 0 12px;
       font-size: 16px;
       font-weight: var(--font-weight-bold);
+    }
+    .objetivos-do-aluno {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    .objetivos-do-aluno b {
+      color: var(--ink);
+      font-weight: var(--font-weight-semibold);
     }
     .dados {
       display: flex;
@@ -353,6 +367,9 @@ import { TUTORIAL_FICHA } from '../utils/tutorial';
 
           <section class="cartao" data-tutorial="dados">
             <h2>Dados da ficha</h2>
+            @if (store.alunoObjetivos(); as objetivos) {
+              <p class="objetivos-do-aluno"><b>Objetivos do aluno:</b> {{ objetivos }}</p>
+            }
             <form class="dados" novalidate [formGroup]="form">
               <ui-field label="Aluno" style="flex: 1 1 200px">
                 <input uiFieldControl class="campo" readonly [value]="store.alunoNome()" />
@@ -560,6 +577,21 @@ export class FichaDoAlunoPage {
           this.nivel.set(ficha.nivel);
           this.frequencia.set(String(ficha.frequenciaSemanal));
           this.divisao.set(ficha.divisao);
+        }
+      });
+    });
+    // Ficha nova: o objetivo começa com os objetivos do cadastro, quando cabem no campo.
+    effect(() => {
+      const objetivos = this.store.alunoObjetivos();
+      untracked(() => {
+        const campo = this.form.controls.objetivo;
+        if (
+          objetivos &&
+          objetivos.length <= TAMANHO_DO_OBJETIVO_DA_FICHA &&
+          !this.store.ficha() &&
+          !campo.value
+        ) {
+          campo.setValue(objetivos);
         }
       });
     });

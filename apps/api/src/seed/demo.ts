@@ -140,7 +140,7 @@ async function semearAluno(
     telefone: null,
     dataNascimento: null,
     professorId: null,
-    meta: null,
+    objetivos: null,
     restricoes: null,
     leadId: null,
     unidadeId: await alunos.unidadePadrao(),

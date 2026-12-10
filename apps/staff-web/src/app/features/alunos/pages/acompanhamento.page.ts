@@ -100,8 +100,22 @@ const VARIANTE: Record<'em_dia' | 'a_vencer' | 'em_atraso', BadgeVariant> = {
     }
     .acomp__selos {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       margin-top: 8px;
+    }
+    .acomp__selos:empty {
+      display: none;
+    }
+    .acomp__objetivo {
+      max-width: 72ch;
+      margin: 8px 0 0;
+      font-size: 14px;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    .acomp__objetivo b {
+      font-weight: var(--font-weight-semibold);
     }
     .acomp__acoes {
       display: flex;
@@ -242,10 +256,10 @@ const VARIANTE: Record<'em_dia' | 'a_vencer' | 'em_atraso', BadgeVariant> = {
                   @if (situacao(); as texto) {
                     <ui-badge [variant]="texto.variante">{{ texto.texto }}</ui-badge>
                   }
-                  @if (aluno.meta) {
-                    <ui-badge>Meta: {{ aluno.meta }}</ui-badge>
-                  }
                 </div>
+                @if (aluno.objetivos) {
+                  <p class="acomp__objetivo"><b>Objetivos:</b> {{ aluno.objetivos }}</p>
+                }
               </div>
             </div>
             <div class="acomp__acoes">

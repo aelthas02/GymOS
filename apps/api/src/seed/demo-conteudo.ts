@@ -368,7 +368,7 @@ async function colegas(app: Pick<INestApplicationContext, 'get'>): Promise<strin
           email: null,
           dataNascimento: null,
           professorId: null,
-          meta: null,
+          objetivos: null,
           restricoes: null,
           leadId: null,
           unidadeId,
