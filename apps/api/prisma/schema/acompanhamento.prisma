@@ -1,0 +1,42 @@
+// Modelos do domínio acompanhamento: a meta mensurável do aluno e o PDF do acompanhamento (cada
+// geração fica registrada). Tabelas no padrão do `nx g @gymos/api:tabela` (RLS por tenant).
+
+/// Meta mensurável do aluno, uma por aluno. `tipo`: gordura (%), peso (kg), massa_magra (kg), carga
+/// (kg de `exercicio`) ou frequencia (treinos por semana). `inicio` é o dia do valor inicial.
+model MetaDoAluno {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId      String   @map("tenant_id") @db.Uuid
+  criadoEm      DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  alunoId       String   @map("aluno_id") @db.Uuid
+  tipo          String
+  exercicio     String?
+  valorInicial  Float    @map("valor_inicial")
+  valorAlvo     Float    @map("valor_alvo")
+  inicio        DateTime @db.Date
+  prazo         DateTime @db.Date
+  definidaPorId String   @map("definida_por_id") @db.Uuid
+  atualizadaEm  DateTime @map("atualizada_em") @db.Timestamptz(3)
+
+  @@unique([tenantId, alunoId])
+  @@index([tenantId])
+  @@map("meta_do_aluno")
+}
+
+/// Cada PDF do acompanhamento gerado: quem gerou, quando, os próximos passos impressos e, se foi
+/// enviado ao aluno, quando. O arquivo fica no Armazenamento (`chave`).
+model PdfDoAcompanhamento {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId      String    @map("tenant_id") @db.Uuid
+  criadoEm      DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  alunoId       String    @map("aluno_id") @db.Uuid
+  geradoPorId   String    @map("gerado_por_id") @db.Uuid
+  geradoEm      DateTime  @map("gerado_em") @db.Timestamptz(3)
+  chave         String
+  nomeDoArquivo String    @map("nome_do_arquivo")
+  passos        String[]  @default([])
+  enviadoEm     DateTime? @map("enviado_em") @db.Timestamptz(3)
+
+  @@index([tenantId])
+  @@index([tenantId, alunoId])
+  @@map("pdf_do_acompanhamento")
+}

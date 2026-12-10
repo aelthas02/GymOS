@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AcessoModule } from '../modules/acesso/acesso.module';
+import { AcompanhamentoModule } from '../modules/acompanhamento/acompanhamento.module';
 import { IntegracoesModule } from '../modules/integracoes/integracoes.module';
 import { DispositivosModule } from '../modules/dispositivos/dispositivos.module';
 import { DemoModule } from '../modules/demo/demo.module';
@@ -56,6 +57,7 @@ import { ObservabilidadeModule } from '../observabilidade/observabilidade.module
     RecepcaoModule,
     LeadsModule,
     RelatoriosModule,
+    AcompanhamentoModule,
     DemoModule,
     // API de teste do E2E (T35): fora de produção só.
     ...(process.env['NODE_ENV'] === 'production' || process.env['APP_ENV'] === 'production'

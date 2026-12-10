@@ -293,6 +293,111 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/acompanhamento/alunos/{alunoId}/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A meta mensurável com o progresso até hoje (meta da avaliação física: leitura no log) e os exercícios para a meta de carga. */
+        get: operations["metaDoAluno"];
+        /** Define (ou troca) a meta mensurável do aluno: tipo, valor inicial, alvo e prazo. */
+        put: operations["definirMetaDoAluno"];
+        post?: never;
+        /** Remove a meta do aluno. */
+        delete: operations["removerMetaDoAluno"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/acompanhamento/alunos/{alunoId}/meta/valor-inicial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Valor inicial sugerido: a última avaliação (com consentimento, leitura no log), a última carga do exercício ou a média semanal de treinos. */
+        get: operations["valorInicialDaMeta"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/acompanhamento/alunos/{alunoId}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** As últimas gerações do PDF do aluno (data, quem gerou e se foi enviado). */
+        get: operations["geracoesDoPdfDoAcompanhamento"];
+        put?: never;
+        /** Gera o PDF (A4, uma página) com os próximos passos do professor, registra a geração e devolve a URL assinada. */
+        post: operations["gerarPdfDoAcompanhamento"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/acompanhamento/alunos/{alunoId}/pdf/previa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Próximos passos sugeridos por regras e as gerações anteriores, antes de gerar o PDF. */
+        get: operations["previaDoPdfDoAcompanhamento"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/acompanhamento/pdfs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Nova URL assinada de uma geração. */
+        get: operations["baixarPdfDoAcompanhamento"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/acompanhamento/pdfs/{id}/enviar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** "Enviar ao aluno": aviso no app (e push) que abre o PDF. */
+        post: operations["enviarPdfDoAcompanhamento"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/agente/acessos": {
         parameters: {
             query?: never;
@@ -732,6 +837,23 @@ export interface paths {
         put?: never;
         /** Emite o QR de check-in: assinado, vale 60 s e só pode ser usado uma vez. */
         post: operations["emitirMeuQrDeCheckin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/app/acompanhamento/pdfs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** URL assinada do PDF enviado ao aluno da sessão. */
+        get: operations["pdfDoAcompanhamentoNoApp"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6792,6 +6914,32 @@ export interface components {
             /** @enum {string} */
             finalidade: "marketing" | "dados_de_saude" | "biometria";
         };
+        DefinirMetaDto: {
+            /** @description Só no tipo `carga`: o exercício. */
+            exercicio?: string | null;
+            /**
+             * Format: date
+             * @description O dia do valor inicial (sem valor, hoje).
+             */
+            inicio?: string | null;
+            /**
+             * Format: date
+             * @example 2027-04-30
+             */
+            prazo: string;
+            /**
+             * @example gordura
+             * @enum {string}
+             */
+            tipo: "gordura" | "peso" | "massa_magra" | "carga" | "frequencia";
+            /** @example 17.5 */
+            valorAlvo: number;
+            /**
+             * @description Na unidade do tipo: %, kg ou treinos por semana. Uma casa decimal.
+             * @example 19
+             */
+            valorInicial: number;
+        };
         DefinirPreferenciaDto: {
             /** @description Receber push desse tipo de aviso. */
             push: boolean;
@@ -7521,6 +7669,16 @@ export interface components {
             /** @description Nulo é "Sem acesso". */
             tipoDeAcesso: components["schemas"]["TipoDeAcessoResumidoDto"] | null;
         };
+        GeracaoDoPdfDto: {
+            /** Format: date-time */
+            enviadoEm: string | null;
+            /** Format: date-time */
+            geradoEm: string;
+            /** @example Diego Martins */
+            geradoPorNome: string;
+            /** Format: uuid */
+            id: string;
+        };
         GerarFichaDto: {
             /** @enum {string} */
             divisao: "AB" | "ABC" | "ABCD" | "full_body";
@@ -7537,6 +7695,10 @@ export interface components {
         GerarLinkDeDemoDto: {
             /** @description Validade em horas; sem ela, DEMO_LINK_TTL_HOURS. */
             horas?: number;
+        };
+        GerarPdfDto: {
+            /** @description Os próximos passos, como o professor deixou (até 180 caracteres cada). */
+            passos: string[];
         };
         GradeDaSemanaDto: {
             /**
@@ -8103,6 +8265,11 @@ export interface components {
             /** @example #22C98A */
             theme_color: string;
         };
+        MedidaAtualDto: {
+            /** Format: date */
+            dia: string;
+            valor: number;
+        };
         MembroDoGrupoDto: {
             /**
              * Format: uuid
@@ -8184,6 +8351,32 @@ export interface components {
             tipo: "dispositivo";
             /** Format: date-time */
             voltouEm: string | null;
+        };
+        MetaComProgressoDto: {
+            /** @example Reduzir gordura para 17,5% até 30/04/2027 */
+            frase: string;
+            meta: components["schemas"]["MetaDoAlunoDto"];
+            progresso: components["schemas"]["ProgressoDaMetaDto"];
+        };
+        MetaDoAcompanhamentoDto: {
+            /** @description Exercícios da ficha ativa e com carga registrada (meta de carga). */
+            exercicios: string[];
+            meta: components["schemas"]["MetaComProgressoDto"] | null;
+        };
+        MetaDoAlunoDto: {
+            /** Format: date-time */
+            atualizadaEm: string;
+            exercicio: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            inicio: string;
+            /** Format: date */
+            prazo: string;
+            /** @enum {string} */
+            tipo: "gordura" | "peso" | "massa_magra" | "carga" | "frequencia";
+            valorAlvo: number;
+            valorInicial: number;
         };
         MeuConsentimentoDto: {
             aceito: boolean;
@@ -8965,6 +9158,22 @@ export interface components {
             /** @enum {string} */
             situacao: "concluido" | "pulado";
         };
+        PdfProntoDto: {
+            /** Format: date-time */
+            enviadoEm: string | null;
+            /** Format: date-time */
+            expiraEm: string;
+            /** Format: date-time */
+            geradoEm: string;
+            /** @example Diego Martins */
+            geradoPorNome: string;
+            /** Format: uuid */
+            id: string;
+            /** @example acompanhamento-pedro-almeida-2026-12-10.pdf */
+            nomeDoArquivo: string;
+            /** @description URL assinada, de curta duração. */
+            url: string;
+        };
         PedidoDeExclusaoDto: {
             /** Format: date-time */
             solicitadaEm: string;
@@ -9355,6 +9564,12 @@ export interface components {
             /** @example 11900 */
             valorCentavos: number;
         };
+        PreviaDoPdfDto: {
+            geracoes: components["schemas"]["GeracaoDoPdfDto"][];
+            /** @description Próximos passos sugeridos pelas regras. */
+            passos: string[];
+            temMeta: boolean;
+        };
         PreviaDoPlanoDto: {
             /** @example O aluno tem acesso por 12 meses e paga em 9 parcelas. As cobranças terminam na 9ª parcela, e o contrato segue ativo até o fim dos 12 meses. */
             explicacao: string;
@@ -9446,6 +9661,18 @@ export interface components {
             /** Format: uuid */
             id: string;
             nome: string;
+        };
+        ProgressoDaMetaDto: {
+            atual: components["schemas"]["MedidaAtualDto"] | null;
+            /** @description Do início à meta, de 0 a 1. */
+            fracao: number | null;
+            /** @description Por mês, no sentido da meta. */
+            ritmoAtual: number | null;
+            ritmoNecessario: number | null;
+            /** @enum {string} */
+            situacao: "alcancada" | "dentro_do_prazo" | "atencao" | "prazo_vencido" | "inicio" | "sem_medida";
+            /** @example dentro do prazo */
+            situacaoTexto: string;
         };
         ProgressoDosPrimeirosPassosDto: {
             /** Format: uuid */
@@ -10243,6 +10470,12 @@ export interface components {
             expiraEm: string;
             url: string;
         };
+        UrlDoPdfDto: {
+            /** Format: date-time */
+            expiraEm: string;
+            /** @description URL assinada, de curta duração. */
+            url: string;
+        };
         UsarModeloDto: {
             /** Format: uuid */
             alunoId: string;
@@ -10253,6 +10486,10 @@ export interface components {
             id: string;
             /** @example Carla Menezes */
             nome: string;
+        };
+        ValorInicialDto: {
+            /** @description A última avaliação, a última carga ou a média semanal; nulo sem dado. */
+            medida: components["schemas"]["MedidaAtualDto"] | null;
         };
         VariacoesDto: {
             gorduraDecimos: number | null;
@@ -10960,6 +11197,372 @@ export interface operations {
             };
             /** @description Exige a permissão acesso:ver. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    metaDoAluno: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alunoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetaDoAcompanhamentoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão alunos:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description O aluno não existe. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    definirMetaDoAluno: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alunoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DefinirMetaDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetaComProgressoDto"];
+                };
+            };
+            /** @description Valores ou datas inválidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão alunos:editar ou treinos:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Meta da avaliação física sem o consentimento de dados de saúde. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    removerMetaDoAluno: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alunoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão alunos:editar ou treinos:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    valorInicialDaMeta: {
+        parameters: {
+            query: {
+                tipo: "gordura" | "peso" | "massa_magra" | "carga" | "frequencia";
+                exercicio?: string;
+            };
+            header?: never;
+            path: {
+                alunoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValorInicialDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão alunos:editar ou treinos:editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    geracoesDoPdfDoAcompanhamento: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alunoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeracaoDoPdfDto"][];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão alunos:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    gerarPdfDoAcompanhamento: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alunoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GerarPdfDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PdfProntoDto"];
+                };
+            };
+            /** @description Passos inválidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão alunos:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    previaDoPdfDoAcompanhamento: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alunoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreviaDoPdfDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão alunos:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    baixarPdfDoAcompanhamento: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PdfProntoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão alunos:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Geração não encontrada. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    enviarPdfDoAcompanhamento: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeracaoDoPdfDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão alunos:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Geração não encontrada. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -12027,6 +12630,41 @@ export interface operations {
             };
             /** @description Sem sessão válida. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    pdfDoAcompanhamentoNoApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UrlDoPdfDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Não existe ou não foi enviado a este aluno. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
