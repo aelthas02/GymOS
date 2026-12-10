@@ -528,7 +528,7 @@ export class PersonalPage {
   protected remarcar(horario: HorarioDaSessao): void {
     this.naSessao(
       (id) => this.store.remarcar(id, horario),
-      'Sessão remarcada. O aluno e o professor foram avisados.',
+      'Sessão remarcada. O aluno recebeu um aviso.',
     );
   }
 
