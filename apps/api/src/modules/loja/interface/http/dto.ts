@@ -392,6 +392,23 @@ export class CompraDto extends CarrinhoDto {
   @ApiProperty({ enum: FORMAS_DO_PEDIDO })
   @IsIn(FORMAS_DO_PEDIDO)
   forma!: FormaDoPedido;
+
+  @ApiPropertyOptional({ format: 'uuid', description: 'Só no cartão: um dos cartões salvos.' })
+  @IsOptional()
+  @IsUUID()
+  cartaoId?: string;
+
+  @ApiPropertyOptional({
+    minimum: 1,
+    maximum: 12,
+    description:
+      'Só no cartão: parcelas (sem valor, à vista), até o máximo da loja; cada uma de R$ 10,00 ou mais.',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(12)
+  parcelas?: number;
 }
 
 export class FormasAceitasDto {

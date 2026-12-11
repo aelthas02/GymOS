@@ -14,6 +14,7 @@ import {
   AlunosDaCobranca,
   GatewayDePagamento,
   ReferenciasExternas,
+  RepositorioDeCartoes,
   RepositorioDeCobrancas,
   RepositorioDeEstornos,
   RepositorioDeFormasDePagamento,
@@ -26,13 +27,21 @@ import {
   VariavelLinkDePagamento,
   WebhookDePagamentos,
 } from './infra/adapters';
-import { CONFIGURACAO_DOS_PAGAMENTOS, configuracaoDosPagamentos } from './infra/configuracao';
+import {
+  CONFIGURACAO_DOS_PAGAMENTOS,
+  type ConfiguracaoDosPagamentos,
+  configuracaoDosPagamentos,
+} from './infra/configuracao';
 import { PendenciasDaCobrancaNoInicio } from './infra/inicio';
 import { RegistroDoInicio } from '../platform/application/inicio';
-import { GatewayDePagamentoFake } from './infra/gateway.fake';
+import { GatewayDePagamentoDaDemo, GatewayDePagamentoFake } from './infra/gateway.fake';
+import { GatewayDePagamentoPorTenant } from './infra/gateway.por-tenant';
+import { ContextoDoTenant } from '../platform/infra/contexto/contexto-do-tenant';
+import { simuladoNaDemo } from '../platform/infra/simulado-na-demo';
 import {
   AlunosDaCobrancaPrisma,
   ReferenciasExternasPrisma,
+  RepositorioDeCartoesPrisma,
   RepositorioDeCobrancasPrisma,
   RepositorioDeEstornosPrisma,
   RepositorioDeFormasDePagamentoPrisma,
@@ -58,13 +67,42 @@ import { PagamentoSimuladoController } from './interface/http/pagamento-simulado
       inject: [{ token: ENV, optional: true }],
     },
     GatewayDePagamentoFake,
-    // Só o fake até o provedor real ser escolhido (PAGAMENTOS_PROVEDOR).
-    { provide: GatewayDePagamento, useExisting: GatewayDePagamentoFake },
+    // Só o fake até o provedor real ser escolhido (PAGAMENTOS_PROVEDOR). Na academia demo, o fake
+    // que aprova todo cartão (D3, E5), com ou sem provedor real.
+    {
+      provide: GatewayDePagamento,
+      useFactory: (
+        config: ConfiguracaoDosPagamentos,
+        fake: GatewayDePagamentoFake,
+        contexto: ContextoDoTenant,
+        env?: Env,
+      ): GatewayDePagamento => {
+        const demo = env?.DEMO_TENANT_ID;
+        return demo
+          ? new GatewayDePagamentoPorTenant(
+              simuladoNaDemo<GatewayDePagamento>(
+                'pagamento',
+                fake,
+                new GatewayDePagamentoDaDemo(config),
+                contexto,
+                demo,
+              ),
+            )
+          : fake;
+      },
+      inject: [
+        CONFIGURACAO_DOS_PAGAMENTOS,
+        GatewayDePagamentoFake,
+        ContextoDoTenant,
+        { token: ENV, optional: true },
+      ],
+    },
     { provide: RepositorioDeParcelas, useClass: RepositorioDeParcelasPrisma },
     { provide: RepositorioDeCobrancas, useClass: RepositorioDeCobrancasPrisma },
     { provide: RepositorioDePagamentos, useClass: RepositorioDePagamentosPrisma },
     { provide: RepositorioDeEstornos, useClass: RepositorioDeEstornosPrisma },
     { provide: RepositorioDeFormasDePagamento, useClass: RepositorioDeFormasDePagamentoPrisma },
+    { provide: RepositorioDeCartoes, useClass: RepositorioDeCartoesPrisma },
     { provide: AlunosDaCobranca, useClass: AlunosDaCobrancaPrisma },
     { provide: ReferenciasExternas, useClass: ReferenciasExternasPrisma },
     RegistroDeAtividade,

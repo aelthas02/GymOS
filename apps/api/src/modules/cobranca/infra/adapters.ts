@@ -20,6 +20,7 @@ import { Parcelas } from '../application/parcelas';
 import {
   GatewayDePagamento,
   RepositorioDeCobrancas,
+  RepositorioDeCartoes,
   RepositorioDeFormasDePagamento,
   RepositorioDePagamentos,
   RepositorioDeParcelas,
@@ -96,6 +97,7 @@ export class DadosDoTitularDaCobranca implements ProvedorDeDadosDoTitular {
     private readonly cobrancas: RepositorioDeCobrancas,
     private readonly pagamentos: RepositorioDePagamentos,
     private readonly formas: RepositorioDeFormasDePagamento,
+    private readonly cartoes: RepositorioDeCartoes,
   ) {}
 
   async exportar(alunoId: string): Promise<unknown> {
@@ -105,6 +107,11 @@ export class DadosDoTitularDaCobranca implements ProvedorDeDadosDoTitular {
       cobrancas: await this.cobrancas.doAluno(alunoId),
       pagamentos: await this.pagamentos.doAluno(alunoId),
       formaDePagamento: forma && { forma: forma.forma, finalDoCartao: forma.finalDoCartao },
+      cartoesSalvos: (await this.cartoes.doAluno(alunoId)).map((cartao) => ({
+        bandeira: cartao.bandeira,
+        final: cartao.final,
+        validade: `${String(cartao.validadeMes).padStart(2, '0')}/${cartao.validadeAno}`,
+      })),
     };
   }
 
@@ -115,6 +122,7 @@ export class DadosDoTitularDaCobranca implements ProvedorDeDadosDoTitular {
       this.cobrancas.anonimizarDoAluno(alunoId),
       this.pagamentos.anonimizarDoAluno(alunoId),
       this.formas.excluirDoAluno(alunoId),
+      this.cartoes.excluirDoAluno(alunoId),
     ]);
     return { registros: registros.reduce((total, quantos) => total + quantos, 0) };
   }

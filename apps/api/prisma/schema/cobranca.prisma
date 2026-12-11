@@ -125,3 +125,22 @@ model FormaDePagamento {
   @@index([tenantId])
   @@map("forma_de_pagamento")
 }
+
+/// Cartão salvo pelo aluno no app (E5). Só o token do provedor, a bandeira, o final e a validade:
+/// número e CVV nunca chegam ao banco.
+model CartaoSalvo {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId      String   @map("tenant_id") @db.Uuid
+  criadoEm      DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  alunoId       String   @map("aluno_id") @db.Uuid
+  token         String
+  bandeira      String
+  final         String
+  validadeMes   Int      @map("validade_mes")
+  validadeAno   Int      @map("validade_ano")
+
+  @@unique([tenantId, id])
+  @@index([tenantId])
+  @@index([tenantId, alunoId])
+  @@map("cartao_salvo")
+}

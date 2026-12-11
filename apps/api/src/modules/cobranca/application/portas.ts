@@ -45,6 +45,8 @@ export interface DadosDaCobranca {
   linhaDigitavel?: string;
   /** Página de pagamento (link, boleto ou checkout do cartão). */
   url?: string;
+  /** Cobrança imediata num cartão salvo (E5): bandeira, final e parcelas, nunca o número. */
+  cartao?: { bandeira: string; final: string; parcelas: number };
 }
 
 export type SituacaoDaCobranca = 'pendente' | 'paga' | 'cancelada';
@@ -144,6 +146,27 @@ export abstract class RepositorioDeFormasDePagamento {
   abstract excluirDoAluno(alunoId: string): Promise<number>;
 }
 
+/** Cartão salvo no app (E5): só o token do provedor; número e CVV nunca chegam ao banco. */
+export interface CartaoSalvo {
+  id: string;
+  alunoId: string;
+  token: string;
+  bandeira: string;
+  final: string;
+  validadeMes: number;
+  validadeAno: number;
+  criadoEm: Date;
+}
+
+export abstract class RepositorioDeCartoes {
+  /** Mais recentes primeiro. */
+  abstract doAluno(alunoId: string): Promise<CartaoSalvo[]>;
+  abstract porId(id: string): Promise<CartaoSalvo | null>;
+  abstract criar(dados: Omit<CartaoSalvo, 'id' | 'criadoEm'>): Promise<CartaoSalvo>;
+  abstract excluir(id: string): Promise<void>;
+  abstract excluirDoAluno(alunoId: string): Promise<number>;
+}
+
 /** O que a cobrança precisa saber do aluno (o cadastro é do domínio alunos). */
 export abstract class AlunosDaCobranca {
   abstract nomes(ids: readonly string[]): Promise<Map<string, string>>;
@@ -166,6 +189,41 @@ export interface PedidoDeCobranca {
   /** Só cartão: token gerado no navegador pelo SDK do provedor. */
   tokenDoCartao: string | null;
 }
+
+/** Dados do cartão digitados pelo aluno: só passam pelo provedor, nunca são gravados. */
+export interface DadosDoCartao {
+  numero: string;
+  validadeMes: number;
+  validadeAno: number;
+  cvv: string;
+  nome: string;
+}
+
+export interface CartaoTokenizado {
+  token: string;
+  bandeira: string;
+  final: string;
+}
+
+export interface CobrancaNoCartao {
+  referencia: string;
+  valorCentavos: number;
+  descricao: string;
+  tokenDoCartao: string;
+  /** Parcelas no cartão (1 = à vista). */
+  parcelas: number;
+}
+
+export type ResultadoNoCartao =
+  | {
+      aprovado: true;
+      idExterno: string;
+      /** Id do evento da aprovação: o webhook que o provedor mandar depois tem o mesmo id. */
+      idEvento: string;
+      taxaCentavos: number;
+      ocorridoEm: Date;
+    }
+  | { aprovado: false; idExterno: string; motivo: string };
 
 export interface CobrancaNoProvedor {
   idExterno: string;
@@ -199,6 +257,13 @@ export abstract class GatewayDePagamento {
   /** Nome do provedor nas referências externas e na rota do webhook (`/webhooks/<provedor>`). */
   abstract readonly provedor: string;
   abstract criarCobranca(pedido: PedidoDeCobranca): Promise<CobrancaNoProvedor>;
+  /**
+   * Tokeniza o cartão (E5). Com o provedor real isso acontece no navegador, pelo SDK dele; o fake
+   * faz aqui. Dados inválidos lançam `CartaoRecusadoError`.
+   */
+  abstract tokenizarCartao(dados: DadosDoCartao): Promise<CartaoTokenizado>;
+  /** Cobrança imediata no cartão tokenizado: aprova ou recusa na hora. */
+  abstract cobrarNoCartao(pedido: CobrancaNoCartao): Promise<ResultadoNoCartao>;
   abstract consultar(idExterno: string): Promise<SituacaoDaCobranca>;
   abstract cancelar(idExterno: string): Promise<void>;
   /** Estorno total ou parcial; o id devolvido é o `idEvento` do webhook de estorno correspondente. */

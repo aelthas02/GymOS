@@ -30,7 +30,7 @@ export abstract class RepositorioDePacotes {
   abstract porPagamento(pagamentoId: string): Promise<Pacote | null>;
   abstract atualizar(
     id: string,
-    mudanca: { situacao?: SituacaoDoPacote; pagamentoId?: string },
+    mudanca: { situacao?: SituacaoDoPacote; pagamentoId?: string; cobrancaId?: string },
   ): Promise<Pacote>;
   /**
    * Tira uma sessão do saldo numa instrução condicional (pacote ativo e com saldo): de dois

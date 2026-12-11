@@ -81,7 +81,7 @@ export class RepositorioDePacotesPrisma extends RepositorioDePacotes {
 
   async atualizar(
     id: string,
-    mudanca: { situacao?: SituacaoDoPacote; pagamentoId?: string },
+    mudanca: { situacao?: SituacaoDoPacote; pagamentoId?: string; cobrancaId?: string },
   ): Promise<Pacote> {
     const linha = await this.contexto
       .cliente()

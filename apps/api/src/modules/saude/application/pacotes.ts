@@ -4,6 +4,7 @@ import { type Executor, RegistroDeAtividade } from '../../alunos/application/aut
 import { RepositorioDeAlunos } from '../../alunos/application/portas';
 import { Pagamentos } from '../../cobranca/application/pagamentos';
 import { RepositorioDePagamentos } from '../../cobranca/application/portas';
+import { MAXIMO_DE_PARCELAS_DO_PERSONAL, parcelasPermitidas } from '../../cobranca/domain/cartao';
 import type { FormaDeCobranca, FormaDoBalcao } from '../../cobranca/domain/pagamento';
 import { FUSO_PADRAO, Relogio } from '../../platform/domain/relogio';
 import {
@@ -193,6 +194,48 @@ export class PacotesDePersonal {
     await this.atividade.registrar(executor, {
       acao: 'recebeu-pacote-no-balcao',
       detalhe: `${(await this.alunos.nome(pacote.alunoId)) ?? NOME_DE_ALUNO_REMOVIDO}: ${pacote.sessoes} sessões por ${formatarBrl(centavos(pacote.valorCentavos))}`,
+    });
+    return { pagamentoId: pagamento.id };
+  }
+
+  /**
+   * "Pagar com cartão" do pacote no app (E5): cobra na hora no cartão salvo do aluno, até 3x. Recusado,
+   * nada muda (a transação desfaz). Aprovado, a cobrança anterior (PIX ou link) é cancelada e o
+   * pacote passa a valer na hora, ligado à cobrança do cartão; o evento depois não faz nada.
+   */
+  async pagarComCartao(
+    alunoId: string,
+    id: string,
+    pedido: { cartaoId: string; parcelas: number },
+  ): Promise<{ pagamentoId: string }> {
+    const pacote = await this.pacotes.travar(id);
+    if (!pacote || pacote.alunoId !== alunoId) {
+      throw new NaoEncontradoError('Pacote');
+    }
+    if (pacote.situacao !== 'aguardando_pagamento') {
+      throw new SessaoRecusadaError('situacao');
+    }
+    if (
+      pedido.parcelas > parcelasPermitidas(pacote.valorCentavos, MAXIMO_DE_PARCELAS_DO_PERSONAL)
+    ) {
+      throw new PacoteInvalidoError('Este pacote não pode ser parcelado assim.');
+    }
+    const { cobranca, pagamento } = await this.pagamentos.cobrarNoCartao({
+      alunoId,
+      cartaoId: pedido.cartaoId,
+      parcelas: pedido.parcelas,
+      valorCentavos: pacote.valorCentavos,
+      descricao: `Pacote de ${pacote.sessoes} sessões de personal`,
+      origem: 'personal',
+      profissionalId: pacote.professorId,
+    });
+    if (pacote.cobrancaId) {
+      await this.pagamentos.cancelarCobranca(pacote.cobrancaId);
+    }
+    await this.pacotes.atualizar(id, {
+      situacao: 'ativo',
+      pagamentoId: pagamento.id,
+      cobrancaId: cobranca.id,
     });
     return { pagamentoId: pagamento.id };
   }

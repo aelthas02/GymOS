@@ -18,6 +18,8 @@ export const MOTIVOS_DE_RECUSA = [
   'forma_nao_aceita',
   'entrega_nao_aceita',
   'pedidos_em_aberto',
+  'cartao_recusado',
+  'parcelas_invalidas',
 ] as const;
 export type MotivoDeRecusa = (typeof MOTIVOS_DE_RECUSA)[number];
 
@@ -27,6 +29,8 @@ const TEXTOS: Readonly<Record<MotivoDeRecusa, string>> = {
   forma_nao_aceita: 'Esta forma de pagamento não está disponível.',
   entrega_nao_aceita: 'Esta forma de entrega não está disponível.',
   pedidos_em_aberto: 'Você já tem pedidos aguardando pagamento. Pague ou espere o prazo.',
+  cartao_recusado: 'Cartão recusado. Tente outro cartão ou outra forma de pagamento.',
+  parcelas_invalidas: 'Este valor não pode ser parcelado assim.',
 };
 
 /** A compra recusada: 409 com o `motivo`. */
