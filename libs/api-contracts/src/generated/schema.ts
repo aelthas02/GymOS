@@ -740,6 +740,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/alunos/{alunoId}/linha-do-tempo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Linha do tempo da ficha: pagamentos, entradas, treinos finalizados, avaliações (só com `saude:avaliacoes:ver`), avisos, mensagens enviadas e mudanças de contrato, do mais novo ao mais antigo, com filtro por tipo e paginação. */
+        get: operations["linhaDoTempoDoAluno"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/alunos/{id}": {
         parameters: {
             query?: never;
@@ -7695,6 +7712,22 @@ export interface components {
             /** @example Aniversariantes */
             titulo: string;
         };
+        EventoDaLinhaDoTempoDto: {
+            /** @example Pix online */
+            detalhe: string | null;
+            /** @description Só o dia vale (contrato, avaliação): sem hora. */
+            diaInteiro: boolean;
+            /** @example pagamento:3f1c… */
+            id: string;
+            /** Format: date-time */
+            quando: string;
+            /** @enum {string} */
+            tipo: "pagamento" | "acesso" | "treino" | "avaliacao" | "aviso" | "mensagem" | "contrato";
+            /** @example Pagamento de R$ 129,90 confirmado */
+            titulo: string;
+            /** @enum {string} */
+            tom: "positivo" | "neutro" | "alerta";
+        };
         EvolucaoDeCargaDto: {
             /** @example Supino reto */
             exercicio: string;
@@ -8552,6 +8585,15 @@ export interface components {
             nome: string;
             /** @enum {string} */
             situacao: "pulada" | "para_corrigir";
+        };
+        LinhaDoTempoDto: {
+            itens: components["schemas"]["EventoDaLinhaDoTempoDto"][];
+            limite: number;
+            pagina: number;
+            /** @description Tipos que quem pede pode ver (avaliação só com `saude:avaliacoes:ver`). */
+            tipos: ("pagamento" | "acesso" | "treino" | "avaliacao" | "aviso" | "mensagem" | "contrato")[];
+            /** @description Total de eventos com o filtro aplicado. */
+            total: number;
         };
         LinhaParaCorrigirDto: {
             linha: number;
@@ -12858,6 +12900,60 @@ export interface operations {
             };
             /** @description Exige a permissão alunos:criar. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    linhaDoTempoDoAluno: {
+        parameters: {
+            query?: {
+                /** @description Tipos separados por vírgula (pagamento, acesso, treino, avaliacao, aviso, mensagem, contrato). Vazio: todos. */
+                tipos?: string;
+                pagina?: number;
+                limite?: number;
+            };
+            header?: never;
+            path: {
+                alunoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinhaDoTempoDto"];
+                };
+            };
+            /** @description Tipo, página ou limite inválido. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão alunos:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description O aluno não existe. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

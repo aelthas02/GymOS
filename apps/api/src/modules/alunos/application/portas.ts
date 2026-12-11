@@ -154,6 +154,8 @@ export abstract class RepositorioDeContratos {
   abstract registrarRenovacao(renovacao: Renovacao): Promise<void>;
   /** Renovações de contratos cujo término anterior cai no intervalo (inclusive). */
   abstract renovacoesComFimEntre(de: DataCivil, ate: DataCivil): Promise<Renovacao[]>;
+  /** As renovações dos contratos do aluno, para a linha do tempo da ficha. */
+  abstract renovacoesDoAluno(alunoId: string): Promise<Renovacao[]>;
 }
 
 export interface FiltroDoHistorico {

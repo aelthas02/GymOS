@@ -99,7 +99,7 @@ import {
     EnvioDePush,
     Comunicados,
   ],
-  exports: [Notificador, CondicoesDeEnvioAgendado],
+  exports: [Notificador, CondicoesDeEnvioAgendado, RepositorioDeAvisos],
 })
 export class AvisosModule implements OnModuleInit {
   constructor(
