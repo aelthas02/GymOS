@@ -429,7 +429,8 @@ export class ConsultaDeAlunosDto {
 
   @ApiPropertyOptional({
     maxLength: 120,
-    description: 'Nome (parte), CPF completo ou telefone completo. CPF parcial não é suportado.',
+    description:
+      'Nome (parte), CPF, telefone ou e-mail completos. CPF e e-mail parciais não são suportados.',
   })
   @IsOptional()
   @IsString()

@@ -11,8 +11,10 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { KeyboardSafe, MascaraBrl, PERMISSION_CHECKER, Permission } from '@gymos/shared-forms';
 import type { Centavos } from '@gymos/shared-money';
 import {
+  accentContrast,
   Badge,
   Button,
+  cssVar,
   EmptyState,
   ErrorState,
   NoPermissionState,
@@ -369,7 +371,12 @@ const COLUNAS: readonly TableColumn[] = [
                   @if (foto()?.url; as url) {
                     <img class="foto__quadro" alt="Foto do produto" [src]="url" />
                   } @else {
-                    <span class="foto__quadro" [style.background-color]="corDaFoto()">Foto</span>
+                    <span
+                      class="foto__quadro"
+                      [style.background-color]="corDaFoto()"
+                      [style.color]="textoDaFoto()"
+                      >Foto</span
+                    >
                   }
                   <input
                     #arquivo
@@ -473,6 +480,16 @@ export class ProdutosPage {
   protected readonly corDaFoto = computed(() => {
     const categoria = this.store.categorias().find((c) => c.id === this.categoriaEscolhida());
     return corDaCategoria(categoria?.cor ?? 'verde');
+  });
+  /** Cor livre (hex) da categoria: o texto vai para tinta ou branco, o de maior contraste. */
+  protected readonly textoDaFoto = computed(() => {
+    const cor = this.corDaFoto();
+    if (!cor.startsWith('#')) return cssVar('ink');
+    try {
+      return accentContrast(cor);
+    } catch {
+      return cssVar('ink');
+    }
   });
   protected readonly contagem = computed(
     () => `${this.store.produtos().length} de ${this.store.total()} produtos`,

@@ -38,8 +38,8 @@ import { TenantStore } from '../../../core/tenant/tenant.store';
       flex-direction: column;
       justify-content: space-between;
       padding: 48px;
-      background: var(--ink);
-      color: var(--on-ink);
+      background: var(--nav-bg);
+      color: var(--nav-strong);
     }
     .marca__nome {
       display: flex;

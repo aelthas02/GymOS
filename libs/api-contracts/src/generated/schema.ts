@@ -12776,7 +12776,7 @@ export interface operations {
             query?: {
                 situacao?: "em_dia" | "a_vencer" | "em_atraso";
                 planoId?: string;
-                /** @description Nome (parte), CPF completo ou telefone completo. CPF parcial não é suportado. */
+                /** @description Nome (parte), CPF, telefone ou e-mail completos. CPF e e-mail parciais não são suportados. */
                 busca?: string;
                 limite?: number;
                 /** @description proximoCursor da página anterior. */

@@ -60,7 +60,7 @@ const INDISPONIVEL = {
       width: 100%;
       max-height: 240px;
       border-radius: 12px;
-      background: var(--ink);
+      background: var(--nav-bg);
     }
   `,
   template: `

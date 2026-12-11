@@ -41,7 +41,7 @@ let proximo = 0;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      background: color-mix(in srgb, var(--ink) 55%, transparent);
+      background: color-mix(in srgb, var(--scrim) 55%, transparent);
     }
     .ui-modal__backdrop--drawer {
       justify-content: flex-end;
@@ -58,6 +58,7 @@ let proximo = 0;
       border-radius: var(--radius-card);
       background: var(--surface);
       color: var(--ink);
+      box-shadow: 0 16px 48px color-mix(in srgb, var(--scrim) 30%, transparent);
     }
     .ui-modal__panel--drawer {
       width: min(440px, 100%);

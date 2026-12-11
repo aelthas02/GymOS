@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   KeyboardSafe,
   MascaraTelefone,
@@ -27,8 +27,13 @@ import {
   Select,
   type SelectOption,
   Skeleton,
+  Table,
+  TableCell,
+  type TableColumn,
+  TableSettings,
   ToastService,
 } from '@gymos/ui';
+import { preferenciasDeTabela } from '../../../core/preferencias/preferencias-de-tabela';
 import { mensagemDaApi } from '../../../core/mensagem-da-api';
 import {
   type Lead,
@@ -63,6 +68,17 @@ export const mensagemInicial = (lead: Pick<Lead, 'nome'>): string =>
   `Oi, ${lead.nome.split(' ')[0] ?? lead.nome}! Recebemos o seu contato e queremos ajudar. ` +
   'Qual o melhor horário para conversar?';
 
+/** Colunas da tabela de leads; nome e ações não podem ser escondidos. */
+const COLUNAS_DE_LEADS: readonly TableColumn[] = [
+  { key: 'nome', label: 'Lead', width: 'minmax(170px, 1.3fr)', hideable: false },
+  { key: 'situacao', label: 'Situação', width: 'minmax(110px, 0.7fr)' },
+  { key: 'telefone', label: 'Telefone', width: 'minmax(140px, 0.8fr)' },
+  { key: 'origem', label: 'Origem', width: 'minmax(90px, 0.6fr)' },
+  { key: 'interesse', label: 'Interesse', width: 'minmax(130px, 1fr)' },
+  { key: 'criadoEm', label: 'Chegou em', width: 'minmax(130px, 0.7fr)' },
+  { key: 'acoes', label: 'Ações', width: 'minmax(330px, 2fr)', hideable: false },
+];
+
 const aberto = (lead: Lead): boolean => lead.situacao === 'novo' || lead.situacao === 'respondido';
 
 /** Leads (T22): lista, formulário simples e resposta pelo WhatsApp. Tela sem referência visual. */
@@ -89,6 +105,9 @@ const aberto = (lead: Lead): boolean => lead.situacao === 'novo' || lead.situaca
     EmptyState,
     ErrorState,
     NoPermissionState,
+    Table,
+    TableCell,
+    TableSettings,
   ],
   styles: `
     :host {
@@ -120,35 +139,16 @@ const aberto = (lead: Lead): boolean => lead.situacao === 'novo' || lead.situaca
       outline: 2px solid var(--accent-text);
       outline-offset: 2px;
     }
-    ul {
-      margin: 0;
-      padding: 0;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-card);
-      background: var(--surface);
-      list-style: none;
-    }
-    li {
+    .barra {
       display: flex;
       flex-wrap: wrap;
+      gap: 10px;
       align-items: center;
       justify-content: space-between;
-      gap: 10px 16px;
-      padding: 14px 18px;
-      border-top: 1px solid var(--divider);
     }
-    li:first-child {
-      border-top: 0;
-    }
-    .dados {
-      flex: 1 1 240px;
-      min-width: 0;
-    }
-    .dados p {
-      margin: 3px 0 0;
-      font-size: 13px;
+    .apagado {
       color: var(--muted);
+      font-size: 13px;
     }
     .acoes {
       display: flex;
@@ -157,7 +157,7 @@ const aberto = (lead: Lead): boolean => lead.situacao === 'novo' || lead.situaca
       gap: 8px;
     }
     .acoes a {
-      color: inherit;
+      color: var(--accent-text);
       font-size: 13px;
       font-weight: var(--font-weight-semibold);
     }
@@ -202,17 +202,26 @@ const aberto = (lead: Lead): boolean => lead.situacao === 'novo' || lead.situaca
       </div>
     </ui-page-header>
 
-    <div class="filtros" role="group" aria-label="Situação">
-      @for (filtro of filtros; track filtro.rotulo) {
-        <button
-          type="button"
-          class="chip"
-          [attr.aria-pressed]="store.situacao() === filtro.chave"
-          (click)="store.filtrar(filtro.chave)"
-        >
-          {{ filtro.rotulo }}
-        </button>
-      }
+    <div class="barra">
+      <div class="filtros" role="group" aria-label="Situação">
+        @for (filtro of filtros; track filtro.rotulo) {
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="store.situacao() === filtro.chave"
+            (click)="store.filtrar(filtro.chave)"
+          >
+            {{ filtro.rotulo }}
+          </button>
+        }
+      </div>
+      <ui-table-settings
+        [columns]="colunas"
+        [density]="exibicao.densidade()"
+        [hidden]="exibicao.ocultas()"
+        (densityChange)="exibicao.mudarDensidade($event)"
+        (hiddenChange)="exibicao.mudarOcultas($event)"
+      />
     </div>
 
     @switch (store.estado()) {
@@ -236,46 +245,60 @@ const aberto = (lead: Lead): boolean => lead.situacao === 'novo' || lead.situaca
             description="Cadastre quem entrou em contato e ainda não é aluno."
           />
         } @else {
-          <ul aria-label="Leads">
-            @for (lead of store.itens(); track lead.id) {
-              <li>
-                <div class="dados">
-                  <b>{{ lead.nome }}</b>
-                  <ui-badge [variant]="tom[lead.situacao]">{{ lead.situacaoRotulo }}</ui-badge>
-                  <p>
-                    {{ lead.origemRotulo }}
-                    @if (lead.interesse) {
-                      · {{ lead.interesse }}
-                    }
-                    · {{ lead.criadoEm | date: 'dd/MM/yyyy HH:mm' : '-0300' }}
-                  </p>
-                </div>
-                <div class="acoes">
-                  @if (estaAberto(lead)) {
-                    @if (podeCadastrarAluno) {
-                      <a routerLink="/alunos/novo" [queryParams]="{ lead: lead.id }"
-                        >Cadastrar como aluno</a
-                      >
-                    }
-                    <ui-button
-                      *appPermission="'crm:editar'"
-                      variant="outline"
-                      (click)="perder(lead)"
+          <ui-table
+            label="Leads"
+            minWidth="1080px"
+            [columns]="colunas"
+            [rows]="store.itens()"
+            [density]="exibicao.densidade()"
+            [hiddenColumns]="exibicao.ocultas()"
+          >
+            <ng-template uiTableCell="nome" let-lead>
+              <b>{{ lead.nome }}</b>
+            </ng-template>
+            <ng-template uiTableCell="situacao" let-lead>
+              <ui-badge [variant]="tom[situacaoDe(lead)]">{{ lead.situacaoRotulo }}</ui-badge>
+            </ng-template>
+            <ng-template uiTableCell="telefone" let-lead>
+              <span class="apagado">{{ telefoneDe(lead.telefone) }}</span>
+            </ng-template>
+            <ng-template uiTableCell="origem" let-lead>
+              <span class="apagado">{{ lead.origemRotulo }}</span>
+            </ng-template>
+            <ng-template uiTableCell="interesse" let-lead>
+              <span class="apagado">{{ lead.interesse || '—' }}</span>
+            </ng-template>
+            <ng-template uiTableCell="criadoEm" let-lead>
+              <span class="apagado">{{ lead.criadoEm | date: 'dd/MM/yyyy HH:mm' : '-0300' }}</span>
+            </ng-template>
+            <ng-template uiTableCell="acoes" let-lead>
+              <div class="acoes">
+                @if (estaAberto(lead)) {
+                  @if (podeCadastrarAluno) {
+                    <a routerLink="/alunos/novo" [queryParams]="{ lead: lead.id }"
+                      >Cadastrar como aluno</a
                     >
-                      Marcar como perdido
-                    </ui-button>
-                    <ui-button
-                      *appPermission="'crm:editar'"
-                      variant="accent"
-                      (click)="abrirResposta(lead)"
-                    >
-                      Responder
-                    </ui-button>
                   }
-                </div>
-              </li>
-            }
-          </ul>
+                  <ui-button
+                    *appPermission="'crm:editar'"
+                    size="sm"
+                    variant="outline"
+                    (click)="perder(lead)"
+                  >
+                    Marcar como perdido
+                  </ui-button>
+                  <ui-button
+                    *appPermission="'crm:editar'"
+                    size="sm"
+                    variant="accent"
+                    (click)="abrirResposta(lead)"
+                  >
+                    Responder
+                  </ui-button>
+                }
+              </div>
+            </ng-template>
+          </ui-table>
           @if (store.cursor()) {
             <ui-button
               class="mais"
@@ -373,11 +396,17 @@ export class LeadsPage {
 
   protected readonly podeCadastrarAluno = inject(PERMISSION_CHECKER).pode('alunos:criar');
   private readonly podeResponder = inject(PERMISSION_CHECKER).pode('crm:editar');
+  private readonly podeCriar = inject(PERMISSION_CHECKER).pode('crm:criar');
+  private readonly router = inject(Router);
   protected readonly filtros = FILTROS;
   protected readonly origens = ORIGENS;
   protected readonly tom = TOM;
   protected readonly estaAberto = aberto;
   protected readonly telefoneDe = formatarTelefone;
+  protected readonly colunas = COLUNAS_DE_LEADS;
+  /** Densidade e colunas da tabela, lembradas por usuário neste navegador. */
+  protected readonly exibicao = preferenciasDeTabela('leads');
+  protected readonly situacaoDe = (lead: Lead): SituacaoDoLead => lead.situacao;
 
   protected readonly novo = signal(false);
   protected readonly respondendo = signal<Lead | null>(null);
@@ -405,6 +434,16 @@ export class LeadsPage {
         const id = parametros.get('lead');
         if (id) {
           this.abrirDaRota(id);
+        }
+        // "Cadastrar lead" da busca global chega com `?novo=1`.
+        if (parametros.get('novo') === '1') {
+          if (this.podeCriar) this.abrirNovo();
+          // Sem o parâmetro na barra, recarregar a página não reabre o formulário.
+          void this.router.navigate([], {
+            queryParams: { novo: null },
+            queryParamsHandling: 'merge',
+            replaceUrl: true,
+          });
         }
       });
   }

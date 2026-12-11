@@ -13,6 +13,7 @@ Tags `scope:shared` e `type:ui`: importa só libs `type:ui` e `type:util`; nunca
 | -------------------------------------- | ----------------------------------------------------------------------------- |
 | `index.css`                            | entrada global, carregada pelos dois apps e pelo Storybook                    |
 | `tokens.css` / `tokens.ts`             | todos os tokens como custom properties e o espelho tipado (mesmas chaves)     |
+| `tema-escuro.css`                      | os mesmos tokens redefinidos em `html[data-tema='escuro']` (modo escuro)      |
 | `fonts.css`, `fonts/inter/`            | Inter 4.1 self-hosted, subset latino, 400 a 700, com a licença OFL            |
 | `base.css`                             | fonte e cores da página; `prefers-reduced-motion` zera transições e animações |
 | `layout.css`                           | `.ui-full-height` (`100dvh`), `.ui-safe-area` e `--safe-*`                    |
@@ -38,6 +39,11 @@ Storybook incluem `libs/ui/styles` no `includePaths`).
 - `--accent-text`: o acento escurecido até 4,5:1 sobre `--surface` e `--page`, para texto e ícones em
   fundo claro.
 
+No modo escuro, `setAccent` também grava `--accent-text-escuro` (o acento clareado até 4,5:1 sobre as
+superfícies escuras). `initMode()` liga o modo escuro (a escolha salva em `gymos.tema` ou o sistema) e
+`toggleDark()`/`setMode()` trocam; só o painel chama. Painel que precisa ficar escuro nos dois temas
+(menu, cartão `inverse`, vídeo) usa `--nav-bg`/`--nav-strong`; fundo de modal usa `--scrim`.
+
 Cor inválida lança `InvalidHexColorError` e o tema fica como estava. Os signals `accent`,
 `accentContrast`, `accentText` e `palette` expõem o tema atual. Quem carrega a cor da API (T14 e T32)
 chama o serviço; sem chamada, vale o tema padrão de `tokens.css`.
@@ -50,7 +56,7 @@ lado (`*.spec.ts`) e história em `src/stories/`. Import por `@gymos/ui`.
 | Grupo      | Componentes                                                                                                                           |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | Ações      | `Button` (primary, accent, outline, danger; sm, md, lg; `loading`), `IconButton`                                                      |
-| Dados      | `Badge` (`ok`, `late`, `soon`, `off`), `Avatar`, `Card` (`inverse`), `Kpi`, `Table`                                                   |
+| Dados      | `Badge` (`ok`, `late`, `soon`, `off`), `Avatar`, `Card` (`inverse`), `Kpi`, `Table` (`density`, `hiddenColumns`), `TableSettings`     |
 | Navegação  | `Tabs` (rota), `SidebarNav`, `AppShell`, `PageHeader`, `BottomTabBar`                                                                 |
 | Formulário | `Field` + `FieldControl`, `Select`, `Toggle`, `Checkbox`, `Chips`                                                                     |
 | Camadas    | `Modal` (janela ou `variant="drawer"`), `ToastService` + `ToastOutlet`                                                                |

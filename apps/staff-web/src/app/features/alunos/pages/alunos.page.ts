@@ -13,11 +13,13 @@ import {
   Select,
   type SelectOption,
   Skeleton,
+  TableSettings,
   ToastService,
   TutorialOverlay,
 } from '@gymos/ui';
+import { preferenciasDeTabela } from '../../../core/preferencias/preferencias-de-tabela';
 import { AbasDeAlunos } from '../components/abas-de-alunos';
-import { ListaDeAlunos } from '../components/lista-de-alunos';
+import { COLUNAS_DE_ALUNOS, ListaDeAlunos } from '../components/lista-de-alunos';
 import { ALUNOS_POR_PAGINA, AlunosStore } from '../data-access/alunos.store';
 import type { FiltroDeSituacao, ItemDaLista } from '../models/aluno';
 import { dicaDaBusca, mensagemDaApi } from '../utils/apresentacao';
@@ -50,6 +52,7 @@ const FILTROS: readonly { value: FiltroDeSituacao; label: string }[] = [
     RouterLink,
     AbasDeAlunos,
     ListaDeAlunos,
+    TableSettings,
   ],
   styles: `
     :host {
@@ -94,6 +97,12 @@ const FILTROS: readonly { value: FiltroDeSituacao; label: string }[] = [
       align-items: center;
       justify-content: space-between;
     }
+    .alunos__direita {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
     .alunos__plano {
       /* Como no protótipo: 200 px de conteúdo, 14 px de respiro dos dois lados e a borda. */
       min-width: 230px;
@@ -136,8 +145,8 @@ const FILTROS: readonly { value: FiltroDeSituacao; label: string }[] = [
       <label actions class="alunos__busca">
         <input
           type="search"
-          placeholder="Pesquisar por nome, CPF ou telefone"
-          aria-label="Pesquisar por nome, CPF ou telefone"
+          placeholder="Pesquisar por nome, CPF, telefone ou e-mail"
+          aria-label="Pesquisar por nome, CPF, telefone ou e-mail"
           autocomplete="off"
           enterkeyhint="search"
           [value]="store.busca()"
@@ -161,12 +170,22 @@ const FILTROS: readonly { value: FiltroDeSituacao; label: string }[] = [
         [values]="[store.situacao()]"
         (valuesChange)="escolherSituacao($event)"
       />
-      <div class="alunos__plano">
-        <ui-select
-          ariaLabel="Plano"
-          [options]="planos()"
-          [value]="store.planoId()"
-          (valueChange)="store.escolherPlano($event)"
+      <div class="alunos__direita">
+        <div class="alunos__plano">
+          <ui-select
+            ariaLabel="Plano"
+            [options]="planos()"
+            [value]="store.planoId()"
+            (valueChange)="store.escolherPlano($event)"
+          />
+        </div>
+        <ui-table-settings
+          label="Exibição"
+          [columns]="colunas"
+          [density]="exibicao.densidade()"
+          [hidden]="exibicao.ocultas()"
+          (densityChange)="exibicao.mudarDensidade($event)"
+          (hiddenChange)="exibicao.mudarOcultas($event)"
         />
       </div>
     </div>
@@ -220,6 +239,8 @@ const FILTROS: readonly { value: FiltroDeSituacao; label: string }[] = [
               [total]="store.total()"
               [pagina]="store.pagina()"
               [porPagina]="porPagina"
+              [densidade]="exibicao.densidade()"
+              [ocultas]="exibicao.ocultas()"
               (excluir)="exclusao.set($event)"
               (paginaMudou)="mudarPagina($event)"
             />
@@ -248,6 +269,9 @@ const FILTROS: readonly { value: FiltroDeSituacao; label: string }[] = [
 })
 export class AlunosPage {
   protected readonly store = inject(AlunosStore);
+  /** Densidade e colunas da tabela, lembradas por usuário neste navegador. */
+  protected readonly exibicao = preferenciasDeTabela('alunos');
+  protected readonly colunas = COLUNAS_DE_ALUNOS;
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
 
