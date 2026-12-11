@@ -1,34 +1,18 @@
-export { MENSAGENS_DE_ERRO, mensagemDeErro, type ChaveDeErro } from './lib/mensagens';
-export { Validadores, type ErroDeLimite } from './lib/validadores';
+// `export *` junto do `"sideEffects": false` do package.json: assim o esbuild leva para o pacote
+// inicial só o que o shell usa (tokens de acesso) e deixa máscaras, validadores e @angular/forms
+// nas rotas lazy. Com reexportações nomeadas, o barrel inteiro ia para o `main`.
+export * from './lib/mensagens';
+export * from './lib/validadores';
 
-export { MascaraBase, type AtributosPadrao } from './lib/mascaras/mascara-base';
-export { MascaraCnpj, MascaraCpf, MascaraCpfOuEmail } from './lib/mascaras/documentos';
-export {
-  CampoDeCodigo,
-  CampoDeEmail,
-  CampoDeSenha,
-  MascaraCep,
-  MascaraTelefone,
-} from './lib/mascaras/contato';
-export { MascaraBrl, MascaraDecimal, MascaraPercentual } from './lib/mascaras/numeros';
-export { MascaraCompetencia, MascaraData, MascaraHorario } from './lib/mascaras/datas';
+export * from './lib/mascaras/mascara-base';
+export * from './lib/mascaras/documentos';
+export * from './lib/mascaras/contato';
+export * from './lib/mascaras/numeros';
+export * from './lib/mascaras/datas';
 
-export {
-  Autofocus,
-  ClickOutside,
-  DebounceClick,
-  OnlyNumbers,
-  Trim,
-} from './lib/diretivas/utilitarias';
-export {
-  FEATURE_FLAGS,
-  FeatureFlag,
-  PERMISSION_CHECKER,
-  Permission,
-  type FeatureFlags,
-  type PermissionChecker,
-} from './lib/diretivas/acesso';
-export { ErrorFor, FieldError, mensagemVisivel } from './lib/diretivas/erro';
+export * from './lib/diretivas/utilitarias';
+export * from './lib/diretivas/acesso';
+export * from './lib/diretivas/erro';
 
-export { KeyboardAwareService } from './lib/teclado/keyboard-aware.service';
-export { KeyboardSafe } from './lib/teclado/keyboard-safe.directive';
+export * from './lib/teclado/keyboard-aware.service';
+export * from './lib/teclado/keyboard-safe.directive';
