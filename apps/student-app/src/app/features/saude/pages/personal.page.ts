@@ -3,19 +3,22 @@ import { ActivatedRoute } from '@angular/router';
 import { CLIENTE_DA_API, type Schemas } from '@gymos/api-contracts';
 import { EmptyState, Modal } from '@gymos/ui';
 import { firstValueFrom } from 'rxjs';
+import { CartaoDeCredito, type EscolhaDoCartao } from '../../../core/componentes/cartao-de-credito';
 import { Tela } from '../../../core/componentes/tela';
+import { reais } from '../../../core/dinheiro';
 import { diaCompleto, diaEmSaoPaulo } from '../../../core/datas';
 import { mensagemDaRecusa } from '../../../core/mensagem-da-api';
 import { criarRecurso } from '../../../core/recurso';
 import { quandoEOHorario } from '../data-access/horarios';
 
 type Sessao = Schemas['SessaoNoAppDto'];
+type Pacote = Schemas['PacoteNoAppDto'];
 
 /** Personal trainer (T30c), sem tela de referência. Saldo e prazos vêm da API. */
 @Component({
   selector: 'app-personal-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EmptyState, Modal, Tela],
+  imports: [CartaoDeCredito, EmptyState, Modal, Tela],
   styles: `
     li {
       padding: 12px 0;
@@ -75,6 +78,15 @@ type Sessao = Schemas['SessaoNoAppDto'];
                     Vale até {{ diaCompleto(pacote.venceEm) }}
                   }
                 </div>
+                @if (pacote.aguardandoPagamento) {
+                  <button
+                    type="button"
+                    class="botao botao--escuro pagar"
+                    (click)="recado.set(null); pagandoComCartao.set(pacote)"
+                  >
+                    Pagar {{ reais(pacote.valorCentavos) }} com cartão
+                  </button>
+                }
                 @if (pacote.pagamento?.pixCopiaECola; as pix) {
                   <button type="button" class="botao pagar" (click)="copiar(pix)">
                     {{ copiado() ? 'Copiado' : 'Copiar PIX' }}
@@ -200,6 +212,26 @@ type Sessao = Schemas['SessaoNoAppDto'];
       </ui-modal>
     }
 
+    @if (pagandoComCartao(); as pacote) {
+      <ui-modal [open]="true" (openChange)="pagandoComCartao.set(null)" heading="Pagar com cartão">
+        <div class="pilha">
+          <p class="recado">
+            Pacote de {{ pacote.sessoes }} sessões: {{ reais(pacote.valorCentavos) }}.
+          </p>
+          <app-cartao-de-credito
+            [acao]="'Pagar ' + reais(pacote.valorCentavos)"
+            [valorCentavos]="pacote.valorCentavos"
+            [parcelasMax]="pacote.parcelasNoCartao"
+            [pausado]="ocupado()"
+            (confirmar)="pagarComCartao(pacote.id, $event)"
+          />
+          @if (recado()?.erro) {
+            <p class="recado recado--erro" role="alert">{{ recado()?.texto }}</p>
+          }
+        </div>
+      </ui-modal>
+    }
+
     @if (cancelando(); as sessao) {
       <ui-modal [open]="true" (openChange)="cancelando.set(null)" heading="Cancelar sessão">
         <div class="pilha">
@@ -223,6 +255,8 @@ export class PersonalPage implements OnInit {
   protected readonly recurso = criarRecurso(() => this.api.get('/api/app/saude/personal'));
   protected readonly hoje = diaEmSaoPaulo(new Date());
   protected readonly diaCompleto = diaCompleto;
+  protected readonly reais = reais;
+  protected readonly pagandoComCartao = signal<Pacote | null>(null);
   protected readonly ocupado = signal(false);
   protected readonly copiado = signal(false);
   protected readonly cancelando = signal<Sessao | null>(null);
@@ -275,6 +309,22 @@ export class PersonalPage implements OnInit {
       );
       return 'Sessão remarcada. Aguarde a confirmação da equipe.';
     });
+  }
+
+  protected async pagarComCartao(id: string, escolha: EscolhaDoCartao): Promise<void> {
+    await this.executar(async () => {
+      await firstValueFrom(
+        this.api.post(
+          '/api/app/saude/personal/pacotes/{id}/cartao',
+          { cartaoId: escolha.cartaoId, parcelas: escolha.parcelas },
+          { caminho: { id } },
+        ),
+      );
+      return `Pacote pago no cartão final ${escolha.final}. Já pode agendar as sessões.`;
+    });
+    if (!this.recado()?.erro) {
+      this.pagandoComCartao.set(null);
+    }
   }
 
   protected cancelar(id: string): Promise<void> {

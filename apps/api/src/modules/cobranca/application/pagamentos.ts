@@ -7,6 +7,7 @@ import { Mensageria } from '../../integracoes/application/mensageria';
 import type { ResultadoDoEnvio } from '../../integracoes/application/portas';
 import { PublicadorDeEventos } from '../../platform/application/eventos';
 import { FUSO_PADRAO, Relogio } from '../../platform/domain/relogio';
+import { CartaoRecusadoError, cartaoVencido, MAXIMO_DE_CARTOES_SALVOS } from '../domain/cartao';
 import {
   type FormaDeCobranca,
   type FormaDoBalcao,
@@ -27,12 +28,15 @@ import {
 import { NaoEncontradoError } from './erros';
 import {
   AlunosDaCobranca,
+  type CartaoSalvo,
   type Cobranca,
+  type DadosDoCartao,
   type EventoDoProvedor,
   type FormaDePagamentoDoAluno,
   GatewayDePagamento,
   type NovoPagamento,
   ReferenciasExternas,
+  RepositorioDeCartoes,
   RepositorioDeCobrancas,
   RepositorioDeEstornos,
   RepositorioDeFormasDePagamento,
@@ -57,6 +61,30 @@ export interface NovaFormaDePagamento {
   forma: FormaPreferida;
   tokenDoCartao?: string | null;
   finalDoCartao?: string | null;
+}
+
+/** A troca feita pelo próprio aluno no app: o cartão é um dos salvos, nunca um token avulso. */
+export interface FormaEscolhidaNoApp {
+  forma: FormaPreferida;
+  cartaoId?: string;
+}
+
+/** Pagamento imediato com um cartão salvo (E5): mensalidade, loja ou pacote de personal. */
+export interface PagamentoNoCartao {
+  alunoId: string;
+  cartaoId: string;
+  /** Parcelas no cartão (1 = à vista); quem chama já conferiu o máximo. */
+  parcelas: number;
+  valorCentavos: number;
+  descricao: string;
+  origem: Origem;
+  parcelaId?: string | null;
+  profissionalId?: string | null;
+}
+
+export interface CartaoAprovado {
+  cobranca: Cobranca;
+  pagamento: Pagamento;
 }
 
 /** Cobrança sem parcela (ex.: pedido da Loja). */
@@ -92,6 +120,7 @@ export class Pagamentos {
     private readonly pagamentos: RepositorioDePagamentos,
     private readonly estornos: RepositorioDeEstornos,
     private readonly formas: RepositorioDeFormasDePagamento,
+    private readonly cartoes: RepositorioDeCartoes,
     private readonly alunos: AlunosDaCobranca,
     private readonly referencias: ReferenciasExternas,
     private readonly gateway: GatewayDePagamento,
@@ -639,8 +668,16 @@ export class Pagamentos {
   /** O "Trocar" do app: o autor registrado é o próprio aluno. */
   async trocarMinhaFormaDePagamento(
     alunoId: string,
-    nova: NovaFormaDePagamento,
+    escolha: FormaEscolhidaNoApp,
   ): Promise<FormaDePagamentoDoAluno> {
+    let nova: NovaFormaDePagamento = { forma: escolha.forma };
+    if (escolha.forma === 'cartao') {
+      if (!escolha.cartaoId) {
+        throw new OperacaoDePagamentoInvalidaError('Escolha um cartão salvo.');
+      }
+      const cartao = await this.cartaoDoAluno(alunoId, escolha.cartaoId);
+      nova = { forma: 'cartao', tokenDoCartao: cartao.token, finalDoCartao: cartao.final };
+    }
     const salva = await this.salvarForma(alunoId, nova);
     await this.atividade.registrarDoAluno(
       { id: alunoId, nome: await this.nomeDoPagador(alunoId) },
@@ -677,5 +714,150 @@ export class Pagamentos {
       atualizadoEm: this.relogio.agora(),
     });
     return salva;
+  }
+
+  // ---------- Cartão de crédito no app (E5) ----------
+
+  cartoesDoAluno(alunoId: string): Promise<CartaoSalvo[]> {
+    return this.cartoes.doAluno(alunoId);
+  }
+
+  /**
+   * Cadastra o cartão: o provedor tokeniza e só o token, a bandeira, o final e a validade ficam
+   * gravados. Número e CVV não saem desta chamada. `usarComoForma` já troca a forma de pagamento.
+   */
+  async cadastrarCartao(
+    alunoId: string,
+    dados: DadosDoCartao,
+    usarComoForma: boolean,
+  ): Promise<CartaoSalvo> {
+    if (cartaoVencido(dados, this.relogio.hojeEm(FUSO_PADRAO))) {
+      throw new CartaoRecusadoError('Cartão vencido.');
+    }
+    if ((await this.cartoes.doAluno(alunoId)).length >= MAXIMO_DE_CARTOES_SALVOS) {
+      throw new OperacaoDePagamentoInvalidaError(
+        `Você já tem ${MAXIMO_DE_CARTOES_SALVOS} cartões salvos. Remova um para cadastrar outro.`,
+      );
+    }
+    const tokenizado = await this.gateway.tokenizarCartao(dados);
+    const cartao = await this.cartoes.criar({
+      alunoId,
+      token: tokenizado.token,
+      bandeira: tokenizado.bandeira,
+      final: tokenizado.final,
+      validadeMes: dados.validadeMes,
+      validadeAno: dados.validadeAno,
+    });
+    if (usarComoForma) {
+      await this.trocarMinhaFormaDePagamento(alunoId, { forma: 'cartao', cartaoId: cartao.id });
+    }
+    return cartao;
+  }
+
+  /** Remove um cartão salvo; o que é a forma de pagamento atual fica até a forma ser trocada. */
+  async removerCartao(alunoId: string, cartaoId: string): Promise<void> {
+    const cartao = await this.cartaoDoAluno(alunoId, cartaoId);
+    const forma = await this.formas.doAluno(alunoId);
+    if (forma?.forma === 'cartao' && forma.tokenDoCartao === cartao.token) {
+      throw new OperacaoDePagamentoInvalidaError(
+        'Este cartão é a sua forma de pagamento. Troque a forma antes de removê-lo.',
+      );
+    }
+    await this.cartoes.excluir(cartao.id);
+  }
+
+  /** "Pagar com cartão" da mensalidade no app: sempre à vista, pelo saldo da parcela. */
+  async pagarParcelaComCartao(
+    alunoId: string,
+    parcelaId: string,
+    cartaoId: string,
+  ): Promise<CartaoAprovado> {
+    const parcela = await this.aReceber(parcelaId, alunoId);
+    return this.cobrarNoCartao({
+      alunoId,
+      cartaoId,
+      parcelas: 1,
+      valorCentavos: saldo(parcela),
+      descricao: `Parcela ${parcela.numero}/${parcela.totalDeParcelas}`,
+      origem: 'mensalidade',
+      parcelaId: parcela.id,
+    });
+  }
+
+  /**
+   * Cobra na hora no cartão salvo. Recusado, lança `CartaoRecusadoError` e nada é gravado (a
+   * transação desfaz). Aprovado, grava a cobrança e confirma o pagamento pelo mesmo caminho do
+   * webhook, com o id do evento da aprovação: o webhook que o provedor real mandar depois é ignorado.
+   */
+  async cobrarNoCartao(pedido: PagamentoNoCartao): Promise<CartaoAprovado> {
+    const cartao = await this.cartaoDoAluno(pedido.alunoId, pedido.cartaoId);
+    const hoje = this.relogio.hojeEm(FUSO_PADRAO);
+    if (cartaoVencido(cartao, hoje)) {
+      throw new CartaoRecusadoError('Cartão vencido. Cadastre outro cartão.');
+    }
+    const id = randomUUID();
+    const resultado = await this.gateway.cobrarNoCartao({
+      referencia: id,
+      valorCentavos: pedido.valorCentavos,
+      descricao: pedido.descricao,
+      tokenDoCartao: cartao.token,
+      parcelas: pedido.parcelas,
+    });
+    if (!resultado.aprovado) {
+      this.logger.log({ alunoId: pedido.alunoId, origem: pedido.origem }, 'Cartão recusado');
+      throw new CartaoRecusadoError(resultado.motivo);
+    }
+    const provedor = this.gateway.provedor;
+    const cobranca = await this.cobrancas.criar({
+      id,
+      parcelaId: pedido.parcelaId ?? null,
+      alunoId: pedido.alunoId,
+      forma: 'cartao',
+      valorCentavos: pedido.valorCentavos,
+      vencimento: hoje,
+      provedor,
+      idExterno: resultado.idExterno,
+      situacao: 'pendente',
+      dados: {
+        cartao: { bandeira: cartao.bandeira, final: cartao.final, parcelas: pedido.parcelas },
+      },
+      origem: pedido.origem,
+      profissionalId: pedido.profissionalId ?? null,
+    });
+    await this.referencias.registrar(provedor, resultado.idExterno, cobranca.id);
+    await this.publicador.publicar({
+      tipo: 'CobrancaCriada',
+      payload: {
+        cobrancaId: cobranca.id,
+        alunoId: pedido.alunoId,
+        contratoId: null,
+        parcelaId: cobranca.parcelaId,
+        forma: 'cartao',
+        valorEmCentavos: cobranca.valorCentavos,
+        vencimento: hoje,
+      },
+    });
+    await this.aoReceberDoProvedor({
+      tipo: 'pagamento_confirmado',
+      idEvento: resultado.idEvento,
+      idCobranca: resultado.idExterno,
+      valorCentavos: pedido.valorCentavos,
+      taxaCentavos: resultado.taxaCentavos,
+      forma: 'cartao',
+      ocorridoEm: resultado.ocorridoEm,
+    });
+    const pagamento = await this.pagamentos.porEventoExterno(provedor, resultado.idEvento);
+    if (!pagamento) {
+      throw new OperacaoDePagamentoInvalidaError('O pagamento no cartão não foi registrado.');
+    }
+    return { cobranca: { ...cobranca, situacao: 'paga' }, pagamento };
+  }
+
+  private async cartaoDoAluno(alunoId: string, cartaoId: string): Promise<CartaoSalvo> {
+    const cartao = await this.cartoes.porId(cartaoId);
+    if (!cartao || cartao.alunoId !== alunoId) {
+      throw new NaoEncontradoError('Cartão');
+    }
+    return cartao;
   }
 }

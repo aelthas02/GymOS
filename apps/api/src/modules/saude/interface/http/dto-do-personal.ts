@@ -162,6 +162,30 @@ export class PacoteNoAppDto {
   @ApiProperty() aguardandoPagamento!: boolean;
   @ApiProperty({ type: ComoPagarOPacoteDto, nullable: true })
   pagamento!: ComoPagarOPacoteDto | null;
+  @inteiro() valorCentavos!: number;
+  @ApiProperty({
+    type: 'integer',
+    description: 'Até quantas vezes o pacote que espera pagamento pode ser pago no cartão.',
+  })
+  parcelasNoCartao!: number;
+}
+
+export class PagarPacoteComCartaoDto {
+  @ApiProperty({ format: 'uuid', description: 'Um dos cartões salvos do aluno.' })
+  @IsUUID()
+  cartaoId!: string;
+
+  @ApiPropertyOptional({
+    type: 'integer',
+    minimum: 1,
+    maximum: 12,
+    description: 'Sem valor, à vista; até parcelasNoCartao do pacote.',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(12)
+  parcelas?: number;
 }
 
 export class SessaoNoAppDto {

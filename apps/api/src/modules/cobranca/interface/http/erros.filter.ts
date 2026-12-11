@@ -8,11 +8,13 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { NaoEncontradoError } from '../../application/erros';
+import { CartaoRecusadoError } from '../../domain/cartao';
 import { OperacaoDePagamentoInvalidaError } from '../../domain/pagamento';
 import { OperacaoDeParcelaInvalidaError } from '../../domain/parcela';
 
 const ERROS = [
   NaoEncontradoError,
+  CartaoRecusadoError,
   OperacaoDePagamentoInvalidaError,
   OperacaoDeParcelaInvalidaError,
 ];

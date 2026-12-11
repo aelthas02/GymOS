@@ -13,8 +13,8 @@ export type SituacaoDoPedido = (typeof SITUACOES_DO_PEDIDO)[number];
 export const ENTREGAS = ['retirada', 'entrega'] as const;
 export type Entrega = (typeof ENTREGAS)[number];
 
-/** PIX pelo app ou pagamento no balcão, na retirada. */
-export const FORMAS_DO_PEDIDO = ['pix', 'balcao'] as const;
+/** PIX ou cartão salvo pelo app (E5), ou pagamento no balcão, na retirada. */
+export const FORMAS_DO_PEDIDO = ['pix', 'balcao', 'cartao'] as const;
 export type FormaDoPedido = (typeof FORMAS_DO_PEDIDO)[number];
 
 export const MOTIVOS_DE_CANCELAMENTO = [

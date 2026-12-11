@@ -25,10 +25,17 @@ import {
   RequireModule,
   SessaoAtual,
 } from '../../../autenticacao/interface/http/decoradores';
+import { PacotesDePersonal } from '../../application/pacotes';
 import { PainelDoPersonal } from '../../application/painel-do-personal';
 import { SessoesDePersonal } from '../../application/sessoes';
 import { CriadoDto } from './dto-da-nutricao';
-import { CancelamentoDaSessaoDto, HorarioDaSessaoDto, PersonalNoAppDto } from './dto-do-personal';
+import {
+  CancelamentoDaSessaoDto,
+  HorarioDaSessaoDto,
+  PacoteRecebidoDto,
+  PagarPacoteComCartaoDto,
+  PersonalNoAppDto,
+} from './dto-do-personal';
 import { ErrosDaSaudeFilter } from './erros.filter';
 
 /** Personal no app do aluno (T34): sessões restantes, agendar e cancelar. */
@@ -40,7 +47,29 @@ export class PersonalDoAppController {
   constructor(
     private readonly painel: PainelDoPersonal,
     private readonly sessoes: SessoesDePersonal,
+    private readonly pacotes: PacotesDePersonal,
   ) {}
+
+  @Post('pacotes/:id/cartao')
+  @HttpCode(200)
+  @Autenticado('aluno')
+  @ApiOperation({
+    operationId: 'pagarPacoteComCartaoNoApp',
+    summary: 'Paga na hora, com um cartão salvo, o pacote que espera pagamento (até 3x).',
+  })
+  @ApiOkResponse({ type: PacoteRecebidoDto })
+  @ApiNotFoundResponse({ description: 'Pacote ou cartão não encontrado.' })
+  @ApiConflictResponse({ description: 'Pacote já pago, cartão vencido ou recusado.' })
+  pagarComCartao(
+    @SessaoAtual() sessao: ReivindicacoesDoAcesso,
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Body() corpo: PagarPacoteComCartaoDto,
+  ): Promise<PacoteRecebidoDto> {
+    return this.pacotes.pagarComCartao(sessao.sujeitoId, id, {
+      cartaoId: corpo.cartaoId,
+      parcelas: corpo.parcelas ?? 1,
+    });
+  }
 
   @Get()
   @Autenticado('aluno')

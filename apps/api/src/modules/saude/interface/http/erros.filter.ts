@@ -9,6 +9,9 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import type { Response } from 'express';
+import { NaoEncontradoError as NaoEncontradoNaCobrancaError } from '../../../cobranca/application/erros';
+import { CartaoRecusadoError } from '../../../cobranca/domain/cartao';
+import { OperacaoDePagamentoInvalidaError } from '../../../cobranca/domain/pagamento';
 import { NaoEncontradoError, SemConsentimentoError } from '../../application/erros';
 import { AvaliacaoInvalidaError } from '../../domain/avaliacao';
 import { ConfiguracaoDaSaudeInvalidaError } from '../../domain/configuracao';
@@ -17,8 +20,12 @@ import { PacoteInvalidoError, SessaoRecusadaError } from '../../domain/personal'
 import { PlanoAlimentarInvalidoError } from '../../domain/plano-alimentar';
 
 function paraHttp(erro: Error): HttpException {
-  if (erro instanceof NaoEncontradoError) {
+  if (erro instanceof NaoEncontradoError || erro instanceof NaoEncontradoNaCobrancaError) {
     return new NotFoundException(erro.message);
+  }
+  // Pagar o pacote no cartão (E5): a recusa e a operação inválida chegam ao app como 409.
+  if (erro instanceof CartaoRecusadoError || erro instanceof OperacaoDePagamentoInvalidaError) {
+    return new ConflictException(erro.message);
   }
   if (erro instanceof ConsultaRecusadaError || erro instanceof SessaoRecusadaError) {
     return new ConflictException({
@@ -37,6 +44,9 @@ function paraHttp(erro: Error): HttpException {
 /** Erros dos casos de uso da Saúde: 404, 409 (agenda), 422 (sem autorização do aluno) ou 400. */
 @Catch(
   NaoEncontradoError,
+  NaoEncontradoNaCobrancaError,
+  CartaoRecusadoError,
+  OperacaoDePagamentoInvalidaError,
   SemConsentimentoError,
   AvaliacaoInvalidaError,
   ConfiguracaoDaSaudeInvalidaError,

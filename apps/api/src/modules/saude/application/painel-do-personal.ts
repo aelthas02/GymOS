@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { MAXIMO_DE_PARCELAS_DO_PERSONAL, parcelasPermitidas } from '../../cobranca/domain/cartao';
 import { somarDias } from '../../alunos/domain/datas';
 import { type DataCivil, FUSO_PADRAO, Relogio } from '../../platform/domain/relogio';
 import { diaEHorarioDe, instanteDaAgenda, segundaDe } from '../domain/agenda';
@@ -36,6 +37,9 @@ export interface PacoteNoApp {
   venceEm: DataCivil;
   aguardandoPagamento: boolean;
   pagamento: ComoPagar | null;
+  valorCentavos: number;
+  /** Até quantas vezes o pacote que espera pagamento pode ser pago no cartão (E5). */
+  parcelasNoCartao: number;
 }
 
 export interface SessaoNoApp {
@@ -115,6 +119,8 @@ export class PainelDoPersonal {
         venceEm: pacote.venceEm,
         aguardandoPagamento: pacote.situacao === 'aguardando_pagamento',
         pagamento: await this.vendas.comoPagar(pacote),
+        valorCentavos: pacote.valorCentavos,
+        parcelasNoCartao: parcelasPermitidas(pacote.valorCentavos, MAXIMO_DE_PARCELAS_DO_PERSONAL),
       });
     }
     const linhas = await this.sessoes.proximas(agora, undefined, alunoId);

@@ -1100,6 +1100,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/app/cobranca/cartoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cartões salvos do aluno da sessão (bandeira, final e validade), mais recentes primeiro. */
+        get: operations["listarMeusCartoes"];
+        put?: never;
+        /** Cadastra um cartão: o provedor tokeniza e só o token, a bandeira, o final e a validade ficam gravados. */
+        post: operations["cadastrarMeuCartao"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/app/cobranca/cartoes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove um cartão salvo. */
+        delete: operations["removerMeuCartao"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/app/cobranca/forma-de-pagamento": {
         parameters: {
             query?: never;
@@ -1109,7 +1144,7 @@ export interface paths {
         };
         /** A forma de pagamento preferida do aluno da sessão; nula sem escolha. */
         get: operations["obterMinhaFormaDePagamento"];
-        /** Troca para PIX ou boleto; o cartão depende do provedor e é cadastrado na recepção. */
+        /** Troca para PIX, boleto ou um cartão salvo (cartaoId). */
         put: operations["trocarMinhaFormaDePagamento"];
         post?: never;
         delete?: never;
@@ -1146,6 +1181,23 @@ export interface paths {
         get: operations["listarMinhasParcelas"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/app/cobranca/parcelas/{id}/cartao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Paga na hora o saldo da parcela com um cartão salvo (à vista). */
+        post: operations["pagarMinhaParcelaComCartao"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1489,6 +1541,23 @@ export interface paths {
         get: operations["personalNoApp"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/app/saude/personal/pacotes/{id}/cartao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Paga na hora, com um cartão salvo, o pacote que espera pagamento (até 3x). */
+        post: operations["pagarPacoteComCartaoNoApp"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6156,6 +6225,23 @@ export interface components {
         CarrinhoDto: {
             itens: components["schemas"]["ItemDoCarrinhoDto"][];
         };
+        CartaoSalvoDto: {
+            /**
+             * @description visa, mastercard, elo, amex, hipercard ou outra.
+             * @example visa
+             */
+            bandeira: string;
+            /** @example 4242 */
+            final: string;
+            /** Format: uuid */
+            id: string;
+            /** @description É a forma de pagamento atual do aluno. */
+            preferido: boolean;
+            /** @example 08/2030 */
+            validade: string;
+            /** @description Passou do mês da validade: não serve para pagar. */
+            vencido: boolean;
+        };
         CategoriaComContagemDto: {
             ativa: boolean;
             /** @enum {string} */
@@ -6407,11 +6493,18 @@ export interface components {
             volume: number;
         };
         CompraDto: {
+            /**
+             * Format: uuid
+             * @description Só no cartão: um dos cartões salvos.
+             */
+            cartaoId?: string;
             /** @enum {string} */
             entrega: "retirada" | "entrega";
             /** @enum {string} */
-            forma: "pix" | "balcao";
+            forma: "pix" | "balcao" | "cartao";
             itens: components["schemas"]["ItemDoCarrinhoDto"][];
+            /** @description Só no cartão: parcelas (sem valor, à vista), até o máximo da loja; cada uma de R$ 10,00 ou mais. */
+            parcelas?: number;
         };
         ComunicadoDto: {
             /** @description Só estes alunos; sem a lista, todos os alunos da academia. */
@@ -8985,6 +9078,23 @@ export interface components {
             /** Format: uuid */
             professorId: string;
         };
+        NovoCartaoDto: {
+            /** @example 123 */
+            cvv: string;
+            /** @example ANA SOUZA */
+            nome: string;
+            /**
+             * @description 13 a 19 dígitos; espaços valem.
+             * @example 4242 4242 4242 4242
+             */
+            numero: string;
+            /** @description Já passa a ser a forma de pagamento (sem valor, não). */
+            usarComoForma?: boolean;
+            /** @example 2030 */
+            validadeAno: number;
+            /** @example 8 */
+            validadeMes: number;
+        };
         NovoContatoDto: {
             /** @enum {string} */
             canal?: "instagram" | "facebook" | "whatsapp";
@@ -9165,8 +9275,11 @@ export interface components {
             /** Format: uuid */
             id: string;
             pagamento: components["schemas"]["ComoPagarOPacoteDto"] | null;
+            /** @description Até quantas vezes o pacote que espera pagamento pode ser pago no cartão. */
+            parcelasNoCartao: number;
             restantes: number;
             sessoes: number;
+            valorCentavos: number;
             /**
              * Format: date
              * @example 2026-11-19
@@ -9256,6 +9369,22 @@ export interface components {
         PagamentoRegistradoDaConsultaDto: {
             /** Format: uuid */
             pagamentoId: string;
+        };
+        PagarComCartaoDto: {
+            /**
+             * Format: uuid
+             * @description Um dos cartões salvos do aluno.
+             */
+            cartaoId: string;
+        };
+        PagarPacoteComCartaoDto: {
+            /**
+             * Format: uuid
+             * @description Um dos cartões salvos do aluno.
+             */
+            cartaoId: string;
+            /** @description Sem valor, à vista; até parcelasNoCartao do pacote. */
+            parcelas?: number;
         };
         PaginaDeAcessosRecentesDto: {
             itens: components["schemas"]["MensagemDeAcessoAoVivoDto"][];
@@ -9483,7 +9612,7 @@ export interface components {
             /** Format: date-time */
             entregueEm: string | null;
             /** @enum {string} */
-            forma: "pix" | "balcao";
+            forma: "pix" | "balcao" | "cartao";
             /** Format: uuid */
             id: string;
             itens: components["schemas"]["ItemDoPedidoDto"][];
@@ -9519,7 +9648,7 @@ export interface components {
             /** Format: date-time */
             entregueEm: string | null;
             /** @enum {string} */
-            forma: "pix" | "balcao";
+            forma: "pix" | "balcao" | "cartao";
             /** Format: uuid */
             id: string;
             itens: components["schemas"]["ItemDoPedidoDto"][];
@@ -10770,8 +10899,13 @@ export interface components {
             senha: string;
         };
         TrocarMinhaFormaDto: {
+            /**
+             * Format: uuid
+             * @description Obrigatório no cartão: um dos cartões salvos.
+             */
+            cartaoId?: string;
             /** @enum {string} */
-            forma: "pix" | "boleto";
+            forma: "pix" | "cartao" | "boleto";
         };
         TrocarSenhaDto: {
             /** @description Ao menos 8 caracteres, com letra e número. */
@@ -13547,6 +13681,109 @@ export interface operations {
             };
         };
     };
+    listarMeusCartoes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartaoSalvoDto"][];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cadastrarMeuCartao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NovoCartaoDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartaoSalvoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Cartão recusado pelo provedor, vencido ou limite de cartões. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    removerMeuCartao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Cartão não encontrado. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description O cartão é a forma de pagamento atual. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     obterMinhaFormaDePagamento: {
         parameters: {
             query?: never;
@@ -13601,6 +13838,20 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Cartão não encontrado. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Cartão sem cartaoId. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     listarMeusPagamentos: {
@@ -13648,6 +13899,52 @@ export interface operations {
             };
             /** @description Sem sessão válida. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    pagarMinhaParcelaComCartao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PagarComCartaoDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagamentoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Parcela ou cartão não encontrado. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Parcela quitada, cartão vencido ou recusado. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -14367,6 +14664,52 @@ export interface operations {
             };
             /** @description Sem sessão válida. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    pagarPacoteComCartaoNoApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PagarPacoteComCartaoDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PacoteRecebidoDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Pacote ou cartão não encontrado. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Pacote já pago, cartão vencido ou recusado. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

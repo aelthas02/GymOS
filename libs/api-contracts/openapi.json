@@ -2241,6 +2241,44 @@
         ],
         "type": "object"
       },
+      "CartaoSalvoDto": {
+        "properties": {
+          "bandeira": {
+            "description": "visa, mastercard, elo, amex, hipercard ou outra.",
+            "example": "visa",
+            "type": "string"
+          },
+          "final": {
+            "example": "4242",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "preferido": {
+            "description": "É a forma de pagamento atual do aluno.",
+            "type": "boolean"
+          },
+          "validade": {
+            "example": "08/2030",
+            "type": "string"
+          },
+          "vencido": {
+            "description": "Passou do mês da validade: não serve para pagar.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "bandeira",
+          "final",
+          "validade",
+          "vencido",
+          "preferido"
+        ],
+        "type": "object"
+      },
       "CategoriaComContagemDto": {
         "properties": {
           "ativa": {
@@ -2889,6 +2927,11 @@
       },
       "CompraDto": {
         "properties": {
+          "cartaoId": {
+            "description": "Só no cartão: um dos cartões salvos.",
+            "format": "uuid",
+            "type": "string"
+          },
           "entrega": {
             "enum": [
               "retirada",
@@ -2899,7 +2942,8 @@
           "forma": {
             "enum": [
               "pix",
-              "balcao"
+              "balcao",
+              "cartao"
             ],
             "type": "string"
           },
@@ -2908,6 +2952,12 @@
               "$ref": "#/components/schemas/ItemDoCarrinhoDto"
             },
             "type": "array"
+          },
+          "parcelas": {
+            "description": "Só no cartão: parcelas (sem valor, à vista), até o máximo da loja; cada uma de R$ 10,00 ou mais.",
+            "maximum": 12,
+            "minimum": 1,
+            "type": "number"
           }
         },
         "required": [
@@ -10858,6 +10908,46 @@
         ],
         "type": "object"
       },
+      "NovoCartaoDto": {
+        "properties": {
+          "cvv": {
+            "example": "123",
+            "type": "string"
+          },
+          "nome": {
+            "example": "ANA SOUZA",
+            "maxLength": 60,
+            "type": "string"
+          },
+          "numero": {
+            "description": "13 a 19 dígitos; espaços valem.",
+            "example": "4242 4242 4242 4242",
+            "type": "string"
+          },
+          "usarComoForma": {
+            "description": "Já passa a ser a forma de pagamento (sem valor, não).",
+            "type": "boolean"
+          },
+          "validadeAno": {
+            "example": 2030,
+            "type": "number"
+          },
+          "validadeMes": {
+            "example": 8,
+            "maximum": 12,
+            "minimum": 1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "numero",
+          "validadeMes",
+          "validadeAno",
+          "cvv",
+          "nome"
+        ],
+        "type": "object"
+      },
       "NovoContatoDto": {
         "properties": {
           "canal": {
@@ -11452,10 +11542,17 @@
             "nullable": true,
             "type": "object"
           },
+          "parcelasNoCartao": {
+            "description": "Até quantas vezes o pacote que espera pagamento pode ser pago no cartão.",
+            "type": "integer"
+          },
           "restantes": {
             "type": "integer"
           },
           "sessoes": {
+            "type": "integer"
+          },
+          "valorCentavos": {
             "type": "integer"
           },
           "venceEm": {
@@ -11474,7 +11571,9 @@
           "vencidas",
           "venceEm",
           "aguardandoPagamento",
-          "pagamento"
+          "pagamento",
+          "valorCentavos",
+          "parcelasNoCartao"
         ],
         "type": "object"
       },
@@ -11717,6 +11816,38 @@
         },
         "required": [
           "pagamentoId"
+        ],
+        "type": "object"
+      },
+      "PagarComCartaoDto": {
+        "properties": {
+          "cartaoId": {
+            "description": "Um dos cartões salvos do aluno.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cartaoId"
+        ],
+        "type": "object"
+      },
+      "PagarPacoteComCartaoDto": {
+        "properties": {
+          "cartaoId": {
+            "description": "Um dos cartões salvos do aluno.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "parcelas": {
+            "description": "Sem valor, à vista; até parcelasNoCartao do pacote.",
+            "maximum": 12,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cartaoId"
         ],
         "type": "object"
       },
@@ -12496,7 +12627,8 @@
           "forma": {
             "enum": [
               "pix",
-              "balcao"
+              "balcao",
+              "cartao"
             ],
             "type": "string"
           },
@@ -12633,7 +12765,8 @@
           "forma": {
             "enum": [
               "pix",
-              "balcao"
+              "balcao",
+              "cartao"
             ],
             "type": "string"
           },
@@ -16393,9 +16526,15 @@
       },
       "TrocarMinhaFormaDto": {
         "properties": {
+          "cartaoId": {
+            "description": "Obrigatório no cartão: um dos cartões salvos.",
+            "format": "uuid",
+            "type": "string"
+          },
           "forma": {
             "enum": [
               "pix",
+              "cartao",
               "boleto"
             ],
             "type": "string"
@@ -19844,6 +19983,118 @@
         ]
       }
     },
+    "/api/app/cobranca/cartoes": {
+      "get": {
+        "operationId": "listarMeusCartoes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CartaoSalvoDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cartões salvos do aluno da sessão (bandeira, final e validade), mais recentes primeiro.",
+        "tags": [
+          "app"
+        ]
+      },
+      "post": {
+        "operationId": "cadastrarMeuCartao",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoCartaoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartaoSalvoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "409": {
+            "description": "Cartão recusado pelo provedor, vencido ou limite de cartões."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cadastra um cartão: o provedor tokeniza e só o token, a bandeira, o final e a validade ficam gravados.",
+        "tags": [
+          "app"
+        ]
+      }
+    },
+    "/api/app/cobranca/cartoes/{id}": {
+      "delete": {
+        "operationId": "removerMeuCartao",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "404": {
+            "description": "Cartão não encontrado."
+          },
+          "409": {
+            "description": "O cartão é a forma de pagamento atual."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove um cartão salvo.",
+        "tags": [
+          "app"
+        ]
+      }
+    },
     "/api/app/cobranca/forma-de-pagamento": {
       "get": {
         "operationId": "obterMinhaFormaDePagamento",
@@ -19899,6 +20150,12 @@
           },
           "401": {
             "description": "Sem sessão válida."
+          },
+          "404": {
+            "description": "Cartão não encontrado."
+          },
+          "409": {
+            "description": "Cartão sem cartaoId."
           }
         },
         "security": [
@@ -19906,7 +20163,7 @@
             "bearer": []
           }
         ],
-        "summary": "Troca para PIX ou boleto; o cartão depende do provedor e é cadastrado na recepção.",
+        "summary": "Troca para PIX, boleto ou um cartão salvo (cartaoId).",
         "tags": [
           "app"
         ]
@@ -19973,6 +20230,61 @@
           }
         ],
         "summary": "Parcelas do aluno da sessão.",
+        "tags": [
+          "app"
+        ]
+      }
+    },
+    "/api/app/cobranca/parcelas/{id}/cartao": {
+      "post": {
+        "operationId": "pagarMinhaParcelaComCartao",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PagarComCartaoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagamentoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "404": {
+            "description": "Parcela ou cartão não encontrado."
+          },
+          "409": {
+            "description": "Parcela quitada, cartão vencido ou recusado."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Paga na hora o saldo da parcela com um cartão salvo (à vista).",
         "tags": [
           "app"
         ]
@@ -20801,6 +21113,61 @@
           }
         ],
         "summary": "Sessões restantes, pacotes, próximas sessões e professores.",
+        "tags": [
+          "saude"
+        ]
+      }
+    },
+    "/api/app/saude/personal/pacotes/{id}/cartao": {
+      "post": {
+        "operationId": "pagarPacoteComCartaoNoApp",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PagarPacoteComCartaoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PacoteRecebidoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "404": {
+            "description": "Pacote ou cartão não encontrado."
+          },
+          "409": {
+            "description": "Pacote já pago, cartão vencido ou recusado."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Paga na hora, com um cartão salvo, o pacote que espera pagamento (até 3x).",
         "tags": [
           "saude"
         ]

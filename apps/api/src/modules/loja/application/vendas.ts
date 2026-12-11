@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { type Cobranca } from '../../cobranca/application/portas';
 import { Pagamentos } from '../../cobranca/application/pagamentos';
+import { CartaoRecusadoError, parcelasPermitidas } from '../../cobranca/domain/cartao';
 import { Relogio } from '../../platform/domain/relogio';
 import { type Categoria, disponivelDe, type Produto } from '../domain/catalogo';
 import type { ConfiguracaoDaLoja } from '../domain/configuracao';
@@ -66,6 +68,9 @@ export interface PedidoDeCompra {
   itens: ItemDoCarrinho[];
   entrega: Entrega;
   forma: FormaDoPedido;
+  /** Só no cartão (E5): o cartão salvo e as parcelas (1 = à vista). */
+  cartaoId?: string;
+  parcelas?: number;
 }
 
 export interface PedidoNoApp {
@@ -185,12 +190,14 @@ export class VendasDaLoja {
   async finalizar(alunoId: string, compra: PedidoDeCompra): Promise<PedidoNoApp> {
     const config = await this.configuracoes.obter();
     const pix = compra.forma === 'pix';
-    if (pix ? !config.pix : !config.pagarNoBalcao) {
+    const cartao = compra.forma === 'cartao';
+    const aceita = pix ? config.pix : cartao ? config.cartao : config.pagarNoBalcao;
+    if (!aceita || (cartao && !compra.cartaoId)) {
       throw new CompraRecusadaError('forma_nao_aceita');
     }
     const retirada = compra.entrega === 'retirada';
-    // Quem paga no balcão paga ao retirar.
-    if (retirada ? !config.retiradaNoBalcao : !config.entregaNaAcademia || !pix) {
+    // Quem paga no balcão paga ao retirar; a entrega é só para o pago pelo app.
+    if (retirada ? !config.retiradaNoBalcao : !config.entregaNaAcademia || !(pix || cartao)) {
       throw new CompraRecusadaError('entrega_nao_aceita');
     }
     await this.pedidos.travarAluno(alunoId);
@@ -218,15 +225,18 @@ export class VendasDaLoja {
     }
     const agora = this.relogio.agora();
     const numero = await this.configuracoes.proximoNumero();
-    const cobranca = pix
-      ? await this.pagamentos.criarCobrancaAvulsa({
-          alunoId,
-          origem: 'loja',
-          forma: 'pix',
-          valorCentavos: cotacao.totalCentavos,
-          descricao: `Pedido #${numero} da loja`,
-        })
-      : null;
+    let cobranca: Cobranca | null = null;
+    if (pix) {
+      cobranca = await this.pagamentos.criarCobrancaAvulsa({
+        alunoId,
+        origem: 'loja',
+        forma: 'pix',
+        valorCentavos: cotacao.totalCentavos,
+        descricao: `Pedido #${numero} da loja`,
+      });
+    } else if (cartao) {
+      cobranca = await this.cobrarNoCartao(alunoId, compra, cotacao.totalCentavos, numero, config);
+    }
     const pedido = await this.pedidos.criar({
       id: randomUUID(),
       numero,
@@ -238,22 +248,56 @@ export class VendasDaLoja {
       desconto: cotacao.desconto?.tipo ?? null,
       entrega: compra.entrega,
       forma: compra.forma,
-      situacao: pix ? 'pagamento_pendente' : 'aguardando_retirada',
+      // O cartão aprovado também espera o PagamentoConfirmado: o consumidor dá a baixa da reserva.
+      situacao: pix || cartao ? 'pagamento_pendente' : 'aguardando_retirada',
       motivoDoCancelamento: null,
       reservaAtiva: true,
-      reservaExpiraEm: pix ? expiracaoDaReserva(agora) : null,
+      reservaExpiraEm: pix || cartao ? expiracaoDaReserva(agora) : null,
       cobrancaId: cobranca?.id ?? null,
       pagamentoId: null,
       pagoEm: null,
-      retirarAte: pix ? null : prazoDeRetirada(agora, config.prazoDeRetiradaDias),
+      retirarAte: pix || cartao ? null : prazoDeRetirada(agora, config.prazoDeRetiradaDias),
       entregueEm: null,
       canceladoEm: null,
       criadoEm: agora,
     });
-    if (!pix) {
+    if (!pix && !cartao) {
       await this.avisos.pedidoPronto(pedido);
     }
     return this.noApp(pedido, cobranca?.dados);
+  }
+
+  /**
+   * Cobra o pedido no cartão salvo (E5), depois da reserva: recusado, a compra é recusada e a
+   * transação desfaz a reserva.
+   */
+  private async cobrarNoCartao(
+    alunoId: string,
+    compra: PedidoDeCompra,
+    totalCentavos: number,
+    numero: number,
+    config: ConfiguracaoDaLoja,
+  ): Promise<Cobranca> {
+    const parcelas = compra.parcelas ?? 1;
+    if (parcelas > parcelasPermitidas(totalCentavos, config.cartaoParcelasMax)) {
+      throw new CompraRecusadaError('parcelas_invalidas');
+    }
+    try {
+      const { cobranca } = await this.pagamentos.cobrarNoCartao({
+        alunoId,
+        cartaoId: compra.cartaoId as string,
+        parcelas,
+        valorCentavos: totalCentavos,
+        descricao: `Pedido #${numero} da loja`,
+        origem: 'loja',
+      });
+      return cobranca;
+    } catch (erro) {
+      if (erro instanceof CartaoRecusadoError) {
+        throw new CompraRecusadaError('cartao_recusado', erro.message);
+      }
+      throw erro;
+    }
   }
 
   async meusPedidos(alunoId: string): Promise<PedidoNoApp[]> {

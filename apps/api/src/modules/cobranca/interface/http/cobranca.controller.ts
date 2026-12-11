@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   NotFoundException,
@@ -14,6 +15,7 @@ import {
 import {
   ApiConflictResponse,
   ApiCreatedResponse,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -29,6 +31,7 @@ import {
 import { Pagamentos } from '../../application/pagamentos';
 import { Parcelas } from '../../application/parcelas';
 import {
+  CartaoSalvoDto,
   CobrancaDto,
   CobrancaEmLoteDto,
   EnviarCobrancaDto,
@@ -38,6 +41,8 @@ import {
   TrocarMinhaFormaDto,
   FormaDePagamentoDto,
   NovaDataDto,
+  NovoCartaoDto,
+  PagarComCartaoDto,
   PagamentoDto,
   PagamentoNoBalcaoDto,
   ParcelaDto,
@@ -47,7 +52,14 @@ import {
   SegundaViaDto,
 } from './dto';
 import { ErrosDaCobrancaFilter } from './erros.filter';
-import { cobrancaDto, formaDto, pagamentoDto, parcelaDto, pendenciaDto } from './mapeamento';
+import {
+  cartaoDto,
+  cobrancaDto,
+  formaDto,
+  pagamentoDto,
+  parcelaDto,
+  pendenciaDto,
+} from './mapeamento';
 
 const executor = (sessao: ReivindicacoesDoAcesso) => ({ usuarioId: sessao.sujeitoId });
 const uuid = new ParseUUIDPipe({ version: '4' });
@@ -309,9 +321,11 @@ export class CobrancaDoAppController {
   @Autenticado('aluno')
   @ApiOperation({
     operationId: 'trocarMinhaFormaDePagamento',
-    summary: 'Troca para PIX ou boleto; o cartão depende do provedor e é cadastrado na recepção.',
+    summary: 'Troca para PIX, boleto ou um cartão salvo (cartaoId).',
   })
   @ApiOkResponse({ type: FormaDePagamentoDoAlunoDto })
+  @ApiNotFoundResponse({ description: 'Cartão não encontrado.' })
+  @ApiConflictResponse({ description: 'Cartão sem cartaoId.' })
   async trocarMinhaForma(
     @SessaoAtual() sessao: ReivindicacoesDoAcesso,
     @Body() corpo: TrocarMinhaFormaDto,
@@ -339,5 +353,91 @@ export class CobrancaDoAppController {
         doAluno: sessao.sujeitoId,
       }),
     );
+  }
+
+  // ---------- Cartão de crédito (E5) ----------
+
+  @Get('cartoes')
+  @Autenticado('aluno')
+  @ApiOperation({
+    operationId: 'listarMeusCartoes',
+    summary:
+      'Cartões salvos do aluno da sessão (bandeira, final e validade), mais recentes primeiro.',
+  })
+  @ApiOkResponse({ type: [CartaoSalvoDto] })
+  async cartoes(@SessaoAtual() sessao: ReivindicacoesDoAcesso): Promise<CartaoSalvoDto[]> {
+    const forma = await this.pagamentos.formaDoAluno(sessao.sujeitoId);
+    const preferido = forma?.forma === 'cartao' ? forma.tokenDoCartao : null;
+    const hoje = this.parcelas.hoje();
+    return (await this.pagamentos.cartoesDoAluno(sessao.sujeitoId)).map((cartao) =>
+      cartaoDto(cartao, hoje, preferido),
+    );
+  }
+
+  @Post('cartoes')
+  @Autenticado('aluno')
+  @ApiOperation({
+    operationId: 'cadastrarMeuCartao',
+    summary:
+      'Cadastra um cartão: o provedor tokeniza e só o token, a bandeira, o final e a validade ficam gravados.',
+  })
+  @ApiCreatedResponse({ type: CartaoSalvoDto })
+  @ApiConflictResponse({
+    description: 'Cartão recusado pelo provedor, vencido ou limite de cartões.',
+  })
+  async cadastrarCartao(
+    @SessaoAtual() sessao: ReivindicacoesDoAcesso,
+    @Body() corpo: NovoCartaoDto,
+  ): Promise<CartaoSalvoDto> {
+    const usarComoForma = corpo.usarComoForma ?? false;
+    const cartao = await this.pagamentos.cadastrarCartao(
+      sessao.sujeitoId,
+      {
+        numero: corpo.numero,
+        validadeMes: corpo.validadeMes,
+        validadeAno: corpo.validadeAno,
+        cvv: corpo.cvv,
+        nome: corpo.nome,
+      },
+      usarComoForma,
+    );
+    return cartaoDto(cartao, this.parcelas.hoje(), usarComoForma ? cartao.token : null);
+  }
+
+  @Delete('cartoes/:id')
+  @HttpCode(204)
+  @Autenticado('aluno')
+  @ApiOperation({ operationId: 'removerMeuCartao', summary: 'Remove um cartão salvo.' })
+  @ApiNoContentResponse()
+  @ApiNotFoundResponse({ description: 'Cartão não encontrado.' })
+  @ApiConflictResponse({ description: 'O cartão é a forma de pagamento atual.' })
+  async removerCartao(
+    @SessaoAtual() sessao: ReivindicacoesDoAcesso,
+    @Param('id', uuid) id: string,
+  ): Promise<void> {
+    await this.pagamentos.removerCartao(sessao.sujeitoId, id);
+  }
+
+  @Post('parcelas/:id/cartao')
+  @HttpCode(200)
+  @Autenticado('aluno')
+  @ApiOperation({
+    operationId: 'pagarMinhaParcelaComCartao',
+    summary: 'Paga na hora o saldo da parcela com um cartão salvo (à vista).',
+  })
+  @ApiOkResponse({ type: PagamentoDto })
+  @ApiNotFoundResponse({ description: 'Parcela ou cartão não encontrado.' })
+  @ApiConflictResponse({ description: 'Parcela quitada, cartão vencido ou recusado.' })
+  async pagarParcelaComCartao(
+    @SessaoAtual() sessao: ReivindicacoesDoAcesso,
+    @Param('id', uuid) id: string,
+    @Body() corpo: PagarComCartaoDto,
+  ): Promise<PagamentoDto> {
+    const { pagamento } = await this.pagamentos.pagarParcelaComCartao(
+      sessao.sujeitoId,
+      id,
+      corpo.cartaoId,
+    );
+    return pagamentoDto(pagamento);
   }
 }

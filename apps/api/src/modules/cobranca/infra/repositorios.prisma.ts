@@ -6,12 +6,14 @@ import { ContextoDoTenant } from '../../platform/infra/contexto/contexto-do-tena
 import {
   AlunosDaCobranca,
   type CamposDaParcela,
+  type CartaoSalvo,
   type Cobranca,
   type DadosDaCobranca,
   type Estorno,
   type FormaDePagamentoDoAluno,
   type NovoPagamento,
   ReferenciasExternas,
+  RepositorioDeCartoes,
   RepositorioDeCobrancas,
   RepositorioDeEstornos,
   RepositorioDeFormasDePagamento,
@@ -447,6 +449,38 @@ export class RepositorioDeFormasDePagamentoPrisma extends RepositorioDeFormasDeP
     const { count } = await this.contexto
       .cliente()
       .formaDePagamento.deleteMany({ where: { alunoId } });
+    return count;
+  }
+}
+
+@Injectable()
+export class RepositorioDeCartoesPrisma extends RepositorioDeCartoes {
+  constructor(private readonly contexto: ContextoDoTenant) {
+    super();
+  }
+
+  doAluno(alunoId: string): Promise<CartaoSalvo[]> {
+    return this.contexto
+      .cliente()
+      .cartaoSalvo.findMany({ where: { alunoId }, orderBy: { criadoEm: 'desc' } });
+  }
+
+  porId(id: string): Promise<CartaoSalvo | null> {
+    return this.contexto.cliente().cartaoSalvo.findFirst({ where: { id } });
+  }
+
+  criar(dados: Omit<CartaoSalvo, 'id' | 'criadoEm'>): Promise<CartaoSalvo> {
+    return this.contexto
+      .cliente()
+      .cartaoSalvo.create({ data: { tenantId: this.contexto.tenant().id, ...dados } });
+  }
+
+  async excluir(id: string): Promise<void> {
+    await this.contexto.cliente().cartaoSalvo.deleteMany({ where: { id } });
+  }
+
+  async excluirDoAluno(alunoId: string): Promise<number> {
+    const { count } = await this.contexto.cliente().cartaoSalvo.deleteMany({ where: { alunoId } });
     return count;
   }
 }

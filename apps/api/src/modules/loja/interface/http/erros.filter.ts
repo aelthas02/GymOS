@@ -8,6 +8,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { Response } from 'express';
+import { NaoEncontradoError as NaoEncontradoNaCobrancaError } from '../../../cobranca/application/erros';
 import { OperacaoDePagamentoInvalidaError } from '../../../cobranca/domain/pagamento';
 import {
   CategoriaComProdutosError,
@@ -21,7 +22,7 @@ const conflito = (message: string, extra: Record<string, unknown>): HttpExceptio
   new ConflictException({ statusCode: 409, error: 'Conflict', message, ...extra });
 
 function paraHttp(erro: Error): HttpException {
-  if (erro instanceof NaoEncontradoError) {
+  if (erro instanceof NaoEncontradoError || erro instanceof NaoEncontradoNaCobrancaError) {
     return new NotFoundException(erro.message);
   }
   if (erro instanceof CompraRecusadaError) {
@@ -39,6 +40,7 @@ function paraHttp(erro: Error): HttpException {
 /** Erros dos casos de uso da Loja: 404, 409 (com o motivo ou os produtos) ou 400. */
 @Catch(
   NaoEncontradoError,
+  NaoEncontradoNaCobrancaError,
   CompraRecusadaError,
   CategoriaComProdutosError,
   ConflitoError,

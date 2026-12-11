@@ -10,6 +10,7 @@ import {
   IsString,
   IsUUID,
   Matches,
+  Max,
   MaxLength,
   Min,
   MinLength,
@@ -307,12 +308,83 @@ export class PendenciaDto {
   diasDeAtraso?: number;
 }
 
-export const FORMAS_TROCADAS_NO_APP = ['pix', 'boleto'] as const;
-
+/** PIX, boleto ou um cartão salvo (E5; antes, só PIX e boleto). */
 export class TrocarMinhaFormaDto {
-  @ApiProperty({ enum: FORMAS_TROCADAS_NO_APP })
-  @IsIn(FORMAS_TROCADAS_NO_APP)
-  forma!: (typeof FORMAS_TROCADAS_NO_APP)[number];
+  @ApiProperty({ enum: FORMAS_PREFERIDAS })
+  @IsIn(FORMAS_PREFERIDAS)
+  forma!: FormaPreferida;
+
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description: 'Obrigatório no cartão: um dos cartões salvos.',
+  })
+  @IsOptional()
+  @IsUUID()
+  cartaoId?: string;
+}
+
+export class CartaoSalvoDto {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty({ example: 'visa', description: 'visa, mastercard, elo, amex, hipercard ou outra.' })
+  bandeira!: string;
+
+  @ApiProperty({ example: '4242' })
+  final!: string;
+
+  @ApiProperty({ example: '08/2030' })
+  validade!: string;
+
+  @ApiProperty({ description: 'Passou do mês da validade: não serve para pagar.' })
+  vencido!: boolean;
+
+  @ApiProperty({ description: 'É a forma de pagamento atual do aluno.' })
+  preferido!: boolean;
+}
+
+/**
+ * Dados do cartão digitados no app (E5). Vão direto para a tokenização do provedor (fake por
+ * enquanto) e não são gravados nem registrados em log: só o token, a bandeira, o final e a validade.
+ */
+export class NovoCartaoDto {
+  @ApiProperty({ example: '4242 4242 4242 4242', description: '13 a 19 dígitos; espaços valem.' })
+  @IsString()
+  @Matches(/^[\d ]{13,23}$/, { message: 'numero: só dígitos e espaços' })
+  numero!: string;
+
+  @ApiProperty({ example: 8, minimum: 1, maximum: 12 })
+  @IsInt()
+  @Min(1)
+  @Max(12)
+  validadeMes!: number;
+
+  @ApiProperty({ example: 2030 })
+  @IsInt()
+  @Min(2000)
+  @Max(2100)
+  validadeAno!: number;
+
+  @ApiProperty({ example: '123' })
+  @Matches(/^\d{3,4}$/, { message: 'cvv: 3 ou 4 dígitos' })
+  cvv!: string;
+
+  @ApiProperty({ example: 'ANA SOUZA', maxLength: 60 })
+  @IsString()
+  @MinLength(2)
+  @MaxLength(60)
+  nome!: string;
+
+  @ApiPropertyOptional({ description: 'Já passa a ser a forma de pagamento (sem valor, não).' })
+  @IsOptional()
+  @IsBoolean()
+  usarComoForma?: boolean;
+}
+
+export class PagarComCartaoDto {
+  @ApiProperty({ format: 'uuid', description: 'Um dos cartões salvos do aluno.' })
+  @IsUUID()
+  cartaoId!: string;
 }
 
 export class MinhaFormaDePagamentoDto {

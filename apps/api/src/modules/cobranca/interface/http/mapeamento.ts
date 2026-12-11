@@ -1,11 +1,13 @@
 import { TEXTO_DO_MOTIVO } from '../../../integracoes/domain/mensagens';
 import type { CobrancaEnviada } from '../../application/pagamentos';
 import type { Pendencia } from '../../application/parcelas';
-import type { FormaDePagamentoDoAluno } from '../../application/portas';
+import type { CartaoSalvo, FormaDePagamentoDoAluno } from '../../application/portas';
+import { cartaoVencido } from '../../domain/cartao';
 import type { Pagamento } from '../../domain/pagamento';
 import { diasDeAtrasoDaParcela, type Parcela, saldo } from '../../domain/parcela';
 import type { DataCivil } from '../../../platform/domain/relogio';
 import type {
+  CartaoSalvoDto,
   CobrancaDto,
   FormaDePagamentoDoAlunoDto,
   PagamentoDto,
@@ -92,5 +94,21 @@ export function pendenciaDto(pendencia: Pendencia): PendenciaDto {
     vencimento: pendencia.vencimento,
     valorCentavos: pendencia.saldoCentavos,
     diasDeAtraso: pendencia.diasDeAtraso,
+  };
+}
+
+/** `tokenPreferido`: o token da forma de pagamento atual, para marcar o cartão escolhido. */
+export function cartaoDto(
+  cartao: CartaoSalvo,
+  hoje: DataCivil,
+  tokenPreferido: string | null,
+): CartaoSalvoDto {
+  return {
+    id: cartao.id,
+    bandeira: cartao.bandeira,
+    final: cartao.final,
+    validade: `${String(cartao.validadeMes).padStart(2, '0')}/${cartao.validadeAno}`,
+    vencido: cartaoVencido(cartao, hoje),
+    preferido: tokenPreferido !== null && cartao.token === tokenPreferido,
   };
 }
