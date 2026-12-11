@@ -427,7 +427,7 @@ export class VisaoFinanceiraPage {
 
   protected ajuda(): void {
     this.toast.show({
-      message: 'O tutorial desta tela está na visão Geral.',
+      message: 'O tutorial do Financeiro está em Caixa › Visão geral.',
       tone: 'info',
     });
   }

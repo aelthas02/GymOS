@@ -45,7 +45,13 @@ import { TreinoDoAppController, TreinosController } from './interface/http/trein
     Treinos,
     FichasParaAprovarNoInicio,
   ],
-  exports: [Treinos, RepositorioDeFichas, RepositorioDeExercicios, RepositorioDeModelos],
+  exports: [
+    Treinos,
+    RepositorioDeFichas,
+    RepositorioDeExercicios,
+    RepositorioDeModelos,
+    RepositorioDeExecucoes,
+  ],
 })
 export class TreinosModule implements OnModuleInit {
   constructor(

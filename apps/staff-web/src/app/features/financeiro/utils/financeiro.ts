@@ -9,16 +9,52 @@ import type {
   LinhaDaTabela,
 } from '../models/financeiro';
 
-/** "Visualizar por" do Financeiro. */
-export const VISOES_DO_FINANCEIRO: readonly TabItem[] = [
-  { label: 'Geral', link: '/financeiro' },
-  { label: 'Setores', link: '/financeiro/setores' },
-  { label: 'Funcionários', link: '/financeiro/funcionarios' },
-  { label: 'Alunos', link: '/financeiro/alunos' },
-  { label: 'Aulas', link: '/financeiro/aulas' },
-  { label: 'Planos', link: '/financeiro/planos' },
-  { label: 'Forma de pagamento', link: '/financeiro/formas-de-pagamento' },
-  { label: 'Notas fiscais', link: '/financeiro/notas-fiscais' },
+/** Um grupo do Financeiro (aba de primeiro nível) e as telas dele (subnavegação). */
+export interface GrupoDoFinanceiro {
+  readonly label: string;
+  /** Rota do grupo: redireciona para a primeira tela (Caixa abre a própria visão geral). */
+  readonly link: string;
+  readonly abas: readonly TabItem[];
+}
+
+/**
+ * Os quatro grupos do Financeiro: o que entra (Receber), o que sai (Pagar), o saldo do período
+ * (Caixa) e os recortes para análise. As URLs antigas (`/financeiro/alunos` etc.) redirecionam.
+ */
+export const GRUPOS_DO_FINANCEIRO: readonly GrupoDoFinanceiro[] = [
+  {
+    label: 'Receber',
+    link: '/financeiro/receber',
+    abas: [
+      { label: 'Alunos', link: '/financeiro/receber/alunos' },
+      { label: 'Planos', link: '/financeiro/receber/planos' },
+      { label: 'Notas fiscais', link: '/financeiro/receber/notas-fiscais' },
+    ],
+  },
+  {
+    label: 'Pagar',
+    link: '/financeiro/pagar',
+    abas: [
+      { label: 'Despesas', link: '/financeiro/pagar/despesas' },
+      { label: 'Funcionários', link: '/financeiro/pagar/funcionarios' },
+    ],
+  },
+  {
+    label: 'Caixa',
+    link: '/financeiro/caixa',
+    abas: [
+      { label: 'Visão geral', link: '/financeiro/caixa' },
+      { label: 'Formas de pagamento', link: '/financeiro/caixa/formas-de-pagamento' },
+    ],
+  },
+  {
+    label: 'Análises',
+    link: '/financeiro/analises',
+    abas: [
+      { label: 'Setores', link: '/financeiro/analises/setores' },
+      { label: 'Aulas', link: '/financeiro/analises/aulas' },
+    ],
+  },
 ];
 
 export const PERIODOS_DO_FINANCEIRO: readonly { chave: ChaveDePeriodo; rotulo: string }[] = [
@@ -120,7 +156,7 @@ export const TUTORIAL_FINANCEIRO: ConfiguracaoDeTutorial = {
       texto: 'Receita líquida do período, já sem taxas e despesas',
     },
     { alvo: 'filtros', numero: 2, texto: 'Filtre período, unidade, plano e pagamento' },
-    { alvo: 'abas', numero: 3, texto: 'Veja os mesmos números por outro ângulo' },
+    { alvo: 'abas', numero: 3, texto: 'Receber, pagar, caixa e análises em abas' },
     { alvo: 'indicadores', numero: 4, texto: 'Indicadores com a evolução de cada um' },
     { alvo: 'graficos', numero: 5, texto: 'Gráficos por forma de pagamento e categoria' },
   ],

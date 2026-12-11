@@ -143,8 +143,9 @@ const TODOS = (rotulo: string): SelectOption => ({ value: '', label: rotulo });
       box-sizing: border-box;
       padding: 22px;
       border-radius: var(--radius-card);
-      background: var(--ink);
-      color: var(--on-ink);
+      /* Escuro nos dois temas, como o menu: --ink inverte no modo escuro. */
+      background: var(--nav-bg);
+      color: var(--nav-strong);
     }
     .geral__hero-topo {
       display: flex;

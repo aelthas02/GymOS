@@ -1,5 +1,5 @@
 import { centavos, formatarBrl } from '@gymos/shared-money';
-import type { BadgeVariant, TabItem } from '@gymos/ui';
+import type { BadgeVariant } from '@gymos/ui';
 import type { SituacaoDaNota } from '../models/notas';
 
 /** Etiqueta da situação da nota, com as cores de FinNotas.html. */
@@ -12,18 +12,6 @@ export const SITUACAO_DA_NOTA: Readonly<
   rejeitada: { rotulo: 'Rejeitada', variante: 'late' },
   cancelada: { rotulo: 'Cancelada', variante: 'off' },
 };
-
-/** "Visualizar por" do Financeiro: as outras visões são do T21. */
-export const VISOES_DO_FINANCEIRO: readonly TabItem[] = [
-  { label: 'Geral', link: '/financeiro' },
-  { label: 'Setores', link: '/financeiro/setores' },
-  { label: 'Funcionários', link: '/financeiro/funcionarios' },
-  { label: 'Alunos', link: '/financeiro/alunos' },
-  { label: 'Aulas', link: '/financeiro/aulas' },
-  { label: 'Planos', link: '/financeiro/planos' },
-  { label: 'Forma de pagamento', link: '/financeiro/formas-de-pagamento' },
-  { label: 'Notas fiscais', link: '/financeiro/notas-fiscais' },
-];
 
 export const PERIODOS = ['Hoje', '7 dias', 'Este mês', 'Trimestre', 'Ano'] as const;
 

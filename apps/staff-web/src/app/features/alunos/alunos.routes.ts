@@ -43,6 +43,13 @@ export default [
       import('../treinos/pages/ficha-do-aluno.page').then((m) => m.FichaDoAlunoPage),
   },
   {
+    // Primeira aba da ficha do aluno; Acompanhamento continua sendo o destino dos links antigos.
+    path: ':id/linha-do-tempo',
+    title: 'Linha do tempo do aluno',
+    data: { semReferencia: true },
+    loadComponent: () => import('./pages/linha-do-tempo.page').then((m) => m.LinhaDoTempoPage),
+  },
+  {
     path: ':id/acompanhamento',
     title: 'Acompanhamento do aluno',
     loadComponent: () => import('./pages/acompanhamento.page').then((m) => m.AcompanhamentoPage),

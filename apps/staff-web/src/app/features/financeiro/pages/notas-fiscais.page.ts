@@ -14,11 +14,11 @@ import {
   NoPermissionState,
   PageHeader,
   Skeleton,
-  Tabs,
   ToastService,
 } from '@gymos/ui';
 import { type CorrecaoPedida, DetalheDaNota } from '../components/detalhe-da-nota';
 import { ESTILOS_DO_FINANCEIRO } from '../components/estilos-do-financeiro';
+import { NavegacaoDoFinanceiro } from '../components/navegacao-do-financeiro';
 import { NotasFiscaisStore } from '../data-access/notas-fiscais.store';
 import type { NotaFiscal, NotaFiscalDetalhe } from '../models/notas';
 import {
@@ -27,7 +27,6 @@ import {
   reaisInteiros,
   PERIODOS,
   SITUACAO_DA_NOTA,
-  VISOES_DO_FINANCEIRO,
 } from '../utils/notas';
 
 const FALHA = 'Não foi possível concluir agora. Tente de novo em instantes.';
@@ -39,7 +38,7 @@ const FALHA = 'Não foi possível concluir agora. Tente de novo em instantes.';
   providers: [NotasFiscaisStore],
   imports: [
     PageHeader,
-    Tabs,
+    NavegacaoDoFinanceiro,
     Kpi,
     Badge,
     Button,
@@ -54,11 +53,6 @@ const FALHA = 'Não foi possível concluir agora. Tente de novo em instantes.';
   ],
   styles: `
     ${ESTILOS_DO_FINANCEIRO}
-    .notas__visualizar {
-      margin-bottom: -14px;
-      font-size: 13px;
-      font-weight: var(--font-weight-semibold);
-    }
     .notas__periodo {
       display: flex;
       flex-wrap: wrap;
@@ -214,8 +208,7 @@ const FALHA = 'Não foi possível concluir agora. Tente de novo em instantes.';
       </div>
     </ui-page-header>
 
-    <div class="notas__visualizar" id="visualizar-por">Visualizar por</div>
-    <ui-tabs [items]="visoes" label="Visualizar por" />
+    <app-navegacao-do-financeiro />
 
     @if (!podeVer) {
       <ui-no-permission-state />
@@ -425,7 +418,6 @@ export class NotasFiscaisPage {
   private readonly rota = inject(ActivatedRoute);
 
   protected readonly podeVer = inject(PERMISSION_CHECKER).pode('financeiro:ver');
-  protected readonly visoes = VISOES_DO_FINANCEIRO;
   protected readonly periodos = PERIODOS;
   protected readonly situacoes = SITUACAO_DA_NOTA;
 

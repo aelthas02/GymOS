@@ -6412,6 +6412,61 @@
         ],
         "type": "object"
       },
+      "EventoDaLinhaDoTempoDto": {
+        "properties": {
+          "detalhe": {
+            "example": "Pix online",
+            "nullable": true,
+            "type": "string"
+          },
+          "diaInteiro": {
+            "description": "Só o dia vale (contrato, avaliação): sem hora.",
+            "type": "boolean"
+          },
+          "id": {
+            "example": "pagamento:3f1c…",
+            "type": "string"
+          },
+          "quando": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "pagamento",
+              "acesso",
+              "treino",
+              "avaliacao",
+              "aviso",
+              "mensagem",
+              "contrato"
+            ],
+            "type": "string"
+          },
+          "titulo": {
+            "example": "Pagamento de R$ 129,90 confirmado",
+            "type": "string"
+          },
+          "tom": {
+            "enum": [
+              "positivo",
+              "neutro",
+              "alerta"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tipo",
+          "quando",
+          "diaInteiro",
+          "titulo",
+          "detalhe",
+          "tom"
+        ],
+        "type": "object"
+      },
       "EvolucaoDeCargaDto": {
         "properties": {
           "exercicio": {
@@ -9180,6 +9235,50 @@
           "cpf",
           "situacao",
           "motivo"
+        ],
+        "type": "object"
+      },
+      "LinhaDoTempoDto": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/EventoDaLinhaDoTempoDto"
+            },
+            "type": "array"
+          },
+          "limite": {
+            "type": "number"
+          },
+          "pagina": {
+            "type": "number"
+          },
+          "tipos": {
+            "description": "Tipos que quem pede pode ver (avaliação só com `saude:avaliacoes:ver`).",
+            "items": {
+              "enum": [
+                "pagamento",
+                "acesso",
+                "treino",
+                "avaliacao",
+                "aviso",
+                "mensagem",
+                "contrato"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "total": {
+            "description": "Total de eventos com o filtro aplicado.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "itens",
+          "total",
+          "pagina",
+          "limite",
+          "tipos"
         ],
         "type": "object"
       },
@@ -18979,6 +19078,85 @@
           }
         ],
         "summary": "Importação em lote: pula CPF inválido, já cadastrado ou repetido; plano inexistente cria o aluno sem contrato.",
+        "tags": [
+          "alunos"
+        ]
+      }
+    },
+    "/api/alunos/{alunoId}/linha-do-tempo": {
+      "get": {
+        "operationId": "linhaDoTempoDoAluno",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "alunoId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Tipos separados por vírgula (pagamento, acesso, treino, avaliacao, aviso, mensagem, contrato). Vazio: todos.",
+            "in": "query",
+            "name": "tipos",
+            "required": false,
+            "schema": {
+              "example": "pagamento,contrato",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pagina",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinhaDoTempoDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "Tipo, página ou limite inválido."
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão alunos:ver."
+          },
+          "404": {
+            "description": "O aluno não existe."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Linha do tempo da ficha: pagamentos, entradas, treinos finalizados, avaliações (só com `saude:avaliacoes:ver`), avisos, mensagens enviadas e mudanças de contrato, do mais novo ao mais antigo, com filtro por tipo e paginação.",
         "tags": [
           "alunos"
         ]

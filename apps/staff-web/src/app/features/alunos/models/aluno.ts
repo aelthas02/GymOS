@@ -26,6 +26,9 @@ export type GeracaoDoPdf = Schemas['GeracaoDoPdfDto'];
 export type PdfPronto = Schemas['PdfProntoDto'];
 export type MeusAlunos = Schemas['MeusAlunosDto'];
 export type AlunoDoProfessor = Schemas['AlunoDoProfessorDto'];
+export type LinhaDoTempo = Schemas['LinhaDoTempoDto'];
+export type EventoDaLinhaDoTempo = Schemas['EventoDaLinhaDoTempoDto'];
+export type TipoDeEvento = EventoDaLinhaDoTempo['tipo'];
 
 /** Chips da lista: `todos` não manda filtro ao servidor. */
 export type FiltroDeSituacao = 'todos' | 'em_dia' | 'a_vencer' | 'em_atraso';

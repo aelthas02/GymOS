@@ -265,6 +265,20 @@ export class RepositorioDeContratosPrisma extends RepositorioDeContratos {
     }));
   }
 
+  async renovacoesDoAluno(alunoId: string): Promise<Renovacao[]> {
+    const linhas = await this.contexto.cliente().renovacaoDeContrato.findMany({
+      where: { alunoId },
+      orderBy: { renovadoEm: 'desc' },
+    });
+    return linhas.map((linha) => ({
+      contratoId: linha.contratoId,
+      alunoId: linha.alunoId,
+      fimAnterior: daColunaDeData(linha.fimAnterior),
+      novoFim: daColunaDeData(linha.novoFim),
+      renovadoEm: daColunaDeData(linha.renovadoEm),
+    }));
+  }
+
   async vigenteDoAluno(alunoId: string): Promise<Contrato | null> {
     const linha = await this.contexto.cliente().contrato.findFirst({
       where: { alunoId, vigente: true },

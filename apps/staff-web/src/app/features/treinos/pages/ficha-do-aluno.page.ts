@@ -27,6 +27,7 @@ import {
   VideoEmbed,
   extrairIdDoYoutube,
 } from '@gymos/ui';
+import { AbasDaFicha } from '../../alunos/components/abas-da-ficha';
 import { EditorDeTreinos } from '../components/editor-de-treinos';
 import { FichaStore } from '../data-access/ficha.store';
 import type { Divisao, Exercicio, ExercicioEditavel, Nivel } from '../models/treinos';
@@ -66,6 +67,7 @@ const TAMANHO_DO_OBJETIVO_DA_FICHA = 80;
     VideoEmbed,
     TutorialOverlay,
     EditorDeTreinos,
+    AbasDaFicha,
   ],
   styles: `
     :host {
@@ -218,7 +220,8 @@ const TAMANHO_DO_OBJETIVO_DA_FICHA = 80;
       justify-content: center;
       height: 170px;
       border-radius: 12px;
-      background: var(--ink);
+      /* Escuro nos dois temas, como o menu: --ink inverte no modo escuro. */
+      background: var(--nav-bg);
     }
     .movimento__play {
       display: flex;
@@ -234,7 +237,7 @@ const TAMANHO_DO_OBJETIVO_DA_FICHA = 80;
       margin-left: 5px;
       border-style: solid;
       border-width: 10px 0 10px 17px;
-      border-color: transparent transparent transparent var(--ink);
+      border-color: transparent transparent transparent var(--nav-bg);
     }
     .movimento__nome {
       font-size: 16px;
@@ -317,6 +320,7 @@ const TAMANHO_DO_OBJETIVO_DA_FICHA = 80;
         Salvar e enviar ao aluno
       </ui-button>
     </ui-page-header>
+    <app-abas-da-ficha [alunoId]="idDoAluno()" />
 
     @switch (store.estado()) {
       @case ('carregando') {
@@ -612,6 +616,10 @@ export class FichaDoAlunoPage {
 
   private id(): string {
     return this.alunoId().get('id') ?? '';
+  }
+
+  protected idDoAluno(): string {
+    return this.id();
   }
 
   private dados() {

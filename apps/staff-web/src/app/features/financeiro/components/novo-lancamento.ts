@@ -18,12 +18,12 @@ const TIPOS: readonly SelectOption[] = [
   { value: 'despesa', label: 'Despesa' },
   { value: 'receita', label: 'Receita avulsa' },
 ];
-const CATEGORIAS: readonly SelectOption[] = [
+export const CATEGORIAS: readonly SelectOption[] = [
   { value: 'aluguel', label: 'Aluguel' },
   { value: 'contas', label: 'Contas' },
   { value: 'outros', label: 'Outros' },
 ];
-const SETORES: readonly SelectOption[] = [
+export const SETORES: readonly SelectOption[] = [
   { value: 'musculacao', label: 'Planos de musculação' },
   { value: 'aulas', label: 'Aulas coletivas' },
   { value: 'lutas', label: 'Lutas' },
