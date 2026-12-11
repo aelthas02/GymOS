@@ -1,8 +1,55 @@
 // Catálogo da Loja (T29): categorias, produtos e o estoque disponível. TypeScript puro; dinheiro em
 // centavos inteiros.
 
-export const CORES_DE_CATEGORIA = ['verde', 'azul', 'laranja', 'roxo', 'amarelo'] as const;
-export type CorDeCategoria = (typeof CORES_DE_CATEGORIA)[number];
+/**
+ * As cinco cores de antes (nomes) em hex: as mesmas dos cartões da grade de aulas. Os nomes ainda
+ * chegam de clientes antigos e viram o hex; são também as sugestões do seletor.
+ */
+export const CORES_SUGERIDAS_DE_CATEGORIA = {
+  verde: '#D7F5E8',
+  azul: '#E6F1FB',
+  laranja: '#FFE3CC',
+  roxo: '#EEEDFE',
+  amarelo: '#FFF3D6',
+} as const;
+export type NomeDeCorDeCategoria = keyof typeof CORES_SUGERIDAS_DE_CATEGORIA;
+export const NOMES_DE_COR_DE_CATEGORIA = Object.keys(
+  CORES_SUGERIDAS_DE_CATEGORIA,
+) as NomeDeCorDeCategoria[];
+export const COR_PADRAO_DA_CATEGORIA = CORES_SUGERIDAS_DE_CATEGORIA.verde;
+/** `#RRGGBB`, ou `#RRGGBBAA` quando a cor tem transparência. */
+export type CorDeCategoria = string;
+export const FORMATO_DA_COR = /^#[0-9A-F]{6}([0-9A-F]{2})?$/;
+/** Quantas cores personalizadas a academia guarda como opção. */
+export const LIMITE_DE_CORES_PERSONALIZADAS = 24;
+
+/** Nome antigo ou hex (maiúsculo, sem alfa opaco); `null` se não for cor. */
+export function normalizarCorDeCategoria(entrada: string): CorDeCategoria | null {
+  const texto = entrada.trim();
+  if (texto in CORES_SUGERIDAS_DE_CATEGORIA) {
+    return CORES_SUGERIDAS_DE_CATEGORIA[texto as NomeDeCorDeCategoria];
+  }
+  const hex = texto.toUpperCase();
+  if (!FORMATO_DA_COR.test(hex)) {
+    return null;
+  }
+  return hex.endsWith('FF') && hex.length === 9 ? hex.slice(0, 7) : hex;
+}
+
+/** Sem repetidas nem inválidas, na ordem em que vieram. */
+export function validarCoresPersonalizadas(cores: readonly string[]): CorDeCategoria[] {
+  const normalizadas = cores.map(normalizarCorDeCategoria);
+  if (normalizadas.some((cor) => cor === null)) {
+    throw new DadosDaLojaInvalidosError('Use cores em hex (#RRGGBB ou #RRGGBBAA).');
+  }
+  const unicas = [...new Set(normalizadas as CorDeCategoria[])];
+  if (unicas.length > LIMITE_DE_CORES_PERSONALIZADAS) {
+    throw new DadosDaLojaInvalidosError(
+      `Guarde até ${LIMITE_DE_CORES_PERSONALIZADAS} cores personalizadas.`,
+    );
+  }
+  return unicas;
+}
 
 export const LIMITE_DO_NOME_DA_CATEGORIA = 60;
 export const LIMITE_DO_NOME_DO_PRODUTO = 120;
@@ -66,13 +113,14 @@ export function validarCategoria(dados: DadosDaCategoria): DadosDaCategoria {
   if (nome === '' || nome.length > LIMITE_DO_NOME_DA_CATEGORIA) {
     throw new DadosDaLojaInvalidosError('Informe o nome da categoria.');
   }
-  if (!(CORES_DE_CATEGORIA as readonly string[]).includes(dados.cor)) {
+  const cor = normalizarCorDeCategoria(dados.cor);
+  if (!cor) {
     throw new DadosDaLojaInvalidosError('Cor desconhecida.');
   }
   if (!inteiroEntre(dados.posicao, 1, 1000)) {
     throw new DadosDaLojaInvalidosError('A posição começa em 1.');
   }
-  return { ...dados, nome };
+  return { ...dados, nome, cor };
 }
 
 export function validarProduto(dados: DadosDoProduto): DadosDoProduto {

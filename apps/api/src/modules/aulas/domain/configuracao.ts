@@ -2,6 +2,10 @@ import { AulaInvalidaError } from './aula';
 
 // Regras de AulasConfig.html, uma linha por academia.
 
+export const MENSAGEM_DE_FALTA_PADRAO =
+  'Sentimos sua falta na aula {aula} de {data}. Que tal reservar a próxima?';
+export const MENSAGEM_DE_FALTA_MAXIMO = 300;
+
 export const QUEM_MARCA_PRESENCA = ['professor', 'catraca', 'professor_e_catraca'] as const;
 export type QuemMarcaPresenca = (typeof QUEM_MARCA_PRESENCA)[number];
 
@@ -16,6 +20,8 @@ export interface ConfiguracaoDeAulas {
   bloquearAposFaltas: number;
   diasDeBloqueio: number;
   avisarACadaFalta: boolean;
+  /** Texto do aviso de falta; `{aula}` e `{data}` viram o nome e o dia da aula. */
+  mensagemDeFalta: string;
   listaDeEsperaAtiva: boolean;
   promoverPrimeiroDaFila: boolean;
   minutosParaConfirmar: number;
@@ -37,6 +43,7 @@ export const CONFIGURACAO_PADRAO_DAS_AULAS: ConfiguracaoDeAulas = {
   bloquearAposFaltas: 3,
   diasDeBloqueio: 7,
   avisarACadaFalta: true,
+  mensagemDeFalta: MENSAGEM_DE_FALTA_PADRAO,
   listaDeEsperaAtiva: true,
   promoverPrimeiroDaFila: true,
   minutosParaConfirmar: 15,
@@ -68,5 +75,10 @@ export function validarConfiguracaoDasAulas(config: ConfiguracaoDeAulas): void {
   }
   if (!(QUEM_MARCA_PRESENCA as readonly string[]).includes(config.quemMarcaPresenca)) {
     throw new AulaInvalidaError('Escolha quem marca a presença.');
+  }
+  if (config.mensagemDeFalta.length > MENSAGEM_DE_FALTA_MAXIMO) {
+    throw new AulaInvalidaError(
+      `A mensagem de falta vai até ${MENSAGEM_DE_FALTA_MAXIMO} caracteres.`,
+    );
   }
 }

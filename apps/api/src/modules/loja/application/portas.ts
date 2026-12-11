@@ -140,6 +140,9 @@ export abstract class RepositorioDePedidos {
 export abstract class RepositorioDeConfiguracaoDaLoja {
   abstract obter(): Promise<ConfiguracaoDaLoja>;
   abstract salvar(config: ConfiguracaoDaLoja): Promise<void>;
+  /** Cores que a academia guardou como opção para as categorias (hex). */
+  abstract coresPersonalizadas(): Promise<string[]>;
+  abstract salvarCoresPersonalizadas(cores: readonly string[]): Promise<void>;
   /** O próximo número de pedido da academia. */
   abstract proximoNumero(): Promise<number>;
   /** Usado pelo seed, para a numeração continuar da tela. */

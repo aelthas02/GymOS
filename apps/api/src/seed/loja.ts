@@ -9,14 +9,17 @@ import {
   RepositorioDePedidos,
   RepositorioDeProdutos,
 } from '../modules/loja/application/portas';
-import type { CorDeCategoria } from '../modules/loja/domain/catalogo';
+import {
+  CORES_SUGERIDAS_DE_CATEGORIA,
+  type NomeDeCorDeCategoria,
+} from '../modules/loja/domain/catalogo';
 import { type MotivoDoCancelamento, prazoDeRetirada } from '../modules/loja/domain/pedido';
 import { ALUNOS_DO_SEED } from './alunos';
 import type { ModuloDeSeed } from './modulo-de-seed';
 
 interface CategoriaDoSeed {
   nome: string;
-  cor: CorDeCategoria;
+  cor: NomeDeCorDeCategoria;
   ativa: boolean;
 }
 
@@ -160,7 +163,11 @@ export const seedDaLoja: ModuloDeSeed = {
       }
       const idDaCategoria = new Map<string, string>();
       for (const [indice, categoria] of CATEGORIAS_DO_SEED.entries()) {
-        const criada = await categorias.criar({ ...categoria, posicao: indice + 1 });
+        const criada = await categorias.criar({
+          ...categoria,
+          cor: CORES_SUGERIDAS_DE_CATEGORIA[categoria.cor],
+          posicao: indice + 1,
+        });
         idDaCategoria.set(categoria.nome, criada.id);
       }
       const doSku = new Map<string, { id: string; nome: string; precoCentavos: number }>();

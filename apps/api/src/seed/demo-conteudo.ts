@@ -26,7 +26,10 @@ import {
   RepositorioDeMovimentos,
   RepositorioDeProdutos,
 } from '../modules/loja/application/portas';
-import type { CorDeCategoria } from '../modules/loja/domain/catalogo';
+import {
+  CORES_SUGERIDAS_DE_CATEGORIA,
+  type NomeDeCorDeCategoria,
+} from '../modules/loja/domain/catalogo';
 import { CONFIGURACAO_PADRAO_DA_LOJA } from '../modules/loja/domain/configuracao';
 import type { DataCivil } from '../modules/platform/domain/relogio';
 import { RepositorioDeAvaliacoes } from '../modules/saude/application/portas';
@@ -446,7 +449,7 @@ export async function semearAulas({ app, alunoId, agora, hoje, equipe }: Context
   }
 }
 
-const CATEGORIAS: ReadonlyArray<{ nome: string; cor: CorDeCategoria }> = [
+const CATEGORIAS: ReadonlyArray<{ nome: string; cor: NomeDeCorDeCategoria }> = [
   { nome: 'Suplementos', cor: 'verde' },
   { nome: 'Roupas', cor: 'laranja' },
   { nome: 'Acessórios', cor: 'roxo' },
@@ -481,7 +484,12 @@ export async function semearLoja({ app, agora }: ContextoDaDemo) {
     .salvar({ ...CONFIGURACAO_PADRAO_DA_LOJA, cupomPrimeiraCompra: false });
   const idDaCategoria = new Map<string, string>();
   for (const [indice, categoria] of CATEGORIAS.entries()) {
-    const criada = await categorias.criar({ ...categoria, posicao: indice + 1, ativa: true });
+    const criada = await categorias.criar({
+      ...categoria,
+      cor: CORES_SUGERIDAS_DE_CATEGORIA[categoria.cor],
+      posicao: indice + 1,
+      ativa: true,
+    });
     idDaCategoria.set(categoria.nome, criada.id);
   }
   const produtos = app.get(RepositorioDeProdutos);

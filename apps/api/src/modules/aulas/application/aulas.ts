@@ -14,7 +14,11 @@ import {
   segundaDaSemanaDe,
   validarAula,
 } from '../domain/aula';
-import { type ConfiguracaoDeAulas, validarConfiguracaoDasAulas } from '../domain/configuracao';
+import {
+  type ConfiguracaoDeAulas,
+  MENSAGEM_DE_FALTA_PADRAO,
+  validarConfiguracaoDasAulas,
+} from '../domain/configuracao';
 import { contarOcupadas, ocupaVaga } from '../domain/reserva';
 import { AgendaDasAulas, type ItemDaAgenda } from './agenda';
 import { AutoriaDasAulas, type Executor } from './autoria';
@@ -293,10 +297,15 @@ export class Aulas {
     return this.configuracoes.obter();
   }
 
+  /** Sem `mensagemDeFalta` (cliente antigo), mantém a salva; vazia volta ao texto padrão. */
   async salvarConfiguracao(
     executor: Executor,
-    config: ConfiguracaoDeAulas,
+    dados: Omit<ConfiguracaoDeAulas, 'mensagemDeFalta'> & { mensagemDeFalta?: string },
   ): Promise<ConfiguracaoDeAulas> {
+    const mensagem = (
+      dados.mensagemDeFalta ?? (await this.configuracoes.obter()).mensagemDeFalta
+    ).trim();
+    const config = { ...dados, mensagemDeFalta: mensagem || MENSAGEM_DE_FALTA_PADRAO };
     validarConfiguracaoDasAulas(config);
     await this.configuracoes.salvar(config);
     await this.autoria.registrar(executor, {

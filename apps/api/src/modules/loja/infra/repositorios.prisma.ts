@@ -499,6 +499,20 @@ export class RepositorioDeConfiguracaoDaLojaPrisma extends RepositorioDeConfigur
     });
   }
 
+  async coresPersonalizadas(): Promise<string[]> {
+    const linha = await this.contexto.cliente().configuracaoDaLoja.findFirst();
+    return linha?.coresDasCategorias ?? [];
+  }
+
+  async salvarCoresPersonalizadas(cores: readonly string[]): Promise<void> {
+    const tenantId = this.contexto.tenant().id;
+    await this.contexto.cliente().configuracaoDaLoja.upsert({
+      where: { tenantId },
+      create: { tenantId, coresDasCategorias: [...cores] },
+      update: { coresDasCategorias: [...cores] },
+    });
+  }
+
   async proximoNumero(): Promise<number> {
     await this.garantirLinha();
     const { ultimoNumero } = await this.contexto.cliente().configuracaoDaLoja.update({

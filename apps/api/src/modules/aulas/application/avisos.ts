@@ -85,19 +85,20 @@ export class AvisosDasAulas {
     );
   }
 
+  /** A mensagem de AulasConfig, com `{aula}` e `{data}` trocados; o bloqueio vai no fim. */
   async falta(
     aula: Aula,
     ocorrencia: Ocorrencia,
     alunoId: string,
     bloqueadoAte: Date | null,
+    mensagem: string,
   ): Promise<void> {
     const bloqueio = bloqueadoAte ? ` Reservas bloqueadas até ${diaMes(bloqueadoAte)}.` : '';
-    await this.aoAluno(
-      alunoId,
-      'reserva',
-      'Falta registrada',
-      `${quandoDa(aula, ocorrencia)}.${bloqueio}`,
-    );
+    const texto = mensagem
+      .replaceAll('{aula}', aula.nome)
+      .replaceAll('{data}', diaMes(ocorrencia.inicio))
+      .trim();
+    await this.aoAluno(alunoId, 'reserva', 'Falta registrada', `${texto}${bloqueio}`);
   }
 
   async aulaAlterada(aula: Aula, ocorrencia: Ocorrencia, alunoId: string): Promise<void> {

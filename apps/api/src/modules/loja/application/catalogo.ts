@@ -5,6 +5,8 @@ import { Armazenamento } from '../../integracoes/application/armazenamento';
 import { Relogio } from '../../platform/domain/relogio';
 import {
   type Categoria,
+  COR_PADRAO_DA_CATEGORIA,
+  CORES_SUGERIDAS_DE_CATEGORIA,
   type DadosDaCategoria,
   type DadosDoProduto,
   DadosDaLojaInvalidosError,
@@ -13,6 +15,7 @@ import {
   type SituacaoDoProduto,
   situacaoDoProduto,
   validarCategoria,
+  validarCoresPersonalizadas,
   validarEstoque,
   validarProduto,
 } from '../domain/catalogo';
@@ -44,6 +47,13 @@ export interface ProdutoDoPainel extends Produto {
   cor: Categoria['cor'];
   situacao: SituacaoDoProduto;
   fotoUrl: string | null;
+}
+
+export interface CoresDasCategorias {
+  /** As cinco cores de antes, em hex. */
+  sugeridas: string[];
+  /** As que a academia adicionou. */
+  personalizadas: string[];
 }
 
 export interface CategoriaDoPainel extends Categoria {
@@ -282,11 +292,33 @@ export class CatalogoDaLoja {
       produtos.map(async (produto) => ({
         ...produto,
         categoriaNome: categorias.get(produto.categoriaId)?.nome ?? '',
-        cor: categorias.get(produto.categoriaId)?.cor ?? 'verde',
+        cor: categorias.get(produto.categoriaId)?.cor ?? COR_PADRAO_DA_CATEGORIA,
         situacao: situacaoDoProduto(produto),
         fotoUrl: await this.fotoUrl(produto.fotoChave),
       })),
     );
+  }
+
+  // ---------- Cores das categorias ----------
+
+  async coresDasCategorias(): Promise<CoresDasCategorias> {
+    return {
+      sugeridas: Object.values(CORES_SUGERIDAS_DE_CATEGORIA),
+      personalizadas: await this.configuracoes.coresPersonalizadas(),
+    };
+  }
+
+  async salvarCoresDasCategorias(
+    executor: Executor,
+    cores: readonly string[],
+  ): Promise<CoresDasCategorias> {
+    const validas = validarCoresPersonalizadas(cores);
+    await this.configuracoes.salvarCoresPersonalizadas(validas);
+    await this.atividade.registrar(executor, {
+      acao: 'alterou-cores-das-categorias',
+      detalhe: `${validas.length} cores personalizadas`,
+    });
+    return this.coresDasCategorias();
   }
 
   // ---------- Regras ----------
