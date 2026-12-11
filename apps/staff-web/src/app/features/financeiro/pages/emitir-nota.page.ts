@@ -464,7 +464,7 @@ export class EmitirNotaPage {
 
   protected readonly trilha = [
     { label: 'Financeiro', link: '/financeiro' },
-    { label: 'Notas fiscais', link: '/financeiro/notas-fiscais' },
+    { label: 'Notas fiscais', link: '/financeiro/receber/notas-fiscais' },
     { label: 'Emitir nota' },
   ];
   protected readonly podeEmitir = inject(PERMISSION_CHECKER).pode('financeiro:criar');
