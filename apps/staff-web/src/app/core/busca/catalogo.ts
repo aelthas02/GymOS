@@ -54,10 +54,17 @@ const SUBTELAS: readonly ItemComRegra[] = [
     icone: 'lock',
   },
   {
-    link: '/financeiro/notas-fiscais',
+    link: '/financeiro/receber/notas-fiscais',
     rotulo: 'Notas fiscais',
     permissao: 'financeiro:ver',
     icone: 'bag',
+  },
+  {
+    link: '/financeiro/pagar/despesas',
+    rotulo: 'Despesas',
+    permissao: 'financeiro:ver',
+    icone: 'bag',
+    sinonimos: 'contas a pagar aluguel lançamento',
   },
   {
     link: '/permissoes/log',
@@ -119,7 +126,7 @@ const ACOES: readonly ItemComRegra[] = [
   {
     id: 'acao:emitir-nota',
     rotulo: 'Emitir nota fiscal',
-    link: '/financeiro/notas-fiscais/emitir',
+    link: '/financeiro/receber/notas-fiscais/emitir',
     permissao: 'financeiro:criar',
     icone: 'bag',
     sinonimos: 'nfse nfe nota',

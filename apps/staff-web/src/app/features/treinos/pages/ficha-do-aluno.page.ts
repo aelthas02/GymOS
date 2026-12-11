@@ -220,7 +220,8 @@ const TAMANHO_DO_OBJETIVO_DA_FICHA = 80;
       justify-content: center;
       height: 170px;
       border-radius: 12px;
-      background: var(--ink);
+      /* Escuro nos dois temas, como o menu: --ink inverte no modo escuro. */
+      background: var(--nav-bg);
     }
     .movimento__play {
       display: flex;
@@ -236,7 +237,7 @@ const TAMANHO_DO_OBJETIVO_DA_FICHA = 80;
       margin-left: 5px;
       border-style: solid;
       border-width: 10px 0 10px 17px;
-      border-color: transparent transparent transparent var(--ink);
+      border-color: transparent transparent transparent var(--nav-bg);
     }
     .movimento__nome {
       font-size: 16px;
