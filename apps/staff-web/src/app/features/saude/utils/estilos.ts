@@ -1,3 +1,5 @@
+import { ESTILOS_DO_CABECALHO_DAS_REGRAS } from '../../../core/estilos-das-regras';
+
 /** O cartão branco dos blocos, com título e subtítulo. */
 export const ESTILOS_DOS_CARTOES = `
   .cartao {
@@ -162,10 +164,7 @@ export const ESTILOS_DAS_JANELAS = `
 
 /** As linhas dos blocos da aba Configurações (SaudeConfig.html). */
 export const ESTILOS_DAS_LINHAS = `
-  .cartao .subtitulo {
-    margin-bottom: 6px;
-  }
-  .linha {
+${ESTILOS_DO_CABECALHO_DAS_REGRAS}  .linha {
     display: flex;
     align-items: center;
     justify-content: space-between;

@@ -6,17 +6,15 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CLIENTE_DA_API } from '@gymos/api-contracts';
 import { Permission, PERMISSION_CHECKER } from '@gymos/shared-forms';
 import {
   Button,
   EmptyState,
   ErrorState,
-  Modal,
   NoPermissionState,
   PageHeader,
-  Select,
   Skeleton,
   ToastService,
   TutorialOverlay,
@@ -27,13 +25,10 @@ import { mensagemDaApi } from '../../../core/mensagem-da-api';
 import { AbasDeAulas } from '../components/abas-de-aulas';
 import { PainelDaAula } from '../components/painel-da-aula';
 import { GradeStore } from '../data-access/aulas.store';
-import type { Aula, AulaDoDia, DadosDaAula } from '../models/aulas';
-import { chaveDaAula, diaEMes, horarioDaTela, semanaDaGrade } from '../utils/apresentacao';
+import type { Aula, DadosDaAula } from '../models/aulas';
+import { chaveDaAula, diaEMes, semanaDaGrade } from '../utils/apresentacao';
 import { ESTILOS_DAS_AULAS, ESTILOS_DOS_CONTROLES } from '../utils/estilos';
 import { TUTORIAL_GRADE } from '../utils/tutorial';
-
-const PADRAO = 'padrao';
-const SEM_PROFESSOR = 'sem_professor';
 
 /** Grade semanal (`/aulas/grade`, `AulasGrade.html`) com o painel "Nova aula". */
 @Component({
@@ -41,12 +36,9 @@ const SEM_PROFESSOR = 'sem_professor';
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [GradeStore],
   imports: [
-    RouterLink,
     Permission,
     PageHeader,
     Button,
-    Select,
-    Modal,
     Skeleton,
     EmptyState,
     ErrorState,
@@ -91,16 +83,6 @@ const SEM_PROFESSOR = 'sem_professor';
       :host ::ng-deep .grade__semanas button {
         min-height: 34px;
         padding: 0 12px;
-      }
-      .janela {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        font-size: 14px;
-      }
-      .janela a {
-        color: var(--accent-text);
-        font-weight: var(--font-weight-semibold);
       }
     `,
   ],
@@ -166,7 +148,7 @@ const SEM_PROFESSOR = 'sem_professor';
                 label="Grade da semana"
                 [days]="semana()"
                 [interactive]="true"
-                (itemSelected)="abrirDia($event)"
+                (itemSelected)="abrirAula($event)"
               />
             }
           </section>
@@ -187,41 +169,6 @@ const SEM_PROFESSOR = 'sem_professor';
     }
 
     <ui-tutorial-overlay [config]="tutorial" [(open)]="tutorialAberto" />
-
-    <ui-modal [open]="diaAberto() !== null" [heading]="tituloDoDia()" (openChange)="fecharDia()">
-      @if (diaAberto(); as dia) {
-        <div class="janela">
-          <span>
-            {{ dia.professorNome ?? 'Sem professor' }} · {{ dia.ocupadas }} de {{ dia.vagas }} vagas
-          </span>
-          <a routerLink="/aulas/reservas" [queryParams]="{ aula: dia.aulaId, data: dia.data }">
-            Ver reservas e presença
-          </a>
-          @if (podeEditar) {
-            <span>Professor neste dia</span>
-            <ui-select
-              ariaLabel="Professor neste dia"
-              [options]="opcoesDoDia()"
-              [(value)]="professorDoDia"
-            />
-          }
-          @if (erroDoDia()) {
-            <p class="erro" role="alert">{{ erroDoDia() }}</p>
-          }
-        </div>
-      }
-      <ui-button
-        *appPermission="'aulas:editar'"
-        footer
-        [loading]="salvandoDia()"
-        (click)="salvarDia()"
-      >
-        Salvar professor
-      </ui-button>
-      <ui-button *appPermission="'aulas:editar'" footer variant="outline" (click)="editarDoDia()">
-        Editar aula
-      </ui-button>
-    </ui-modal>
   `,
 })
 export class GradePage {
@@ -238,11 +185,6 @@ export class GradePage {
 
   protected readonly emEdicao = signal<Aula | null>(null);
   protected readonly erroAoSalvar = signal<string | null>(null);
-  protected readonly diaAberto = signal<AulaDoDia | null>(null);
-  protected readonly professorDoDia = signal(PADRAO);
-  protected readonly salvandoDia = signal(false);
-  protected readonly erroDoDia = signal<string | null>(null);
-
   private readonly painel = viewChild(PainelDaAula);
 
   protected readonly semana = computed(() => {
@@ -262,16 +204,6 @@ export class GradePage {
   protected readonly mostrarPainel = computed(
     () => this.permissoes.pode('aulas:criar') || (this.podeEditar && this.emEdicao() !== null),
   );
-  protected readonly tituloDoDia = computed(() => {
-    const dia = this.diaAberto();
-    return dia ? `${dia.nome}, ${diaEMes(dia.data)} às ${horarioDaTela(dia.horario)}` : 'Aula';
-  });
-  protected readonly opcoesDoDia = computed(() => [
-    { value: PADRAO, label: 'Professor da aula' },
-    { value: SEM_PROFESSOR, label: 'Sem professor' },
-    ...this.store.professores().map((p) => ({ value: p.id, label: p.nome })),
-  ]);
-
   constructor() {
     const parametros = this.rota.snapshot.queryParamMap;
     this.store.carregar(parametros.get('semana') ?? undefined);
@@ -312,57 +244,26 @@ export class GradePage {
     });
   }
 
-  protected abrirDia(item: WeekItem): void {
+  /**
+   * Clique na grade: quem edita vê a aula no painel ao lado; os demais vão para as reservas daquele
+   * dia.
+   */
+  protected abrirAula(item: WeekItem): void {
     const aula = this.store
       .grade()
       ?.dias.flatMap((dia) => dia.aulas)
       .find((a) => chaveDaAula(a) === item.id);
-    if (aula) {
-      this.professorDoDia.set(PADRAO);
-      this.erroDoDia.set(null);
-      this.diaAberto.set(aula);
-    }
-  }
-
-  protected fecharDia(): void {
-    this.diaAberto.set(null);
-  }
-
-  protected salvarDia(): void {
-    const dia = this.diaAberto();
-    if (!dia) {
+    if (!aula) {
       return;
     }
-    const escolha = this.professorDoDia();
-    this.salvandoDia.set(true);
-    this.api
-      .put(
-        '/api/aulas/{id}/ocorrencias/{data}/professor',
-        escolha === PADRAO || escolha === SEM_PROFESSOR
-          ? { tipo: escolha }
-          : { tipo: 'substituto', professorId: escolha },
-        { caminho: { id: dia.aulaId, data: dia.data } },
-      )
-      .subscribe({
-        next: () => {
-          this.salvandoDia.set(false);
-          this.diaAberto.set(null);
-          this.store.carregar(this.store.grade()?.inicio, false);
-          this.toast.show({ message: 'Professor do dia salvo.', tone: 'success' });
-        },
-        error: (falha: unknown) => {
-          this.salvandoDia.set(false);
-          this.erroDoDia.set(mensagemDaApi(falha, 'Não foi possível salvar o professor.'));
-        },
-      });
-  }
-
-  protected editarDoDia(): void {
-    const dia = this.diaAberto();
-    this.diaAberto.set(null);
-    if (dia) {
-      this.carregarParaEditar(dia.aulaId);
+    if (this.podeEditar) {
+      this.erroAoSalvar.set(null);
+      this.carregarParaEditar(aula.aulaId);
+      return;
     }
+    void this.router.navigate(['/aulas/reservas'], {
+      queryParams: { aula: aula.aulaId, data: aula.data },
+    });
   }
 
   private carregarParaEditar(id: string): void {

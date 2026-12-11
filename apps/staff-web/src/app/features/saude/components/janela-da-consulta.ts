@@ -114,53 +114,55 @@ const FORMAS: readonly SelectOption[] = [
         <p class="erro" role="alert">{{ mensagem }}</p>
       }
 
-      @if (consulta(); as atual) {
-        @switch (etapa()) {
-          @case ('remarcar') {
-            <ui-button footer variant="outline" (click)="irPara('ver')">Voltar</ui-button>
-            <ui-button footer variant="accent" [loading]="ocupado()" (click)="gravarHorario()">
-              Salvar horário
-            </ui-button>
-          }
-          @case ('receber') {
-            <ui-button footer variant="outline" (click)="irPara('ver')">Voltar</ui-button>
-            <ui-button footer variant="accent" [loading]="ocupado()" (click)="gravarPagamento()">
-              Registrar pagamento
-            </ui-button>
-          }
-          @case ('cancelar') {
-            <ui-button footer variant="outline" (click)="irPara('ver')">Voltar</ui-button>
-            <ui-button footer variant="danger" [loading]="ocupado()" (click)="cancelar.emit()">
-              Confirmar cancelamento
-            </ui-button>
-          }
-          @default {
-            @if (podeEditar() && atual.podeCancelar) {
-              <ui-button footer variant="outline" (click)="irPara('cancelar')">
-                Cancelar consulta
+      <ng-container footer>
+        @if (consulta(); as atual) {
+          @switch (etapa()) {
+            @case ('remarcar') {
+              <ui-button variant="outline" (click)="irPara('ver')">Voltar</ui-button>
+              <ui-button variant="accent" [loading]="ocupado()" (click)="gravarHorario()">
+                Salvar horário
               </ui-button>
             }
-            @if (podeEditar() && atual.podeRemarcar) {
-              <ui-button footer variant="outline" (click)="irPara('remarcar')">Remarcar</ui-button>
-            }
-            @if (podeReceber() && atual.podeCobrar) {
-              <ui-button footer variant="outline" (click)="irPara('receber')">
-                Receber pagamento
+            @case ('receber') {
+              <ui-button variant="outline" (click)="irPara('ver')">Voltar</ui-button>
+              <ui-button variant="accent" [loading]="ocupado()" (click)="gravarPagamento()">
+                Registrar pagamento
               </ui-button>
             }
-            @if (podeEditar() && atual.podeConfirmar) {
-              <ui-button footer variant="outline" [loading]="ocupado()" (click)="confirmar.emit()">
-                Confirmar
+            @case ('cancelar') {
+              <ui-button variant="outline" (click)="irPara('ver')">Voltar</ui-button>
+              <ui-button variant="danger" [loading]="ocupado()" (click)="cancelar.emit()">
+                Confirmar cancelamento
               </ui-button>
             }
-            @if (podeEditar() && atual.podeRegistrarPresenca) {
-              <ui-button footer variant="accent" [loading]="ocupado()" (click)="presenca.emit()">
-                Registrar presença
-              </ui-button>
+            @default {
+              @if (podeEditar() && atual.podeCancelar) {
+                <ui-button variant="outline" (click)="irPara('cancelar')">
+                  Cancelar consulta
+                </ui-button>
+              }
+              @if (podeEditar() && atual.podeRemarcar) {
+                <ui-button variant="outline" (click)="irPara('remarcar')">Remarcar</ui-button>
+              }
+              @if (podeReceber() && atual.podeCobrar) {
+                <ui-button variant="outline" (click)="irPara('receber')">
+                  Receber pagamento
+                </ui-button>
+              }
+              @if (podeEditar() && atual.podeConfirmar) {
+                <ui-button variant="outline" [loading]="ocupado()" (click)="confirmar.emit()">
+                  Confirmar
+                </ui-button>
+              }
+              @if (podeEditar() && atual.podeRegistrarPresenca) {
+                <ui-button variant="accent" [loading]="ocupado()" (click)="presenca.emit()">
+                  Registrar presença
+                </ui-button>
+              }
             }
           }
         }
-      }
+      </ng-container>
     </ui-modal>
   `,
 })

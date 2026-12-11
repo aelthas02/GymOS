@@ -12,6 +12,7 @@ import {
   Toggle,
   TutorialOverlay,
 } from '@gymos/ui';
+import { ESTILOS_DO_CABECALHO_DAS_REGRAS } from '../../../core/estilos-das-regras';
 import { mensagemDaApi } from '../../../core/mensagem-da-api';
 import { AbasDeAulas } from '../components/abas-de-aulas';
 import { RegrasStore } from '../data-access/aulas.store';
@@ -20,10 +21,10 @@ import { ESTILOS_DA_CHAVE, ESTILOS_DAS_AULAS, ESTILOS_DOS_CONTROLES } from '../u
 import { TUTORIAL_REGRAS } from '../utils/tutorial';
 
 type CampoDeChave = {
-  [C in keyof RegrasDasAulas]: RegrasDasAulas[C] extends boolean ? C : never;
+  [C in keyof RegrasDasAulas]-?: RegrasDasAulas[C] extends boolean ? C : never;
 }[keyof RegrasDasAulas];
 type CampoNumerico = {
-  [C in keyof RegrasDasAulas]: RegrasDasAulas[C] extends number ? C : never;
+  [C in keyof RegrasDasAulas]-?: RegrasDasAulas[C] extends number ? C : never;
 }[keyof RegrasDasAulas];
 
 type Linha = { titulo: string; descricao: string } & (
@@ -165,6 +166,11 @@ const PRESENCA: readonly SelectOption[] = [
 
 const DIAS_DE_ABERTURA = [1, 2, 3, 5, 7, 14, 30];
 
+/** O mesmo texto padrão da API (`MENSAGEM_DE_FALTA_PADRAO`). */
+const MENSAGEM_DE_FALTA_PADRAO =
+  'Sentimos sua falta na aula {aula} de {data}. Que tal reservar a próxima?';
+const MENSAGEM_DE_FALTA_MAXIMO = 300;
+
 /** Regras das aulas (`/aulas/configuracoes`, `AulasConfig.html`). */
 @Component({
   selector: 'app-regras-page',
@@ -186,6 +192,7 @@ const DIAS_DE_ABERTURA = [1, 2, 3, 5, 7, 14, 30];
     ESTILOS_DAS_AULAS,
     ESTILOS_DOS_CONTROLES,
     ESTILOS_DA_CHAVE,
+    ESTILOS_DO_CABECALHO_DAS_REGRAS,
     `
       :host {
         /* Com o teclado aberto, o último campo ainda consegue rolar até o centro. */
@@ -203,9 +210,6 @@ const DIAS_DE_ABERTURA = [1, 2, 3, 5, 7, 14, 30];
         flex-direction: column;
         gap: 20px;
         min-width: 0;
-      }
-      .cartao .subtitulo {
-        margin-bottom: 6px;
       }
       .linha {
         display: flex;
@@ -243,6 +247,28 @@ const DIAS_DE_ABERTURA = [1, 2, 3, 5, 7, 14, 30];
         padding: 0 6px;
         font-weight: var(--font-weight-semibold);
         text-align: center;
+      }
+      .mensagem {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 0 0 13px;
+      }
+      .mensagem label {
+        font-size: 13px;
+        font-weight: var(--font-weight-semibold);
+      }
+      .mensagem textarea {
+        height: auto;
+        min-height: 72px;
+        padding: 10px 12px;
+        line-height: 1.4;
+        resize: vertical;
+      }
+      .mensagem__dica {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
       }
       :host ::ng-deep .linha ui-select {
         flex: none;
@@ -361,6 +387,29 @@ const DIAS_DE_ABERTURA = [1, 2, 3, 5, 7, 14, 30];
                         }
                       }
                     </div>
+                    @if (
+                      linha.tipo === 'chave' &&
+                      linha.campo === 'avisarACadaFalta' &&
+                      rascunho()?.avisarACadaFalta
+                    ) {
+                      <div class="mensagem">
+                        <label for="mensagem-de-falta">Mensagem enviada ao aluno</label>
+                        <textarea
+                          id="mensagem-de-falta"
+                          class="campo"
+                          rows="3"
+                          enterkeyhint="done"
+                          aria-describedby="dica-da-mensagem-de-falta"
+                          [attr.maxlength]="maximoDaMensagem"
+                          [disabled]="!podeEditar"
+                          [value]="mensagemDeFalta()"
+                          (input)="definir('mensagemDeFalta', valorDe($event))"
+                        ></textarea>
+                        <p class="mensagem__dica" id="dica-da-mensagem-de-falta">
+                          {{ '{aula}' }} e {{ '{data}' }} viram o nome e o dia da aula.
+                        </p>
+                      </div>
+                    }
                   }
                 </section>
               }
@@ -380,6 +429,7 @@ export class RegrasPage {
   protected readonly colunas = COLUNAS;
   protected readonly opcoesDePresenca = PRESENCA;
   protected readonly numeroDe = Number;
+  protected readonly maximoDaMensagem = MENSAGEM_DE_FALTA_MAXIMO;
   protected readonly tutorial = TUTORIAL_REGRAS;
   protected readonly tutorialAberto = signal(false);
   protected readonly podeEditar = inject(PERMISSION_CHECKER).pode('aulas:editar');
@@ -408,6 +458,10 @@ export class RegrasPage {
     );
     return { ...salvos, ...this.digitados() };
   });
+  /** Vazia, a API grava o texto padrão; aqui ela continua vazia até salvar. */
+  protected readonly mensagemDeFalta = computed(
+    () => this.rascunho()?.mensagemDeFalta ?? MENSAGEM_DE_FALTA_PADRAO,
+  );
   protected readonly opcoesDeAbertura = computed<SelectOption[]>(() => {
     const atual = this.rascunho()?.aberturaDias ?? 7;
     return [...new Set([...DIAS_DE_ABERTURA, atual])]
@@ -435,6 +489,10 @@ export class RegrasPage {
 
   protected definir<C extends keyof RegrasDasAulas>(campo: C, valor: RegrasDasAulas[C]): void {
     this.mudancas.update((mudancas) => ({ ...mudancas, [campo]: valor }));
+  }
+
+  protected valorDe(evento: Event): string {
+    return (evento.target as HTMLTextAreaElement).value;
   }
 
   protected definirPresenca(valor: string): void {

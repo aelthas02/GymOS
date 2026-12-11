@@ -27,7 +27,7 @@ import type {
   RegrasDaLoja,
   ResumoDaLoja,
 } from '../models/loja';
-import { estadoDoErro } from '../utils/apresentacao';
+import { CORES_SUGERIDAS, estadoDoErro } from '../utils/apresentacao';
 
 const TAMANHO_DA_PAGINA = 50;
 export const ESPERA_DA_BUSCA_MS = 300;
@@ -163,6 +163,32 @@ export class CategoriasStore {
   readonly categorias = signal<readonly Categoria[]>([]);
   readonly salvando = signal(false);
   readonly excluindo = signal(false);
+  readonly sugeridas = signal<readonly string[]>(CORES_SUGERIDAS);
+  readonly personalizadas = signal<readonly string[]>([]);
+  readonly salvandoCores = signal(false);
+
+  /** Sem as cores da API, o seletor segue com as sugestões locais. */
+  carregarCores(): void {
+    this.api
+      .get('/api/loja/categorias/cores')
+      .pipe(catchError(() => EMPTY))
+      .subscribe((cores) => {
+        this.sugeridas.set(cores.sugeridas);
+        this.personalizadas.set(cores.personalizadas);
+      });
+  }
+
+  /** Troca a lista das cores guardadas (adicionar e remover). */
+  salvarCores(personalizadas: readonly string[]): Observable<unknown> {
+    this.salvandoCores.set(true);
+    return this.api.put('/api/loja/categorias/cores', { personalizadas: [...personalizadas] }).pipe(
+      tap((cores) => {
+        this.sugeridas.set(cores.sugeridas);
+        this.personalizadas.set(cores.personalizadas);
+      }),
+      finalize(() => this.salvandoCores.set(false)),
+    );
+  }
 
   carregar(comEspera = true): void {
     if (comEspera) {

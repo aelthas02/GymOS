@@ -12,6 +12,7 @@ import {
   Toggle,
   TutorialOverlay,
 } from '@gymos/ui';
+import { ESTILOS_DO_CABECALHO_DAS_REGRAS } from '../../../core/estilos-das-regras';
 import { mensagemDaApi } from '../../../core/mensagem-da-api';
 import { AbasDaLoja } from '../components/abas-da-loja';
 import { RegrasDaLojaStore } from '../data-access/loja.store';
@@ -161,6 +162,7 @@ const ORDENACOES: readonly SelectOption[] = [
     ESTILOS_DA_LOJA,
     ESTILOS_DOS_CONTROLES,
     ESTILOS_DA_CHAVE,
+    ESTILOS_DO_CABECALHO_DAS_REGRAS,
     `
       :host {
         /* Com o teclado aberto, o último campo ainda consegue rolar até o centro. */
@@ -178,9 +180,6 @@ const ORDENACOES: readonly SelectOption[] = [
         flex-direction: column;
         gap: 20px;
         min-width: 0;
-      }
-      .cartao .subtitulo {
-        margin-bottom: 6px;
       }
       .linha {
         display: flex;

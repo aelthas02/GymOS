@@ -1,6 +1,7 @@
 export * from '../styles/brand';
 export * from '../styles/breakpoints';
 export * from '../styles/contrast';
+export * from '../styles/cor-livre';
 export * from '../styles/tokens';
 export * from './lib/theme/theme.service';
 export * from './lib/avatar/avatar';

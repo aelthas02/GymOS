@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { centavos, formatarBrl } from '@gymos/shared-money';
-import { type BadgeVariant, cssVar } from '@gymos/ui';
+import { type BadgeVariant, cssVar, tokens } from '@gymos/ui';
 import type { CorDeCategoria, EstadoDaTela, PedidoDoPainel, Produto } from '../models/loja';
 
 export const estadoDoErro = (falha: unknown): EstadoDaTela =>
@@ -12,16 +12,34 @@ export const reais = (valorEmCentavos: number): string => formatarBrl(centavos(v
 export const reaisInteiros = (valorEmCentavos: number): string =>
   reais(Math.round(valorEmCentavos / 100) * 100).replace(/,00$/, '');
 
-export const CORES: ReadonlyArray<{ cor: CorDeCategoria; nome: string }> = [
-  { cor: 'verde', nome: 'Verde' },
-  { cor: 'azul', nome: 'Azul' },
-  { cor: 'laranja', nome: 'Laranja' },
-  { cor: 'roxo', nome: 'Roxo' },
-  { cor: 'amarelo', nome: 'Amarelo' },
+/** As cinco cores de antes, em hex (as mesmas dos cartões da grade de aulas), e o nome delas. */
+const CORES_DE_ANTES: ReadonlyArray<{ nome: string; rotulo: string; hex: string }> = [
+  { nome: 'verde', rotulo: 'Verde', hex: tokens['aula-verde'] },
+  { nome: 'azul', rotulo: 'Azul', hex: tokens['aula-azul'] },
+  { nome: 'laranja', rotulo: 'Laranja', hex: tokens['aula-laranja'] },
+  { nome: 'roxo', rotulo: 'Roxo', hex: tokens['aula-roxo'] },
+  { nome: 'amarelo', rotulo: 'Amarelo', hex: tokens['aula-amarelo'] },
 ];
 
-/** As cores das categorias são as mesmas dos cartões da grade de aulas. */
-export const corDaCategoria = (cor: CorDeCategoria): string => cssVar(`aula-${cor}`);
+/** Sugestões até a API responder (a API devolve as mesmas). */
+export const CORES_SUGERIDAS: readonly string[] = CORES_DE_ANTES.map((cor) => cor.hex);
+export const COR_PADRAO_DA_CATEGORIA = tokens['aula-verde'];
+
+/** Nome antigo ou hex em `#RRGGBB`/`#RRGGBBAA` maiúsculo, para comparar cores. */
+export const normalizarCor = (cor: CorDeCategoria): string =>
+  CORES_DE_ANTES.find((antiga) => antiga.nome === cor)?.hex ?? cor.toUpperCase();
+
+/** "Verde" para as cinco de antes; as demais, pelo hex. */
+export const nomeDaCor = (cor: CorDeCategoria): string => {
+  const hex = normalizarCor(cor);
+  return CORES_DE_ANTES.find((antiga) => antiga.hex === hex)?.rotulo ?? `Cor ${hex}`;
+};
+
+/** O fundo da categoria; um nome antigo (antes da migração) segue o tema, como na grade de aulas. */
+export const corDaCategoria = (cor: CorDeCategoria): string =>
+  CORES_DE_ANTES.some((antiga) => antiga.nome === cor)
+    ? cssVar(`aula-${cor as 'verde' | 'azul' | 'laranja' | 'roxo' | 'amarelo'}`)
+    : cor;
 
 export const COR_DO_INATIVO = cssVar('badge-off-bg');
 
