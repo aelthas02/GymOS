@@ -17,6 +17,7 @@ import {
   ProgressBar,
   Skeleton,
 } from '@gymos/ui';
+import { AbasDaFicha } from '../components/abas-da-ficha';
 import { JanelaDaMeta } from '../components/janela-da-meta';
 import { JanelaDoPdf } from '../components/janela-do-pdf';
 import { AcompanhamentoStore } from '../data-access/acompanhamento.store';
@@ -66,6 +67,7 @@ const VARIANTE: Record<'em_dia' | 'a_vencer' | 'em_atraso', BadgeVariant> = {
     ProgressBar,
     JanelaDaMeta,
     JanelaDoPdf,
+    AbasDaFicha,
   ],
   styles: `
     :host {
@@ -243,6 +245,7 @@ const VARIANTE: Record<'em_dia' | 'a_vencer' | 'em_atraso', BadgeVariant> = {
             [breadcrumb]="migalhas()"
             [help]="false"
           />
+          <app-abas-da-ficha [alunoId]="aluno.id" />
 
           <section class="acomp__cabeca" aria-label="Aluno">
             <div class="acomp__quem">

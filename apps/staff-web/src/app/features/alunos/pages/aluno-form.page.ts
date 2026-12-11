@@ -33,6 +33,7 @@ import {
   Skeleton,
   ToastService,
 } from '@gymos/ui';
+import { AbasDaFicha } from '../components/abas-da-ficha';
 import { AlunoFormStore, erroDeGravacao } from '../data-access/aluno-form.store';
 import type { Aluno, Consentimento } from '../models/aluno';
 import { dataDeIso, dataParaIso } from '../utils/datas';
@@ -53,6 +54,7 @@ const FINALIDADES: readonly { finalidade: Finalidade; rotulo: string }[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [AlunoFormStore],
   imports: [
+    AbasDaFicha,
     ReactiveFormsModule,
     PageHeader,
     Field,
@@ -158,6 +160,9 @@ const FINALIDADES: readonly { finalidade: Finalidade; rotulo: string }[] = [
       [breadcrumb]="migalhas()"
       [help]="false"
     />
+    @if (id; as alunoId) {
+      <app-abas-da-ficha [alunoId]="alunoId" />
+    }
 
     @switch (store.estado()) {
       @case ('carregando') {
