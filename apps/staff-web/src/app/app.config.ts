@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { correlationIdInterceptor, provideSentry } from '@gymos/shared-ambiente';
+import { ThemeService } from '@gymos/ui';
 import { environment } from '../environments/environment';
 import { appRoutes } from './app.routes';
 import { providePrimeirosPassos } from './core/primeiros-passos';
@@ -27,5 +28,7 @@ export const appConfig: ApplicationConfig = {
     providePrimeirosPassos(),
     // Identidade e tema da academia antes da primeira tela (Entrar já aparece com a cor dela).
     provideAppInitializer(() => inject(TenantStore).carregar()),
+    // Modo escuro: a escolha salva neste navegador ou, sem escolha, o do sistema.
+    provideAppInitializer(() => inject(ThemeService).initMode()),
   ],
 };

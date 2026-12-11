@@ -39,7 +39,7 @@ export interface NavSection {
       width: var(--sidebar-width);
       height: 100%;
       padding: 24px 16px;
-      background: var(--ink);
+      background: var(--nav-bg);
       color: var(--nav-fg);
     }
     .ui-nav--collapsed {
@@ -54,7 +54,7 @@ export interface NavSection {
       padding: 0 8px 18px;
       font-size: 18px;
       font-weight: var(--font-weight-bold);
-      color: var(--on-ink);
+      color: var(--nav-strong);
     }
     .ui-nav__logo {
       flex: none;
@@ -84,9 +84,57 @@ export interface NavSection {
       color: var(--accent-contrast);
       font-weight: var(--font-weight-semibold);
     }
-    .ui-nav__link:focus-visible {
-      outline: 2px solid var(--on-ink);
+    .ui-nav__link:hover:not(.ui-nav__link--active),
+    .ui-nav__ferramenta:hover {
+      background: var(--nav-card-bg);
+      color: var(--nav-strong);
+    }
+    .ui-nav__link:focus-visible,
+    .ui-nav__ferramenta:focus-visible {
+      outline: 2px solid var(--nav-strong);
       outline-offset: 2px;
+    }
+    .ui-nav__ferramenta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--nav-card-bg);
+      border-radius: var(--radius-control);
+      background: none;
+      color: var(--nav-muted);
+      font: var(--font-weight-regular) 14px var(--font);
+      text-align: left;
+      cursor: pointer;
+    }
+    .ui-nav__busca {
+      margin-bottom: 10px;
+    }
+    .ui-nav__ferramenta span {
+      flex: 1;
+    }
+    .ui-nav__ferramenta kbd {
+      padding: 1px 6px;
+      border: 1px solid var(--nav-card-bg);
+      border-radius: 6px;
+      background: var(--nav-card-bg);
+      color: var(--nav-card-fg);
+      font: var(--font-weight-medium) 11px var(--font);
+    }
+    .ui-nav--collapsed .ui-nav__ferramenta {
+      justify-content: center;
+      width: 44px;
+      min-height: 44px;
+      padding: 0;
+    }
+    .ui-nav__tema {
+      margin-top: auto;
+      border-color: transparent;
+    }
+    .ui-nav__tema + .ui-nav__help {
+      margin-top: 8px;
     }
     .ui-nav__section {
       margin: 14px 12px 6px;
@@ -110,7 +158,7 @@ export interface NavSection {
       line-height: 1.4;
     }
     .ui-nav__help b {
-      color: var(--on-ink);
+      color: var(--nav-strong);
     }
   `,
   template: `
@@ -119,6 +167,23 @@ export interface NavSection {
         <span class="ui-nav__logo" aria-hidden="true"></span>
         <span [class.ui-sr-only]="collapsed()">{{ brand() }}</span>
       </div>
+
+      @if (searchLabel()) {
+        <button
+          type="button"
+          class="ui-nav__ferramenta ui-nav__busca"
+          aria-haspopup="dialog"
+          [attr.aria-keyshortcuts]="searchKeys() || null"
+          [attr.title]="collapsed() ? searchLabel() : null"
+          (click)="searchClick.emit()"
+        >
+          <ui-icon name="search" [size]="18" />
+          <span [class.ui-sr-only]="collapsed()">{{ searchLabel() }}</span>
+          @if (searchShortcut() && !collapsed()) {
+            <kbd aria-hidden="true">{{ searchShortcut() }}</kbd>
+          }
+        </button>
+      }
 
       @for (grupo of grupos(); track $index) {
         @if (grupo.title) {
@@ -145,6 +210,19 @@ export interface NavSection {
         }
       }
 
+      @if (darkMode() !== null) {
+        <button
+          type="button"
+          class="ui-nav__ferramenta ui-nav__tema"
+          [attr.aria-pressed]="darkMode()"
+          [attr.title]="collapsed() ? 'Modo escuro' : null"
+          (click)="themeToggle.emit()"
+        >
+          <ui-icon [name]="darkMode() ? 'sol' : 'lua'" [size]="18" />
+          <span [class.ui-sr-only]="collapsed()">Modo escuro</span>
+        </button>
+      }
+
       @if (!collapsed()) {
         <div class="ui-nav__help">
           <b>{{ helpTitle() }}</b><br />{{ helpText() }}
@@ -161,6 +239,16 @@ export class SidebarNav {
   readonly helpText = input('Toque em "?" em qualquer tela para ver um mini tutorial.');
   /** Um item foi escolhido (a gaveta do mobile fecha por aqui). */
   readonly navigate = output<void>();
+  /** Texto do botão de busca no topo do menu; vazio esconde o botão. */
+  readonly searchLabel = input('');
+  /** Atalho mostrado ao lado da busca (`Ctrl K`). */
+  readonly searchShortcut = input('');
+  /** Atalho no formato de `aria-keyshortcuts` (`Control+K`). */
+  readonly searchKeys = input('');
+  readonly searchClick = output<void>();
+  /** Estado do modo escuro; `null` esconde o botão de alternar. */
+  readonly darkMode = input<boolean | null>(null);
+  readonly themeToggle = output<void>();
 
   private readonly ehAtivo = injectIsActive();
 

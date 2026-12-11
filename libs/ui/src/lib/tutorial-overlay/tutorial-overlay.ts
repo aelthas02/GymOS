@@ -112,7 +112,7 @@ function blocoDoTutorial(documento: Document, id: string): HTMLElement | null {
       background: var(--tutorial);
       color: var(--surface);
       font: var(--font-weight-semibold) 13px/1.3 var(--font);
-      box-shadow: 0 2px 6px color-mix(in srgb, var(--ink) 18%, transparent);
+      box-shadow: 0 2px 6px color-mix(in srgb, var(--scrim) 18%, transparent);
     }
     .ui-tutorial__etiqueta:focus {
       outline: none;

@@ -1,0 +1,77 @@
+/*
+ * Modo escuro do painel: os mesmos tokens de tokens.css, redefinidos quando o <html> tem
+ * data-tema="escuro" (ThemeService.setMode). Fica fora de tokens.css porque o espelho tipado
+ * (tokens.ts) descreve só o tema claro.
+ *
+ * --ink continua sendo "a cor do texto" e --on-ink "o texto sobre --ink": no escuro o par se
+ * inverte (botão principal, chips e toasts ficam claros). O que precisa ficar escuro nos dois
+ * temas (menu lateral, barra do mobile, fundo dos modais) usa --nav-bg e --scrim.
+ */
+:root {
+  /* Acento legível em fundo escuro; o ThemeService reescreve com a cor da academia. */
+  --accent-text-escuro: #22c98a;
+}
+
+:root[data-tema='escuro'] {
+  color-scheme: dark;
+
+  --ink: #e6edf2;
+  --muted: #9cadbd;
+  --border: #2d3f50;
+  --divider: #223242;
+  --page: #0e1720;
+  --surface: #16222d;
+  --on-ink: #0c1722;
+  --border-dashed: #3e5367;
+
+  --nav-bg: #080f16;
+  --inverse-border: #2d3f50;
+  --scrim: #000000;
+
+  --state-error-border: #7a3324;
+  --state-error-fg: #ffb8a8;
+  --state-warn-border: #75602a;
+  --state-warn-fg: #f3d48c;
+
+  --chart-bar: #3a4d60;
+  --chart-negative: #ef6a4f;
+
+  --agenda-done-bg: #2a3a4b;
+  --agenda-done-fg: #c7d5e3;
+  --agenda-confirmed-bg: #0f3d2c;
+  --agenda-confirmed-fg: #8fe6c0;
+  --agenda-cancelled-bg: #4a1d14;
+  --agenda-cancelled-fg: #ffb3a3;
+  --agenda-noshow-bg: #33244f;
+  --agenda-noshow-fg: #d2c0f5;
+  --agenda-waiting-bg: #44340a;
+  --agenda-waiting-fg: #ffd877;
+  --whatsapp-bg: #12201b;
+
+  --aula-laranja: #3d2817;
+  --aula-azul: #172b3d;
+  --aula-roxo: #26243f;
+  --aula-verde: #133a2b;
+  --aula-amarelo: #3a3015;
+  --aula-vermelho: #3d1d17;
+
+  --aviso-plano-bg: #3a2414;
+  --aviso-plano-border: #6b4426;
+
+  --badge-ok-bg: #123a2a;
+  --badge-ok-fg: #7fe0b4;
+  --badge-late-bg: #42190f;
+  --badge-late-fg: #ffab98;
+  --badge-soon-bg: #3d2e0a;
+  --badge-soon-fg: #f4cc66;
+  --badge-off-bg: #243444;
+  --badge-off-fg: #b4c2cf;
+}
+
+/*
+ * O ThemeService escreve --accent-text no style do <html>, que vence qualquer regra de :root.
+ * Redefinir no <body> faz todo o painel herdar o tom calculado para fundo escuro.
+ */
+:root[data-tema='escuro'] body {
+  --accent-text: var(--accent-text-escuro);
+}

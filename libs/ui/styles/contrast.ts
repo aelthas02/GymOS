@@ -28,6 +28,8 @@ const BLACK: HexColor = '#000000';
 const HEX_PATTERN = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
 const LIGHT_BACKGROUNDS: readonly HexColor[] = [tokens.surface, tokens.page];
 const SHADE_STEPS = 16;
+/** --surface e --page do modo escuro (tema-escuro.css). */
+const DARK_BACKGROUNDS: readonly HexColor[] = ['#16222D', '#0E1720'];
 
 export class InvalidColorError extends Error {
   readonly value: unknown;
@@ -132,6 +134,32 @@ export function accentText(accent: string): HexColor {
   return shade(base, legible);
 }
 
+/**
+ * Tom do acento para texto e ícones no modo escuro: o próprio acento, se já tiver 4,5:1 sobre as
+ * superfícies escuras; senão, o tom mais escuro do acento clareado (misturado com branco) que chega.
+ */
+export function accentTextOnDark(accent: string): HexColor {
+  const base = hexToRgb(accent);
+  const legivel = (cor: HexColor) =>
+    DARK_BACKGROUNDS.every((fundo) => contrastRatio(cor, fundo) >= AA_CONTRAST);
+  if (legivel(tint(base, 0))) {
+    return tint(base, 0);
+  }
+
+  // Busca binária na mistura com branco: 1 é branco (sempre legível), 0 é o acento (não é).
+  let legible = 1;
+  let illegible = 0;
+  for (let step = 0; step < SHADE_STEPS; step += 1) {
+    const middle = (legible + illegible) / 2;
+    if (legivel(tint(base, middle))) {
+      legible = middle;
+    } else {
+      illegible = middle;
+    }
+  }
+  return tint(base, legible);
+}
+
 export function accentPalette(accent: string): AccentPalette {
   return {
     accent: normalizeHex(accent),
@@ -154,6 +182,14 @@ function shade({ r, g, b }: RgbColor, factor: number): HexColor {
     r: Math.round(r * factor),
     g: Math.round(g * factor),
     b: Math.round(b * factor),
+  });
+}
+
+function tint({ r, g, b }: RgbColor, factor: number): HexColor {
+  return rgbToHex({
+    r: Math.round(r + (255 - r) * factor),
+    g: Math.round(g + (255 - g) * factor),
+    b: Math.round(b + (255 - b) * factor),
   });
 }
 

@@ -78,6 +78,9 @@ function planoDaLinha(linha: LinhaDoPlano): Plano {
   };
 }
 
+/** E-mail inteiro na busca: só ele tem índice cego (parte do e-mail não acha ninguém). */
+const EMAIL_COMPLETO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 /** Contrato vigente que ainda conta como aluno ativo do plano. */
 const vigenteAtivo = { vigente: true, estado: { not: 'encerrado' } } as const;
 
@@ -668,7 +671,7 @@ export class RepositorioDeAlunosPrisma extends RepositorioDeAlunos {
     return renovacoes.count + contratos.count + credenciais.count + alunos.count;
   }
 
-  /** Plano e busca (nome em parte, CPF ou telefone completos pelo índice cego). */
+  /** Plano e busca (nome em parte; CPF, telefone ou e-mail completos pelo índice cego). */
   private async filtroBase(filtro: FiltroDeAlunos): Promise<Prisma.AlunoWhereInput> {
     const condicoes: Prisma.AlunoWhereInput[] = [];
     if (filtro.planoId) {
@@ -683,6 +686,9 @@ export class RepositorioDeAlunosPrisma extends RepositorioDeAlunos {
       }
       if (digitos.length >= 10 && digitos.length <= 13) {
         ou.push({ telefoneHash: await this.cifra.indiceCego('telefone', digitos) });
+      }
+      if (EMAIL_COMPLETO.test(busca)) {
+        ou.push({ emailHash: await this.cifra.indiceCego('email', busca) });
       }
       condicoes.push({ OR: ou });
     }
