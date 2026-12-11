@@ -6,7 +6,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CLIENTE_DA_API } from '@gymos/api-contracts';
 import { Permission, PERMISSION_CHECKER } from '@gymos/shared-forms';
 import {
@@ -15,6 +15,7 @@ import {
   ErrorState,
   NoPermissionState,
   PageHeader,
+  Select,
   Skeleton,
   ToastService,
   TutorialOverlay,
@@ -26,9 +27,12 @@ import { AbasDeAulas } from '../components/abas-de-aulas';
 import { PainelDaAula } from '../components/painel-da-aula';
 import { GradeStore } from '../data-access/aulas.store';
 import type { Aula, DadosDaAula } from '../models/aulas';
-import { chaveDaAula, diaEMes, semanaDaGrade } from '../utils/apresentacao';
+import { chaveDaAula, diaEMes, horarioDaTela, semanaDaGrade } from '../utils/apresentacao';
 import { ESTILOS_DAS_AULAS, ESTILOS_DOS_CONTROLES } from '../utils/estilos';
 import { TUTORIAL_GRADE } from '../utils/tutorial';
+
+const PADRAO = 'padrao';
+const SEM_PROFESSOR = 'sem_professor';
 
 /** Grade semanal (`/aulas/grade`, `AulasGrade.html`) com o painel "Nova aula". */
 @Component({
@@ -36,9 +40,11 @@ import { TUTORIAL_GRADE } from '../utils/tutorial';
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [GradeStore],
   imports: [
+    RouterLink,
     Permission,
     PageHeader,
     Button,
+    Select,
     Skeleton,
     EmptyState,
     ErrorState,
@@ -83,6 +89,43 @@ import { TUTORIAL_GRADE } from '../utils/tutorial';
       :host ::ng-deep .grade__semanas button {
         min-height: 34px;
         padding: 0 12px;
+      }
+      /* O dia clicado, no topo do painel de edição. */
+      .ocorrencia {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 16px;
+        padding: 14px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-control);
+        background: var(--page);
+        font-size: 14px;
+      }
+      .ocorrencia__titulo {
+        margin: 0;
+        font-size: 14px;
+        font-weight: var(--font-weight-bold);
+      }
+      .ocorrencia__resumo {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .ocorrencia__rotulo {
+        font-size: 13px;
+        font-weight: var(--font-weight-semibold);
+      }
+      .ocorrencia__acoes {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .ocorrencia a {
+        color: var(--accent-text);
+        font-weight: var(--font-weight-semibold);
       }
     `,
   ],
@@ -162,7 +205,42 @@ import { TUTORIAL_GRADE } from '../utils/tutorial';
               [erro]="erroAoSalvar()"
               (salvar)="salvar($event)"
               (cancelar)="cancelarEdicao()"
-            />
+            >
+              @if (ocorrencia(); as dia) {
+                <section ocorrencia class="ocorrencia" aria-labelledby="titulo-da-ocorrencia">
+                  <h3 class="ocorrencia__titulo" id="titulo-da-ocorrencia">{{ tituloDoDia() }}</h3>
+                  <p class="ocorrencia__resumo">
+                    {{ dia.professorNome ?? 'Sem professor' }} · {{ dia.ocupadas }} de
+                    {{ dia.vagas }} vagas
+                  </p>
+                  <span class="ocorrencia__rotulo">Professor neste dia</span>
+                  <ui-select
+                    ariaLabel="Professor neste dia"
+                    [options]="opcoesDoDia()"
+                    [(value)]="professorDoDia"
+                  />
+                  @if (erroDoDia()) {
+                    <p class="erro" role="alert">{{ erroDoDia() }}</p>
+                  }
+                  <div class="ocorrencia__acoes">
+                    <a
+                      routerLink="/aulas/reservas"
+                      [queryParams]="{ aula: dia.aulaId, data: dia.data }"
+                    >
+                      Ver reservas
+                    </a>
+                    <ui-button
+                      variant="outline"
+                      size="sm"
+                      [loading]="salvandoDia()"
+                      (click)="salvarDia()"
+                    >
+                      Salvar professor do dia
+                    </ui-button>
+                  </div>
+                </section>
+              }
+            </app-painel-da-aula>
           }
         </div>
       }
@@ -186,6 +264,31 @@ export class GradePage {
   protected readonly emEdicao = signal<Aula | null>(null);
   protected readonly erroAoSalvar = signal<string | null>(null);
   private readonly painel = viewChild(PainelDaAula);
+
+  /** A ocorrência clicada na grade (aula e dia); some ao cancelar ou salvar a aula. */
+  private readonly chaveDaOcorrencia = signal<string | null>(null);
+  protected readonly ocorrencia = computed(() => {
+    const chave = this.chaveDaOcorrencia();
+    const aula = chave
+      ? this.store
+          .grade()
+          ?.dias.flatMap((dia) => dia.aulas)
+          .find((a) => chaveDaAula(a) === chave)
+      : undefined;
+    return aula && this.emEdicao()?.id === aula.aulaId ? aula : null;
+  });
+  protected readonly professorDoDia = signal(PADRAO);
+  protected readonly salvandoDia = signal(false);
+  protected readonly erroDoDia = signal<string | null>(null);
+  protected readonly tituloDoDia = computed(() => {
+    const dia = this.ocorrencia();
+    return dia ? `${dia.nome}, ${diaEMes(dia.data)} às ${horarioDaTela(dia.horario)}` : '';
+  });
+  protected readonly opcoesDoDia = computed(() => [
+    { value: PADRAO, label: 'Professor da aula' },
+    { value: SEM_PROFESSOR, label: 'Sem professor' },
+    ...this.store.professores().map((p) => ({ value: p.id, label: p.nome })),
+  ]);
 
   protected readonly semana = computed(() => {
     const grade = this.store.grade();
@@ -219,6 +322,7 @@ export class GradePage {
   }
 
   protected novaAula(): void {
+    this.chaveDaOcorrencia.set(null);
     this.emEdicao.set(null);
     this.erroAoSalvar.set(null);
     this.painel()?.limpar();
@@ -226,6 +330,7 @@ export class GradePage {
   }
 
   protected cancelarEdicao(): void {
+    this.chaveDaOcorrencia.set(null);
     this.emEdicao.set(null);
     this.erroAoSalvar.set(null);
     void this.router.navigate([], { relativeTo: this.rota, queryParams: {} });
@@ -258,12 +363,46 @@ export class GradePage {
     }
     if (this.podeEditar) {
       this.erroAoSalvar.set(null);
+      this.erroDoDia.set(null);
+      this.professorDoDia.set(PADRAO);
+      this.chaveDaOcorrencia.set(item.id);
       this.carregarParaEditar(aula.aulaId);
       return;
     }
     void this.router.navigate(['/aulas/reservas'], {
       queryParams: { aula: aula.aulaId, data: aula.data },
     });
+  }
+
+  /** Troca o professor só desta ocorrência (substituto, sem professor ou o da aula). */
+  protected salvarDia(): void {
+    const dia = this.ocorrencia();
+    if (!dia) {
+      return;
+    }
+    const escolha = this.professorDoDia();
+    this.salvandoDia.set(true);
+    this.erroDoDia.set(null);
+    this.api
+      .put(
+        '/api/aulas/{id}/ocorrencias/{data}/professor',
+        escolha === PADRAO || escolha === SEM_PROFESSOR
+          ? { tipo: escolha }
+          : { tipo: 'substituto', professorId: escolha },
+        { caminho: { id: dia.aulaId, data: dia.data } },
+      )
+      .subscribe({
+        next: () => {
+          this.salvandoDia.set(false);
+          this.professorDoDia.set(PADRAO);
+          this.store.carregar(this.store.grade()?.inicio, false);
+          this.toast.show({ message: 'Professor do dia salvo.', tone: 'success' });
+        },
+        error: (falha: unknown) => {
+          this.salvandoDia.set(false);
+          this.erroDoDia.set(mensagemDaApi(falha, 'Não foi possível salvar o professor.'));
+        },
+      });
   }
 
   private carregarParaEditar(id: string): void {
