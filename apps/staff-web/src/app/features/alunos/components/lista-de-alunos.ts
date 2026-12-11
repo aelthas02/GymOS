@@ -1,16 +1,25 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Permission } from '@gymos/shared-forms';
-import { Avatar, Badge, Button, Icon, Table, TableCell, type TableColumn } from '@gymos/ui';
+import {
+  Avatar,
+  Badge,
+  Button,
+  Icon,
+  Table,
+  TableCell,
+  type TableColumn,
+  type TableDensity,
+} from '@gymos/ui';
 import type { ItemDaLista } from '../models/aluno';
 import { nomeDoPlano, textoDaSituacao, variantDaSituacao } from '../utils/apresentacao';
 
-/** Colunas de `Alunos.html` (as larguras são as da grade do protótipo). */
-const COLUNAS: readonly TableColumn[] = [
-  { key: 'aluno', label: 'Aluno', width: 'minmax(190px, 1.4fr)' },
+/** Colunas de `Alunos.html` (as larguras são as da grade do protótipo); nome e ações ficam sempre. */
+export const COLUNAS_DE_ALUNOS: readonly TableColumn[] = [
+  { key: 'aluno', label: 'Aluno', width: 'minmax(190px, 1.4fr)', hideable: false },
   { key: 'plano', label: 'Plano', width: 'minmax(110px, 0.8fr)' },
   { key: 'situacao', label: 'Adimplência', width: 'minmax(140px, 1fr)' },
-  { key: 'acoes', label: 'Ações', width: 'minmax(300px, 2fr)' },
+  { key: 'acoes', label: 'Ações', width: 'minmax(300px, 2fr)', hideable: false },
 ];
 
 /** Lista de alunos: mostra o que a API entregou e avisa qual ação o usuário pediu. */
@@ -83,6 +92,8 @@ const COLUNAS: readonly TableColumn[] = [
       unit="alunos"
       [columns]="colunas"
       [rows]="linhas()"
+      [density]="densidade()"
+      [hiddenColumns]="ocultas()"
       [total]="total()"
       [page]="pagina()"
       [pageSize]="porPagina()"
@@ -149,11 +160,13 @@ export class ListaDeAlunos {
   readonly total = input.required<number>();
   readonly pagina = input.required<number>();
   readonly porPagina = input.required<number>();
+  readonly densidade = input<TableDensity>('comfortable');
+  readonly ocultas = input<readonly string[]>([]);
 
   readonly excluir = output<ItemDaLista>();
   readonly paginaMudou = output<number>();
 
-  protected readonly colunas = COLUNAS;
+  protected readonly colunas = COLUNAS_DE_ALUNOS;
   protected readonly linhas = computed(() =>
     this.itens().map((item) => ({
       id: item.id,

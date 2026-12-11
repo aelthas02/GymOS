@@ -11,8 +11,9 @@ import type { HojeNaAcademia } from '../data-access/inicio.store';
       min-width: 0;
       padding: 20px;
       border-radius: var(--radius-card);
-      background: var(--ink);
-      color: var(--on-ink);
+      border: 1px solid var(--inverse-border);
+      background: var(--nav-bg);
+      color: var(--nav-strong);
     }
     h2 {
       margin: 0 0 12px;
@@ -63,7 +64,7 @@ import type { HojeNaAcademia } from '../data-access/inicio.store';
       justify-content: space-between;
       gap: 8px;
       padding: 6px 0;
-      border-top: 1px solid color-mix(in srgb, var(--nav-muted) 14%, var(--ink));
+      border-top: 1px solid color-mix(in srgb, var(--nav-muted) 14%, var(--nav-bg));
       font-size: 13px;
     }
     .item__texto {
@@ -73,7 +74,7 @@ import type { HojeNaAcademia } from '../data-access/inicio.store';
       color: var(--nav-muted);
     }
     .item__complemento--alerta {
-      color: color-mix(in srgb, var(--chart-negative) 55%, var(--surface));
+      color: color-mix(in srgb, var(--chart-negative) 55%, var(--nav-strong));
     }
     .etiquetas {
       display: flex;
