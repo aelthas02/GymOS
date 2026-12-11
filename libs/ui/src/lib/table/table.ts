@@ -22,7 +22,12 @@ export interface TableColumn {
   readonly width?: string;
   /** `end` encosta o conteúdo à direita (valores, quantidades), com algarismos de largura fixa. */
   readonly align?: 'start' | 'end';
+  /** `false`: a coluna não pode ser escondida em `ui-table-settings` (o nome, as ações). */
+  readonly hideable?: boolean;
 }
+
+/** Espaço vertical das linhas: `comfortable` (o do protótipo) ou `compact`. */
+export type TableDensity = 'comfortable' | 'compact';
 
 export type SortDirection = 'asc' | 'desc';
 
@@ -83,6 +88,12 @@ const ariaSort = { asc: 'ascending', desc: 'descending' } as const;
       align-items: center;
       padding: 12px 16px;
       border-top: 1px solid var(--divider);
+    }
+    :host(.ui-table--compact) .ui-table__row {
+      padding-block: 6px;
+    }
+    :host(.ui-table--compact) .ui-table__cell {
+      font-size: 13px;
     }
     .ui-table__row--head {
       padding: 10px 16px;
@@ -162,6 +173,7 @@ const ariaSort = { asc: 'ascending', desc: 'descending' } as const;
     '[style.--ui-table-columns]': 'grade()',
     '[style.--ui-table-min-width]': 'minWidth()',
     '[style.--ui-table-max-height]': 'maxHeight()',
+    '[class.ui-table--compact]': 'density() === "compact"',
   },
   template: `
     <div class="ui-table__scroll" role="region" tabindex="0" [attr.aria-label]="label()">
@@ -172,7 +184,7 @@ const ariaSort = { asc: 'ascending', desc: 'descending' } as const;
         [attr.aria-rowcount]="total() ?? rows().length"
       >
         <div class="ui-table__row ui-table__row--head" role="row">
-          @for (coluna of columns(); track coluna.key) {
+          @for (coluna of visiveis(); track coluna.key) {
             <div
               role="columnheader"
               [class.ui-table__fim]="coluna.align === 'end'"
@@ -191,7 +203,7 @@ const ariaSort = { asc: 'ascending', desc: 'descending' } as const;
         </div>
 
         @if (virtual()) {
-          <cdk-virtual-scroll-viewport [itemSize]="rowHeight()">
+          <cdk-virtual-scroll-viewport [itemSize]="alturaDaLinha()">
             <div *cdkVirtualFor="let linha of rows()" class="ui-table__row" role="row">
               <ng-container *ngTemplateOutlet="celulas; context: { $implicit: linha }" />
             </div>
@@ -207,7 +219,7 @@ const ariaSort = { asc: 'ascending', desc: 'descending' } as const;
     </div>
 
     <ng-template #celulas let-linha>
-      @for (coluna of columns(); track coluna.key) {
+      @for (coluna of visiveis(); track coluna.key) {
         <div class="ui-table__cell" role="cell" [class.ui-table__fim]="coluna.align === 'end'">
           @if (slots().get(coluna.key); as slot) {
             <ng-container
@@ -264,15 +276,28 @@ export class Table {
   readonly virtualThreshold = input(TABLE_VIRTUAL_THRESHOLD);
   readonly minWidth = input('860px');
   readonly maxHeight = input('520px');
+  readonly density = input<TableDensity>('comfortable');
+  /** Chaves das colunas escondidas (as de `hideable: false` aparecem sempre). */
+  readonly hiddenColumns = input<readonly string[]>([]);
 
   private readonly cells = contentChildren(TableCell);
 
   protected readonly slots = computed(
     () => new Map(this.cells().map((cell) => [cell.column(), cell.template] as const)),
   );
+  protected readonly visiveis = computed(() => {
+    const escondidas = new Set(this.hiddenColumns());
+    return this.columns().filter(
+      (coluna) => coluna.hideable === false || !escondidas.has(coluna.key),
+    );
+  });
+  /** Na densidade compacta a linha perde 12 px (6 em cima e 6 embaixo). */
+  protected readonly alturaDaLinha = computed(() =>
+    this.density() === 'compact' ? this.rowHeight() - 12 : this.rowHeight(),
+  );
   protected readonly virtual = computed(() => this.rows().length > this.virtualThreshold());
   protected readonly grade = computed(() =>
-    this.columns()
+    this.visiveis()
       .map((coluna) => coluna.width ?? 'minmax(0, 1fr)')
       .join(' '),
   );

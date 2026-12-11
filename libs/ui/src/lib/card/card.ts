@@ -21,10 +21,11 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     :host(.ui-card--compact) {
       padding: 16px;
     }
+    /* Cartão escuro nos dois temas (os conteúdos dele usam os tons do menu). */
     :host(.ui-card--inverse) {
-      border-color: var(--ink);
-      background: var(--ink);
-      color: var(--on-ink);
+      border-color: var(--inverse-border);
+      background: var(--nav-bg);
+      color: var(--nav-strong);
     }
   `,
   template: `<ng-content />`,

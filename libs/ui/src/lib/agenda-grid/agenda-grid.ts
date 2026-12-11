@@ -98,8 +98,8 @@ export interface AgendaSelecao {
       padding-top: 12px;
     }
     thead th.ui-agenda__hoje {
-      background: var(--ink);
-      color: var(--on-ink);
+      background: var(--nav-bg);
+      color: var(--nav-strong);
     }
     .ui-agenda__marca {
       display: block;

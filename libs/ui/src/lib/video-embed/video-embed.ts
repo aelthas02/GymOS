@@ -52,7 +52,7 @@ export function extrairIdDoYoutube(entrada: string): string | null {
       aspect-ratio: 16 / 9;
       overflow: hidden;
       border-radius: 14px;
-      background: var(--ink);
+      background: var(--nav-bg);
     }
     .ui-video__capa,
     iframe {
@@ -89,15 +89,15 @@ export function extrairIdDoYoutube(entrada: string): string | null {
       width: 64px;
       height: 64px;
       border-radius: 50%;
-      background: color-mix(in srgb, var(--ink) 80%, transparent);
-      color: var(--on-ink);
+      background: color-mix(in srgb, var(--scrim) 80%, transparent);
+      color: var(--nav-strong);
       font-size: 24px;
     }
     .ui-video__indisponivel {
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--on-ink);
+      color: var(--nav-strong);
       font-size: 14px;
     }
   `,

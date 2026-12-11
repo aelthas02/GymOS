@@ -6,6 +6,7 @@ import {
   ElementRef,
   inject,
   input,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -49,8 +50,8 @@ export type ShellMode = 'desktop' | 'tablet' | 'mobile';
       align-items: center;
       gap: 10px;
       padding: 6px 12px;
-      background: var(--ink);
-      color: var(--on-ink);
+      background: var(--nav-bg);
+      color: var(--nav-strong);
       font-size: 18px;
       font-weight: var(--font-weight-bold);
     }
@@ -77,7 +78,7 @@ export type ShellMode = 'desktop' | 'tablet' | 'mobile';
       position: fixed;
       inset: 0;
       z-index: 200;
-      background: color-mix(in srgb, var(--ink) 45%, transparent);
+      background: color-mix(in srgb, var(--scrim) 45%, transparent);
       animation: ui-shell-fundo 160ms ease-out;
     }
     .ui-shell__gaveta {
@@ -89,7 +90,7 @@ export type ShellMode = 'desktop' | 'tablet' | 'mobile';
       width: min(300px, 85vw);
       display: flex;
       flex-direction: column;
-      box-shadow: 0 0 32px color-mix(in srgb, var(--ink) 35%, transparent);
+      box-shadow: 0 0 32px color-mix(in srgb, var(--scrim) 35%, transparent);
       animation: ui-shell-gaveta 200ms ease-out;
     }
     .ui-shell__gaveta ui-sidebar-nav {
@@ -102,7 +103,11 @@ export type ShellMode = 'desktop' | 'tablet' | 'mobile';
       top: 8px;
       right: 8px;
       z-index: 1;
-      color: var(--on-ink);
+      color: var(--nav-strong);
+    }
+    .ui-shell__topbar-marca {
+      flex: 1;
+      min-width: 0;
     }
     @keyframes ui-shell-fundo {
       from {
@@ -153,7 +158,17 @@ export type ShellMode = 'desktop' | 'tablet' | 'mobile';
     @if (modo() === 'mobile') {
       <div class="ui-shell__topbar">
         <ui-icon-button icon="menu" label="Abrir menu" (click)="menuAberto.set(true)" />
-        {{ brand() }}
+        <span class="ui-shell__topbar-marca">{{ brand() }}</span>
+        @if (searchLabel()) {
+          <ui-icon-button icon="search" [label]="searchLabel()" (click)="searchClick.emit()" />
+        }
+        @if (darkMode() !== null) {
+          <ui-icon-button
+            [icon]="darkMode() ? 'sol' : 'lua'"
+            [label]="darkMode() ? 'Usar o modo claro' : 'Usar o modo escuro'"
+            (click)="themeToggle.emit()"
+          />
+        }
       </div>
       @if (menuAberto()) {
         <!-- Gaveta própria: só o menu escuro, sem o painel branco do modal, sobre um fundo escurecido. -->
@@ -192,6 +207,12 @@ export type ShellMode = 'desktop' | 'tablet' | 'mobile';
           [sections]="sections()"
           [brand]="brand()"
           [collapsed]="modo() === 'tablet'"
+          [searchLabel]="searchLabel()"
+          [searchShortcut]="searchShortcut()"
+          [searchKeys]="searchKeys()"
+          [darkMode]="darkMode()"
+          (searchClick)="searchClick.emit()"
+          (themeToggle)="themeToggle.emit()"
         />
       </div>
     }
@@ -202,6 +223,15 @@ export type ShellMode = 'desktop' | 'tablet' | 'mobile';
 export class AppShell {
   readonly sections = input.required<readonly NavSection[]>();
   readonly brand = input('GymOS');
+  /** Botão de busca no menu e na barra do mobile; vazio esconde. */
+  readonly searchLabel = input('');
+  /** Atalho mostrado ao lado da busca (`Ctrl K`) e no formato de `aria-keyshortcuts`. */
+  readonly searchShortcut = input('');
+  readonly searchKeys = input('');
+  readonly searchClick = output<void>();
+  /** Estado do modo escuro; `null` esconde o botão de alternar. */
+  readonly darkMode = input<boolean | null>(null);
+  readonly themeToggle = output<void>();
 
   protected readonly menuAberto = signal(false);
   protected readonly modo = toSignal(

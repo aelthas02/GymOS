@@ -17,6 +17,13 @@
   --nav-muted: #9fb0c2;
   --nav-card-bg: #12222f;
   --nav-card-fg: #c9d5e1;
+  /* Menu lateral e barra do mobile: escuros nos dois temas, sem depender de --ink. */
+  --nav-bg: #0c1722;
+  --nav-strong: #f2f5f0;
+  /* Borda dos painéis que ficam escuros nos dois temas (some no claro, aparece no escuro). */
+  --inverse-border: #0c1722;
+  /* Fundo escurecido atrás de modais e gavetas (misturado com transparente). */
+  --scrim: #0c1722;
   --state-error-border: #f3c4b9;
   --state-error-fg: #5c2417;
   --state-warn-border: #ebd08a;
