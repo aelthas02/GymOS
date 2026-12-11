@@ -3,7 +3,7 @@ import { CLIENTE_DA_API, type Schemas } from '@gymos/api-contracts';
 import { centavos, formatarBrl } from '@gymos/shared-money';
 import { firstValueFrom, forkJoin } from 'rxjs';
 import { diaCompleto, diaEMes, nomeDoMes, diaEmSaoPaulo } from '../../../core/datas';
-import { mensagemDoErro } from '../../../core/mensagem-da-api';
+import { mensagemDaRecusa, mensagemDoErro } from '../../../core/mensagem-da-api';
 import { criarRecurso } from '../../../core/recurso';
 
 const PAGAMENTOS_NA_TELA = 6;
@@ -111,6 +111,7 @@ export class PlanoStore {
     return parcela
       ? {
           id: parcela.id,
+          saldoCentavos: parcela.saldoCentavos,
           texto: `${reais(parcela.saldoCentavos)}, vencimento em ${diaCompleto(parcela.vencimento)}`,
         }
       : null;
@@ -137,6 +138,35 @@ export class PlanoStore {
       await firstValueFrom(this.api.put('/api/app/cobranca/forma-de-pagamento', { forma }));
       return `Forma de pagamento trocada para ${FORMAS[forma]}.`;
     });
+  }
+
+  /** Um dos cartões salvos passa a ser a forma de pagamento do plano (E5). */
+  trocarParaCartao(cartaoId: string, final: string): Promise<boolean> {
+    return this.executar(async () => {
+      await firstValueFrom(
+        this.api.put('/api/app/cobranca/forma-de-pagamento', { forma: 'cartao', cartaoId }),
+      );
+      return `Forma de pagamento trocada para o cartão final ${final}.`;
+    });
+  }
+
+  /** Paga na hora o saldo da mensalidade em aberto com um cartão salvo (E5). */
+  pagarComCartao(parcelaId: string, cartaoId: string, final: string): Promise<boolean> {
+    return this.executar(async () => {
+      const pagamento = await firstValueFrom(
+        this.api.post(
+          '/api/app/cobranca/parcelas/{id}/cartao',
+          { cartaoId },
+          { caminho: { id: parcelaId } },
+        ),
+      );
+      return `Pagamento de ${reais(pagamento.valorCentavos)} aprovado no cartão final ${final}.`;
+    });
+  }
+
+  /** A forma foi trocada por fora (cartão salvo já como forma): só recarrega. */
+  recarregar(): Promise<void> {
+    return this.recurso.carregar();
   }
 
   segundaVia(parcelaId: string, forma: 'pix' | 'boleto'): Promise<boolean> {
@@ -168,8 +198,9 @@ export class PlanoStore {
       }
       return true;
     } catch (erro) {
+      // Sem texto próprio, o 409 traz a explicação da API (ex.: "Cartão recusado pelo emissor.").
       this.recado.set({
-        texto: mensagemDoErro(erro, conflito ? { 409: conflito } : {}),
+        texto: conflito ? mensagemDoErro(erro, { 409: conflito }) : mensagemDaRecusa(erro),
         erro: true,
       });
       return false;

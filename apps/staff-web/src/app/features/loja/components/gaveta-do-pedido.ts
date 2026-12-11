@@ -187,7 +187,12 @@ export class GavetaDoPedido {
     if (!pedido) {
       return '';
     }
-    const onde = pedido.forma === 'pix' ? 'PIX pelo app' : 'No balcão';
+    const onde =
+      pedido.forma === 'pix'
+        ? 'PIX pelo app'
+        : pedido.forma === 'cartao'
+          ? 'Cartão pelo app'
+          : 'No balcão';
     return `${onde}, ${pedido.pago ? 'pago' : 'não pago'}`;
   });
   protected readonly datas = computed(() => ({

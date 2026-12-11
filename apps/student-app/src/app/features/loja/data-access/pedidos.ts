@@ -10,7 +10,12 @@ export function situacaoDoPedido(pedido: Pedido): { texto: string; detalhe: stri
   const entrega = pedido.entrega === 'entrega';
   switch (pedido.situacao) {
     case 'pagamento_pendente':
-      return { texto: 'Aguardando pagamento', detalhe: 'Pague o PIX para confirmar o pedido.' };
+      return pedido.forma === 'cartao'
+        ? {
+            texto: 'Confirmando o pagamento',
+            detalhe: 'Cartão aprovado. O pedido é confirmado em instantes.',
+          }
+        : { texto: 'Aguardando pagamento', detalhe: 'Pague o PIX para confirmar o pedido.' };
     case 'aguardando_retirada': {
       const ate = pedido.retirarAte ? ` até ${dia(pedido.retirarAte)}` : '';
       return {

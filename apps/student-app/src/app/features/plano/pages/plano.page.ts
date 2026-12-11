@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject, type OnInit, signal } from '@angular/core';
 import { type ConfiguracaoDeTutorial, EmptyState, Modal } from '@gymos/ui';
+import { CartaoDeCredito, type EscolhaDoCartao } from '../../../core/componentes/cartao-de-credito';
 import { Tela } from '../../../core/componentes/tela';
+import { reais } from '../../../core/dinheiro';
 import { PlanoStore } from '../data-access/plano.store';
 
-type Janela = 'forma' | 'segunda-via' | 'trancar' | null;
+type Janela = 'forma' | 'cartao' | 'segunda-via' | 'trancar' | null;
 
 const TUTORIAL: ConfiguracaoDeTutorial = {
   passos: [
@@ -17,7 +19,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
 @Component({
   selector: 'app-plano-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EmptyState, Modal, Tela],
+  imports: [CartaoDeCredito, EmptyState, Modal, Tela],
   providers: [PlanoStore],
   styles: `
     .vence {
@@ -71,6 +73,16 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
     .acoes .botao {
       flex: 1;
     }
+    .em-aberto {
+      margin: 4px 0 12px;
+      font-size: 16px;
+      line-height: 24px;
+    }
+    .separador {
+      margin: 8px 0 0;
+      padding-top: 16px;
+      border-top: 1px solid var(--divider);
+    }
     textarea,
     input {
       width: 100%;
@@ -121,6 +133,16 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
             heading="Nenhum plano ativo"
             description="Fale com a recepção para escolher o seu plano."
           />
+        </section>
+      }
+
+      @if (store.parcelaEmAberto(); as parcela) {
+        <section class="cartao" aria-label="Mensalidade em aberto">
+          <div class="rotulo">Mensalidade em aberto</div>
+          <p class="em-aberto">{{ parcela.texto }}</p>
+          <button type="button" class="botao botao--escuro botao--largo" (click)="abrir('cartao')">
+            Pagar com cartão
+          </button>
         </section>
       }
 
@@ -178,7 +200,39 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
           >
             Boleto
           </button>
-          <p class="recado apagado">Para pagar com cartão, cadastre-o na recepção.</p>
+          <div class="separador rotulo">Cartão de crédito</div>
+          <app-cartao-de-credito
+            acao="Usar este cartão"
+            [gerenciar]="true"
+            [pausado]="store.ocupado()"
+            (confirmar)="trocarParaCartao($event)"
+          />
+          @if (store.recado()?.erro) {
+            <p class="recado recado--erro" role="alert">{{ store.recado()?.texto }}</p>
+          }
+        </div>
+      </ui-modal>
+    }
+
+    @if (janela() === 'cartao') {
+      <ui-modal [open]="true" (openChange)="fechar()" heading="Pagar com cartão">
+        <div class="pilha">
+          @if (store.parcelaEmAberto(); as parcela) {
+            <p class="recado">{{ parcela.texto }}</p>
+            <app-cartao-de-credito
+              [acao]="'Pagar ' + reais(parcela.saldoCentavos)"
+              [podeSerForma]="true"
+              [pausado]="store.ocupado()"
+              (confirmar)="pagarComCartao(parcela.id, $event)"
+              (formaTrocada)="store.recarregar()"
+            />
+            <p class="recado apagado">A mensalidade é paga à vista.</p>
+          } @else {
+            <p class="recado">Nenhuma mensalidade em aberto.</p>
+          }
+          @if (store.recado()?.erro) {
+            <p class="recado recado--erro" role="alert">{{ store.recado()?.texto }}</p>
+          }
         </div>
       </ui-modal>
     }
@@ -259,6 +313,7 @@ const TUTORIAL: ConfiguracaoDeTutorial = {
 })
 export class PlanoPage implements OnInit {
   protected readonly tutorial = TUTORIAL;
+  protected readonly reais = reais;
   protected readonly store = inject(PlanoStore);
   protected readonly janela = signal<Janela>(null);
   protected readonly copiado = signal(false);
@@ -281,6 +336,18 @@ export class PlanoPage implements OnInit {
   protected async trocar(forma: 'pix' | 'boleto'): Promise<void> {
     await this.store.trocarForma(forma);
     this.fechar();
+  }
+
+  protected async trocarParaCartao(escolha: EscolhaDoCartao): Promise<void> {
+    if (await this.store.trocarParaCartao(escolha.cartaoId, escolha.final)) {
+      this.fechar();
+    }
+  }
+
+  protected async pagarComCartao(parcelaId: string, escolha: EscolhaDoCartao): Promise<void> {
+    if (await this.store.pagarComCartao(parcelaId, escolha.cartaoId, escolha.final)) {
+      this.fechar();
+    }
   }
 
   protected async trancar(evento: Event, dias: string): Promise<void> {
