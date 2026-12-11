@@ -124,6 +124,11 @@ export const ACOES_DA_AUDITORIA = {
   'entregou-pedido': { texto: 'Entregou pedido', modulo: 'loja', sensivel: false },
   'cancelou-pedido': { texto: 'Cancelou pedido', modulo: 'loja', sensivel: true },
   'alterou-regras-da-loja': { texto: 'Alterou regras da loja', modulo: 'loja', sensivel: false },
+  'alterou-cores-das-categorias': {
+    texto: 'Alterou as cores das categorias',
+    modulo: 'loja',
+    sensivel: false,
+  },
   'registrou-check-in': { texto: 'Registrou check-in', modulo: 'acesso', sensivel: false },
   'enviou-mensagem-ao-aluno': {
     texto: 'Enviou mensagem a aluno',

@@ -88,42 +88,44 @@ type Etapa = 'ver' | 'remarcar' | 'cancelar';
         <p class="erro" role="alert">{{ mensagem }}</p>
       }
 
-      @if (sessao(); as atual) {
-        @switch (etapa()) {
-          @case ('remarcar') {
-            <ui-button footer variant="outline" (click)="irPara('ver')">Voltar</ui-button>
-            <ui-button footer variant="accent" [loading]="ocupado()" (click)="gravarHorario()">
-              Salvar horário
-            </ui-button>
-          }
-          @case ('cancelar') {
-            <ui-button footer variant="outline" (click)="irPara('ver')">Voltar</ui-button>
-            <ui-button footer variant="danger" [loading]="ocupado()" (click)="cancelar.emit()">
-              Confirmar cancelamento
-            </ui-button>
-          }
-          @default {
-            @if (podeEditar() && atual.podeCancelar) {
-              <ui-button footer variant="outline" (click)="irPara('cancelar')">
-                Cancelar sessão
+      <ng-container footer>
+        @if (sessao(); as atual) {
+          @switch (etapa()) {
+            @case ('remarcar') {
+              <ui-button variant="outline" (click)="irPara('ver')">Voltar</ui-button>
+              <ui-button variant="accent" [loading]="ocupado()" (click)="gravarHorario()">
+                Salvar horário
               </ui-button>
             }
-            @if (podeEditar() && atual.podeRemarcar) {
-              <ui-button footer variant="outline" (click)="irPara('remarcar')">Remarcar</ui-button>
-            }
-            @if (podeEditar() && atual.podeConfirmar) {
-              <ui-button footer variant="outline" [loading]="ocupado()" (click)="confirmar.emit()">
-                Confirmar
+            @case ('cancelar') {
+              <ui-button variant="outline" (click)="irPara('ver')">Voltar</ui-button>
+              <ui-button variant="danger" [loading]="ocupado()" (click)="cancelar.emit()">
+                Confirmar cancelamento
               </ui-button>
             }
-            @if (podeEditar() && atual.podeRegistrarPresenca) {
-              <ui-button footer variant="accent" [loading]="ocupado()" (click)="presenca.emit()">
-                Registrar presença
-              </ui-button>
+            @default {
+              @if (podeEditar() && atual.podeCancelar) {
+                <ui-button variant="outline" (click)="irPara('cancelar')">
+                  Cancelar sessão
+                </ui-button>
+              }
+              @if (podeEditar() && atual.podeRemarcar) {
+                <ui-button variant="outline" (click)="irPara('remarcar')">Remarcar</ui-button>
+              }
+              @if (podeEditar() && atual.podeConfirmar) {
+                <ui-button variant="outline" [loading]="ocupado()" (click)="confirmar.emit()">
+                  Confirmar
+                </ui-button>
+              }
+              @if (podeEditar() && atual.podeRegistrarPresenca) {
+                <ui-button variant="accent" [loading]="ocupado()" (click)="presenca.emit()">
+                  Registrar presença
+                </ui-button>
+              }
             }
           }
         }
-      }
+      </ng-container>
     </ui-modal>
   `,
 })

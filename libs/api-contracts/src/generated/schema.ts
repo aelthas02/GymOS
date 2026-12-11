@@ -3234,6 +3234,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/loja/categorias/cores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cores sugeridas e as que a academia guardou para as categorias. */
+        get: operations["coresDasCategoriasDaLoja"];
+        /** Troca a lista de cores personalizadas (adicionar e remover). */
+        put: operations["salvarCoresDasCategoriasDaLoja"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/loja/categorias/{id}": {
         parameters: {
             query?: never;
@@ -6244,8 +6262,11 @@ export interface components {
         };
         CategoriaComContagemDto: {
             ativa: boolean;
-            /** @enum {string} */
-            cor: "verde" | "azul" | "laranja" | "roxo" | "amarelo";
+            /**
+             * @description Hex.
+             * @example #D7F5E8
+             */
+            cor: string;
             /** Format: uuid */
             id: string;
             nome: string;
@@ -6253,8 +6274,11 @@ export interface components {
             produtos: number;
         };
         CategoriaDaVitrineDto: {
-            /** @enum {string} */
-            cor: "verde" | "azul" | "laranja" | "roxo" | "amarelo";
+            /**
+             * @description Hex.
+             * @example #D7F5E8
+             */
+            cor: string;
             /** Format: uuid */
             id: string;
             nome: string;
@@ -6262,8 +6286,11 @@ export interface components {
         };
         CategoriaDto: {
             ativa: boolean;
-            /** @enum {string} */
-            cor: "verde" | "azul" | "laranja" | "roxo" | "amarelo";
+            /**
+             * @description Hex.
+             * @example #D7F5E8
+             */
+            cor: string;
             /** Format: uuid */
             id: string;
             nome: string;
@@ -6605,6 +6632,11 @@ export interface components {
             fecharPresencaMinutos: number;
             lembreteMinutos: number;
             listaDeEsperaAtiva: boolean;
+            /**
+             * @description Aviso de falta: {aula} e {data} viram o nome e o dia. Ausente mantém o salvo; vazio volta ao padrão.
+             * @example Sentimos sua falta na aula {aula} de {data}. Que tal reservar a próxima?
+             */
+            mensagemDeFalta?: string;
             minutosParaConfirmar: number;
             promoverPrimeiroDaFila: boolean;
             /** @enum {string} */
@@ -6923,6 +6955,12 @@ export interface components {
         ConviteEmLoteDto: {
             itens: components["schemas"]["FuncionarioCriadoDto"][];
         };
+        CoresDasCategoriasDto: {
+            /** @description As que a academia adicionou, em hex. */
+            personalizadas: string[];
+            /** @description As cinco cores de antes, em hex. */
+            sugeridas: string[];
+        };
         CorrecaoDaNotaDto: {
             /** @example 123.456.789-09 */
             cpf?: string;
@@ -7001,8 +7039,11 @@ export interface components {
         };
         DadosDaCategoriaDto: {
             ativa: boolean;
-            /** @enum {string} */
-            cor: "verde" | "azul" | "laranja" | "roxo" | "amarelo";
+            /**
+             * @description Hex #RRGGBB ou #RRGGBBAA. Os nomes antigos (verde, azul, ...) viram o hex deles.
+             * @example #D7F5E8
+             */
+            cor: string;
             /** @example Suplementos */
             nome: string;
             /**
@@ -10025,10 +10066,10 @@ export interface components {
             categoriaId: string;
             categoriaNome: string;
             /**
-             * @description Cor da categoria.
-             * @enum {string}
+             * @description Cor da categoria (hex).
+             * @example #D7F5E8
              */
-            cor: "verde" | "azul" | "laranja" | "roxo" | "amarelo";
+            cor: string;
             custoCentavos: number;
             descricao: string;
             estoque: number;
@@ -10485,6 +10526,14 @@ export interface components {
             codigo: string;
             /** @description `state` devolvido junto do código, sem alteração. */
             state: string;
+        };
+        SalvarCoresDasCategoriasDto: {
+            /**
+             * @example [
+             *       "#22C98A"
+             *     ]
+             */
+            personalizadas: string[];
         };
         SalvarDadosFiscaisDto: {
             /**
@@ -19279,6 +19328,76 @@ export interface operations {
                 content?: never;
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    coresDasCategoriasDaLoja: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoresDasCategoriasDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão loja:ver. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    salvarCoresDasCategoriasDaLoja: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalvarCoresDasCategoriasDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoresDasCategoriasDto"];
+                };
+            };
+            /** @description Sem sessão válida. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Exige a permissão loja:editar. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

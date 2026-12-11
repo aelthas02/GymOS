@@ -19,8 +19,9 @@ import {
 import { FORMAS_DO_BALCAO, type FormaDoBalcao } from '../../../cobranca/domain/pagamento';
 import { SITUACOES_DA_NOTA_DO_PEDIDO, type SituacaoDaNotaDoPedido } from '../../application/portas';
 import {
-  CORES_DE_CATEGORIA,
+  CORES_SUGERIDAS_DE_CATEGORIA,
   type CorDeCategoria,
+  LIMITE_DE_CORES_PERSONALIZADAS,
   ESTOQUE_MAXIMO,
   LIMITE_DA_DESCRICAO,
   LIMITE_DO_NOME_DA_CATEGORIA,
@@ -64,8 +65,13 @@ export class DadosDaCategoriaDto {
   @MaxLength(LIMITE_DO_NOME_DA_CATEGORIA)
   nome!: string;
 
-  @ApiProperty({ enum: CORES_DE_CATEGORIA })
-  @IsIn(CORES_DE_CATEGORIA)
+  @ApiProperty({
+    type: String,
+    example: CORES_SUGERIDAS_DE_CATEGORIA.verde,
+    description: 'Hex #RRGGBB ou #RRGGBBAA. Os nomes antigos (verde, azul, ...) viram o hex deles.',
+  })
+  @IsString()
+  @MaxLength(9)
   cor!: CorDeCategoria;
 
   @ApiProperty({ example: 1, minimum: 1, description: 'Posição na vitrine.' })
@@ -82,9 +88,27 @@ export class DadosDaCategoriaDto {
 export class CategoriaDto {
   @ApiProperty({ format: 'uuid' }) id!: string;
   @ApiProperty() nome!: string;
-  @ApiProperty({ enum: CORES_DE_CATEGORIA }) cor!: CorDeCategoria;
+  @ApiProperty({ type: String, example: CORES_SUGERIDAS_DE_CATEGORIA.verde, description: 'Hex.' })
+  cor!: CorDeCategoria;
   @ApiProperty() posicao!: number;
   @ApiProperty() ativa!: boolean;
+}
+
+export class CoresDasCategoriasDto {
+  @ApiProperty({ type: [String], description: 'As cinco cores de antes, em hex.' })
+  sugeridas!: string[];
+
+  @ApiProperty({ type: [String], description: 'As que a academia adicionou, em hex.' })
+  personalizadas!: string[];
+}
+
+export class SalvarCoresDasCategoriasDto {
+  @ApiProperty({ type: [String], maxItems: LIMITE_DE_CORES_PERSONALIZADAS, example: ['#22C98A'] })
+  @IsArray()
+  @ArrayMaxSize(LIMITE_DE_CORES_PERSONALIZADAS)
+  @IsString({ each: true })
+  @MaxLength(9, { each: true })
+  personalizadas!: string[];
 }
 
 export class CategoriaComContagemDto extends CategoriaDto {
@@ -181,7 +205,11 @@ export class ProdutoDto {
   @ApiProperty() nome!: string;
   @ApiProperty({ format: 'uuid' }) categoriaId!: string;
   @ApiProperty() categoriaNome!: string;
-  @ApiProperty({ enum: CORES_DE_CATEGORIA, description: 'Cor da categoria.' })
+  @ApiProperty({
+    type: String,
+    example: CORES_SUGERIDAS_DE_CATEGORIA.verde,
+    description: 'Cor da categoria (hex).',
+  })
   cor!: CorDeCategoria;
   @ApiProperty() sku!: string;
   @ApiProperty() precoCentavos!: number;
@@ -454,7 +482,8 @@ export class ProdutoDaVitrineDto {
 export class CategoriaDaVitrineDto {
   @ApiProperty({ format: 'uuid' }) id!: string;
   @ApiProperty() nome!: string;
-  @ApiProperty({ enum: CORES_DE_CATEGORIA }) cor!: CorDeCategoria;
+  @ApiProperty({ type: String, example: CORES_SUGERIDAS_DE_CATEGORIA.verde, description: 'Hex.' })
+  cor!: CorDeCategoria;
   @ApiProperty({ type: [ProdutoDaVitrineDto] }) produtos!: ProdutoDaVitrineDto[];
 }
 

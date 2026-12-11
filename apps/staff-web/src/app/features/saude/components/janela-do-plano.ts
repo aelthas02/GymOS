@@ -41,16 +41,18 @@ import { ESTILOS_DAS_JANELAS } from '../utils/estilos';
       @if (erro()) {
         <p class="erro" role="alert">{{ erro() }}</p>
       }
-      @if (plano(); as atual) {
-        @if (podeEditar()) {
-          <ui-button footer variant="outline" [loading]="ocupado()" (click)="alternar()">
-            {{ atual.situacao === 'revisar' ? 'Marcar como ativo' : 'Marcar para revisão' }}
-          </ui-button>
-          <ui-button footer variant="accent" [loading]="ocupado()" (click)="enviar.emit()">
-            {{ atual.enviadoEm ? 'Enviar de novo ao app' : 'Enviar ao app' }}
-          </ui-button>
+      <ng-container footer>
+        @if (plano(); as atual) {
+          @if (podeEditar()) {
+            <ui-button variant="outline" [loading]="ocupado()" (click)="alternar()">
+              {{ atual.situacao === 'revisar' ? 'Marcar como ativo' : 'Marcar para revisão' }}
+            </ui-button>
+            <ui-button variant="accent" [loading]="ocupado()" (click)="enviar.emit()">
+              {{ atual.enviadoEm ? 'Enviar de novo ao app' : 'Enviar ao app' }}
+            </ui-button>
+          }
         }
-      }
+      </ng-container>
     </ui-modal>
   `,
 })

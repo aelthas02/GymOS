@@ -2285,13 +2285,8 @@
             "type": "boolean"
           },
           "cor": {
-            "enum": [
-              "verde",
-              "azul",
-              "laranja",
-              "roxo",
-              "amarelo"
-            ],
+            "description": "Hex.",
+            "example": "#D7F5E8",
             "type": "string"
           },
           "id": {
@@ -2321,13 +2316,8 @@
       "CategoriaDaVitrineDto": {
         "properties": {
           "cor": {
-            "enum": [
-              "verde",
-              "azul",
-              "laranja",
-              "roxo",
-              "amarelo"
-            ],
+            "description": "Hex.",
+            "example": "#D7F5E8",
             "type": "string"
           },
           "id": {
@@ -2358,13 +2348,8 @@
             "type": "boolean"
           },
           "cor": {
-            "enum": [
-              "verde",
-              "azul",
-              "laranja",
-              "roxo",
-              "amarelo"
-            ],
+            "description": "Hex.",
+            "example": "#D7F5E8",
             "type": "string"
           },
           "id": {
@@ -3299,6 +3284,12 @@
           },
           "listaDeEsperaAtiva": {
             "type": "boolean"
+          },
+          "mensagemDeFalta": {
+            "description": "Aviso de falta: {aula} e {data} viram o nome e o dia. Ausente mantém o salvo; vazio volta ao padrão.",
+            "example": "Sentimos sua falta na aula {aula} de {data}. Que tal reservar a próxima?",
+            "maxLength": 300,
+            "type": "string"
           },
           "minutosParaConfirmar": {
             "maximum": 240,
@@ -4276,6 +4267,29 @@
         ],
         "type": "object"
       },
+      "CoresDasCategoriasDto": {
+        "properties": {
+          "personalizadas": {
+            "description": "As que a academia adicionou, em hex.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "sugeridas": {
+            "description": "As cinco cores de antes, em hex.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "sugeridas",
+          "personalizadas"
+        ],
+        "type": "object"
+      },
       "CorrecaoDaNotaDto": {
         "properties": {
           "cpf": {
@@ -4523,13 +4537,8 @@
             "type": "boolean"
           },
           "cor": {
-            "enum": [
-              "verde",
-              "azul",
-              "laranja",
-              "roxo",
-              "amarelo"
-            ],
+            "description": "Hex #RRGGBB ou #RRGGBBAA. Os nomes antigos (verde, azul, ...) viram o hex deles.",
+            "example": "#D7F5E8",
             "type": "string"
           },
           "nome": {
@@ -13846,14 +13855,8 @@
             "type": "string"
           },
           "cor": {
-            "description": "Cor da categoria.",
-            "enum": [
-              "verde",
-              "azul",
-              "laranja",
-              "roxo",
-              "amarelo"
-            ],
+            "description": "Cor da categoria (hex).",
+            "example": "#D7F5E8",
             "type": "string"
           },
           "custoCentavos": {
@@ -15311,6 +15314,24 @@
         "required": [
           "codigo",
           "state"
+        ],
+        "type": "object"
+      },
+      "SalvarCoresDasCategoriasDto": {
+        "properties": {
+          "personalizadas": {
+            "example": [
+              "#22C98A"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 24,
+            "type": "array"
+          }
+        },
+        "required": [
+          "personalizadas"
         ],
         "type": "object"
       },
@@ -26466,6 +26487,80 @@
           }
         ],
         "summary": "Nova categoria.",
+        "tags": [
+          "loja"
+        ]
+      }
+    },
+    "/api/loja/categorias/cores": {
+      "get": {
+        "operationId": "coresDasCategoriasDaLoja",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoresDasCategoriasDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão loja:ver."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cores sugeridas e as que a academia guardou para as categorias.",
+        "tags": [
+          "loja"
+        ]
+      },
+      "put": {
+        "operationId": "salvarCoresDasCategoriasDaLoja",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalvarCoresDasCategoriasDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoresDasCategoriasDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Sem sessão válida."
+          },
+          "403": {
+            "description": "Exige a permissão loja:editar."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Troca a lista de cores personalizadas (adicionar e remover).",
         "tags": [
           "loja"
         ]

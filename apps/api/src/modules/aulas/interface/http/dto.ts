@@ -23,6 +23,8 @@ import {
 } from '../../domain/aula';
 import {
   LIMITES_DA_CONFIGURACAO,
+  MENSAGEM_DE_FALTA_MAXIMO,
+  MENSAGEM_DE_FALTA_PADRAO,
   QUEM_MARCA_PRESENCA,
   type QuemMarcaPresenca,
 } from '../../domain/configuracao';
@@ -253,6 +255,18 @@ export class ConfiguracaoDeAulasDto {
 
   @ApiProperty(faixa('diasDeBloqueio')) @IsInt() diasDeBloqueio!: number;
   @ApiProperty() @IsBoolean() avisarACadaFalta!: boolean;
+
+  @ApiPropertyOptional({
+    maxLength: MENSAGEM_DE_FALTA_MAXIMO,
+    example: MENSAGEM_DE_FALTA_PADRAO,
+    description:
+      'Aviso de falta: {aula} e {data} viram o nome e o dia. Ausente mantém o salvo; vazio volta ao padrão.',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(MENSAGEM_DE_FALTA_MAXIMO)
+  mensagemDeFalta?: string;
+
   @ApiProperty() @IsBoolean() listaDeEsperaAtiva!: boolean;
   @ApiProperty() @IsBoolean() promoverPrimeiroDaFila!: boolean;
   @ApiProperty(faixa('minutosParaConfirmar')) @IsInt() minutosParaConfirmar!: number;

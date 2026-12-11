@@ -20,9 +20,15 @@ import {
 } from '@gymos/ui';
 import { mensagemDaApi } from '../../../core/mensagem-da-api';
 import { AbasDaLoja } from '../components/abas-da-loja';
+import { SeletorDeCor } from '../components/seletor-de-cor';
 import { CategoriasStore } from '../data-access/loja.store';
 import type { Categoria, CorDeCategoria } from '../models/loja';
-import { CORES, corDaCategoria } from '../utils/apresentacao';
+import {
+  COR_PADRAO_DA_CATEGORIA,
+  corDaCategoria,
+  nomeDaCor,
+  normalizarCor,
+} from '../utils/apresentacao';
 import {
   ESTILOS_DA_CHAVE,
   ESTILOS_DA_LOJA,
@@ -60,6 +66,7 @@ const COLUNAS: readonly TableColumn[] = [
     NoPermissionState,
     TutorialOverlay,
     AbasDaLoja,
+    SeletorDeCor,
   ],
   styles: [
     ESTILOS_DA_LOJA,
@@ -98,6 +105,51 @@ const COLUNAS: readonly TableColumn[] = [
         border: 0;
         border-radius: 10px;
         cursor: pointer;
+      }
+      .opcao {
+        position: relative;
+      }
+      .opcao .cor {
+        border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+      }
+      /* O "x" de remover fica no canto da cor personalizada. */
+      .remover {
+        position: absolute;
+        top: -7px;
+        right: -7px;
+        display: grid;
+        width: 20px;
+        height: 20px;
+        padding: 0;
+        place-items: center;
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 13px;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .remover:hover {
+        border-color: var(--badge-late-fg);
+        color: var(--badge-late-fg);
+      }
+      .remover:focus-visible {
+        outline: 2px solid var(--accent-text);
+        outline-offset: 1px;
+      }
+      .cor--nova {
+        display: grid;
+        place-items: center;
+        border: 1.5px dashed var(--muted);
+        background: transparent;
+        color: var(--muted);
+        font-size: 20px;
+        line-height: 1;
+      }
+      .cor--nova:hover {
+        border-color: var(--ink);
+        color: var(--ink);
       }
       .cor[aria-checked='true'] {
         outline: 3px solid var(--ink);
@@ -232,18 +284,42 @@ const COLUNAS: readonly TableColumn[] = [
                 <div>
                   <span class="rotulo cores__titulo">Cor na vitrine</span>
                   <div class="cores" role="radiogroup" aria-label="Cor na vitrine">
-                    @for (opcao of cores; track opcao.cor) {
-                      <button
-                        type="button"
-                        role="radio"
-                        class="cor"
-                        [attr.aria-label]="opcao.nome"
-                        [attr.aria-checked]="cor() === opcao.cor"
-                        [style.background-color]="opcao.fundo"
-                        (click)="cor.set(opcao.cor)"
-                      ></button>
+                    @for (opcao of opcoesDeCor(); track opcao.cor) {
+                      <span class="opcao">
+                        <button
+                          type="button"
+                          role="radio"
+                          class="cor"
+                          [attr.aria-label]="opcao.nome"
+                          [attr.aria-checked]="corEscolhida() === opcao.cor"
+                          [style.background-color]="opcao.cor"
+                          (click)="cor.set(opcao.cor)"
+                        ></button>
+                        @if (opcao.personalizada) {
+                          <button
+                            type="button"
+                            class="remover"
+                            [attr.aria-label]="'Remover ' + opcao.nome + ' das opções'"
+                            [disabled]="store.salvandoCores()"
+                            (click)="removerCor(opcao.cor)"
+                          >
+                            <span aria-hidden="true">×</span>
+                          </button>
+                        }
+                      </span>
                     }
+                    <button
+                      type="button"
+                      class="cor cor--nova"
+                      aria-label="Adicionar cor"
+                      (click)="adicionando.set(true)"
+                    >
+                      <span aria-hidden="true">+</span>
+                    </button>
                   </div>
+                  @if (erroDaCor()) {
+                    <p class="erro" role="alert">{{ erroDaCor() }}</p>
+                  }
                 </div>
                 <div class="rotulado posicao">
                   <span class="rotulo">Posição na vitrine</span>
@@ -278,6 +354,15 @@ const COLUNAS: readonly TableColumn[] = [
     }
 
     <ui-tutorial-overlay [config]="tutorial" [(open)]="tutorialAberto" />
+
+    <app-seletor-de-cor
+      [aberta]="adicionando()"
+      [sugeridas]="store.sugeridas()"
+      [inicial]="corEscolhida()"
+      [salvando]="store.salvandoCores()"
+      (escolher)="adicionarCor($event)"
+      (fechar)="adicionando.set(false)"
+    />
 
     <ui-modal
       [open]="paraExcluir() !== null"
@@ -322,14 +407,31 @@ export class CategoriasPage {
   private readonly toast = inject(ToastService);
 
   protected readonly colunas = COLUNAS;
-  protected readonly cores = CORES.map((opcao) => ({ ...opcao, fundo: corDaCategoria(opcao.cor) }));
   protected readonly tutorial = TUTORIAL_CATEGORIAS;
   protected readonly tutorialAberto = signal(false);
   protected readonly podeEditar = inject(PERMISSION_CHECKER).pode('loja:editar');
 
   protected readonly editando = signal<Categoria | null>(null);
   protected readonly nome = signal('');
-  protected readonly cor = signal<CorDeCategoria>('verde');
+  protected readonly cor = signal<CorDeCategoria>(COR_PADRAO_DA_CATEGORIA);
+  protected readonly adicionando = signal(false);
+  protected readonly erroDaCor = signal<string | null>(null);
+  protected readonly corEscolhida = computed(() => normalizarCor(this.cor()));
+  /** Sugeridas, as guardadas pela academia (removíveis) e a da categoria, se for outra. */
+  protected readonly opcoesDeCor = computed(() => {
+    const sugeridas = this.store.sugeridas().map(normalizarCor);
+    const personalizadas = this.store
+      .personalizadas()
+      .map(normalizarCor)
+      .filter((cor) => !sugeridas.includes(cor));
+    const conhecidas = [...sugeridas, ...personalizadas];
+    const atual = this.corEscolhida();
+    return [
+      ...sugeridas.map((cor) => ({ cor, personalizada: false })),
+      ...personalizadas.map((cor) => ({ cor, personalizada: true })),
+      ...(conhecidas.includes(atual) ? [] : [{ cor: atual, personalizada: false }]),
+    ].map((opcao) => ({ ...opcao, nome: nomeDaCor(opcao.cor) }));
+  });
   /** Nulo enquanto ninguém escolhe: a nova entra no fim. */
   protected readonly posicao = signal<number | null>(null);
   protected readonly ativa = signal(true);
@@ -370,6 +472,44 @@ export class CategoriasPage {
 
   constructor() {
     this.store.carregar();
+    if (this.podeEditar) {
+      this.store.carregarCores();
+    }
+  }
+
+  /** Guarda a cor nova como opção (se ainda não for) e a escolhe para a categoria. */
+  protected adicionarCor(hex: string): void {
+    const cor = normalizarCor(hex);
+    const conhecidas = [...this.store.sugeridas(), ...this.store.personalizadas()].map(
+      normalizarCor,
+    );
+    this.erroDaCor.set(null);
+    if (conhecidas.includes(cor)) {
+      this.cor.set(cor);
+      this.adicionando.set(false);
+      return;
+    }
+    this.store.salvarCores([...this.store.personalizadas(), cor]).subscribe({
+      next: () => {
+        this.cor.set(cor);
+        this.adicionando.set(false);
+      },
+      error: (falha: unknown) => {
+        this.adicionando.set(false);
+        this.erroDaCor.set(mensagemDaApi(falha, 'Não foi possível guardar a cor.'));
+      },
+    });
+  }
+
+  /** Tira a cor das opções; a categoria que já a usa continua com ela. */
+  protected removerCor(cor: string): void {
+    this.erroDaCor.set(null);
+    this.store
+      .salvarCores(this.store.personalizadas().filter((atual) => normalizarCor(atual) !== cor))
+      .subscribe({
+        error: (falha: unknown) =>
+          this.erroDaCor.set(mensagemDaApi(falha, 'Não foi possível remover a cor.')),
+      });
   }
 
   protected digitarNome(evento: Event): void {
@@ -383,7 +523,8 @@ export class CategoriasPage {
   protected limpar(): void {
     this.editando.set(null);
     this.nome.set('');
-    this.cor.set('verde');
+    this.cor.set(COR_PADRAO_DA_CATEGORIA);
+    this.erroDaCor.set(null);
     this.posicao.set(null);
     this.ativa.set(true);
     this.erro.set(null);
@@ -407,7 +548,7 @@ export class CategoriasPage {
     this.erro.set(null);
     this.store
       .salvar(
-        { nome, cor: this.cor(), posicao: this.posicaoEscolhida(), ativa: this.ativa() },
+        { nome, cor: this.corEscolhida(), posicao: this.posicaoEscolhida(), ativa: this.ativa() },
         this.editando()?.id ?? null,
       )
       .subscribe({

@@ -36,6 +36,8 @@ import {
   CategoriaComContagemDto,
   CategoriaDto,
   ConfiguracaoDaLojaDto,
+  CoresDasCategoriasDto,
+  SalvarCoresDasCategoriasDto,
   ConsultaDaExportacaoDto,
   ConsultaDeProdutosDto,
   DadosDaCategoriaDto,
@@ -83,6 +85,31 @@ export class LojaController {
   @ApiOkResponse({ type: [CategoriaComContagemDto] })
   categorias(): Promise<CategoriaComContagemDto[]> {
     return this.catalogo.listarCategorias();
+  }
+
+  @Get('categorias/cores')
+  @RequirePermission('loja:ver')
+  @ApiOperation({
+    operationId: 'coresDasCategoriasDaLoja',
+    summary: 'Cores sugeridas e as que a academia guardou para as categorias.',
+  })
+  @ApiOkResponse({ type: CoresDasCategoriasDto })
+  coresDasCategorias(): Promise<CoresDasCategoriasDto> {
+    return this.catalogo.coresDasCategorias();
+  }
+
+  @Put('categorias/cores')
+  @RequirePermission('loja:editar')
+  @ApiOperation({
+    operationId: 'salvarCoresDasCategoriasDaLoja',
+    summary: 'Troca a lista de cores personalizadas (adicionar e remover).',
+  })
+  @ApiOkResponse({ type: CoresDasCategoriasDto })
+  salvarCoresDasCategorias(
+    @SessaoAtual() sessao: ReivindicacoesDoAcesso,
+    @Body() corpo: SalvarCoresDasCategoriasDto,
+  ): Promise<CoresDasCategoriasDto> {
+    return this.catalogo.salvarCoresDasCategorias(executor(sessao), corpo.personalizadas);
   }
 
   @Post('categorias')

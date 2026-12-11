@@ -459,7 +459,13 @@ export class Reservas {
       await this.reservas.atribuirPenalidade(pendentes, penalidade.id);
     }
     if (config.avisarACadaFalta) {
-      await this.avisos.falta(aula, ocorrencia, alunoId, bloqueio?.ate ?? null);
+      await this.avisos.falta(
+        aula,
+        ocorrencia,
+        alunoId,
+        bloqueio?.ate ?? null,
+        config.mensagemDeFalta,
+      );
     }
   }
 

@@ -138,6 +138,8 @@ type Erros = Partial<Record<'nome' | 'dias' | 'horario' | 'duracao' | 'vagas', s
   ],
   template: `
     <h2 id="painel-aula-titulo">{{ aula() ? 'Editar aula' : 'Nova aula' }}</h2>
+    <!-- O dia clicado na grade (professor do dia e reservas), quando há um. -->
+    <ng-content select="[ocorrencia]" />
     <form appKeyboardSafe aria-labelledby="painel-aula-titulo" (submit)="enviar($event)">
       <div class="coluna">
         <label class="rotulo" for="aula-nome">Nome da aula</label>
